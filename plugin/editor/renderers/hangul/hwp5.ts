@@ -29,6 +29,8 @@ import {
   type Run,
   type Section,
   type Shape,
+  type TabDef,
+  type TabType,
   A4
 } from './model.ts'
 import { buildTree, colorRef, ctrlName, decodeParaText, readRecords, Reader, TAG, textIndex, type DecodedText, type HwpRecord } from './records.ts'
@@ -129,6 +131,7 @@ export function readHwp(bytes: Uint8Array): HangulDoc {
     borderFills: info.borderFills,
     numberings: info.numberings,
     bullets: info.bullets,
+    tabDefs: info.tabDefs,
     sections,
     notes: [...notes],
     bin(key) {
@@ -187,6 +190,7 @@ export interface DocInfo {
   numberings: Numbering[]
   bullets: Bullet[]
   bins: Map<number, { id: number; ext: string; compress: number }>
+  tabDefs: TabDef[]
 }
 
 export function readDocInfo(records: HwpRecord[], ver = 0x05000300): DocInfo {
@@ -194,7 +198,7 @@ export function readDocInfo(records: HwpRecord[], ver = 0x05000300): DocInfo {
   let faceCounts: number[] = []
   let faceSeen = 0
   const rawChars: Uint8Array[] = []
-  const info: DocInfo = { faces, charShapes: [], paraShapes: [], borderFills: [], numberings: [], bullets: [], bins: new Map() }
+  const info: DocInfo = { faces, charShapes: [], paraShapes: [], borderFills: [], numberings: [], bullets: [], bins: new Map(), tabDefs: [] }
   let binIndex = 0
   for (const rec of records) {
     switch (rec.tag) {
@@ -230,6 +234,9 @@ export function readDocInfo(records: HwpRecord[], ver = 0x05000300): DocInfo {
         break
       case TAG.NUMBERING:
         info.numberings.push(readNumbering(rec.data))
+        break
+      case TAG.TAB_DEF:
+        info.tabDefs.push(readTabDef(rec.data))
         break
       case TAG.BULLET: {
         const r = new Reader(rec.data).skip(12)
@@ -312,7 +319,7 @@ export function readParaShape(d: Uint8Array, ver = 0x05000300): ParaShape {
   const before = r.i32() / 2
   const after = r.i32() / 2
   const oldSpacing = r.i32()
-  r.u16() // tab def
+  const tabDef = r.u16()
   const headingId = r.u16()
   const borderFillId = r.u16()
   r.skip(8)
@@ -333,8 +340,34 @@ export function readParaShape(d: Uint8Array, ver = 0x05000300): ParaShape {
     heading,
     headingId,
     level: (p1 >>> 25) & 7,
-    borderFillId
+    borderFillId,
+    tabDef
   }
+}
+
+const HWP_TAB_TYPES: TabType[] = ['left', 'right', 'center', 'decimal']
+
+/** TAB_DEF: properties (bit 0 automatic left tab, bit 1 automatic right tab), a count (INT32 in
+ *  the files Hangul writes, INT16 in the specification) and 8 bytes per item: position, type, leader. */
+export function readTabDef(d: Uint8Array): TabDef {
+  const r = new Reader(d)
+  const props = r.has(4) ? r.u32() : 0
+  let count = 0
+  if (r.has(4) && d.length >= 8) {
+    const c32 = new DataView(d.buffer, d.byteOffset + 4, 4).getInt32(0, true)
+    count = d.length === 8 + 8 * c32 ? c32 : new DataView(d.buffer, d.byteOffset + 4, 2).getInt16(0, true)
+    r.skip(d.length === 8 + 8 * c32 ? 4 : 2)
+  }
+  const stops: TabDef['stops'] = []
+  for (let i = 0; i < Math.max(0, Math.min(count, 64)) && r.has(8); i++) {
+    const pos = r.u32() / 2
+    const type = HWP_TAB_TYPES[r.u8()] ?? 'left'
+    const leader = Math.min(11, r.u8())
+    r.u16()
+    if (pos > 0) stops.push({ pos, type, leader })
+  }
+  stops.sort((a, b) => a.pos - b.pos)
+  return { autoLeft: (props & 1) !== 0, autoRight: (props & 2) !== 0, stops }
 }
 
 export function readBorderFill(d: Uint8Array): BorderFill {
@@ -506,7 +539,17 @@ export function readPara(rec: HwpRecord, ctx: SectionCtx): Para {
     }
     ctrls.push(c)
   }
-  return { ps, style, text: d.text, runs, lines, ctrls, pageBreak: (brk & 0x04) !== 0, columnBreak: (brk & 0x08) !== 0 }
+  const para: Para = { ps, style, text: d.text, runs, lines, ctrls, pageBreak: (brk & 0x04) !== 0, columnBreak: (brk & 0x08) !== 0 }
+  if (d.tabData) {
+    // Tab data: the laid-out width (UINT32 HWPUNIT), then the leader and the type in the next WCHAR.
+    para.tabs = d.tabData.map((b) => {
+      const width = b.length >= 4 ? new DataView(b.buffer, b.byteOffset, 4).getUint32(0, true) : 0
+      const leader = b.length >= 5 && b[4] <= 11 ? b[4] : 0
+      const ty = b.length >= 6 ? b[5] : 255
+      return { width: width < 0x1000000 ? width : 0, leader, type: ty >= 1 && ty <= 4 ? HWP_TAB_TYPES[ty - 1] : null }
+    })
+  }
+  return para
 }
 
 const VREL: ObjPos['vertRel'][] = ['paper', 'page', 'para', 'para']

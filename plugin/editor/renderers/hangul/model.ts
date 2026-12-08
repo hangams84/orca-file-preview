@@ -42,6 +42,40 @@ export interface ParaShape {
   headingId: number
   level: number
   borderFillId: number
+  /** Tab definition (index into HangulDoc.tabDefs), 0 = default tab stops only. */
+  tabDef?: number
+  /** Line breaking: Latin words kept whole or broken anywhere; Hangul / CJK likewise. */
+  breakLatin?: 'keep' | 'break'
+  breakNonLatin?: 'keep' | 'break'
+}
+
+export type TabType = 'left' | 'right' | 'center' | 'decimal'
+
+/** Tab leader (채울 모양): OWPML LineType2 index — 0 none, 1 solid, 2 dot, 3 dash (Hangul draws
+ *  it as the fine dotted leader of its own TOC), 4 dash-dot, 5 dash-dot-dot, 6 long dash,
+ *  7 circle, 8 double, 9 slim-thick, 10 thick-slim, 11 slim-thick-slim. */
+export type Leader = number
+
+export interface TabStop {
+  /** Position from the paragraph's left text edge (HWPUNIT). */
+  pos: number
+  type: TabType
+  leader: Leader
+}
+
+export interface TabDef {
+  /** A left stop where the lines of a hanging indent start. */
+  autoLeft: boolean
+  /** A right stop at the right edge of the text (차례-style page numbers). */
+  autoRight: boolean
+  stops: TabStop[]
+}
+
+/** One tab character as saved: its laid-out width (0 = not saved), leader and type. */
+export interface TabChar {
+  width: number
+  leader: Leader
+  type: TabType | null
 }
 
 export interface Border {
@@ -107,6 +141,13 @@ export interface Para {
   ctrls: (Ctrl | null)[]
   pageBreak: boolean
   columnBreak: boolean
+  /** One entry per `	` in `text`, in order, when the file saved tab details (HWPX hp:tab). */
+  tabs?: TabChar[]
+  /** Laid-out tab widths (HWPUNIT) and leaders, one per `	`, filled by the layout. */
+  tabW?: number[]
+  tabLeader?: Leader[]
+  /** The line segments were made by this viewer (the saved ones were missing or inconsistent). */
+  relaid?: boolean
 }
 
 export interface ObjPos {
@@ -145,6 +186,8 @@ export interface Cell {
   borderFillId: number
   vAlign: 'top' | 'center' | 'bottom'
   paras: Para[]
+  /** A title cell (제목 셀), repeated at the top of each page the table runs onto. */
+  header?: boolean
 }
 
 export interface Table {
@@ -156,6 +199,8 @@ export interface Table {
   borderFillId: number
   cells: Cell[]
   caption?: Caption
+  /** Title rows repeat on each page the table runs onto (OWPML repeatHeader). */
+  repeatHeader?: boolean
 }
 
 export interface Picture {
@@ -234,6 +279,8 @@ export interface SectionCtrl {
   kind: 'section'
   page: PageDef
   pageFill?: Section['pageFill']
+  tabStop?: number
+  outlineId?: number
   /** Master page (바탕쪽) contents, drawn behind the body of every page. */
   masters?: Para[][]
   /** HWPX: manifest ids of the master page parts. */
@@ -265,6 +312,10 @@ export interface Section {
   masters?: Para[][]
   /** Page background / border (쪽 테두리/배경): border fill id (1-based) and the area it covers. */
   pageFill?: { id: number; area: 'paper' | 'page' }
+  /** Default tab stop interval (HWPUNIT, from the column's left edge); Hangul's is 4000. */
+  tabStop?: number
+  /** Numbering (1-based id) the outline headings of this section use (OWPML outlineShapeIDRef). */
+  outlineId?: number
 }
 
 export interface BinItem {
@@ -280,6 +331,8 @@ export interface HangulDoc {
   borderFills: BorderFill[]
   numberings: Numbering[]
   bullets: Bullet[]
+  /** Tab definitions by id (HWP 5 TAB_DEF / OWPML tabPr); may be empty. */
+  tabDefs?: TabDef[]
   /** Lazily loaded binary items (pictures) by key. */
   bin(key: string): BinItem | null
   sections: Section[]

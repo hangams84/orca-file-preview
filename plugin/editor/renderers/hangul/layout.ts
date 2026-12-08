@@ -19,6 +19,7 @@ import {
   type Section,
   type Table
 } from './model.ts'
+import { relayout, type Measure } from './reflow.ts'
 
 export interface Box {
   x: number
@@ -40,6 +41,8 @@ export interface PlacedObj {
   y: number
   /** For a table split over pages: the rows shown here [from, to). */
   rows?: [number, number]
+  /** Title rows [0, head) drawn above `rows` (a continued table with repeated title rows). */
+  head?: number
   /** Paragraph the object belongs to, for its caption numbering. */
   para: Para
 }
@@ -204,7 +207,62 @@ export function objHeight(o: Obj): number {
   return h + cap.gap + listHeight(cap.paras)
 }
 
-export function layoutDoc(doc: HangulDoc): Layout {
+/** Rows of a table whose top is at `top` in a page body [bodyTop, bottom]: where each page's part
+ *  goes and where the table ends. A row that does not fit starts the next page (whose part starts
+ *  at bodyTop); a row taller than a page is shown anyway. `pages` is 0 when the table fits. */
+export function splitRows(rowY: number[], top: number, bodyTop: number, bottom: number, head = 0): { pages: number; endY: number; parts: { page: number; from: number; to: number; y: number; head: number }[] } {
+  const height = rowY[rowY.length - 1] - rowY[0]
+  if (top + height <= bottom + 200 || height <= 0) return { pages: 0, endY: top + height, parts: [{ page: 0, from: 0, to: rowY.length - 1, y: top, head: 0 }] }
+  const parts: { page: number; from: number; to: number; y: number; head: number }[] = []
+  // Repeated title rows take their height at the top of every continuation page.
+  const headH = head > 0 && head < rowY.length - 1 ? rowY[head] - rowY[0] : 0
+  let from = 0
+  let y = top
+  let page = 0
+  let guard = 0
+  let h0 = 0
+  while (from < rowY.length - 1 && guard++ < 500) {
+    let to = from
+    while (to < rowY.length - 1 && y + h0 + (rowY[to + 1] - rowY[from]) <= bottom + 200) to++
+    if (to === from && !(y > bodyTop + 1)) to = from + 1 // a row taller than the page: show it anyway
+    if (to > from) parts.push({ page, from, to, y, head: h0 ? head : 0 })
+    from = to
+    if (from >= rowY.length - 1) break
+    page++
+    y = bodyTop
+    h0 = headH
+  }
+  const last = parts[parts.length - 1]
+  return { pages: page, endY: last ? last.y + (last.head ? headH : 0) + (rowY[last.to] - rowY[last.from]) : y, parts }
+}
+
+/** Title rows a table repeats on its continuation pages: the leading rows made of title cells. */
+export function headRows(t: Table): number {
+  if (!t.repeatHeader) return 0
+  let n = 0
+  for (;;) {
+    const row = t.cells.filter((c) => c.row === n)
+    if (!row.length || !row.every((c) => c.header && c.rowSpan === 1)) break
+    n++
+  }
+  return n
+}
+
+export interface LayoutOptions {
+  /** Text widths for paragraphs laid out by the viewer (canvas in the page; an estimate otherwise). */
+  measure?: Measure
+}
+
+/** Room a caption above an object takes over it (its lines and gap): the object's own box starts
+ *  that much lower than the anchor puts the whole (caption + object). */
+export function capTop(o: Obj): number {
+  const cap = o.caption
+  if (!cap || cap.side !== 'top') return 0
+  return cap.gap + listHeight(cap.paras)
+}
+
+export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
+  relayout(doc, opts.measure)
   const pages: Page[] = []
   let number = 0
   doc.sections.forEach((sec, si) => {
@@ -361,7 +419,7 @@ export function layoutDoc(doc: HangulDoc): Layout {
               pg = pages[pageIdx]
               lastY = end.y - body.y - 3000
             }
-          } else at.objs.push({ obj: c, x, y, para })
+          } else at.objs.push({ obj: c, x, y: y + capTop(c), para })
         }
       }
     }
@@ -370,36 +428,18 @@ export function layoutDoc(doc: HangulDoc): Layout {
      *  Returns the last page and bottom when it spilled over. */
     function placeTable(t: Table, para: Para, pi: number, x: number, y: number): { page: number; y: number } | null {
       const g = tableGeom(t)
-      const bottom = body.y + body.h
-      if (y + g.height <= bottom + 200 || g.height <= 0) {
+      y += capTop(t)
+      const r = splitRows(g.rowY, y, body.y, body.y + body.h, headRows(t))
+      if (!r.pages) {
         pages[pi].objs.push({ obj: t, x, y, para })
         return null
       }
-      let from = 0
-      let top = y
-      let page = pi
-      let guard = 0
-      while (from < g.rowY.length - 1 && guard++ < 500) {
-        let to = from
-        while (to < g.rowY.length - 1 && top + (g.rowY[to + 1] - g.rowY[from]) <= bottom + 200) to++
-        if (to === from) {
-          if (top > body.y + 1) {
-            // Not even one row fits: start on the next page.
-          } else to = from + 1 // a row taller than the page: show it anyway
-        }
-        if (to > from) pages[page].objs.push({ obj: t, x, y: top, rows: [from, to], para })
-        from = to
-        if (from >= g.rowY.length - 1) break
-        page++
-        while (page >= pages.length) {
-          const np = newPage()
-          assign(np)
-        }
-        top = body.y
+      for (const part of r.parts) {
+        while (pi + part.page >= pages.length) assign(newPage())
+        pages[pi + part.page].objs.push({ obj: t, x, y: part.y, rows: [part.from, part.to], para, ...(part.head ? { head: part.head } : {}) })
       }
-      const last = pages[page].objs[pages[page].objs.length - 1]
-      const endY = last && last.obj === t && last.rows ? last.y + (g.rowY[last.rows[1]] - g.rowY[last.rows[0]]) : top
-      return { page, y: endY }
+      while (pi + r.pages >= pages.length) assign(newPage())
+      return { page: pi + r.pages, y: r.endY }
     }
   })
   if (!pages.length) {
@@ -474,9 +514,13 @@ export function numberParas(doc: HangulDoc): Map<Para, string> {
       out.set(p, b?.char || '•')
       return
     }
-    const key = ps.heading === 'outline' ? -1 : ps.headingId
-    const def = ps.heading === 'outline' ? (doc.numberings[0] ?? DEFAULT_OUTLINE) : (doc.numberings[ps.headingId - 1] ?? DEFAULT_OUTLINE)
-    const lv = def.levels[level] ?? DEFAULT_OUTLINE.levels[level]
+    // Outline headings take the numbering the section names (OWPML outlineShapeIDRef), else the
+    // first; a numbering the document does not define gets Hangul's default outline. A level the
+    // numbering leaves empty (or does not list) draws no number, as in Hangul.
+    const key = ps.heading === 'outline' ? -1 - outlineId : ps.headingId
+    const named = ps.heading === 'outline' ? (outlineId > 0 ? doc.numberings[outlineId - 1] : undefined) ?? doc.numberings[0] : doc.numberings[ps.headingId - 1]
+    const def = named ?? DEFAULT_OUTLINE
+    const lv = named ? def.levels[level] : DEFAULT_OUTLINE.levels[level]
     if (!lv || !lv.format) return
     let c = counters.get(key)
     if (!c) {
@@ -492,6 +536,10 @@ export function numberParas(doc: HangulDoc): Map<Para, string> {
     })
     out.set(p, text)
   }
-  for (const s of doc.sections) for (const p of s.paras) visit(p)
+  let outlineId = 0
+  for (const s of doc.sections) {
+    outlineId = s.outlineId ?? 0
+    for (const p of s.paras) visit(p)
+  }
   return out
 }

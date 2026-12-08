@@ -66,19 +66,24 @@ test('layout: a line placed higher than the previous one starts the next page', 
 })
 
 test('layout: multi-column sections fill columns before pages', () => {
-  const p0 = para('￼1', [line(0)])
+  // Hangul saves lines as wide as the column (20760 of 42520 with a 1000 gap).
+  const col = (y: number): LineSeg => ({ ...line(y), width: 20760 })
+  const p0 = para('￼1', [col(0)])
   p0.ctrls = [{ kind: 'columns', count: 2, gap: 1000, widths: [] }]
-  const d = doc([p0, para('2', [line(1600)]), para('3', [line(0)]), para('4', [line(1600)]), para('5', [line(0)])])
+  const d = doc([p0, para('2', [col(1600)]), para('3', [col(0)]), para('4', [col(1600)]), para('5', [col(0)])])
   const { pages } = layoutDoc(d)
   assert.equal(pages.length, 2)
   assert.equal(pages[0].lines[2].x, A4.left + 21760, 'third line in the second column')
   assert.equal(pages[1].lines[0].x, A4.left)
 })
 
-test('layout: sections without saved lines become a flowing page', () => {
-  const { pages } = layoutDoc(doc([para('a', []), para('b', [])]))
-  assert.equal(pages.length, 1)
-  assert.ok(pages[0].flow)
+test('layout: sections without saved lines are laid out by the viewer, page by page', () => {
+  const paras = Array.from({ length: 100 }, (_, i) => para(`문단 ${i}`, []))
+  const { pages } = layoutDoc(doc(paras))
+  assert.equal(pages.length, 3, '100 lines of 1600, 41 to a page body')
+  assert.ok(!pages[0].flow)
+  assert.equal(pages[0].lines[1].y - pages[0].lines[0].y, 1600)
+  assert.ok(paras.every((p) => p.relaid))
 })
 
 test('layout: floating object positions', () => {

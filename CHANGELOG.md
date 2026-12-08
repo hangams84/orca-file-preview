@@ -3,6 +3,25 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## Unreleased
+
+### Fixed
+- **Hangul Preview, HWPX/HWP page view.** Fixes from a user report on files written by tools and agents without
+  Hangul (evidence: `docs/evidence/hwpx-fix/`). Reproduced with a generated corpus: `samples/hangul-gen/` (python-hwpx
+  and hand-written OWPML).
+  - **Cover tables.** The middle rows no longer overlap, and a row no longer shows twice. Rows copied from a template
+    row that keep its `cellAddr rowAddr` are placed by row order, and table rows grow to their text.
+  - **TOC.** Right-aligned page numbers with dot leaders. Tab stops (`hh:tabPr` / HWP `TAB_DEF`: left, right, centre,
+    decimal), `autoTabRight`, leaders and inline `hp:tab` widths now follow Hangul's tab rules, in page and reading
+    views. A stale tab width that misses its stop is laid out again.
+  - **Heading numbers.** A heading no longer shows its number twice (`2. 2. …`). Outline numbers come from the
+    numbering the section names (`outlineShapeIDRef`), and an emptied level draws nothing.
+  - **Table gaps.** No large empty gap before a table after its caption, and no extra space around tables. A saved
+    line layout (`hp:lineseg` / `PARA_LINE_SEG`) is used only when it could be Hangul's. Otherwise the viewer lays the
+    section out itself: measured line breaks, tables as tall as their rows, tables split over pages by rows with their
+    title rows repeated. Top captions are counted above the table, and a paragraph holding only a table no longer adds
+    an empty line in the reading view. Hangul-saved files keep their saved layout (fidelity 23/23).
+
 ## [0.5.0] — 2026-11-27
 
 AI model visualization (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy) with seven views, plus READMEs and a
