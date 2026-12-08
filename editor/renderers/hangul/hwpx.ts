@@ -30,7 +30,10 @@ import {
   type ParaShape,
   type Run,
   type Section,
-  type Shape
+  type Shape,
+  type TabChar,
+  type TabDef,
+  type TabType
 } from './model.ts'
 import { find, kid, kids, num, parseXml, text, type XNode } from './xml.ts'
 
@@ -143,10 +146,42 @@ export interface HeaderInfo {
   borderFills: BorderFill[]
   numberings: Numbering[]
   bullets: Bullet[]
+  tabDefs: TabDef[]
+}
+
+const TAB_TYPES: Record<string, TabType> = { LEFT: 'left', RIGHT: 'right', CENTER: 'center', DECIMAL: 'decimal' }
+/** OWPML LineType2 names in the order of the leader codes (hp:tab/@leader). */
+const LEADERS = ['NONE', 'SOLID', 'DOT', 'DASH', 'DASH_DOT', 'DASH_DOT_DOT', 'LONG_DASH', 'CIRCLE', 'DOUBLE_SLIM', 'SLIM_THICK', 'THICK_SLIM', 'SLIM_THICK_SLIM']
+
+export function leaderCode(v: string | undefined): number {
+  if (v == null || v === '') return 0
+  if (/^\d+$/.test(v)) return Math.min(11, Number(v))
+  const i = LEADERS.indexOf(v.toUpperCase())
+  return i < 0 ? 0 : i
+}
+
+/** <hh:tabPr>: automatic stops and tab items. Items under <hp:case> are HWPUNIT; under
+ *  <hp:default> (HWP 5 compatible) positions are doubled. */
+export function readTabPr(tp: XNode): TabDef {
+  const sw = kid(tp, 'switch')
+  const cs = kid(sw, 'case')
+  const df = kid(sw, 'default')
+  const items: { node: XNode; half: boolean }[] = kids(tp, 'tabItem').map((node) => ({ node, half: false }))
+  if (cs) items.push(...kids(cs, 'tabItem').map((node) => ({ node, half: false })))
+  else if (df) items.push(...kids(df, 'tabItem').map((node) => ({ node, half: true })))
+  const stops = items
+    .map(({ node, half }) => ({
+      pos: num(node, 'pos') / (half ? 2 : 1),
+      type: TAB_TYPES[(node.attrs.type ?? 'LEFT').toUpperCase()] ?? 'left',
+      leader: leaderCode(node.attrs.leader)
+    }))
+    .filter((t) => t.pos > 0)
+    .sort((a, b) => a.pos - b.pos)
+  return { autoLeft: tp.attrs.autoTabLeft === '1', autoRight: tp.attrs.autoTabRight === '1', stops }
 }
 
 export function readHeader(root: XNode | null): HeaderInfo {
-  const out: HeaderInfo = { charShapes: [], paraShapes: [], borderFills: [], numberings: [], bullets: [] }
+  const out: HeaderInfo = { charShapes: [], paraShapes: [], borderFills: [], numberings: [], bullets: [], tabDefs: [] }
   if (!root) return out
   const faces: Record<string, string[]> = {}
   const fontfaces = find(root, 'fontfaces')
@@ -158,6 +193,7 @@ export function readHeader(root: XNode | null): HeaderInfo {
   for (const bf of kids(find(root, 'borderFills'), 'borderFill')) out.borderFills[num(bf, 'id', 1) - 1] = readBorderFillXml(bf)
   for (const cp of kids(find(root, 'charProperties'), 'charPr')) out.charShapes[num(cp, 'id')] = readCharPr(cp, faces)
   for (const pp of kids(find(root, 'paraProperties'), 'paraPr')) out.paraShapes[num(pp, 'id')] = readParaPr(pp)
+  for (const tp of kids(find(root, 'tabProperties'), 'tabPr')) out.tabDefs[num(tp, 'id')] = readTabPr(tp)
   for (const nb of kids(find(root, 'numberings'), 'numbering')) {
     const levels: Numbering['levels'] = []
     for (const ph of kids(nb, 'paraHead')) {
@@ -260,6 +296,7 @@ export function readParaPr(pp: XNode): ParaShape {
   const m = (name: string) => num(kid(margin, name), 'value', 0) / (halve ? 2 : 1)
   const heading = kid(pp, 'heading')
   const ht = (heading?.attrs.type ?? 'NONE').toUpperCase()
+  const brk = kid(pp, 'breakSetting')
   return {
     align: ALIGN_X[(kid(pp, 'align')?.attrs.horizontal ?? 'JUSTIFY').toUpperCase()] ?? 'justify',
     left: m('left'),
@@ -272,7 +309,10 @@ export function readParaPr(pp: XNode): ParaShape {
     heading: ht === 'OUTLINE' ? 'outline' : ht === 'NUMBER' ? 'number' : ht === 'BULLET' ? 'bullet' : 'none',
     headingId: num(heading, 'idRef', 0),
     level: num(heading, 'level', 0),
-    borderFillId: num(kid(pp, 'border'), 'borderFillIDRef', 0)
+    borderFillId: num(kid(pp, 'border'), 'borderFillIDRef', 0),
+    tabDef: num(pp, 'tabPrIDRef', 0),
+    breakLatin: (brk?.attrs.breakLatinWord ?? 'KEEP_WORD').toUpperCase() === 'BREAK_WORD' ? 'break' : 'keep',
+    breakNonLatin: (brk?.attrs.breakNonLatinWord ?? 'BREAK_WORD').toUpperCase() === 'KEEP_WORD' ? 'keep' : 'break'
   }
 }
 
@@ -291,7 +331,7 @@ export function readSectionXml(root: XNode, ctx: Ctx): Section[] {
     const para = readP(p, ctx)
     const sec = para.ctrls.find((c) => c?.kind === 'section')
     if (sec && sec.kind === 'section' && (!cur || cur.paras.length)) {
-      cur = { page: sec.page, paras: [], pageFill: sec.pageFill }
+      cur = { page: sec.page, paras: [], pageFill: sec.pageFill, tabStop: sec.tabStop, outlineId: sec.outlineId }
       out.push(cur)
     }
     if (sec && sec.kind === 'section' && cur && sec.masterRefs?.length && ctx.master) {
@@ -327,6 +367,7 @@ export function readP(p: XNode, ctx: Ctx): Para {
     for (let k = 0; k < s.length; k++) pos.push(textOut.length + k)
     textOut += s
   }
+  const tabs: TabChar[] = []
   const addCtrl = (c: Ctrl | null) => {
     ctrls.push(c)
     add('￼', 8)
@@ -339,7 +380,11 @@ export function readP(p: XNode, ctx: Ctx): Para {
         case 't':
           for (const t of item.kids) {
             if (typeof t === 'string') addText(t)
-            else if (t.name === 'tab') add('\t', 8)
+            else if (t.name === 'tab') {
+              add('\t', 8)
+              const ty = Number(t.attrs.type ?? 0)
+              tabs.push({ width: Math.max(0, num(t, 'width')), leader: leaderCode(t.attrs.leader), type: ty >= 1 && ty <= 4 ? (['left', 'right', 'center', 'decimal'] as const)[ty - 1] : null })
+            }
             else if (t.name === 'lineBreak') add('\n', 1)
             else if (t.name === 'hyphen') add('-', 1)
             else if (t.name === 'nbSpace') add(' ', 1)
@@ -351,6 +396,8 @@ export function readP(p: XNode, ctx: Ctx): Para {
           addCtrl({
             kind: 'section',
             page: readPagePr(item),
+            tabStop: readTabStop(item),
+            outlineId: num(item, 'outlineShapeIDRef', 0) || undefined,
             masterRefs: kids(item, 'masterPage').map((m) => m.attrs.idRef ?? '').filter(Boolean),
             pageFill: readPageFill(item)
           })
@@ -388,8 +435,18 @@ export function readP(p: XNode, ctx: Ctx): Para {
     lines,
     ctrls,
     pageBreak: p.attrs.pageBreak === '1',
-    columnBreak: p.attrs.columnBreak === '1'
+    columnBreak: p.attrs.columnBreak === '1',
+    ...(tabs.length ? { tabs } : {})
   }
+}
+
+/** Default tab stop interval of a section: tabStopVal in HWPUNIT, else the doubled legacy tabStop. */
+function readTabStop(secPr: XNode): number | undefined {
+  const unit = (secPr.attrs.tabStopUnit ?? 'HWPUNIT').toUpperCase()
+  const v = num(secPr, 'tabStopVal', 0)
+  if (v > 0 && unit === 'HWPUNIT') return v
+  const legacy = num(secPr, 'tabStop', 0)
+  return legacy > 0 ? legacy / 2 : undefined
 }
 
 export function readPagePr(secPr: XNode): PageDef {
@@ -543,8 +600,10 @@ export function readObject(o: XNode, ctx: Ctx, inGroup = false): Obj | null {
     case 'tbl': {
       const im = kid(o, 'inMargin')
       const cells: Cell[] = []
-      for (const tr of kids(o, 'tr')) {
+      const trOf: number[] = []
+      kids(o, 'tr').forEach((tr, ti) => {
         for (const tc of kids(tr, 'tc')) {
+          trOf.push(ti)
           const addr = kid(tc, 'cellAddr')
           const span = kid(tc, 'cellSpan')
           const sz = kid(tc, 'cellSz')
@@ -562,10 +621,12 @@ export function readObject(o: XNode, ctx: Ctx, inGroup = false): Obj | null {
             margin: [num(mg, 'left', 510), num(mg, 'right', 510), num(mg, 'top', 141), num(mg, 'bottom', 141)],
             borderFillId: num(tc, 'borderFillIDRef', 0),
             vAlign: VALIGN(sub?.attrs.vertAlign),
-            paras: readParas(sub, ctx)
+            paras: readParas(sub, ctx),
+            ...(tc.attrs.header === '1' ? { header: true } : {})
           })
         }
-      }
+      })
+      fixCellAddrs(cells, trOf)
       return {
         kind: 'table',
         pos,
@@ -574,7 +635,8 @@ export function readObject(o: XNode, ctx: Ctx, inGroup = false): Obj | null {
         cellSpacing: num(o, 'cellSpacing', 0),
         borderFillId: num(o, 'borderFillIDRef', 0),
         cells,
-        caption
+        caption,
+        ...(o.attrs.repeatHeader === '1' ? { repeatHeader: true } : {})
       }
     }
     case 'pic': {
@@ -647,6 +709,51 @@ export function readObject(o: XNode, ctx: Ctx, inGroup = false): Obj | null {
       return out
     }
   }
+}
+
+/** Cell addresses that contradict the rows they are written in: two cells claiming one grid slot,
+ *  or a row address going back up from one <hp:tr> to the next. Hangul writes them consistently;
+ *  tools that copy a template row (<hp:tr>) to add rows often keep its rowAddr, which would draw
+ *  those rows over each other. The rows as written are then the structure: each <hp:tr> is the
+ *  next row and its cells take the next free columns (spans included). */
+export function fixCellAddrs(cells: Cell[], trOf: number[]): boolean {
+  const seen = new Set<string>()
+  let bad = false
+  let lastRow = -1
+  let lastTr = -1
+  for (let i = 0; i < cells.length && !bad; i++) {
+    const c = cells[i]
+    if (trOf[i] !== lastTr) {
+      if (c.row < lastRow) bad = true
+      if (trOf[i] > lastTr && lastTr >= 0 && c.row === lastRow && c.rowSpan === 1) bad = bad || cells.some((d, j) => trOf[j] === lastTr && d.row === c.row && d.col === c.col)
+      lastTr = trOf[i]
+      lastRow = c.row
+    }
+    for (let r = c.row; r < c.row + c.rowSpan; r++)
+      for (let k = c.col; k < c.col + c.colSpan; k++) {
+        const key = `${r},${k}`
+        if (seen.has(key)) bad = true
+        seen.add(key)
+      }
+  }
+  if (!bad) return false
+  const taken = new Set<string>()
+  let tr = -1
+  let row = -1
+  let col = 0
+  cells.forEach((c, i) => {
+    if (trOf[i] !== tr) {
+      tr = trOf[i]
+      row++
+      col = 0
+    }
+    while (taken.has(`${row},${col}`)) col++
+    c.row = row
+    c.col = col
+    for (let r = row; r < row + c.rowSpan; r++) for (let k = col; k < col + c.colSpan; k++) taken.add(`${r},${k}`)
+    col += c.colSpan
+  })
+  return true
 }
 
 function lineOf(ls: XNode | null): Shape['line'] {

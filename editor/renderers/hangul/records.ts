@@ -203,6 +203,8 @@ export interface DecodedText {
   pos: Int32Array
   /** Extended control codes in order (the char code: 11 object/table, 16 header/footer, …). */
   ctrls: number[]
+  /** Per tab (code 9), in order: the 7 data WCHARs as bytes (width UINT32, then leader / type). */
+  tabData?: Uint8Array[]
 }
 
 export function decodeParaText(data: Uint8Array): DecodedText {
@@ -210,6 +212,7 @@ export function decodeParaText(data: Uint8Array): DecodedText {
   const dv = new DataView(data.buffer, data.byteOffset, data.byteLength)
   const pos = new Int32Array(n + 1)
   const ctrls: number[] = []
+  let tabData: Uint8Array[] | undefined
   let text = ''
   let w = 0
   while (w < n) {
@@ -223,7 +226,10 @@ export function decodeParaText(data: Uint8Array): DecodedText {
     const kind = controlKind(c)
     const width = kind === 'char' ? 1 : Math.min(8, n - w)
     for (let k = 0; k < width; k++) pos[w + k] = text.length
-    if (c === 9) text += '\t'
+    if (c === 9) {
+      text += '\t'
+      ;(tabData ??= []).push(data.slice((w + 1) * 2, (w + width) * 2))
+    }
     else if (c === 10) text += '\n'
     else if (c === 24) text += '-'
     else if (c === 30) text += ' '
@@ -235,7 +241,7 @@ export function decodeParaText(data: Uint8Array): DecodedText {
     w += width
   }
   pos[n] = text.length
-  return { text, pos, ctrls }
+  return tabData ? { text, pos, ctrls, tabData } : { text, pos, ctrls }
 }
 
 /** Text index for a WCHAR offset (clamped). */

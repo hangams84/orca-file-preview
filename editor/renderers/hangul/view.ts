@@ -6,8 +6,10 @@
  *  (the default on phones). All lengths are em of the wrapper: 1em = 1000 HWPUNIT (10 pt). */
 import type { PreviewContext } from '../../core/types.ts'
 import { bindZoomGestures, clampZoom, createZoom, h, objectUrl } from '../../core/ui.ts'
-import { FontBook } from './fonts.ts'
+import { FontBook, fontStack } from './fonts.ts'
+import { charSize, estimateMeasure, type Measure } from './reflow.ts'
 import {
+  capTop,
   ctrlIndex,
   hasLineLayout,
   layoutDoc,
@@ -52,6 +54,20 @@ const STYLE = `
 .fp-hwp .hl .hpre::before { content: attr(data-pre); position: absolute; right: 100%; top: auto; padding-right: .25em; white-space: pre; }
 .fp-hwp .hl .hpre { position: static; }
 .fp-hwp sup.hn { font-size: .6em; vertical-align: super; line-height: 0; }
+/* Tabs: as wide as laid out, with Hangul's leaders (채울 모양) drawn along the baseline. */
+.fp-hwp .tb { display: inline-block; height: .32em; vertical-align: baseline; background-repeat: repeat-x; background-position: 0 100%; }
+.fp-hwp .tb.l1 { background-image: linear-gradient(currentColor, currentColor); background-size: 100% .06em; background-repeat: no-repeat; }
+.fp-hwp .tb.l2 { background-image: radial-gradient(circle, currentColor .055em, transparent .07em); background-size: .3em .14em; }
+.fp-hwp .tb.l3 { background-image: radial-gradient(circle, currentColor .045em, transparent .06em); background-size: .2em .12em; }
+.fp-hwp .tb.l4 { background-image: repeating-linear-gradient(90deg, currentColor 0 .3em, transparent .3em .42em, currentColor .42em .48em, transparent .48em .6em); background-size: 100% .06em; background-repeat: no-repeat; }
+.fp-hwp .tb.l5 { background-image: repeating-linear-gradient(90deg, currentColor 0 .3em, transparent .3em .4em, currentColor .4em .46em, transparent .46em .56em, currentColor .56em .62em, transparent .62em .72em); background-size: 100% .06em; background-repeat: no-repeat; }
+.fp-hwp .tb.l6 { background-image: repeating-linear-gradient(90deg, currentColor 0 .5em, transparent .5em .75em); background-size: 100% .06em; background-repeat: no-repeat; }
+.fp-hwp .tb.l7 { background-image: radial-gradient(circle, currentColor .09em, transparent .1em); background-size: .4em .22em; }
+.fp-hwp .tb.l8, .fp-hwp .tb.l9, .fp-hwp .tb.l10, .fp-hwp .tb.l11 { background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+  background-size: 100% .05em, 100% .05em; background-position: 0 100%, 0 70%; background-repeat: no-repeat; }
+.fp-hwp .tb.l9 { background-size: 100% .05em, 100% .1em; } .fp-hwp .tb.l10 { background-size: 100% .1em, 100% .05em; }
+.fp-hwp .hr-p.tf { display: flex; align-items: baseline; }
+.fp-hwp .hr-p.tf > .tb.fill { flex: 1 1 auto; min-width: 1.5em; margin: 0 .2em; }
 /* Reading view */
 .fp-hwp.reading { width: auto; min-width: 0; padding: 0; }
 .fp-hwp .hr-sec { background: #fff; color: #000; padding: 1.4em 1.3em 2em; margin: 0 0 2px; overflow-wrap: anywhere; }
@@ -166,6 +182,8 @@ function appendRange(
   opts: { inNote: boolean; flow: boolean; lineH?: number; lineBase?: number }
 ): { spaces: number; chars: number; objects: number } {
   let k = ctrlsBefore(para, s) - 1
+  let tk = 0
+  for (let j = 0; j < s; j++) if (para.text[j] === '\t') tk++
   let ri = runAt(para, s)
   let spaces = 0
   let chars = 0
@@ -209,18 +227,36 @@ function appendRange(
           const box = h('span', 'hi')
           const [ml, mr, mt, mb] = c.pos.margin
           const w = objWidth(c)
-          const oh = c.kind === 'table' ? tableGeom(c).height : c.pos.height
+          const oh = objHeight(c)
           box.style.width = em(w + ml + mr)
           box.style.height = em(oh + mt + mb)
           if (opts.lineH != null && opts.lineBase != null) box.style.marginBottom = em(-(opts.lineH - opts.lineBase))
           const el = paintObj(c, env)
           el.style.left = em(ml)
-          el.style.top = em(mt)
+          el.style.top = em(mt + capTop(c))
           box.append(el)
           parent.append(box)
           objects++
         }
       }
+      continue
+    }
+    if (ch === '\t') {
+      // A tab is a box as wide as the layout made it, with its leader; in the reading view a tab
+      // to a right-aligned stop (차례 page numbers) stretches to the right edge.
+      flush()
+      const w = para.tabW?.[tk]
+      const leader = para.tabLeader?.[tk] ?? para.tabs?.[tk]?.leader ?? 0
+      const tb = h('span', `tb k${cs}` + (leader > 0 ? ` l${Math.min(11, leader)}` : ''))
+      if (opts.flow) {
+        const rest = para.text.slice(i + 1)
+        const last = !rest.includes('\t') && !rest.includes('\n')
+        if (leader > 0 || (last && rest.trim().length <= 8 && (w ?? 0) > 8000)) tb.classList.add('fill')
+        else tb.style.width = em(Math.min(w ?? 4000, 12000))
+      } else tb.style.width = em(Math.max(0, w ?? 4000))
+      parent.append(tb)
+      tk++
+      chars++
       continue
     }
     if (ch === '\n' && !opts.flow) continue
@@ -322,7 +358,7 @@ function anchored(parent: HTMLElement, para: Para, env: Env, x0: number, paraY: 
     let x = x0 + c.pos.x + (c.pos.horzAlign === 'center' ? (width - w) / 2 : c.pos.horzAlign === 'right' ? width - w - 2 * c.pos.x : 0)
     const y = (c.pos.vertRel === 'para' ? paraY : 0) + c.pos.y + (c.pos.vertRel === 'para' ? c.pos.margin[2] : 0)
     if (c.pos.horzAlign === 'left') x += c.pos.margin[0]
-    placeObj(parent, c, x, y, env)
+    placeObj(parent, c, x, y + capTop(c), env)
   })
 }
 
@@ -345,8 +381,24 @@ function fillCss(el: HTMLElement, bf: BorderFill, env: Env): void {
   else if (!img && bf.gradient?.colors.length === 1) el.style.backgroundColor = bf.gradient.colors[0]
 }
 
-function placeObj(parent: HTMLElement | DocumentFragment, o: Obj, x: number, y: number, env: Env, rows?: [number, number]): void {
-  const el = paintObj(o, env, rows)
+function placeObj(parent: HTMLElement | DocumentFragment, o: Obj, x: number, y: number, env: Env, rows?: [number, number], head = 0): void {
+  let el: HTMLElement
+  if (o.kind === 'table' && rows && head > 0) {
+    // A continued table: its title rows again, then this page's rows.
+    const g = tableGeom(o)
+    const headH = g.rowY[head] - g.rowY[0]
+    el = h('div', 'ho')
+    el.style.width = em(g.width)
+    el.style.height = em(headH + g.rowY[rows[1]] - g.rowY[rows[0]])
+    el.style.overflow = 'visible'
+    const top = paintTable(o, env, [0, head])
+    top.style.left = '0'
+    top.style.top = '0'
+    const rest = paintObj(o, env, rows)
+    rest.style.left = '0'
+    rest.style.top = em(headH)
+    el.append(top, rest)
+  } else el = paintObj(o, env, rows)
   el.style.left = em(x)
   el.style.top = em(y)
   if (o.pos.wrap === 'behind') el.style.zIndex = '0'
@@ -428,7 +480,8 @@ function paintObj(o: Obj, env: Env, rows?: [number, number]): HTMLElement {
     }
     for (const c of o.children ?? []) placeObj(el, c, c.pos.x, c.pos.y, env)
   }
-  if (o.caption && (!rows || rows[1] >= tableGeom(o as Table).rowY.length - 1)) paintCaption(el, o.caption, objWidth(o), height, env)
+  // A caption above goes with the first part of a split table, one below (or beside) with the last.
+  if (o.caption && (!rows || (o.caption.side === 'top' ? rows[0] === 0 : rows[1] >= tableGeom(o as Table).rowY.length - 1))) paintCaption(el, o.caption, objWidth(o), height, env)
   return el
 }
 
@@ -546,7 +599,7 @@ function paintPage(el: HTMLElement, page: Page, env: Env): void {
   const objs = [...page.objs].sort((a, b) => a.obj.pos.z - b.obj.pos.z)
   const behind = objs.filter((o) => o.obj.pos.wrap === 'behind')
   const rest = objs.filter((o) => o.obj.pos.wrap !== 'behind')
-  const place = (p: PlacedObj) => placeObj(frag, p.obj, p.x, p.y, env, p.rows)
+  const place = (p: PlacedObj) => placeObj(frag, p.obj, p.x, p.y, env, p.rows, p.head)
   if (page.pageFill) {
     const bf = env.doc.borderFills[page.pageFill.id - 1]
     if (bf && (bf.fill || bf.image || bf.gradient)) {
@@ -728,10 +781,17 @@ function flowParas(paras: Para[], env: Env): DocumentFragment {
     }
     const pre = env.layout.prefixes.get(p)
     if (pre) div.append(h('span', `k${p.runs[0]?.cs ?? 0}`, pre + ' '))
-    // An empty paragraph keeps the height of its character size.
-    div.classList.toggle('e', !p.text.replace(/￼/g, '').trim())
+    // An empty paragraph keeps the height of its character size; one holding only objects set as
+    // characters (a table) is as tall as they are, with no text line around them (as in Hangul).
+    const objOnly = !p.text.replace(/￼/g, '').trim() && p.ctrls.some((c) => !!c && (c.kind === 'table' || c.kind === 'picture' || c.kind === 'shape' || c.kind === 'placeholder') && c.pos.inline)
+    div.classList.toggle('e', !p.text.replace(/￼/g, '').trim() && !objOnly)
     if (div.classList.contains('e')) div.append(h('span', `k${p.runs[0]?.cs ?? 0}`, '​'))
+    if (objOnly) {
+      st.lineHeight = '0'
+      st.minHeight = '0'
+    }
     appendRange(div, p, 0, p.text.length, env, { inNote: false, flow: true })
+    if (div.querySelector(':scope > .tb.fill')) div.classList.add('tf')
     frag.append(div)
   }
   return frag
@@ -777,7 +837,7 @@ function flowObj(o: Obj, env: Env, inline: boolean): HTMLElement {
       t.append(tr)
     }
     wrap.append(t)
-    if (o.caption) wrap.append(flowCaption(o.caption, env))
+    if (o.caption) addCaption(wrap, o.caption, env)
     return wrap
   }
   if (o.kind === 'picture') {
@@ -792,7 +852,8 @@ function flowObj(o: Obj, env: Env, inline: boolean): HTMLElement {
     if (inline) img.style.display = 'inline-block'
     if (!o.caption) return img
     const box = h('div')
-    box.append(img, flowCaption(o.caption, env))
+    box.append(img)
+    addCaption(box, o.caption, env)
     return box
   }
   if (o.kind === 'placeholder') return flowPlaceholder(placeholderTitle(o.what, env), o.label, env)
@@ -820,8 +881,14 @@ function flowObj(o: Obj, env: Env, inline: boolean): HTMLElement {
       box.style.borderTop = `1px solid ${o.line.color ?? '#000'}`
     }
   }
-  if (o.caption) box.append(flowCaption(o.caption, env))
+  if (o.caption) addCaption(box, o.caption, env)
   return box
+}
+
+/** A caption above the object (top) or after it (bottom, left, right: the reading view stacks). */
+function addCaption(box: HTMLElement, cap: Caption, env: Env): void {
+  if (cap.side === 'top') box.prepend(flowCaption(cap, env))
+  else box.append(flowCaption(cap, env))
 }
 
 function flowCaption(cap: Caption, env: Env): HTMLElement {
@@ -844,9 +911,47 @@ export interface ViewOptions {
   note?: string
 }
 
+/** Text widths from the installed fonts (canvas), per character and char shape, for the paragraphs
+ *  the viewer lays out itself. */
+export function canvasMeasure(): Measure {
+  let g: CanvasRenderingContext2D | null = null
+  try {
+    g = document.createElement('canvas').getContext('2d')
+  } catch {
+    g = null
+  }
+  if (!g) return estimateMeasure()
+  const fallback = estimateMeasure()
+  const cache = new Map<CharShape, Map<string, number>>()
+  return (text, cs) => {
+    let m = cache.get(cs)
+    if (!m) {
+      m = new Map()
+      cache.set(cs, m)
+    }
+    const size = charSize(cs)
+    let w = 0
+    for (const ch of text) {
+      let u = m.get(ch)
+      if (u == null) {
+        try {
+          g!.font = `${cs.italic ? 'italic ' : ''}${cs.bold ? '700 ' : ''}100px ${fontStack(cs.latinFace, cs.hangulFace)}`
+          u = g!.measureText(ch).width / 100
+        } catch {
+          u = fallback(ch, { ...cs, height: 100, relSize: 100, ratio: 100, spacing: 0 }) / 100
+        }
+        if (!(u >= 0) || u > 3) u = fallback(ch, { ...cs, height: 100, relSize: 100, ratio: 100, spacing: 0 }) / 100
+        m.set(ch, u)
+      }
+      w += u * size * ((cs.ratio || 100) / 100) + (cs.spacing / 100) * size
+    }
+    return w
+  }
+}
+
 export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOptions = {}): () => void {
   const { root, toolbar, tr, signal } = ctx
-  const layout = layoutDoc(doc)
+  const layout = layoutDoc(doc, { measure: canvasMeasure() })
   const pages = layout.pages
   const urls = new Map<string, string | null>()
   const env: Env = {
