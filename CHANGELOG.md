@@ -3,7 +3,9 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
-## Unreleased
+## [0.5.1] — 2026-12-08
+
+HWPX page-view fixes reported by a user (tool-generated report on WSL2 Ubuntu 24.04). Evidence: `docs/evidence/hwpx-fix/`.
 
 ### Fixed
 - **Hangul Preview, HWPX/HWP page view.** Fixes from a user report on files written by tools and agents without
