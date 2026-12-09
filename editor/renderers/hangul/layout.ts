@@ -28,6 +28,11 @@ export interface Box {
   h: number
 }
 
+/** Inline (treatAsChar) tables the page layout placed as blocks of their own (a table alone on its
+ *  line, so it can continue on the next page). The page view draws them from `Page.objs` and must not
+ *  draw them a second time inside their line. */
+export const placedAsBlock = new WeakSet<Obj>()
+
 export interface PlacedLine {
   para: Para
   li: number
@@ -320,6 +325,8 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
     let pageIdx = pages.length
     let col = 0
     let lastY = -Infinity
+    /** Bottom of the last line placed in the current column (0 at the top of a page or column). */
+    let prevBottom = 0
     let started = false
     let pg = newPage()
     pageIdx = pg.index
@@ -337,6 +344,7 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
         assign(pg)
       }
       lastY = -Infinity
+      prevBottom = 0
     }
     function collectSectionCtrls(para: Para) {
       for (const c of para.ctrls) {
@@ -359,11 +367,15 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
       if (para.pageBreak && started && pg.lines.length) advance(true)
       else if (para.columnBreak && started) advance(false)
       const linePage: number[] = []
+      /** Bottom of the text before this paragraph's first line (after any page or column change). */
+      let paraPrevBottom = prevBottom
       const lineCol: number[] = []
       para.lines.forEach((line, li) => {
         if (started && line.y < lastY - 10) advance(false)
         started = true
+        if (li === 0) paraPrevBottom = prevBottom
         lastY = line.y
+        prevBottom = Math.max(prevBottom, line.y + line.height)
         linePage[li] = pageIdx
         lineCol[li] = col
         pg.lines.push({ para, li, x: body.x + cols[col].x + line.x, y: body.y + line.y })
@@ -395,6 +407,7 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
               const ps = doc.paraShapes[para.ps]
               const off = ps?.align === 'center' ? free / 2 : ps?.align === 'right' ? free : 0
               const top = body.y + line.y + c.pos.margin[2]
+              placedAsBlock.add(c)
               const end = placeTable(c, para, at.index, lineX + c.pos.margin[0] + Math.max(0, off), top)
               if (end) {
                 pageIdx = end.page
@@ -404,7 +417,11 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
             }
             continue
           }
-          const paraTop = body.y + (para.lines[0]?.y ?? Math.max(0, lastY))
+          // Hangul pushes the text of a paragraph below a top-and-bottom object anchored to it, so the
+          // saved first line can sit under the object: the object starts where the paragraph starts.
+          const lineTop = para.lines[0]?.y ?? Math.max(0, lastY)
+          const pushed = c.pos.vertRel === 'para' && c.pos.wrap === 'topbottom' && para.lines[0] ? anchorAbove(c, lineTop, paraPrevBottom) : null
+          const paraTop = body.y + (pushed ?? lineTop)
           const paraLeft = body.x + colBox.x + (doc.paraShapes[para.ps]?.left ?? 0)
           const { x, y } = objPosition(c.pos, objWidth(c), objHeight(c), {
             paper: { x: 0, y: 0, w: size.width, h: size.height },
@@ -460,6 +477,15 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
     })
   }
   return { pages, prefixes: numberParas(doc) }
+}
+
+/** Where a top-and-bottom object anchored to a paragraph starts when Hangul saved that paragraph's
+ *  first line below it: the line minus the object (with its outer margins and caption), but not above
+ *  the text before it. Null when the line was not pushed (the object sits at the line). */
+export function anchorAbove(o: Obj, lineTop: number, prevBottom: number): number | null {
+  const h = objHeight(o) + o.pos.margin[2] + o.pos.margin[3] + capTop(o)
+  if (lineTop - prevBottom < h * 0.9) return null
+  return Math.max(prevBottom, lineTop - h)
 }
 
 function soleObject(para: Para, li: number): boolean {
