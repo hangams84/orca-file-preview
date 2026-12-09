@@ -3,7 +3,7 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-09
 
 ### Fixed
 - **HWP/HWPX: pages now break where Hangul breaks them** (before, lines ran on, so documents had fewer pages than in
