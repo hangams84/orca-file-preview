@@ -20,6 +20,8 @@ import {
   type Ctrl,
   type HangulDoc,
   type LineSeg,
+  type Memo,
+  type MemoShape,
   type Numbering,
   type Obj,
   type ObjPos,
@@ -114,13 +116,17 @@ export function readHwp(bytes: Uint8Array): HangulDoc {
     .sort((a, b) => a - b)
   const sections: Section[] = []
   const notes = new Set<string>()
-  const ctx: SectionCtx = { info, notes, ver: fh.ver }
+  const memos: Memo[] = []
+  const memoBodies = new Map<number, Para[]>()
+  const ctx: SectionCtx = { info, notes, ver: fh.ver, memos, memoBodies }
   for (const n of sectionNames) {
     const data = raw(cfb.open?.(`BodyText/Section${n}`))
     if (!data) continue
     sections.push(...readSection(buildTree(readRecords(data)), ctx))
   }
   if (!sections.length) throw new HangulError('damaged', 'no body text')
+  // Memo bodies (MEMO_LIST, after the body paragraphs) by memo number.
+  for (const m of memos) m.paras = memoBodies.get(m.number) ?? m.paras
 
   const cache = new Map<string, BinItem | null>()
   return {
@@ -132,6 +138,8 @@ export function readHwp(bytes: Uint8Array): HangulDoc {
     numberings: info.numberings,
     bullets: info.bullets,
     tabDefs: info.tabDefs,
+    memoShapes: info.memoShapes,
+    memos,
     sections,
     notes: [...notes],
     bin(key) {
@@ -191,6 +199,7 @@ export interface DocInfo {
   bullets: Bullet[]
   bins: Map<number, { id: number; ext: string; compress: number }>
   tabDefs: TabDef[]
+  memoShapes: MemoShape[]
 }
 
 export function readDocInfo(records: HwpRecord[], ver = 0x05000300): DocInfo {
@@ -198,7 +207,7 @@ export function readDocInfo(records: HwpRecord[], ver = 0x05000300): DocInfo {
   let faceCounts: number[] = []
   let faceSeen = 0
   const rawChars: Uint8Array[] = []
-  const info: DocInfo = { faces, charShapes: [], paraShapes: [], borderFills: [], numberings: [], bullets: [], bins: new Map(), tabDefs: [] }
+  const info: DocInfo = { faces, charShapes: [], paraShapes: [], borderFills: [], numberings: [], bullets: [], bins: new Map(), tabDefs: [], memoShapes: [] }
   let binIndex = 0
   for (const rec of records) {
     switch (rec.tag) {
@@ -238,6 +247,19 @@ export function readDocInfo(records: HwpRecord[], ver = 0x05000300): DocInfo {
       case TAG.TAB_DEF:
         info.tabDefs.push(readTabDef(rec.data))
         break
+      case TAG.MEMO_SHAPE: {
+        // width, line width / type, line colour, fill colour, active colour, memo type
+        const r = new Reader(rec.data)
+        if (!r.has(18)) break
+        const width = r.u32()
+        const lineWidth = r.u8()
+        r.u8()
+        const line = colorRef(r.u32())
+        const fill = colorRef(r.u32())
+        const active = colorRef(r.u32())
+        info.memoShapes.push({ width: width || 15591, lineWidth: Math.max(1, lineWidth), lineColor: line ?? '#b6d7ae', fillColor: fill ?? '#f0ffe9', activeColor: active ?? '#cfe8c6' })
+        break
+      }
       case TAG.BULLET: {
         const r = new Reader(rec.data).skip(12)
         const c = r.u16()
@@ -279,14 +301,19 @@ export function readCharShape(d: Uint8Array, faces: string[][]): CharShape {
   const ratio = Array.from({ length: 7 }, () => r.u8())
   const spacing = Array.from({ length: 7 }, () => r.i8())
   const rel = Array.from({ length: 7 }, () => r.u8())
-  r.skip(7) // offsets
+  const offsets = Array.from({ length: 7 }, () => r.i8())
   const height = r.i32()
   const props = r.u32()
-  r.skip(2) // shadow gaps
+  const shX = r.i8()
+  const shY = r.i8()
   const color = r.u32()
   const ulColor = r.u32()
   const shade = r.u32()
+  const shColor = r.has(4) ? r.u32() : 0xc0c0c0
+  if (r.has(2)) r.u16() // border fill id
+  const strikeColor = r.has(4) ? r.u32() : 0
   const ul = (props >> 2) & 3
+  const shadow = (props >>> 11) & 3
   return {
     hangulFace: faces[0][faceIds[0]] ?? DEFAULT_CHAR.hangulFace,
     latinFace: faces[1][faceIds[1]] ?? faces[0][faceIds[0]] ?? DEFAULT_CHAR.latinFace,
@@ -302,8 +329,29 @@ export function readCharShape(d: Uint8Array, faces: string[][]): CharShape {
     sub: (props & (1 << 16)) !== 0,
     color: colorRef(color) ?? '#000000',
     underlineColor: colorRef(ulColor),
-    shade: shade === 0xffffffff ? null : colorRef(shade)
+    shade: shade === 0xffffffff ? null : colorRef(shade),
+    underlineStyle: hwpLineCss((props >>> 4) & 0xf),
+    strikeColor: colorRef(strikeColor),
+    emphasis: HWP_EMPHASIS[(props >>> 21) & 0xf] ?? '',
+    outline: ((props >>> 8) & 7) !== 0,
+    shadow: shadow ? { color: colorRef(shColor) ?? '#c0c0c0', x: shX, y: shY } : null,
+    emboss: (props & (1 << 13)) !== 0,
+    engrave: (props & (1 << 14)) !== 0,
+    offset: offsets[0],
+    fontSpace: (props & (1 << 25)) !== 0
   }
+}
+
+/** HWP 5 emphasis mark codes (char shape bits 21-24) to the mark drawn. */
+const HWP_EMPHASIS = ['', '•', '∘', 'ˇ', '˜', '·', ':', 'ˋ', 'ˊ', 'ˆ', 'ˉ', '̉', '.']
+
+/** HWP 5 line type codes (underline shape) to a CSS text-decoration-style. */
+function hwpLineCss(t: number): CharShape['underlineStyle'] {
+  if (t === 11 || t === 12) return 'wavy'
+  if (t === 3 || t === 7) return 'dotted'
+  if (t === 1 || t === 2 || t === 4 || t === 5 || t === 6) return 'dashed'
+  if (t >= 8 && t <= 10) return 'double'
+  return 'solid'
 }
 
 const ALIGNS: Align[] = ['justify', 'left', 'right', 'center', 'distribute', 'divide']
@@ -341,7 +389,13 @@ export function readParaShape(d: Uint8Array, ver = 0x05000300): ParaShape {
     headingId,
     level: (p1 >>> 25) & 7,
     borderFillId,
-    tabDef
+    tabDef,
+    breakLatin: ((p1 >>> 5) & 3) === 0 ? 'keep' : 'break',
+    breakNonLatin: (p1 & (1 << 7)) !== 0 ? 'break' : 'keep',
+    widowOrphan: (p1 & (1 << 16)) !== 0,
+    keepWithNext: (p1 & (1 << 17)) !== 0,
+    keepLines: (p1 & (1 << 18)) !== 0,
+    pageBreakBefore: (p1 & (1 << 19)) !== 0
   }
 }
 
@@ -443,13 +497,21 @@ interface SectionCtx {
   info: DocInfo
   notes: Set<string>
   ver: number
+  /** Memos met so far (document order) and memo bodies by number (MEMO_LIST). */
+  memos?: Memo[]
+  memoBodies?: Map<number, Para[]>
 }
 
 /** A section stream: top-level paragraphs, split into sections where a paragraph defines one. */
 export function readSection(roots: HwpRecord[], ctx: SectionCtx): Section[] {
   const out: Section[] = []
   let cur: Section | null = null
-  for (const rec of roots) {
+  for (let ri = 0; ri < roots.length; ri++) {
+    const rec = roots[ri]
+    if (rec.tag === TAG.MEMO_LIST) {
+      ri = readMemoList(roots, ri, ctx) - 1
+      continue
+    }
     if (rec.tag !== TAG.PARA_HEADER) continue
     const para = readPara(rec, ctx)
     const sec = para.ctrls.find((c) => c?.kind === 'section')
@@ -468,6 +530,20 @@ export function readSection(roots: HwpRecord[], ctx: SectionCtx): Section[] {
     cur.paras.push(para)
   }
   return out
+}
+
+/** A memo body at `at` among its siblings (MEMO_LIST: the memo number, then LIST_HEADER and the
+ *  memo's paragraphs). Hangul writes them as children of the last body paragraph. Returns the index
+ *  after it. */
+function readMemoList(siblings: HwpRecord[], at: number, ctx: SectionCtx): number {
+  const rec = siblings[at]
+  const number = rec.data.length >= 4 ? new Reader(rec.data).u32() : 0
+  const lh = siblings[at + 1]
+  if (lh?.tag !== TAG.LIST_HEADER) return at + 1
+  const count = new Reader(lh.data).i32() & 0xffff
+  const list = readList(siblings, at + 2, count, ctx)
+  ctx.memoBodies?.set(number, list.paras)
+  return list.next
 }
 
 /** Paragraphs that follow a LIST_HEADER among its siblings (cells, text boxes, notes, captions). */
@@ -493,9 +569,11 @@ export function readPara(rec: HwpRecord, ctx: SectionCtx): Para {
   const runs: Run[] = []
   const lines: LineSeg[] = []
   const ctrlRecs: HwpRecord[] = []
-  for (const c of rec.children) {
+  for (let i = 0; i < rec.children.length; i++) {
+    const c = rec.children[i]
     if (c.tag === TAG.PARA_TEXT) decoded = decodeParaText(c.data)
     else if (c.tag === TAG.CTRL_HEADER) ctrlRecs.push(c)
+    else if (c.tag === TAG.MEMO_LIST) i = readMemoList(rec.children, i, ctx) - 1
   }
   const d: DecodedText = decoded ?? { text: '', pos: new Int32Array(Math.max(1, nChars) + 1), ctrls: [] }
   for (const c of rec.children) {
@@ -540,6 +618,27 @@ export function readPara(rec: HwpRecord, ctx: SectionCtx): Para {
     ctrls.push(c)
   }
   const para: Para = { ps, style, text: d.text, runs, lines, ctrls, pageBreak: (brk & 0x04) !== 0, columnBreak: (brk & 0x08) !== 0 }
+  // Memo anchors: a field opens at its control (code 3) and closes at the next field end (code 4).
+  if (d.fieldEnds && ctrls.some((c) => c?.kind === 'memo')) {
+    const stack: { k: number; start: number }[] = []
+    const memos: NonNullable<Para['memos']> = []
+    let k = -1
+    let fe = 0
+    const ends = d.fieldEnds
+    for (let i = 0; i <= d.text.length; i++) {
+      while (fe < ends.length && ends[fe] === i) {
+        const open = stack.pop()
+        const c = open ? ctrls[open.k] : null
+        if (open && c?.kind === 'memo') memos.push({ memo: c, start: open.start, end: i })
+        fe++
+      }
+      if (i < d.text.length && d.text.charCodeAt(i) === 0xfffc) {
+        k++
+        if (d.ctrls[k] === 3) stack.push({ k, start: i + 1 })
+      }
+    }
+    if (memos.length) para.memos = memos
+  }
   if (d.tabData) {
     // Tab data: the laid-out width (UINT32 HWPUNIT), then the leader and the type in the next WCHAR.
     para.tabs = d.tabData.map((b) => {
@@ -692,8 +791,46 @@ function readCtrl(rec: HwpRecord, ctx: SectionCtx): Ctrl | null {
     case 'pghd':
       return { kind: 'hidden' }
     default:
+      if (id.startsWith('%')) return readField(r, ctx)
       return null
   }
+}
+
+/** A field control (%xxx): properties, extra properties, the command string. A memo's command is
+ *  MEMO/<shape id>/<number>/<FILETIME low>/<FILETIME high>/<author>/… */
+function readField(r: Reader, ctx: SectionCtx): Ctrl | null {
+  if (!r.has(7)) return null
+  r.u32()
+  r.u8()
+  let cmd = ''
+  try {
+    cmd = r.hstr()
+  } catch {
+    return null
+  }
+  if (!cmd.startsWith('MEMO/')) return null
+  const parts = cmd.split('/')
+  const number = Number(parts[2]) || (ctx.memos?.length ?? 0) + 1
+  const memo: Memo = {
+    kind: 'memo',
+    number,
+    paras: [],
+    shapeId: Number(parts[1]) || 65535,
+    author: parts[5] ?? '',
+    date: fileTimeText(Number(parts[3]), Number(parts[4]))
+  }
+  ctx.memos?.push(memo)
+  return memo
+}
+
+/** FILETIME (100 ns since 1601, low / high 32 bits) as local "yyyy/mm/dd hh:mm"; '' when absent. */
+export function fileTimeText(low: number, high: number): string {
+  if (!Number.isFinite(low) || !Number.isFinite(high) || !high) return ''
+  const ms = (high * 4294967296 + low) / 10000 - 11644473600000
+  const d = new Date(ms)
+  if (!Number.isFinite(d.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 export function readPageDef(d: Uint8Array): PageDef {

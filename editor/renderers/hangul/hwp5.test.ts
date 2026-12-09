@@ -1,7 +1,8 @@
 import { assert, test } from 'orca/testing'
 import { buildCfb } from '../legacy/testkit.ts'
 import { HangulError, isHwp3, readBorderFill, readCharShape, readDocInfo, readFileHeader, readHwp, readParaShape, readSection } from './hwp5.ts'
-import { buildTree, readRecords, TAG } from './records.ts'
+import { buildTree, ctrlId, readRecords, TAG } from './records.ts'
+import type { Memo, Para } from './model.ts'
 import { cat, ctrl8, rec, wchars } from './testkit.ts'
 
 function fileHeader(flags: number, version = 0x05000304): Uint8Array {
@@ -177,4 +178,81 @@ test('hwp5: a section: page definition, text, char shapes, line segments and a t
   assert.equal(t.cells[0].paras[0].text, '셀A')
   assert.equal(t.cells[0].borderFillId, 3)
   assert.equal(s.paras[1].pageBreak, true)
+})
+
+test('hwp5: CHAR_SHAPE extras: underline shape, outline, shadow, emboss, emphasis, offset, font space, strike colour', () => {
+  const faces = [['함초롬바탕'], ['함초롬바탕'], [], [], [], [], []]
+  const props = (1 << 2) | (3 << 4) | (1 << 8) | (1 << 11) | (1 << 13) | (1 << 18) | (1 << 21) | (1 << 25)
+  const d = cat(
+    le([0, 'u16'], [0, 'u16'], [0, 'u16'], [0, 'u16'], [0, 'u16'], [0, 'u16'], [0, 'u16']),
+    new Uint8Array([100, 100, 100, 100, 100, 100, 100]),
+    new Uint8Array(7),
+    new Uint8Array([100, 100, 100, 100, 100, 100, 100]),
+    new Uint8Array([0xe2, 0xe2, 0, 0, 0, 0, 0]), // offsets -30
+    le([1000, 'i32'], [props, 'u32']),
+    new Uint8Array([10, 10]), // shadow gaps
+    le([0, 'u32'], [0xff0000, 'u32'], [0xffffffff, 'u32'], [0xa0a0a0, 'u32']),
+    le([0, 'u16'], [0x0000ff, 'u32']) // border fill, strike colour
+  )
+  const cs = readCharShape(d, faces)
+  assert.equal(cs.underline, 'below')
+  assert.equal(cs.underlineStyle, 'dotted', 'line type 3 is dotted')
+  assert.equal(cs.underlineColor, '#0000ff')
+  assert.equal(cs.outline, true)
+  assert.deepEqual(cs.shadow, { color: '#a0a0a0', x: 10, y: 10 })
+  assert.equal(cs.emboss, true)
+  assert.equal(cs.engrave, false)
+  assert.equal(cs.strike, true)
+  assert.equal(cs.strikeColor, '#ff0000')
+  assert.equal(cs.emphasis, '•')
+  assert.equal(cs.offset, -30)
+  assert.equal(cs.fontSpace, true)
+})
+
+test('hwp5: PARA_SHAPE line breaking and pagination flags (글자 / 어절, 외톨이줄, 다음 문단과 함께, 문단 보호, 쪽 나눔)', () => {
+  const shape = (props1: number) =>
+    readParaShape(cat(le([props1, 'u32'], [0, 'i32'], [0, 'i32'], [0, 'i32'], [0, 'i32'], [0, 'i32'], [160, 'i32']), le([0, 'u16'], [0, 'u16'], [0, 'u16'], [0, 'i16'], [0, 'i16'], [0, 'i16'], [0, 'i16']), le([0, 'u32'], [0, 'u32'], [160, 'u32'])), 0x05010200)
+  const plain = shape(0)
+  assert.equal(plain.breakNonLatin, 'keep', 'bit 7 clear: 어절 (words stay whole)')
+  assert.ok(!plain.pageBreakBefore && !plain.keepWithNext && !plain.keepLines && !plain.widowOrphan)
+  const all = shape((1 << 7) | (1 << 16) | (1 << 17) | (1 << 18) | (1 << 19))
+  assert.equal(all.breakNonLatin, 'break', 'bit 7 set: 글자 (break anywhere)')
+  assert.equal(all.widowOrphan, true)
+  assert.equal(all.keepWithNext, true)
+  assert.equal(all.keepLines, true)
+  assert.equal(all.pageBreakBefore, true)
+})
+
+test('hwp5: memos: the field control, its anchor up to the field end and the body in MEMO_LIST', () => {
+  // 앞 [field start] 표시 [field end] 뒤 — the memo body follows as children of the paragraph.
+  const text = wchars('앞', ...ctrl8(3, '%unk'), '표시', ...ctrl8(4, '%unk'), '뒤', 13)
+  const cmd = 'MEMO/65535/1/80000528/31295407/담당자 A/\;;'
+  const field = cat(le([ctrlId('%unk'), 'u32'], [0x8001, 'u32'], [0, 'u8'], [cmd.length, 'u16']), wchars(cmd))
+  const stream = cat(
+    rec(TAG.PARA_HEADER, 0, paraHeader(21, 0)),
+    rec(TAG.PARA_TEXT, 1, text),
+    rec(TAG.CTRL_HEADER, 1, field),
+    rec(TAG.MEMO_LIST, 1, le([1, 'u32'])),
+    rec(TAG.LIST_HEADER, 1, le([1, 'i32'], [0, 'u32'])),
+    rec(TAG.PARA_HEADER, 1, paraHeader(5, 0)),
+    rec(TAG.PARA_TEXT, 2, wchars('메모 본문', 13))
+  )
+  const memos: Memo[] = []
+  const memoBodies = new Map<number, Para[]>()
+  const secs = readSection(buildTree(readRecords(stream)), { info: readDocInfo([]), notes: new Set(), ver: 0x05010200, memos, memoBodies })
+  const p = secs[0].paras[0]
+  assert.equal(p.text, '앞￼표시뒤', 'the field end takes no character')
+  assert.equal(memos.length, 1)
+  assert.equal(memos[0].number, 1)
+  assert.equal(memos[0].author, '담당자 A')
+  assert.equal(memos[0].shapeId, 65535)
+  assert.match(memos[0].date, /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/)
+  assert.deepEqual(p.memos?.map((m) => [m.memo.number, p.text.slice(m.start, m.end)]), [[1, '표시']])
+  assert.equal(memoBodies.get(1)?.[0].text, '메모 본문')
+  assert.equal(secs[0].paras.length, 1, 'the memo body is not a body paragraph')
+})
+
+test('hwp5: MEMO_SHAPE in DocInfo: width, line width and colours', () => {
+  const info = readDocInfo(buildTree(readRecords(rec(TAG.MEMO_SHAPE, 0, le([15591, 'u32'], [1, 'u8'], [0, 'u8'], [0xaed7b6, 'u32'], [0xe9fff0, 'u32'], [0xc6e8cf, 'u32'], [0, 'u32'])))))
+  assert.deepEqual(info.memoShapes, [{ width: 15591, lineWidth: 1, lineColor: '#b6d7ae', fillColor: '#f0ffe9', activeColor: '#cfe8c6' }])
 })

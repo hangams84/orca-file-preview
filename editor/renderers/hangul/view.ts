@@ -7,7 +7,7 @@
 import type { PreviewContext } from '../../core/types.ts'
 import { bindZoomGestures, clampZoom, createZoom, h, objectUrl } from '../../core/ui.ts'
 import { FontBook, fontStack } from './fonts.ts'
-import { charSize, estimateMeasure, type Measure } from './reflow.ts'
+import { charSize, estimateMeasure, indentShift, type Measure } from './reflow.ts'
 import {
   capTop,
   ctrlIndex,
@@ -23,6 +23,7 @@ import {
   type Page,
   type PlacedObj
 } from './layout.ts'
+import { BREAK_LABEL, breakBefore, decorAt, decorBounds, leaderPoints, MARK_GLYPH, MEMO, memoPane, memoShape, stackBalloons, type BreakKind, type MarkKind } from './annot.ts'
 import { EMPTY_BORDER_FILL, type Border, type BorderFill, type Caption, type CharShape, type HangulDoc, type HeaderFooter, type Obj, type Para, type ParaShape, type Table } from './model.ts'
 
 /** px per em at 100 %: 10 pt. */
@@ -81,11 +82,47 @@ const STYLE = `
 .fp-hwp .hr-box { box-sizing: border-box; max-width: 100%; margin: .3em 0; padding: .4em .6em; }
 .fp-hwp .hr-ph { display: inline-block; max-width: 100%; box-sizing: border-box; border: 1px dashed #8a8f98; background: #f4f5f7; color: #4b5563;
   font: 0.9em/1.4 system-ui, sans-serif; padding: .25em .6em; margin: .2em 0; white-space: normal; }
-.fp-hwp .hr-pb { border: 0; border-top: 1px dashed #b8bcc4; margin: 1.2em 0; }
+>>>
+
 .fp-hwp .hr-notes { margin-top: 1.4em; padding-top: .6em; border-top: 1px solid #999; font-size: .92em; }
 .fp-hwp .hr-hf { color: #555; border-bottom: 1px dashed #ccc; margin: 0 0 1em; padding-bottom: .4em; }
 .fp-hwp .hr-hf.f { border-bottom: 0; border-top: 1px dashed #ccc; margin: 1.4em 0 0; padding: .4em 0 0; }
 .fp-hwp .hr-cap { font-size: .95em; margin: .2em 0 .6em; }
+/* Formatting marks (조판 부호): glyphs from CSS so copy and search see only the text. */
+.fp-hwp .fm { display: inline-block; width: 0; overflow: visible; white-space: pre; text-decoration: none; font-style: normal; font-weight: 400; }
+.fp-hwp .fm::before { content: attr(data-g); color: #2f7ad9; font: .82em/1 system-ui, sans-serif; padding-left: .08em; }
+.fp-hwp .fm-s, .fp-hwp .tb.fm-t { position: relative; }
+.fp-hwp .fm-s::before { content: '·'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #2f7ad9; font-weight: 400; font-style: normal; }
+.fp-hwp .fm-z { display: inline-block; width: .25em; margin-right: -.25em; }
+.fp-hwp .tb.fm-t::before { content: '→'; position: absolute; left: 0; bottom: -.15em; color: #2f7ad9; font: .8em/1 system-ui, sans-serif; }
+.fp-hwp .fm-br { position: absolute; height: 0; border-top: 1px dashed #2f7ad9; pointer-events: none; }
+.fp-hwp .fm-br > span, .fp-hwp .hr-pb > span { position: absolute; right: 0; top: -.75em; background: #fff; color: #2f7ad9; font: .7em/1.2 system-ui, sans-serif; padding: 0 .3em; }
+.fp-hwp:not(.marks) .fm-only, .fp-hwp:not(.marks) .hr-pb > span { display: none; }
+.fp-hwp .hr-pb { position: relative; height: 0; border-top: 1px dashed #b8bcc4; margin: 1.2em 0; }
+.fp-hwp.marks .hr-pb { border-top-color: #2f7ad9; }
+/* Memos (메모): anchors highlighted, balloons in a pane right of the page, leader lines. */
+.fp-hwp.memos .mm { background-color: var(--mm, #cfe8c6); box-shadow: 0 -.08em 0 var(--mm, #cfe8c6), 0 .08em 0 var(--mm, #cfe8c6); }
+.fp-hwp .mm[data-n] { position: relative; }
+.fp-hwp.memos .mm[data-n]::after { content: attr(data-n); position: absolute; left: -.15em; top: -.75em; font: 600 .55em/1 system-ui, sans-serif; color: #3f7a34; }
+.fp-hwp .mm.me { display: inline-block; width: 0; height: 1em; border-left: 2px solid #6aa85f; }
+.fp-hwp:not(.memos) .mm.me { display: none; }
+.fp-hwp .hp-row { display: flex; align-items: stretch; width: max-content; margin: 0 auto; }
+.fp-hwp .hp-row > .hp-page { margin: 0 0 ${PAGE_GAP_PX}px; }
+.fp-hwp .hm-pane { position: relative; flex: none; margin-bottom: ${PAGE_GAP_PX}px; background: #fff; border-left: 1px dashed #e3e6e1;
+  box-shadow: 1px 1px 4px rgba(0,0,0,.2); }
+.fp-hwp .hm-b { position: absolute; box-sizing: border-box; padding: .22em .5em .3em; border-style: solid; border-radius: .22em; color: #000;
+  line-height: 1.3; overflow: hidden; }
+/* The balloon's own font stays at the page's em (its top / left / width are in page em). */
+.fp-hwp .hm-b > * { font-size: .9em; }
+.fp-hwp .hm-h { display: flex; gap: .4em; align-items: baseline; font: .8em/1.3 system-ui, sans-serif; color: #978d84; margin-bottom: .25em; }
+.fp-hwp .hm-h b { color: #fff; background: #6aa85f; border-radius: .7em; min-width: 1.4em; text-align: center; font-weight: 600; padding: 0 .3em; }
+.fp-hwp .hm-h .a { color: #333; } .fp-hwp .hm-h .d { margin-left: auto; }
+.fp-hwp .hm-b .hr-p { white-space: pre-wrap; }
+.fp-hwp svg.hm-l { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.fp-hwp:not(.memos) .hm-pane, .fp-hwp:not(.memos) .hm-b, .fp-hwp:not(.memos) .hm-l, .fp-hwp:not(.memos) .hr-memo { display: none; }
+.fp-hwp .hr-memo { max-width: 42em; margin: .25em 0 .5em 1.2em; border-left: 3px solid #b6d7ae; background: #f0ffe9; padding: .3em .6em; border-radius: 0 .3em .3em 0; font-size: .92em; }
+.fp-hwp .hr-memo.on { outline: 2px solid #6aa85f; }
+.fp-hwp.reading.memos .mm { cursor: pointer; }
 .fp-hwp-note { margin: 0 auto 8px; max-width: 800px; padding: 6px 10px; border-radius: var(--orca-radius, 6px); box-sizing: border-box;
   background: var(--orca-muted, #f4f4f5); color: var(--orca-foreground, #111); font-size: 12px; }
 `
@@ -102,15 +139,41 @@ function charCss(shapes: CharShape[]): string {
     if (c.color && c.color !== '#000000') d.push(`color:${c.color}`)
     if (c.spacing) d.push(`letter-spacing:${c.spacing / 100}em`)
     if (c.spacing < 0) rules.push(`.fp-hwp.reading .k${i}{word-spacing:${-c.spacing / 100}em}`)
-    const deco = [c.underline === 'below' ? 'underline' : c.underline === 'above' ? 'overline' : '', c.strike ? 'line-through' : ''].filter(Boolean)
-    if (deco.length) d.push(`text-decoration:${deco.join(' ')}`)
-    if (c.underline !== 'none' && c.underlineColor && c.underlineColor !== c.color) d.push(`text-decoration-color:${c.underlineColor}`)
-    if (c.shade && c.shade !== '#ffffff') d.push(`background:${c.shade}`)
-    if (c.sup) d.push('vertical-align:super')
-    if (c.sub) d.push('vertical-align:sub')
+    d.push(...extraCss(c))
     rules.push(`.fp-hwp .k${i}{${d.join(';')}}`)
+    // 강조점: drawn over each character (text-emphasis keeps the advance as it is).
+    if (c.emphasis) rules.push(`.fp-hwp .k${i}{text-emphasis:'${c.emphasis.replace(/'/g, '')}';-webkit-text-emphasis:'${c.emphasis.replace(/'/g, '')}';text-emphasis-position:over right;-webkit-text-emphasis-position:over}`)
   })
   return book.css() + '\n' + rules.join('\n')
+}
+
+/** Decorations of a char shape beyond font, size and colour: underline / strike-through with their
+ *  shape and colour, shade, super / subscript, outline, shadow, emboss / engrave and the vertical
+ *  offset (글자 위치: a negative offset raises the text, as in Hangul). */
+export function extraCss(c: CharShape): string[] {
+  const d: string[] = []
+  const deco = [c.underline === 'below' ? 'underline' : c.underline === 'above' ? 'overline' : '', c.strike ? 'line-through' : ''].filter(Boolean)
+  if (deco.length) {
+    d.push(`text-decoration-line:${deco.join(' ')}`)
+    if (c.underline !== 'none' && c.underlineStyle && c.underlineStyle !== 'solid') d.push(`text-decoration-style:${c.underlineStyle}`)
+    const color = c.underline !== 'none' ? c.underlineColor : c.strike ? c.strikeColor : null
+    if (color && color !== c.color) d.push(`text-decoration-color:${color}`)
+    if (c.underline === 'below') d.push('text-underline-offset:.12em')
+  }
+  if (c.shade && c.shade !== '#ffffff') d.push(`background:${c.shade}`)
+  if (c.sup) d.push('vertical-align:super')
+  if (c.sub) d.push('vertical-align:sub')
+  const shadows: string[] = []
+  if (c.shadow && (c.shadow.x || c.shadow.y)) shadows.push(`${c.shadow.x / 100}em ${c.shadow.y / 100}em 0 ${c.shadow.color}`)
+  // 양각 / 음각: Hangul keeps the text colour and adds a light edge on one side.
+  if (c.emboss) shadows.push('.03em .03em 0 #b0b0b0')
+  if (c.engrave) shadows.push('-.03em -.03em 0 #b0b0b0')
+  if (c.outline) {
+    d.push(`-webkit-text-stroke:.035em ${c.color || '#000'}`, '-webkit-text-fill-color:#fff')
+  }
+  if (shadows.length) d.push(`text-shadow:${shadows.join(',')}`)
+  if (c.offset) d.push('position:relative', `top:${c.offset / 100}em`)
+  return d
 }
 
 interface Env {
@@ -122,6 +185,12 @@ interface Env {
   url(bin: string): string | null
   /** Text spans painted since the last fit pass. */
   fits: Fit[]
+  /** Formatting marks (조판 부호) are drawn. */
+  marks: boolean
+  /** Building the reading view: memos follow their paragraphs as side notes. */
+  readingMemos?: boolean
+  /** Inside a flowParas call (cells, boxes, memo bodies). */
+  nested?: boolean
   /** Page-view flow fallback (no saved line layout): floating objects are positioned on this page. */
   flowPage?: { page: Page; frag: DocumentFragment } | null
 }
@@ -191,11 +260,39 @@ function appendRange(
   let objects = 0
   let buf = ''
   let cls = -1
+  // Memo anchors and highlighter marks: spans carry them as classes; they change only at `bounds`.
+  const bounds = para.memos?.length || para.marks?.length ? decorBounds(para) : null
+  let decor = bounds ? decorAt(para, s) : null
+  let firstPending = !!decor?.first
+  const span = (cl: string, text: string): HTMLElement => {
+    const el = h('span', cl, text)
+    if (decor?.memo) {
+      el.classList.add('mm')
+      el.dataset.m = String(decor.memo.number)
+      if (firstPending) {
+        el.dataset.n = String(decor.memo.number)
+        firstPending = false
+      }
+    }
+    if (decor?.mark) {
+      el.classList.add('mk')
+      el.style.backgroundColor = decor.mark
+    }
+    return el
+  }
   const flush = () => {
     if (!buf) return
-    const span = h('span', `k${cls}`, buf)
-    parent.append(span)
+    parent.append(span(`k${cls}`, buf))
     buf = ''
+  }
+  /** Memos anchored on an empty range at i (a memo inserted without a selection). */
+  const emptyAnchors = (i: number) => {
+    for (const m of para.memos ?? []) {
+      if (m.start !== i || m.end !== i) continue
+      const el = h('span', 'mm me')
+      el.dataset.m = el.dataset.n = String(m.memo.number)
+      parent.append(el)
+    }
   }
   for (let i = s; i < e; i++) {
     const ch = para.text[i]
@@ -205,6 +302,12 @@ function appendRange(
       flush()
       cls = cs
     }
+    if (bounds && i > s && bounds.has(i)) {
+      flush()
+      decor = decorAt(para, i)
+      firstPending = decor.first
+    }
+    if (bounds) emptyAnchors(i)
     if (ch === '￼') {
       k++
       const c = para.ctrls[k]
@@ -251,7 +354,7 @@ function appendRange(
       flush()
       const w = para.tabW?.[tk]
       const leader = para.tabLeader?.[tk] ?? para.tabs?.[tk]?.leader ?? 0
-      const tb = h('span', `tb k${cs}` + (leader > 0 ? ` l${Math.min(11, leader)}` : ''))
+      const tb = span(`tb k${cs}` + (leader > 0 ? ` l${Math.min(11, leader)}` : '') + (env.marks ? ' fm-t' : ''), '')
       if (opts.flow) {
         const rest = para.text.slice(i + 1)
         const last = !rest.includes('\t') && !rest.includes('\n')
@@ -264,12 +367,32 @@ function appendRange(
       continue
     }
     if (ch === '\n' && !opts.flow) continue
+    if (ch === '\n' && env.marks) {
+      flush()
+      parent.append(markEl('line'))
+    }
     if (ch === ' ') spaces++
     chars++
+    if (ch === ' ' && env.marks) {
+      // A space with its mark: a span of its own so the dot sits over it.
+      flush()
+      parent.append(span(`k${cs} fm-s`, ' '))
+      continue
+    }
     buf += ch
   }
   flush()
+  if (bounds && e === para.text.length) emptyAnchors(e)
   return { spaces, chars, objects }
+}
+
+/** A formatting mark that takes no width (↵ paragraph end, ↓ line break); the glyph comes from CSS
+ *  so copying and searching the text do not pick it up. */
+function markEl(kind: MarkKind): HTMLElement {
+  const el = h('span', `fm fm-${kind === 'para' ? 'p' : 'n'}`)
+  el.dataset.g = MARK_GLYPH[kind]
+  el.setAttribute('aria-hidden', 'true')
+  return el
 }
 
 // ---------------------------------------------------------------- positioned lines
@@ -290,9 +413,11 @@ function paintLine(parent: HTMLElement | DocumentFragment, para: Para, li: numbe
   const ps = env.doc.paraShapes[para.ps]
   const align = alignOf(ps)
   const div = h('div', 'hl' + (align === 'c' ? ' c' : align === 'r' ? ' r' : ''))
-  div.style.left = em(x)
+  const shift = indentShift(ps, li)
+  const width = Math.max(0, line.width - shift)
+  div.style.left = em(x + shift)
   div.style.top = em(y - ASC)
-  div.style.width = em(Math.max(0, line.width))
+  div.style.width = em(width)
   const spacer = h('i')
   spacer.style.height = em(line.baseline + ASC)
   const tx = h('span', 'ht')
@@ -305,13 +430,20 @@ function paintLine(parent: HTMLElement | DocumentFragment, para: Para, li: numbe
     }
   }
   const st = appendRange(tx, para, s, end, env, { inNote, flow: false, lineH: line.height, lineBase: line.baseline })
+  if (env.marks) {
+    // Spaces Hangul leaves out at the line end still show their marks (taking no width), then ↓ / ↵.
+    for (let i = end; i < e; i++) if (para.text[i] === ' ') tx.append(h('span', 'fm-s fm-z'))
+    if (para.text[e - 1] === '\n') tx.append(markEl('line'))
+    else if (li === para.lines.length - 1) tx.append(markEl('para'))
+  }
   div.append(spacer, tx)
   parent.append(div)
   if (!st.chars || st.objects) return
   const last = li === para.lines.length - 1 || para.text[e - 1] === '\n'
   const a = ps?.align ?? 'justify'
-  const mode: Fit['mode'] = a === 'distribute' || a === 'divide' ? 'distribute' : a === 'justify' && !last ? 'justify' : 'shrink'
-  env.fits.push({ el: tx, target: line.width, mode, spaces: st.spaces, chars: st.chars, align })
+  // 배분 정렬 spreads characters and 나눔 정렬 spaces, both on every line (the last too).
+  const mode: Fit['mode'] = a === 'distribute' ? 'distribute' : a === 'divide' || (a === 'justify' && !last) ? 'justify' : 'shrink'
+  env.fits.push({ el: tx, target: width, mode, spaces: st.spaces, chars: st.chars, align })
 }
 
 /** Measures painted lines once, then writes the adjustments: lines wider than Hangul's saved width
@@ -640,6 +772,21 @@ function paintPage(el: HTMLElement, page: Page, env: Env): void {
     frag.append(flow)
   }
   for (const l of page.lines) paintLine(frag, l.para, l.li, l.x, l.y, env)
+  if (env.marks) {
+    // A break is drawn where it was entered: a dashed line under the last line of the paragraph
+    // before it (the end of a page, column or section), with the kind of break.
+    const paras = env.doc.sections[page.section]?.paras ?? []
+    for (const l of page.lines) {
+      if (l.li !== l.para.lines.length - 1) continue
+      const at = paras.indexOf(l.para)
+      if (at < 0) continue
+      const next = paras[at + 1] ?? env.doc.sections[page.section + 1]?.paras[0]
+      if (!next) continue
+      const kind = breakBefore(next, env.doc.paraShapes[next.ps], at + 1 >= paras.length, page.section + (at + 1 >= paras.length ? 1 : 0))
+      const line = l.para.lines[l.li]
+      if (kind) frag.append(breakLine(kind, page.body.x, l.y + line.height + Math.max(150, line.spacing / 2), page.body.w, env))
+    }
+  }
   rest.forEach(place)
   const sec = env.doc.sections[page.section]
   if (sec) {
@@ -665,6 +812,111 @@ function paintPage(el: HTMLElement, page: Page, env: Env): void {
   if (page.endnotes.length) paintNotes(frag, page.endnotes, page, env, 'end')
   el.append(frag)
 }
+
+function breakLine(kind: BreakKind, x: number, y: number, w: number, env: Env): HTMLElement {
+  const d = h('div', 'fm-br')
+  d.style.left = em(x)
+  d.style.top = em(y)
+  d.style.width = em(w)
+  d.append(h('span', undefined, env.tr(...BREAK_LABEL[kind])))
+  d.setAttribute('aria-hidden', 'true')
+  return d
+}
+
+/** Memo balloons of a painted page: one per memo anchored on it, in the pane right of the page at
+ *  the height of its anchor (stacked when they would overlap), with a leader line from the anchor.
+ *  Anchor positions come from the painted spans, so this runs after the page is laid out. */
+function paintBalloons(shell: HTMLElement, pane: HTMLElement, page: Page, env: Env, basePx: number): void {
+  const doc = env.doc
+  pane.replaceChildren()
+  const firsts = [...shell.querySelectorAll<HTMLElement>('.mm[data-n]')]
+  if (!firsts.length) return
+  const byNum = new Map(doc.memos!.map((m) => [m.number, m]))
+  const box = shell.getBoundingClientRect()
+  const unit = 1000 / (parseFloat(getComputedStyle(shell).fontSize) || basePx)
+  const seen = new Set<number>()
+  const items: { memo: NonNullable<HangulDoc['memos']>[number]; ax: number; ay: number; top: number; el: HTMLElement }[] = []
+  for (const f of firsts) {
+    const n = Number(f.dataset.n)
+    const memo = byNum.get(n)
+    if (!memo || seen.has(n)) continue
+    seen.add(n)
+    const r = f.getBoundingClientRect()
+    // The anchor's part on its first line ends at the right of the last span at that height.
+    let right = r.right
+    for (const s of shell.querySelectorAll<HTMLElement>(`.mm[data-m="${n}"]`)) {
+      const q = s.getBoundingClientRect()
+      if (Math.abs(q.top - r.top) < 2) right = Math.max(right, q.right)
+    }
+    items.push({ memo, ax: (right - box.left) * unit, ay: (r.bottom - box.top) * unit, top: (r.top - box.top) * unit, el: h('div', 'hm-b') })
+  }
+  items.sort((a, b) => a.top - b.top || a.ax - b.ax)
+  const geo = memoPane(doc, page)
+  const x0 = geo.x
+  for (const it of items) {
+    const shape = memoShape(doc, it.memo)
+    const el = it.el
+    el.style.left = em(x0 - page.width)
+    el.style.width = em(shape.width)
+    el.style.background = shape.fillColor
+    el.style.borderColor = shape.lineColor
+    el.style.borderWidth = `${Math.max(1, shape.lineWidth)}px`
+    el.dataset.memo = String(it.memo.number)
+    const head = h('div', 'hm-h')
+    head.append(h('b', undefined, String(it.memo.number)), h('span', 'a', it.memo.author || env.tr('메모', 'Memo')), h('span', 'd', it.memo.date))
+    el.append(head)
+    el.append(flowParas(it.memo.paras, env))
+    pane.append(el)
+  }
+  const svgNs = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(svgNs, 'svg')
+  svg.setAttribute('class', 'hm-l')
+  svg.setAttribute('viewBox', `0 0 ${page.width + geo.extra} ${page.height}`)
+  svg.style.width = em(page.width + geo.extra)
+  svg.style.height = em(page.height)
+  svg.setAttribute('aria-hidden', 'true')
+  // Over the page and the pane, in page coordinates (the pane starts at the page's right edge).
+  svg.style.left = em(-page.width)
+  pane.append(svg)
+  // Stacks the balloons from their heights (HWPUNIT from the page's em) and draws the leaders;
+  // again whenever a balloon changes size (fonts arriving, zoom).
+  const stack = () => {
+    const fs = parseFloat(getComputedStyle(pane).fontSize)
+    if (!(fs > 0) || !pane.isConnected) return
+    const heights = items.map((it) => (it.el.offsetHeight * 1000) / fs)
+    // Hangul's placement (see MEMO): centred a little above the anchor, grouped when they overlap.
+    const tops = stackBalloons(items.map((it, i) => ({ want: it.top - MEMO.centre - heights[i] / 2, height: heights[i] })), MEMO.gap, page.body.y - MEMO.above)
+    svg.replaceChildren()
+    items.forEach((it, i) => {
+      it.el.style.top = em(tops[i])
+      const shape = memoShape(doc, it.memo)
+      const pts = leaderPoints({ x: it.ax, y: it.ay }, page.body.x + page.body.w, { x: x0, y: tops[i] + 450 })
+      const pl = document.createElementNS(svgNs, 'polyline')
+      pl.setAttribute('points', pts.map((p) => p.map((v) => Math.round(v)).join(',')).join(' '))
+      pl.setAttribute('fill', 'none')
+      pl.setAttribute('stroke', shape.lineColor === '#b6d7ae' ? '#9cc792' : shape.lineColor)
+      pl.setAttribute('stroke-width', '25')
+      svg.append(pl)
+    })
+  }
+  stack()
+  observers.get(shell)?.disconnect()
+  if (typeof ResizeObserver === 'function') {
+    let pending = 0
+    const ro = new ResizeObserver(() => {
+      if (pending) return
+      pending = window.setTimeout(() => {
+        pending = 0
+        stack()
+      }, 0)
+    })
+    items.forEach((it) => ro.observe(it.el))
+    observers.set(shell, ro)
+  }
+}
+
+/** Balloon size watchers per page, dropped when the page is painted again. */
+const observers = new WeakMap<HTMLElement, ResizeObserver>()
 
 function paintHf(parent: DocumentFragment, hf: HeaderFooter, x: number, y: number, w: number, hgt: number, env: Env): void {
   const box = h('div', 'ho')
@@ -723,6 +975,29 @@ function lineHeightCss(ps: ParaShape | undefined): string {
 }
 
 function flowParas(paras: Para[], env: Env): DocumentFragment {
+  // Memo side notes go after top-level paragraphs only (a memo in a table cell follows the table).
+  const top = !env.nested
+  env.nested = true
+  try {
+    return flowParasIn(paras, env, top)
+  } finally {
+    env.nested = !top
+  }
+}
+
+/** Memos anchored in a paragraph or in the tables, text boxes and captions it holds. */
+function memosIn(p: Para, out: NonNullable<Para['memos']>[number]['memo'][] = []): NonNullable<Para['memos']>[number]['memo'][] {
+  for (const a of p.memos ?? []) if (!out.includes(a.memo)) out.push(a.memo)
+  for (const c of p.ctrls) {
+    if (!c) continue
+    if (c.kind === 'table') for (const cell of c.cells) for (const q of cell.paras) memosIn(q, out)
+    if ((c.kind === 'shape' || c.kind === 'picture' || c.kind === 'table') && c.caption) for (const q of c.caption.paras) memosIn(q, out)
+    if (c.kind === 'shape' && c.text) for (const q of c.text.paras) memosIn(q, out)
+  }
+  return out
+}
+
+function flowParasIn(paras: Para[], env: Env, top: boolean): DocumentFragment {
   const frag = document.createDocumentFragment()
   for (const p of paras) {
     const ps = env.doc.paraShapes[p.ps]
@@ -783,6 +1058,14 @@ function flowParas(paras: Para[], env: Env): DocumentFragment {
       if (a === 'center' || a === 'right') st.textAlign = a
       else if (a === 'justify' || a === 'distribute' || a === 'divide') st.textAlign = 'justify'
     }
+    if (env.marks) {
+      const kind = breakBefore(p, ps, false, 0)
+      if (kind === 'column') {
+        const b = h('div', 'hr-pb fm-only')
+        b.append(h('span', undefined, env.tr(...BREAK_LABEL[kind])))
+        frag.append(b)
+      }
+    }
     const pre = env.layout.prefixes.get(p)
     if (pre) div.append(h('span', `k${p.runs[0]?.cs ?? 0}`, pre + ' '))
     // An empty paragraph keeps the height of its character size; one holding only objects set as
@@ -795,8 +1078,23 @@ function flowParas(paras: Para[], env: Env): DocumentFragment {
       st.minHeight = '0'
     }
     appendRange(div, p, 0, p.text.length, env, { inNote: false, flow: true })
+    if (env.marks) div.append(markEl('para'))
     if (div.querySelector(':scope > .tb.fill')) div.classList.add('tf')
     frag.append(div)
+    // Reading view: the paragraph's memos as side notes right after it.
+    if (top && !env.flowPage && env.readingMemos) {
+      for (const memo of memosIn(p)) {
+        const shape = memoShape(env.doc, memo)
+        const note = h('aside', 'hr-memo')
+        note.dataset.memo = String(memo.number)
+        note.style.background = shape.fillColor
+        note.style.borderLeftColor = shape.lineColor
+        const head = h('div', 'hm-h')
+        head.append(h('b', undefined, String(memo.number)), h('span', 'a', memo.author || env.tr('메모', 'Memo')), h('span', 'd', memo.date))
+        note.append(head, flowParas(memo.paras, env))
+        frag.append(note)
+      }
+    }
   }
   return frag
 }
@@ -958,6 +1256,17 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
   const layout = layoutDoc(doc, { measure: canvasMeasure() })
   const pages = layout.pages
   const urls = new Map<string, string | null>()
+  const memoCount = doc.memos?.length ?? 0
+  // Memo pane width per page (0 without memos).
+  const paneW = pages.map((p) => memoPane(doc, p).extra)
+  // Formatting marks: off by default, remembered for the session; memos: shown when there are any.
+  let marks = false
+  try {
+    marks = window.sessionStorage.getItem(MARKS_KEY) === '1'
+  } catch {
+    marks = false
+  }
+  let memos = memoCount > 0
   const env: Env = {
     doc,
     layout,
@@ -965,6 +1274,7 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
     page: null,
     totalPages: pages.length,
     fits: [],
+    marks,
     url(bin) {
       if (urls.has(bin)) return urls.get(bin)!
       const item = doc.bin(bin)
@@ -997,17 +1307,50 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
     return el
   })
   const painted = new Uint8Array(pages.length)
-  pagesBox.append(...shells)
+  const ballooned = new Uint8Array(pages.length)
+  // With memos, each page sits in a row with its memo pane on the right (the page keeps its size).
+  const panes = shells.map((shell, i) => {
+    if (!paneW[i]) return null
+    const pane = h('div', 'hm-pane')
+    pane.style.width = em(paneW[i])
+    if (!pages[i].flow) pane.style.height = em(pages[i].height)
+    return pane
+  })
+  pagesBox.append(
+    ...shells.map((shell, i) => {
+      const pane = panes[i]
+      if (!pane) return shell
+      const row = h('div', 'hp-row')
+      row.append(shell, pane)
+      return row
+    })
+  )
+  wrap.classList.toggle('marks', marks)
+  wrap.classList.toggle('memos', memos)
 
   let scale = 1
   let reading = false
   let readBuilt = false
   const basePx = () => BASE_PX * scale
+  const balloons = (idx: number[]) => {
+    if (!memos || !memoCount) return
+    for (const i of idx) {
+      if (!painted[i] || ballooned[i]) continue
+      ballooned[i] = 1
+      try {
+        if (panes[i]) paintBalloons(shells[i], panes[i]!, pages[i], env, basePx())
+      } catch (e) {
+        console.warn('hwp: memo balloons failed', e)
+      }
+    }
+  }
   const paint = (idx: number[]) => {
     env.fits = []
+    const done: number[] = []
     for (const i of idx) {
       if (painted[i]) continue
       painted[i] = 1
+      done.push(i)
       try {
         paintPage(shells[i], pages[i], env)
       } catch (e) {
@@ -1016,6 +1359,7 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
     }
     fitLines(env.fits, basePx())
     env.fits = []
+    balloons(done)
   }
   /** Pages in or near the viewport, from their geometry (no IntersectionObserver). */
   const check = () => {
@@ -1055,12 +1399,18 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
   const buildReading = () => {
     if (readBuilt) return
     readBuilt = true
-    doc.sections.forEach((sec) => {
+    env.readingMemos = memoCount > 0
+    doc.sections.forEach((sec, si) => {
       const box = h('div', 'hr-sec')
       env.page = pages.find((p) => p.section === doc.sections.indexOf(sec)) ?? null
+      if (si > 0) {
+        const b = h('div', 'hr-pb fm-only')
+        b.append(h('span', undefined, tr(...BREAK_LABEL.section)))
+        box.append(b)
+      }
       const chunks: Para[][] = [[]]
       for (const p of sec.paras) {
-        if (p.pageBreak && chunks[chunks.length - 1].length) chunks.push([])
+        if ((p.pageBreak || doc.paraShapes[p.ps]?.pageBreakBefore) && chunks[chunks.length - 1].length) chunks.push([])
         chunks[chunks.length - 1].push(p)
       }
       const hf = (kind: 'header' | 'footer') => {
@@ -1080,7 +1430,12 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
         box.append(d)
       }
       chunks.forEach((ch, i) => {
-        if (i) box.append(h('hr', 'hr-pb'))
+        if (i) {
+          const b = h('div', 'hr-pb')
+          b.setAttribute('role', 'separator')
+          b.append(h('span', undefined, tr(...BREAK_LABEL.page)))
+          box.append(b)
+        }
         box.append(flowParas(ch, env))
       })
       const foot = hf('footer')
@@ -1107,9 +1462,10 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
       }
       readBox.append(box)
     })
+    env.readingMemos = false
   }
 
-  const naturalWidth = () => Math.max(...pages.map((p) => p.width)) / 1000 * BASE_PX + 24
+  const naturalWidth = () => Math.max(...pages.map((p, i) => p.width + (memos ? paneW[i] : 0))) / 1000 * BASE_PX + 24
   const fit = () => (reading ? 1 : clampZoom((root.clientWidth - 8) / naturalWidth(), 0.2, 4))
   const zoom = createZoom(
     1,
@@ -1135,6 +1491,62 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
     title: tr('페이지 모드: 한글과 같은 쪽 배치', 'Page layout: pages as Hangul lays them out'),
     onClick: () => setMode(false)
   })
+  // 조판 부호: page and reading views are painted again with the marks.
+  const marksBtn = toolbar.button({
+    label: '¶',
+    title: tr('조판 부호 보기 / 숨기기 (문단 끝, 줄 바꿈, 탭, 공백, 나누기)', 'Show / hide formatting marks (paragraph ends, line breaks, tabs, spaces, breaks)'),
+    onClick: () => {
+      marks = !marks
+      env.marks = marks
+      try {
+        window.sessionStorage.setItem(MARKS_KEY, marks ? '1' : '0')
+      } catch {
+        /* storage unavailable: the choice lasts for this view */
+      }
+      marksBtn.setAttribute('aria-pressed', String(marks))
+      wrap.classList.toggle('marks', marks)
+      painted.fill(0)
+      ballooned.fill(0)
+      shells.forEach((el) => el.replaceChildren())
+      panes.forEach((el) => el?.replaceChildren())
+      readBuilt = false
+      readBox.replaceChildren()
+      if (reading) buildReading()
+      check()
+    }
+  })
+  marksBtn.setAttribute('aria-pressed', String(marks))
+  if (memoCount) {
+    const memoBtn = toolbar.button({
+      label: `${tr('메모', 'Memos')} ${memoCount}`,
+      title: tr(`메모 보기 / 숨기기 (${memoCount}개)`, `Show / hide memos (${memoCount})`),
+      onClick: () => {
+        memos = !memos
+        memoBtn.setAttribute('aria-pressed', String(memos))
+        wrap.classList.toggle('memos', memos)
+        if (!reading) {
+          if (root.clientWidth < naturalWidth() || scale < 1) zoom.set(fit())
+          balloons(shells.map((_, i) => i))
+        }
+        check()
+      }
+    })
+    memoBtn.setAttribute('aria-pressed', String(memos))
+    // Reading view: a click on an anchor brings its note into view and marks it.
+    readBox.addEventListener(
+      'click',
+      (ev) => {
+        const a = (ev.target as HTMLElement | null)?.closest?.('.mm') as HTMLElement | null
+        if (!a || !memos) return
+        const note = readBox.querySelector<HTMLElement>(`.hr-memo[data-memo="${a.dataset.m}"]`)
+        if (!note) return
+        readBox.querySelectorAll('.hr-memo.on').forEach((el) => el.classList.remove('on'))
+        note.classList.add('on')
+        note.scrollIntoView({ block: 'nearest' })
+      },
+      { signal }
+    )
+  }
   const count = pages.length
   const info = [doc.format === 'HWP' ? `HWP ${doc.version}` : 'HWPX', `${count.toLocaleString()} ${tr('쪽', count === 1 ? 'page' : 'pages')}`]
   if (doc.notes.includes('equation')) info.push(tr('수식은 자리 표시', 'equations as placeholders'))
@@ -1165,6 +1577,8 @@ export function renderHangul(ctx: PreviewContext, doc: HangulDoc, opts: ViewOpti
   timer = window.setTimeout(idle, 250)
   return () => window.clearTimeout(timer)
 }
+
+const MARKS_KEY = 'fp-hwp-marks'
 
 const visibleText = (p: Para): boolean => !!p.text.replace(/￼/g, '').trim()
 

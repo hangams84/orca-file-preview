@@ -2,7 +2,7 @@ import { assert, test } from 'orca/testing'
 import { fixCellAddrs, readHeader, readObject, readP, readTabPr } from './hwpx.ts'
 import { headRows, layoutDoc, numberParas, splitRows, tableGeom } from './layout.ts'
 import { A4, DEFAULT_CHAR, DEFAULT_PARA, DEFAULT_POS, type Cell, type HangulDoc, type LineSeg, type Para, type ParaShape, type Table, type TabDef } from './model.ts'
-import { estimateMeasure, relayout, staleTab, tabReach, trustReport } from './reflow.ts'
+import { estimateMeasure, hangulMeasure, relayout, staleTab, tabReach, trustReport } from './reflow.ts'
 import { parseXml } from './xml.ts'
 
 const line = (y: number, start = 0, h = 1000, width = 42520): LineSeg => ({ start, y, height: h, textHeight: h, baseline: 850, spacing: 600, x: 0, width, flags: 0x60000 })
@@ -156,8 +156,10 @@ test('tabs: a TOC line laid out by the viewer puts its page number at the right 
   const d = doc([p], [DEFAULT_PARA, ps], { tabDefs: [{ autoLeft: false, autoRight: false, stops: [] }, def] })
   const m = estimateMeasure()
   relayout(d, m)
-  const before = m('1. 개요', DEFAULT_CHAR)
-  const after = m('2', DEFAULT_CHAR)
+  // relayout measures with Hangul's widths (a space is half an em).
+  const hm = hangulMeasure(m)
+  const before = hm('1. 개요', DEFAULT_CHAR)
+  const after = hm('2', DEFAULT_CHAR)
   assert.equal(Math.round(before + p.tabW![0] + after), 42520)
   assert.equal(p.tabLeader![0], 3)
 })
@@ -177,7 +179,8 @@ test('tabs: a saved width that misses its right stop is laid out again (a stale 
   p.tabs = [{ width: 20000, leader: 3, type: 'right' }]
   const m = estimateMeasure()
   relayout(doc([p], [DEFAULT_PARA, ps], { tabDefs: [{ autoLeft: false, autoRight: false, stops: [] }, def] }), m)
-  assert.equal(Math.round(m('1. 개요', DEFAULT_CHAR) + p.tabW![0] + m('2', DEFAULT_CHAR)), 42520)
+  const hm = hangulMeasure(m)
+  assert.equal(Math.round(hm('1. 개요', DEFAULT_CHAR) + p.tabW![0] + hm('2', DEFAULT_CHAR)), 42520)
   // Hangul's own widths differ from ours only by font measurement: kept.
   assert.ok(!staleTab(31000, { width: 30200, type: 'right' }))
   assert.ok(staleTab(20000, { width: 30200, type: 'right' }))
