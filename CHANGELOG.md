@@ -3,6 +3,41 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [Unreleased]
+
+### Fixed
+- **HWP/HWPX: pages now break where Hangul breaks them** (before, lines ran on, so documents had fewer pages than in
+  Hangul). Checked against Hangul 2024 on a new Hangul-built corpus (`samples/hangul-truth`).
+  - A space was measured at the font's width (about 0.3 em), but Hangul uses half the character size. Lines held
+    more words than Hangul's and wrapped too late. Hangul's widths are now used: half-em spaces unless the char shape
+    uses the font space, and the real advances of 함초롬바탕/돋움.
+  - OWPML `breakNonLatinWord` was read the wrong way round (Hangul writes `KEEP_WORD` for 글자).
+  - Hangul's pagination rules are applied: 문단 앞에서 항상 쪽 나눔, 다음 문단과 함께, 문단 보호, 외톨이줄 보호
+    (HWP 5 and HWPX). A file that follows them is no longer taken for a bad layout and laid out again.
+  - Paragraph indents (들여쓰기/내어쓰기) are applied when drawing. Hangul's saved lines leave them out, so indented
+    paragraphs used to start at the margin. 나눔 정렬 spreads words on every line.
+  - Page counts match Hangul for all 18 corpus files (with and without saved line layout), at 93–100% line match on
+    the documents without special formatting. HWP fidelity stays at 23/23 and DOC at 24/28.
+
+### Added
+- **Character formatting:** underline shape and colour, strike-through colour, 강조점, 외곽선, 그림자, 양각/음각,
+  글자 위치 and 형광펜 (HWPX markpen). Shown in the page and reading views.
+- **조판 부호 (¶ in the toolbar).** Shows paragraph ends ↵, line breaks ↓, tabs →, spaces · and labelled dashed lines
+  for page, column and section breaks. Works in both views. Off by default; the choice is kept for the session. The
+  marks are drawn by CSS, so copying and searching see only the text.
+- **메모 (`메모 N` in the toolbar).** Memos are read from HWPX (`fieldBegin type="MEMO"`, `memoPr`) and HWP 5 (`%unk`
+  MEMO fields, `MEMO_LIST`, `MEMO_SHAPE`).
+  - Page view: numbered balloons in the memo shape's colours and width, over the right margin as in Hangul, each
+    with a leader line and a highlighted anchor. Balloons are placed by Hangul's rule, measured on its PDF export:
+    centred above the anchor, and overlapping ones grouped. The two memo documents match within 1 mm, except one
+    balloon pushed down by a longer one (4.6 mm).
+  - Reading view: memos follow their paragraphs as side notes. A click on an anchor marks its note.
+  - Shown by default when the document has memos. Hiding removes the balloons, the pane and the highlights.
+- Tools: `tools/hangul-truth/` builds the corpus through Hangul's automation object. All file I/O goes through
+  %TEMP%, so Hangul's file-access prompt never appears. The same folder holds Hangul's truth (page counts, PDF, page
+  images), the layout comparison, and evidence of the visual diff and memo placement. `tools/harness/hangul-interact.mjs`
+  switches the memo and mark toggles. Evidence: `docs/evidence/hangul-format/`.
+
 ## [0.5.2] — 2026-12-09
 
 ### Fixed
