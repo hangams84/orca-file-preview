@@ -60,7 +60,10 @@ export const TAG = {
   SHAPE_TEXTART: 0x5a,
   FORM_OBJECT: 0x5b,
   CHART_DATA: 0x5f,
-  VIDEO_DATA: 0x60
+  VIDEO_DATA: 0x60,
+  /** DocInfo: memo shape; BodyText: a memo body (index, then LIST_HEADER + paragraphs). */
+  MEMO_SHAPE: 0x5c,
+  MEMO_LIST: 0x5d
 } as const
 
 export interface HwpRecord {
@@ -205,6 +208,8 @@ export interface DecodedText {
   ctrls: number[]
   /** Per tab (code 9), in order: the 7 data WCHARs as bytes (width UINT32, then leader / type). */
   tabData?: Uint8Array[]
+  /** Text index of each field end (code 4), in order; fields open with an extended code 3. */
+  fieldEnds?: number[]
 }
 
 export function decodeParaText(data: Uint8Array): DecodedText {
@@ -213,6 +218,7 @@ export function decodeParaText(data: Uint8Array): DecodedText {
   const pos = new Int32Array(n + 1)
   const ctrls: number[] = []
   let tabData: Uint8Array[] | undefined
+  let fieldEnds: number[] | undefined
   let text = ''
   let w = 0
   while (w < n) {
@@ -231,6 +237,7 @@ export function decodeParaText(data: Uint8Array): DecodedText {
       ;(tabData ??= []).push(data.slice((w + 1) * 2, (w + width) * 2))
     }
     else if (c === 10) text += '\n'
+    else if (c === 4) (fieldEnds ??= []).push(text.length)
     else if (c === 24) text += '-'
     else if (c === 30) text += ' '
     else if (c === 31) text += ' '
@@ -241,7 +248,10 @@ export function decodeParaText(data: Uint8Array): DecodedText {
     w += width
   }
   pos[n] = text.length
-  return tabData ? { text, pos, ctrls, tabData } : { text, pos, ctrls }
+  const out: DecodedText = { text, pos, ctrls }
+  if (tabData) out.tabData = tabData
+  if (fieldEnds) out.fieldEnds = fieldEnds
+  return out
 }
 
 /** Text index for a WCHAR offset (clamped). */

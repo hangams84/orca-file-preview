@@ -145,3 +145,34 @@ test('layout: a table set as a character alone on its line is drawn once, as a b
   assert.equal(pages[0].objs.filter((o) => o.obj === t).length, 1)
   assert.ok(placedAsBlock.has(t), 'the line drawing must skip it')
 })
+
+// ---------------------------------------------------------------- pagination rules (Hangul's 줄 나눔 기준)
+
+/** n one-line paragraphs, laid out by the viewer: 41 fit an A4 body. */
+const ones = (n: number, ps = 0) => Array.from({ length: n }, (_, i) => para(`문단 ${i}`, [], ps))
+const long = (lines: number, ps = 0) => para(Array.from({ length: lines }, () => '가나다라마바사아자차카타파하'.repeat(3)).join(''), [], ps)
+const linesPerPage = (paras: Para[], shapes: ParaShape[]) => layoutDoc(doc(paras, shapes)).pages.map((p) => p.lines.length)
+
+test('layout: 문단 앞에서 항상 쪽 나눔 (pageBreakBefore) starts a new page, with saved lines too', () => {
+  const shapes = [DEFAULT_PARA, { ...DEFAULT_PARA, pageBreakBefore: true }]
+  assert.deepEqual(linesPerPage([para('a', [line(0)]), para('b', [line(1600)], 1), para('c', [line(3200)])], shapes), [1, 2])
+  assert.deepEqual(linesPerPage([...ones(3), ...ones(1, 1), ...ones(2)], shapes), [3, 3])
+})
+
+test('layout: 다음 문단과 함께 (keepWithNext) moves a heading to the page of the paragraph after it', () => {
+  const shapes = [DEFAULT_PARA, { ...DEFAULT_PARA, keepWithNext: true }]
+  // 40 lines, a heading (line 41) and a paragraph that cannot start on page 1.
+  assert.deepEqual(linesPerPage([...ones(40), ...ones(1, 0), long(3)], shapes).slice(0, 1), [41])
+  const pages = linesPerPage([...ones(40), ...ones(1, 1), long(3)], shapes)
+  assert.equal(pages[0], 40, 'the heading goes with its paragraph')
+})
+
+test('layout: 문단 보호 (keepLines) moves a paragraph that would split; 외톨이줄 보호 (widowOrphan) avoids single lines', () => {
+  const keep = [DEFAULT_PARA, { ...DEFAULT_PARA, keepLines: true }]
+  assert.equal(linesPerPage([...ones(39), long(3, 0)], keep)[0], 41, 'without it the paragraph splits')
+  assert.equal(linesPerPage([...ones(39), long(3, 1)], keep)[0], 39, 'with it the paragraph moves whole')
+  const wo = [DEFAULT_PARA, { ...DEFAULT_PARA, widowOrphan: true }]
+  assert.equal(linesPerPage([...ones(40), long(3, 0)], wo)[0], 41, 'an orphan line without the rule')
+  assert.equal(linesPerPage([...ones(40), long(3, 1)], wo)[0], 40, 'no orphan: the paragraph moves')
+  assert.equal(linesPerPage([...ones(39), long(3, 1)], wo)[0], 40, 'no widow: one line moves with the last')
+})

@@ -66,6 +66,55 @@ export function estimateMeasure(): Measure {
   }
 }
 
+// ASCII advance widths (1/1000 em, U+0020-U+007E) of Hangul's default faces, from the fonts Hancom
+// ships (함초롬바탕 = HCR Batang, 함초롬돋움 = HCR Dotum; bold has the same advances). Hangul
+// syllables, jamo and most CJK symbols are 970, ideographs 1000. Used whatever fonts the viewer has,
+// so line breaks follow Hangul even where these fonts are not installed.
+const HCR_BATANG = [300, 320, 320, 610, 610, 830, 724, 320, 320, 320, 550, 550, 320, 550, 320, 550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 320, 320, 550, 550, 550, 550, 830, 706, 605, 685, 719, 627, 617, 683, 734, 305, 315, 660, 605, 839, 734, 732, 603, 705, 660, 627, 664, 731, 706, 910, 705, 705, 626, 320, 550, 320, 550, 550, 320, 569, 597, 552, 597, 536, 356, 562, 635, 287, 288, 582, 287, 907, 635, 588, 597, 579, 478, 496, 356, 635, 563, 720, 542, 543, 486, 320, 320, 320, 550]
+const HCR_DOTUM = [300, 333, 339, 686, 626, 853, 761, 260, 313, 313, 498, 548, 258, 466, 270, 374, 550, 550, 550, 550, 550, 550, 550, 550, 550, 550, 312, 312, 600, 534, 600, 570, 865, 654, 664, 633, 701, 625, 609, 645, 694, 317, 515, 664, 584, 826, 728, 676, 660, 681, 683, 617, 573, 702, 594, 897, 607, 581, 584, 338, 373, 329, 562, 532, 373, 563, 581, 513, 578, 567, 336, 563, 594, 271, 268, 559, 258, 919, 595, 582, 552, 552, 427, 513, 349, 595, 469, 760, 483, 466, 479, 372, 342, 372, 546]
+const HCR_SYMBOLS: Record<string, [number, number]> = {
+  '·': [320, 294], '‘': [320, 288], '’': [320, 288], '“': [480, 451], '”': [480, 453], '…': [960, 702], '※': [770, 690],
+  '–': [625, 348], '—': [875, 522], '•': [399, 586], '°': [291, 306], '×': [617, 587], '「': [500, 500], '」': [500, 500]
+}
+
+/** Advance (em) of a character in one of Hangul's default faces, or null for other faces. */
+export function hcrAdvance(ch: string, face: string): number | null {
+  const f = face.replace(/\s+/g, '').toLowerCase()
+  const dotum = f === '함초롬돋움' || f === 'hcrdotum'
+  if (!dotum && f !== '함초롬바탕' && f !== 'hcrbatang') return null
+  const c = ch.charCodeAt(0)
+  if (c >= 0x20 && c <= 0x7e) return (dotum ? HCR_DOTUM : HCR_BATANG)[c - 0x20] / 1000
+  const sym = HCR_SYMBOLS[ch]
+  if (sym) return sym[dotum ? 1 : 0] / 1000
+  if (c >= 0x4e00 && c <= 0x9fff) return 1
+  if (isWide(c) || (c >= 0x2460 && c <= 0x25ff)) return 0.97
+  return null
+}
+
+/** Hangul's own width rules on top of a font measure: a space is half the character size unless the
+ *  char shape uses the font's space (글꼴에 어울리는 빈칸), and Hangul's default faces use their real
+ *  advances. Ratio (장평) and letter spacing (자간) apply as in Hangul. */
+export function hangulMeasure(base: Measure): Measure {
+  return (text, cs) => {
+    const size = charSize(cs)
+    const ratio = (cs.ratio || 100) / 100
+    const extra = (cs.spacing / 100) * size
+    let w = 0
+    let rest = ''
+    for (const ch of text) {
+      let em: number | null = null
+      if (ch === ' ' && !cs.fontSpace) em = 0.5
+      else {
+        const c = ch.charCodeAt(0)
+        em = hcrAdvance(ch, c < 0x80 ? cs.latinFace : cs.hangulFace)
+      }
+      if (em == null) rest += ch
+      else w += em * size * ratio + extra
+    }
+    return rest ? w + base(rest, cs) : w
+  }
+}
+
 function isWide(c: number): boolean {
   return (
     (c >= 0x1100 && c <= 0x11ff) ||
@@ -98,9 +147,10 @@ interface Ctx {
 
 /** Checks every paragraph list of the document and lays out again the lists whose saved segments
  *  cannot be Hangul's. Fills each paragraph's tab widths. Idempotent (once per document). */
-export function relayout(doc: HangulDoc, measure: Measure = estimateMeasure()): void {
+export function relayout(doc: HangulDoc, fontMeasure: Measure = estimateMeasure()): void {
   if (relaid.has(doc)) return
   relaid.add(doc)
+  const measure = hangulMeasure(fontMeasure)
   const prefixes = numberParas(doc)
   for (const sec of doc.sections) {
     const ctx: Ctx = { doc, measure, prefixes, tabStop: sec.tabStop && sec.tabStop > 0 ? sec.tabStop : 4000 }
@@ -207,9 +257,14 @@ export function untrustReason(paras: Para[], ctx: Ctx, area: { body: number; wid
       if (l.start > p.text.length) return `paragraph ${pi}: text position past the text`
       if (!(l.height >= 0) || l.height > 2_000_000) return `paragraph ${pi}: line height ${l.height}`
       const top = l.y
-      const pageBack = area.body > 0 && top < prevTop && (area.cols || (p.pageBreak || p.columnBreak || li > 0 ? prevBottom > area.body * 0.5 || top < prevTop / 2 : prevBottom > area.body * 0.5 || p.pageBreak || p.columnBreak))
+      // A paragraph Hangul's pagination rules move to the next page leaves the page short: it starts
+      // on a new page (쪽 나눔 / 문단 앞에서 항상 쪽 나눔) or keeps itself, its lines or the next
+      // paragraph together (문단 보호, 외톨이줄 보호, 다음 문단과 함께).
+      const sh = ps(ctx, p)
+      const ruled = !!(p.pageBreak || p.columnBreak || sh.pageBreakBefore || sh.keepLines || sh.widowOrphan || (pi > 0 && ps(ctx, paras[pi - 1]).keepWithNext))
+      const pageBack = area.body > 0 && top < prevTop && (area.cols || (ruled || li > 0 ? prevBottom > area.body * 0.5 || top < prevTop / 2 || (ruled && top <= 1) : prevBottom > area.body * 0.5))
       if (li === 0) {
-        if (top === lastFirst && !p.pageBreak && !p.columnBreak) sameTop++
+        if (top === lastFirst && !p.pageBreak && !p.columnBreak && !sh.pageBreakBefore) sameTop++
         lastFirst = top
         firstTops++
         if (pi > 0 && top < prevBottom - Math.max(300, 0.5 * (p.lines[0].height || 0)) && !pageBack) return `paragraph ${pi}: starts above the end of the previous one`
@@ -351,6 +406,14 @@ export function tabReach(
   return { width: passed && x + reach + after(false) > right ? 0 : reach, leader: 0, type: 'left' }
 }
 
+/** Where the text of line `li` starts inside its line box: Hangul's saved lines (horzpos /
+ *  horzsize) leave out the paragraph indent, a first-line indent (들여쓰기) moving line 0 right and
+ *  a hanging one (내어쓰기) the lines after it. */
+export function indentShift(shape: ParaShape | undefined, li: number): number {
+  const ind = shape?.indent ?? 0
+  return li === 0 ? Math.max(ind, 0) : Math.max(-ind, 0)
+}
+
 /** Tab widths of a paragraph laid out from its (saved or made) lines. A tab Hangul saved with its
  *  width keeps it; others follow `tabReach` from the measured text before them. */
 function fillTabs(p: Para, colW: number, ctx: Ctx): void {
@@ -363,7 +426,7 @@ function fillTabs(p: Para, colW: number, ctx: Ctx): void {
   p.lines.forEach((l, li) => {
     const s = l.start
     const e = li + 1 < p.lines.length ? p.lines[li + 1].start : p.text.length
-    let x = l.x
+    let x = l.x + indentShift(shape, li)
     const right = l.x + l.width
     for (let i = s; i < e; i++) {
       const ch = p.text[i]
@@ -557,7 +620,8 @@ export function breakLines(p: Para, width: number, ctx: Ctx): LineSeg[] {
     if (!size) size = li === 0 ? baseSize : charSize(csAt(ctx, p, Math.max(0, s - 1)))
     const th = Math.max(size, objH)
     const spacing = lineSpacing(shape, size)
-    const x0 = li === 0 ? firstX : restX
+    // Saved as Hangul saves lines: the box without the indent, which is applied when drawing.
+    const x0 = (li === 0 ? firstX : restX) - indentShift(shape, li)
     lines.push({ start: s, y: 0, height: th, textHeight: th, baseline: Math.round(th * 0.85), spacing, x: x0, width: Math.max(0, right - x0), flags: 0 })
   }
   return lines
@@ -636,21 +700,58 @@ function floatBottom(p: Para, paraTop: number): number {
 
 /** A section body: paragraphs one after another, a line that does not fit the page body starts
  *  the next page (y back to 0, which the page layout reads as a new page). A table taller than
- *  the room left continues on the next pages row by row, as the page layout places it. */
+ *  the room left continues on the next pages row by row, as the page layout places it. Hangul's
+ *  pagination rules apply: 문단 앞에서 항상 쪽 나눔 (page break before), 문단 보호 (keep the lines
+ *  together), 외톨이줄 보호 (no single first or last line of a paragraph alone on a page) and
+ *  다음 문단과 함께 (keep with the first line of the next paragraph). */
 function relayBody(sec: Section, width: number, bodyH: number, ctx: Ctx): void {
+  const paras = sec.paras
+  const made = paras.map((p) => paraLines(p, width, ctx, true))
+  /** Height of lines [0, n) of a made paragraph (tops relative to its first line). */
+  const span = (m: Made, n: number) => {
+    const l = m.lines[Math.min(n, m.lines.length) - 1]
+    return l ? l.y + l.height : 0
+  }
+  const fits = (y: number, h: number) => y + h <= bodyH + 1
   let y = 0
   let first = true
-  for (const p of sec.paras) {
+  for (let pi = 0; pi < paras.length; pi++) {
+    const p = paras[pi]
     const shape = ps(ctx, p)
-    if ((p.pageBreak || p.columnBreak) && !first && y > 0) y = 0
+    const m = made[pi]
+    if ((p.pageBreak || p.columnBreak || shape.pageBreakBefore) && !first && y > 0) y = 0
     if (y > 0) y += shape.before
-    const m = paraLines(p, width, ctx, true)
     const out: LineSeg[] = []
     const table = soleTable(p)
+    const n = m.lines.length
+    // Whether the paragraph moves whole to the next page, and where its first page break falls.
+    let breakAt = -1
+    if (y > 0 && !table && n) {
+      const all = span(m, n)
+      let k = 0
+      while (k < n && fits(y, span(m, k + 1))) k++
+      if (k < n) breakAt = k
+      let move = false
+      if (shape.keepLines && breakAt >= 0 && all <= bodyH) move = true
+      if (!move && shape.widowOrphan && breakAt === 1 && n >= 2) move = true
+      if (!move && shape.widowOrphan && breakAt >= 2 && breakAt === n - 1) breakAt = n - 2
+      if (!move && breakAt < 0 && shape.keepWithNext && pi + 1 < paras.length) {
+        const nx = made[pi + 1]
+        const nshape = ps(ctx, paras[pi + 1])
+        const last = m.lines[n - 1]
+        const nextTop = y + last.y + last.height + last.spacing + shape.after + nshape.before
+        const need = nx.lines.length ? span(nx, nshape.widowOrphan ? 2 : 1) : 0
+        if (!(paras[pi + 1].pageBreak || nshape.pageBreakBefore) && !fits(nextTop, need) && span(m, n) + shape.after + need <= bodyH) move = true
+      }
+      if (move) {
+        y = 0
+        breakAt = -1
+      }
+    }
     m.lines.forEach((l, li) => {
       if (li > 0) y += m.lines[li - 1].height + m.lines[li - 1].spacing
       // A line that does not fit starts the next page; a table taller than a page splits from here.
-      if (y > 0 && y + l.height > bodyH + 1 && !(table && l.height > bodyH)) y = 0
+      if (y > 0 && (li === breakAt || (y + l.height > bodyH + 1 && !(table && l.height > bodyH)))) y = 0
       out.push({ ...l, y })
     })
     p.lines = out
@@ -707,7 +808,8 @@ function floatObjs(p: Para): Obj[] {
 }
 
 /** Every paragraph list the viewer would lay out again, with the reason (diagnostics and tests). */
-export function trustReport(doc: HangulDoc, measure: Measure = estimateMeasure()): string[] {
+export function trustReport(doc: HangulDoc, fontMeasure: Measure = estimateMeasure()): string[] {
+  const measure = hangulMeasure(fontMeasure)
   const prefixes = numberParas(doc)
   const out: string[] = []
   doc.sections.forEach((sec, si) => {
