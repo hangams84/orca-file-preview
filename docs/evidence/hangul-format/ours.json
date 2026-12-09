@@ -1,0 +1,1229 @@
+[
+ {
+  "name": "breaks-page",
+  "variant": ".hwpx",
+  "file": "samples/hangul-truth/breaks-page.hwpx",
+  "hangulPages": 9,
+  "ourPages": 9,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 2,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 3,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 4,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 5,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 6,
+    "ours": 33,
+    "hangul": 33,
+    "matched": 33,
+    "missing": []
+   },
+   {
+    "page": 7,
+    "ours": 23,
+    "hangul": 23,
+    "matched": 23,
+    "missing": []
+   },
+   {
+    "page": 8,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 9,
+    "ours": 1,
+    "hangul": 1,
+    "matched": 1,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "breaks-page.hwpx.p1.png",
+   "breaks-page.hwpx.p2.png",
+   "breaks-page.hwpx.p3.png",
+   "breaks-page.hwpx.p4.png",
+   "breaks-page.hwpx.p5.png",
+   "breaks-page.hwpx.p6.png",
+   "breaks-page.hwpx.p7.png",
+   "breaks-page.hwpx.p8.png",
+   "breaks-page.hwpx.p9.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "breaks-page",
+  "variant": ".hwp",
+  "file": "samples/hangul-truth/breaks-page.hwp",
+  "hangulPages": 9,
+  "ourPages": 9,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 2,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 3,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 4,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 5,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 6,
+    "ours": 33,
+    "hangul": 33,
+    "matched": 33,
+    "missing": []
+   },
+   {
+    "page": 7,
+    "ours": 23,
+    "hangul": 23,
+    "matched": 23,
+    "missing": []
+   },
+   {
+    "page": 8,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 9,
+    "ours": 1,
+    "hangul": 1,
+    "matched": 1,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "breaks-page.hwp.p1.png",
+   "breaks-page.hwp.p2.png",
+   "breaks-page.hwp.p3.png",
+   "breaks-page.hwp.p4.png",
+   "breaks-page.hwp.p5.png",
+   "breaks-page.hwp.p6.png",
+   "breaks-page.hwp.p7.png",
+   "breaks-page.hwp.p8.png",
+   "breaks-page.hwp.p9.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "breaks-page",
+  "variant": ".noseg.hwpx",
+  "file": "samples/hangul-truth/breaks-page.noseg.hwpx",
+  "hangulPages": 9,
+  "ourPages": 9,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 2,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 3,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 4,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 5,
+    "ours": 41,
+    "hangul": 41,
+    "matched": 41,
+    "missing": []
+   },
+   {
+    "page": 6,
+    "ours": 33,
+    "hangul": 33,
+    "matched": 33,
+    "missing": []
+   },
+   {
+    "page": 7,
+    "ours": 23,
+    "hangul": 23,
+    "matched": 23,
+    "missing": []
+   },
+   {
+    "page": 8,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   },
+   {
+    "page": 9,
+    "ours": 1,
+    "hangul": 1,
+    "matched": 1,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "breaks-page.noseg.hwpx.p1.png",
+   "breaks-page.noseg.hwpx.p2.png",
+   "breaks-page.noseg.hwpx.p3.png",
+   "breaks-page.noseg.hwpx.p4.png",
+   "breaks-page.noseg.hwpx.p5.png",
+   "breaks-page.noseg.hwpx.p6.png",
+   "breaks-page.noseg.hwpx.p7.png",
+   "breaks-page.noseg.hwpx.p8.png",
+   "breaks-page.noseg.hwpx.p9.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "breaks-soft",
+  "variant": ".hwpx",
+  "file": "samples/hangul-truth/breaks-soft.hwpx",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 36,
+    "hangul": 36,
+    "matched": 36,
+    "missing": []
+   },
+   {
+    "page": 2,
+    "ours": 37,
+    "hangul": 37,
+    "matched": 37,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "breaks-soft.hwpx.p1.png",
+   "breaks-soft.hwpx.p2.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "breaks-soft",
+  "variant": ".hwp",
+  "file": "samples/hangul-truth/breaks-soft.hwp",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 36,
+    "hangul": 36,
+    "matched": 36,
+    "missing": []
+   },
+   {
+    "page": 2,
+    "ours": 37,
+    "hangul": 37,
+    "matched": 37,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "breaks-soft.hwp.p1.png",
+   "breaks-soft.hwp.p2.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "breaks-soft",
+  "variant": ".noseg.hwpx",
+  "file": "samples/hangul-truth/breaks-soft.noseg.hwpx",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 36,
+    "hangul": 36,
+    "matched": 36,
+    "missing": []
+   },
+   {
+    "page": 2,
+    "ours": 37,
+    "hangul": 37,
+    "matched": 37,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "breaks-soft.noseg.hwpx.p1.png",
+   "breaks-soft.noseg.hwpx.p2.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "char-format",
+  "variant": ".hwpx",
+  "file": "samples/hangul-truth/char-format.hwpx",
+  "hangulPages": 1,
+  "ourPages": 1,
+  "lineMatch": 0.7352941176470589,
+  "textRecall": 0.9813664596273292,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 29,
+    "hangul": 34,
+    "matched": 25,
+    "missing": [
+     "보통앞보통뒤",
+     "보통앞그림자",
+     "그림자보통뒤"
+    ]
+   }
+  ],
+  "shots": [
+   "char-format.hwpx.p1.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "char-format",
+  "variant": ".hwp",
+  "file": "samples/hangul-truth/char-format.hwp",
+  "hangulPages": 1,
+  "ourPages": 1,
+  "lineMatch": 0.7352941176470589,
+  "textRecall": 0.9813664596273292,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 29,
+    "hangul": 34,
+    "matched": 25,
+    "missing": [
+     "보통앞보통뒤",
+     "보통앞그림자",
+     "그림자보통뒤"
+    ]
+   }
+  ],
+  "shots": [
+   "char-format.hwp.p1.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "char-format",
+  "variant": ".noseg.hwpx",
+  "file": "samples/hangul-truth/char-format.noseg.hwpx",
+  "hangulPages": 1,
+  "ourPages": 1,
+  "lineMatch": 0.6764705882352942,
+  "textRecall": 0.9813664596273292,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 29,
+    "hangul": 34,
+    "matched": 23,
+    "missing": [
+     "보통앞보통뒤",
+     "보통앞그림자",
+     "그림자보통뒤"
+    ]
+   }
+  ],
+  "shots": [
+   "char-format.noseg.hwpx.p1.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "memos-far",
+  "variant": ".hwpx",
+  "file": "samples/hangul-truth/memos-far.hwpx",
+  "hangulPages": 1,
+  "ourPages": 1,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 31,
+    "hangul": 31,
+    "matched": 31,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "memos-far.hwpx.p1.png"
+  ],
+  "memoShots": [
+   "memos-far.hwpx.memo.p1.png"
+  ],
+  "balloons": [
+   {
+    "balloons": [
+     {
+      "memo": 1,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     },
+     {
+      "memo": 2,
+      "top": 30020,
+      "box": 29702,
+      "height": 3100
+     },
+     {
+      "memo": 3,
+      "top": 33406,
+      "box": 33088,
+      "height": 3100
+     },
+     {
+      "memo": 4,
+      "top": 55113,
+      "box": 54794,
+      "height": 4300
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 1,
+      "top": 9869
+     },
+     {
+      "memo": 2,
+      "top": 33869
+     },
+     {
+      "memo": 3,
+      "top": 33869
+     },
+     {
+      "memo": 4,
+      "top": 57869
+     }
+    ],
+    "lines": [
+     {
+      "text": "맨 위 첫 메모 문단.",
+      "top": 9669
+     },
+     {
+      "text": "누구나 수 순서로 시험 나눔과 비교하기 것으로 관계가 문단은 가지며 정한 줄로.",
+      "top": 11269
+     },
+     {
+      "text": "입력된다 문장은 쪽 위해 실제 없다 일정한 한글 위치에서 넘어간다 누구나 수.",
+      "top": 12869
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "memos-far",
+  "variant": ".hwp",
+  "file": "samples/hangul-truth/memos-far.hwp",
+  "hangulPages": 1,
+  "ourPages": 1,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 31,
+    "hangul": 31,
+    "matched": 31,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "memos-far.hwp.p1.png"
+  ],
+  "memoShots": [
+   "memos-far.hwp.memo.p1.png"
+  ],
+  "balloons": [
+   {
+    "balloons": [
+     {
+      "memo": 1,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     },
+     {
+      "memo": 2,
+      "top": 30020,
+      "box": 29702,
+      "height": 3100
+     },
+     {
+      "memo": 3,
+      "top": 33406,
+      "box": 33088,
+      "height": 3100
+     },
+     {
+      "memo": 4,
+      "top": 55113,
+      "box": 54794,
+      "height": 4300
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 1,
+      "top": 9869
+     },
+     {
+      "memo": 2,
+      "top": 33869
+     },
+     {
+      "memo": 3,
+      "top": 33869
+     },
+     {
+      "memo": 4,
+      "top": 57869
+     }
+    ],
+    "lines": [
+     {
+      "text": "맨 위 첫 메모 문단.",
+      "top": 9669
+     },
+     {
+      "text": "누구나 수 순서로 시험 나눔과 비교하기 것으로 관계가 문단은 가지며 정한 줄로.",
+      "top": 11269
+     },
+     {
+      "text": "입력된다 문장은 쪽 위해 실제 없다 일정한 한글 위치에서 넘어간다 누구나 수.",
+      "top": 12869
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "memos-far",
+  "variant": ".noseg.hwpx",
+  "file": "samples/hangul-truth/memos-far.noseg.hwpx",
+  "hangulPages": 1,
+  "ourPages": 1,
+  "lineMatch": 1,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 31,
+    "hangul": 31,
+    "matched": 31,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "memos-far.noseg.hwpx.p1.png"
+  ],
+  "memoShots": [
+   "memos-far.noseg.hwpx.memo.p1.png"
+  ],
+  "balloons": [
+   {
+    "balloons": [
+     {
+      "memo": 1,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     },
+     {
+      "memo": 2,
+      "top": 30020,
+      "box": 29702,
+      "height": 3100
+     },
+     {
+      "memo": 3,
+      "top": 33406,
+      "box": 33088,
+      "height": 3100
+     },
+     {
+      "memo": 4,
+      "top": 55113,
+      "box": 54794,
+      "height": 4300
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 1,
+      "top": 9869
+     },
+     {
+      "memo": 2,
+      "top": 33869
+     },
+     {
+      "memo": 3,
+      "top": 33869
+     },
+     {
+      "memo": 4,
+      "top": 57869
+     }
+    ],
+    "lines": [
+     {
+      "text": "맨 위 첫 메모 문단.",
+      "top": 9669
+     },
+     {
+      "text": "누구나 수 순서로 시험 나눔과 비교하기 것으로 관계가 문단은 가지며 정한 줄로.",
+      "top": 11269
+     },
+     {
+      "text": "입력된다 문장은 쪽 위해 실제 없다 일정한 한글 위치에서 넘어간다 누구나 수.",
+      "top": 12869
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "memos",
+  "variant": ".hwpx",
+  "file": "samples/hangul-truth/memos.hwpx",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 0.9523809523809523,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 18,
+    "hangul": 17,
+    "matched": 16,
+    "missing": [
+     "칸셋칸넷"
+    ]
+   },
+   {
+    "page": 2,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "memos.hwpx.p1.png",
+   "memos.hwpx.p2.png"
+  ],
+  "memoShots": [
+   "memos.hwpx.memo.p1.png",
+   "memos.hwpx.memo.p2.png"
+  ],
+  "balloons": [
+   {
+    "balloons": [
+     {
+      "memo": 1,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     },
+     {
+      "memo": 2,
+      "top": 11644,
+      "box": 11325,
+      "height": 3100
+     },
+     {
+      "memo": 3,
+      "top": 15030,
+      "box": 14711,
+      "height": 3100
+     },
+     {
+      "memo": 4,
+      "top": 18416,
+      "box": 18097,
+      "height": 11300
+     },
+     {
+      "memo": 5,
+      "top": 30002,
+      "box": 29683,
+      "height": 3100
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 1,
+      "top": 11469
+     },
+     {
+      "memo": 2,
+      "top": 11469
+     },
+     {
+      "memo": 3,
+      "top": 11469
+     },
+     {
+      "memo": 4,
+      "top": 13069
+     },
+     {
+      "memo": 5,
+      "top": 31092
+     }
+    ],
+    "lines": [
+     {
+      "text": "메모 시험 문서",
+      "top": 9669
+     },
+     {
+      "text": "첫 문단의 표시어 다음에 둘째 표시어 그리고 셋째 로 끝난다.",
+      "top": 11269
+     },
+     {
+      "text": "긴 메모가 달린 문장 이다.",
+      "top": 12869
+     }
+    ]
+   },
+   {
+    "balloons": [
+     {
+      "memo": 6,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 6,
+      "top": 9869
+     }
+    ],
+    "lines": [
+     {
+      "text": "둘째 쪽의 메모 문단.",
+      "top": 9669
+     },
+     {
+      "text": "가지며 정한 줄로 자료는 만들 같은 가상의 줄 나눔을 만든 내용과 각 길이를 프로그램이 다",
+      "top": 11269
+     },
+     {
+      "text": "음 표본 다시 있도록 입력된다 문장은 쪽 위해 실제 없다 일정한 한글 위치에서 넘어간다 누",
+      "top": 12869
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "memos",
+  "variant": ".hwp",
+  "file": "samples/hangul-truth/memos.hwp",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 0.9523809523809523,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 18,
+    "hangul": 17,
+    "matched": 16,
+    "missing": [
+     "칸셋칸넷"
+    ]
+   },
+   {
+    "page": 2,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "memos.hwp.p1.png",
+   "memos.hwp.p2.png"
+  ],
+  "memoShots": [
+   "memos.hwp.memo.p1.png",
+   "memos.hwp.memo.p2.png"
+  ],
+  "balloons": [
+   {
+    "balloons": [
+     {
+      "memo": 1,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     },
+     {
+      "memo": 2,
+      "top": 11644,
+      "box": 11325,
+      "height": 3100
+     },
+     {
+      "memo": 3,
+      "top": 15030,
+      "box": 14711,
+      "height": 3100
+     },
+     {
+      "memo": 4,
+      "top": 18416,
+      "box": 18097,
+      "height": 11300
+     },
+     {
+      "memo": 5,
+      "top": 30002,
+      "box": 29683,
+      "height": 3100
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 1,
+      "top": 11469
+     },
+     {
+      "memo": 2,
+      "top": 11469
+     },
+     {
+      "memo": 3,
+      "top": 11469
+     },
+     {
+      "memo": 4,
+      "top": 13069
+     },
+     {
+      "memo": 5,
+      "top": 31092
+     }
+    ],
+    "lines": [
+     {
+      "text": "메모 시험 문서",
+      "top": 9669
+     },
+     {
+      "text": "첫 문단의 표시어 다음에 둘째 표시어 그리고 셋째 로 끝난다.",
+      "top": 11269
+     },
+     {
+      "text": "긴 메모가 달린 문장 이다.",
+      "top": 12869
+     }
+    ]
+   },
+   {
+    "balloons": [
+     {
+      "memo": 6,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 6,
+      "top": 9869
+     }
+    ],
+    "lines": [
+     {
+      "text": "둘째 쪽의 메모 문단.",
+      "top": 9669
+     },
+     {
+      "text": "가지며 정한 줄로 자료는 만들 같은 가상의 줄 나눔을 만든 내용과 각 길이를 프로그램이 다",
+      "top": 11269
+     },
+     {
+      "text": "음 표본 다시 있도록 입력된다 문장은 쪽 위해 실제 없다 일정한 한글 위치에서 넘어간다 누",
+      "top": 12869
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "memos",
+  "variant": ".noseg.hwpx",
+  "file": "samples/hangul-truth/memos.noseg.hwpx",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 0.9523809523809523,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 18,
+    "hangul": 17,
+    "matched": 16,
+    "missing": [
+     "칸셋칸넷"
+    ]
+   },
+   {
+    "page": 2,
+    "ours": 4,
+    "hangul": 4,
+    "matched": 4,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "memos.noseg.hwpx.p1.png",
+   "memos.noseg.hwpx.p2.png"
+  ],
+  "memoShots": [
+   "memos.noseg.hwpx.memo.p1.png",
+   "memos.noseg.hwpx.memo.p2.png"
+  ],
+  "balloons": [
+   {
+    "balloons": [
+     {
+      "memo": 1,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     },
+     {
+      "memo": 2,
+      "top": 11644,
+      "box": 11325,
+      "height": 3100
+     },
+     {
+      "memo": 3,
+      "top": 15030,
+      "box": 14711,
+      "height": 3100
+     },
+     {
+      "memo": 4,
+      "top": 18416,
+      "box": 18097,
+      "height": 11300
+     },
+     {
+      "memo": 5,
+      "top": 30002,
+      "box": 29683,
+      "height": 3100
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 1,
+      "top": 11469
+     },
+     {
+      "memo": 2,
+      "top": 11469
+     },
+     {
+      "memo": 3,
+      "top": 11469
+     },
+     {
+      "memo": 4,
+      "top": 13069
+     },
+     {
+      "memo": 5,
+      "top": 31092
+     }
+    ],
+    "lines": [
+     {
+      "text": "메모 시험 문서",
+      "top": 9669
+     },
+     {
+      "text": "첫 문단의 표시어 다음에 둘째 표시어 그리고 셋째 로 끝난다.",
+      "top": 11269
+     },
+     {
+      "text": "긴 메모가 달린 문장 이다.",
+      "top": 12869
+     }
+    ]
+   },
+   {
+    "balloons": [
+     {
+      "memo": 6,
+      "top": 8258,
+      "box": 7939,
+      "height": 3100
+     }
+    ],
+    "anchors": [
+     {
+      "memo": 6,
+      "top": 9869
+     }
+    ],
+    "lines": [
+     {
+      "text": "둘째 쪽의 메모 문단.",
+      "top": 9669
+     },
+     {
+      "text": "가지며 정한 줄로 자료는 만들 같은 가상의 줄 나눔을 만든 내용과 각 길이를 프로그램이 다",
+      "top": 11269
+     },
+     {
+      "text": "음 표본 다시 있도록 입력된다 문장은 쪽 위해 실제 없다 일정한 한글 위치에서 넘어간다 누",
+      "top": 12869
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "para-format",
+  "variant": ".hwpx",
+  "file": "samples/hangul-truth/para-format.hwpx",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 0.9315068493150684,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 40,
+    "hangul": 44,
+    "matched": 39,
+    "missing": [
+     "치에서",
+     "넘어간다",
+     "누구나"
+    ]
+   },
+   {
+    "page": 2,
+    "ours": 29,
+    "hangul": 29,
+    "matched": 29,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "para-format.hwpx.p1.png",
+   "para-format.hwpx.p2.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "para-format",
+  "variant": ".hwp",
+  "file": "samples/hangul-truth/para-format.hwp",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 0.9315068493150684,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 40,
+    "hangul": 44,
+    "matched": 39,
+    "missing": [
+     "치에서",
+     "넘어간다",
+     "누구나"
+    ]
+   },
+   {
+    "page": 2,
+    "ours": 29,
+    "hangul": 29,
+    "matched": 29,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "para-format.hwp.p1.png",
+   "para-format.hwp.p2.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ },
+ {
+  "name": "para-format",
+  "variant": ".noseg.hwpx",
+  "file": "samples/hangul-truth/para-format.noseg.hwpx",
+  "hangulPages": 2,
+  "ourPages": 2,
+  "lineMatch": 0.9315068493150684,
+  "textRecall": 1,
+  "perPage": [
+   {
+    "page": 1,
+    "ours": 40,
+    "hangul": 44,
+    "matched": 39,
+    "missing": [
+     "치에서",
+     "넘어간다",
+     "누구나"
+    ]
+   },
+   {
+    "page": 2,
+    "ours": 29,
+    "hangul": 29,
+    "matched": 29,
+    "missing": []
+   }
+  ],
+  "shots": [
+   "para-format.noseg.hwpx.p1.png",
+   "para-format.noseg.hwpx.p2.png"
+  ],
+  "memoShots": [],
+  "balloons": [],
+  "errors": []
+ }
+]

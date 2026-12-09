@@ -22,6 +22,8 @@ import {
   type Ctrl,
   type HangulDoc,
   type LineSeg,
+  type Memo,
+  type MemoShape,
   type Numbering,
   type Obj,
   type ObjPos,
@@ -82,6 +84,7 @@ export function readHwpx(bytes: Uint8Array): HangulDoc {
 
   const head = readHeader(headerXml ? safeParse(headerXml) : null)
   const notes = new Set<string>()
+  const memos: Memo[] = []
   const sections: Section[] = []
   for (const p of sectionPaths) {
     const xml = str(p)
@@ -91,6 +94,7 @@ export function readHwpx(bytes: Uint8Array): HangulDoc {
     sections.push(
       ...readSectionXml(root, {
         notes,
+        memos,
         master: (id) => {
           const href = items.get(id) ?? `Contents/${id}.xml`
           const mx = str(href)
@@ -109,6 +113,7 @@ export function readHwpx(bytes: Uint8Array): HangulDoc {
     ...head,
     sections,
     notes: [...notes],
+    memos,
     bin(key) {
       if (cache.has(key)) return cache.get(key)!
       const href = items.get(key) ?? (key.includes('/') ? key : '')
@@ -147,6 +152,7 @@ export interface HeaderInfo {
   numberings: Numbering[]
   bullets: Bullet[]
   tabDefs: TabDef[]
+  memoShapes: MemoShape[]
 }
 
 const TAB_TYPES: Record<string, TabType> = { LEFT: 'left', RIGHT: 'right', CENTER: 'center', DECIMAL: 'decimal' }
@@ -181,7 +187,7 @@ export function readTabPr(tp: XNode): TabDef {
 }
 
 export function readHeader(root: XNode | null): HeaderInfo {
-  const out: HeaderInfo = { charShapes: [], paraShapes: [], borderFills: [], numberings: [], bullets: [], tabDefs: [] }
+  const out: HeaderInfo = { charShapes: [], paraShapes: [], borderFills: [], numberings: [], bullets: [], tabDefs: [], memoShapes: [] }
   if (!root) return out
   const faces: Record<string, string[]> = {}
   const fontfaces = find(root, 'fontfaces')
@@ -194,6 +200,14 @@ export function readHeader(root: XNode | null): HeaderInfo {
   for (const cp of kids(find(root, 'charProperties'), 'charPr')) out.charShapes[num(cp, 'id')] = readCharPr(cp, faces)
   for (const pp of kids(find(root, 'paraProperties'), 'paraPr')) out.paraShapes[num(pp, 'id')] = readParaPr(pp)
   for (const tp of kids(find(root, 'tabProperties'), 'tabPr')) out.tabDefs[num(tp, 'id')] = readTabPr(tp)
+  for (const mp of kids(find(root, 'memoProperties'), 'memoPr'))
+    out.memoShapes[num(mp, 'id')] = {
+      width: num(mp, 'width', 15591) || 15591,
+      lineColor: color(mp.attrs.lineColor) ?? '#b6d7ae',
+      lineWidth: Math.max(1, parseFloat(mp.attrs.lineWidth ?? '1') || 1),
+      fillColor: color(mp.attrs.fillColor) ?? '#f0ffe9',
+      activeColor: color(mp.attrs.activeColor) ?? '#cfe8c6'
+    }
   for (const nb of kids(find(root, 'numberings'), 'numbering')) {
     const levels: Numbering['levels'] = []
     for (const ph of kids(nb, 'paraHead')) {
@@ -256,6 +270,9 @@ export function readCharPr(cp: XNode, faces: Record<string, string[]>): CharShap
   const latinFace = face('LATIN') || hangulFace
   const ul = kid(cp, 'underline')?.attrs.type ?? 'NONE'
   const strike = kid(cp, 'strikeout')?.attrs.shape ?? 'NONE'
+  const sh = kid(cp, 'shadow')
+  const shType = (sh?.attrs.type ?? 'NONE').toUpperCase()
+  const outline = (kid(cp, 'outline')?.attrs.type ?? 'NONE').toUpperCase()
   return {
     hangulFace,
     latinFace,
@@ -271,8 +288,46 @@ export function readCharPr(cp: XNode, faces: Record<string, string[]>): CharShap
     sub: !!kid(cp, 'subscript'),
     color: color(cp.attrs.textColor) ?? '#000000',
     shade: color(cp.attrs.shadeColor),
-    underlineColor: color(kid(cp, 'underline')?.attrs.color)
+    underlineColor: color(kid(cp, 'underline')?.attrs.color),
+    underlineStyle: lineCss(kid(cp, 'underline')?.attrs.shape),
+    strikeColor: color(kid(cp, 'strikeout')?.attrs.color),
+    emphasis: emphasisMark(cp.attrs.symMark),
+    outline: outline !== 'NONE' && outline !== '',
+    shadow: shType !== 'NONE' && shType !== '' ? { color: color(sh?.attrs.color) ?? '#c0c0c0', x: num(sh, 'offsetX', 10), y: num(sh, 'offsetY', 10) } : null,
+    emboss: !!kid(cp, 'emboss'),
+    engrave: !!kid(cp, 'engrave'),
+    offset: num(kid(cp, 'offset'), 'hangul', 0),
+    fontSpace: cp.attrs.useFontSpace === '1'
   }
+}
+
+/** OWPML line shape names to a CSS text-decoration-style. */
+export function lineCss(shape: string | undefined): CharShape['underlineStyle'] {
+  const s = (shape ?? 'SOLID').toUpperCase()
+  if (s.includes('WAVE')) return 'wavy'
+  if (s === 'DOT' || s === 'CIRCLE') return 'dotted'
+  if (s.includes('DASH')) return 'dashed'
+  if (s.includes('DOUBLE') || s.includes('SLIM') || s.includes('THICK')) return 'double'
+  return 'solid'
+}
+
+/** 강조점 (symMark) names to the mark drawn over each character. */
+const EMPHASIS: Record<string, string> = {
+  DOT_ABOVE: '•',
+  RING_ABOVE: '∘',
+  TILDE: '˜',
+  CARON: 'ˇ',
+  SIDE: '·',
+  COLON: ':',
+  GRAVE_ACCENT: 'ˋ',
+  ACUTE_ACCENT: 'ˊ',
+  CIRCUMFLEX: 'ˆ',
+  MACRON: 'ˉ',
+  HOOK_ABOVE: '̉',
+  DOT_BELOW: '.'
+}
+export function emphasisMark(v: string | undefined): string {
+  return EMPHASIS[(v ?? 'NONE').toUpperCase()] ?? ''
 }
 
 const ALIGN_X: Record<string, Align> = {
@@ -312,7 +367,13 @@ export function readParaPr(pp: XNode): ParaShape {
     borderFillId: num(kid(pp, 'border'), 'borderFillIDRef', 0),
     tabDef: num(pp, 'tabPrIDRef', 0),
     breakLatin: (brk?.attrs.breakLatinWord ?? 'KEEP_WORD').toUpperCase() === 'BREAK_WORD' ? 'break' : 'keep',
-    breakNonLatin: (brk?.attrs.breakNonLatinWord ?? 'BREAK_WORD').toUpperCase() === 'KEEP_WORD' ? 'keep' : 'break'
+    // Hangul writes breakNonLatinWord by the HWP 5 bit (0 어절, 1 글자) under swapped names:
+    // KEEP_WORD is 글자 (any syllable may end a line), BREAK_WORD is 어절 — as its own layout shows.
+    breakNonLatin: (brk?.attrs.breakNonLatinWord ?? 'KEEP_WORD').toUpperCase() === 'BREAK_WORD' ? 'keep' : 'break',
+    pageBreakBefore: brk?.attrs.pageBreakBefore === '1',
+    keepWithNext: brk?.attrs.keepWithNext === '1',
+    keepLines: brk?.attrs.keepLines === '1',
+    widowOrphan: brk?.attrs.widowOrphan === '1'
   }
 }
 
@@ -320,6 +381,8 @@ export function readParaPr(pp: XNode): ParaShape {
 
 interface Ctx {
   notes: Set<string>
+  /** Memos met so far, in document order. */
+  memos?: Memo[]
   /** Paragraphs of a master page part by manifest id. */
   master?: (id: string) => Para[] | null
 }
@@ -372,6 +435,11 @@ export function readP(p: XNode, ctx: Ctx): Para {
     ctrls.push(c)
     add('￼', 8)
   }
+  // Memo fields open in this paragraph (by fieldBegin id) and highlighter pen ranges.
+  const openMemo = new Map<string, { memo: Memo; start: number }>()
+  const memos: NonNullable<Para['memos']> = []
+  const marks: NonNullable<Para['marks']> = []
+  let pen: { start: number; color: string } | null = null
   for (const run of kids(p, 'run')) {
     runs.push({ start: textOut.length, cs: num(run, 'charPrIDRef', 0) })
     for (const item of run.kids) {
@@ -390,6 +458,11 @@ export function readP(p: XNode, ctx: Ctx): Para {
             else if (t.name === 'nbSpace') add(' ', 1)
             else if (t.name === 'fwSpace') add(' ', 1)
             else if (t.name === 'titleMark') add('', 8)
+            else if (t.name === 'markpenBegin') pen = { start: textOut.length, color: color(t.attrs.color) ?? '#ffff00' }
+            else if (t.name === 'markpenEnd' && pen) {
+              if (textOut.length > pen.start) marks.push({ start: pen.start, end: textOut.length, color: pen.color })
+              pen = null
+            }
           }
           break
         case 'secPr':
@@ -404,8 +477,18 @@ export function readP(p: XNode, ctx: Ctx): Para {
           break
         case 'ctrl':
           for (const c of kids(item)) {
-            if (c.name === 'fieldEnd') add('', 8)
-            else addCtrl(readCtrlXml(c, ctx))
+            if (c.name === 'fieldEnd') {
+              const o = openMemo.get(c.attrs.beginIDRef ?? '')
+              if (o) {
+                memos.push({ memo: o.memo, start: o.start, end: textOut.length })
+                openMemo.delete(c.attrs.beginIDRef ?? '')
+              }
+              add('', 8)
+            } else if (c.name === 'fieldBegin' && (c.attrs.type ?? '').toUpperCase() === 'MEMO') {
+              const memo = readMemoField(c, ctx)
+              addCtrl(memo)
+              openMemo.set(c.attrs.id ?? '', { memo, start: textOut.length })
+            } else addCtrl(readCtrlXml(c, ctx))
           }
           break
         default:
@@ -413,6 +496,8 @@ export function readP(p: XNode, ctx: Ctx): Para {
       }
     }
   }
+  for (const o of openMemo.values()) memos.push({ memo: o.memo, start: o.start, end: textOut.length })
+  if (pen && textOut.length > pen.start) marks.push({ start: pen.start, end: textOut.length, color: pen.color })
   pos.push(textOut.length)
   const at = (w: number) => (w <= 0 ? 0 : w >= pos.length ? textOut.length : pos[w])
   const lines: LineSeg[] = kids(kid(p, 'linesegarray'), 'lineseg').map((l) => ({
@@ -436,8 +521,36 @@ export function readP(p: XNode, ctx: Ctx): Para {
     ctrls,
     pageBreak: p.attrs.pageBreak === '1',
     columnBreak: p.attrs.columnBreak === '1',
-    ...(tabs.length ? { tabs } : {})
+    ...(tabs.length ? { tabs } : {}),
+    ...(memos.length ? { memos } : {}),
+    ...(marks.length ? { marks } : {})
   }
+}
+
+/** A memo field (<hp:fieldBegin type="MEMO">): its parameters and the memo body in its sub-list. */
+function readMemoField(c: XNode, ctx: Ctx): Memo {
+  const params = new Map<string, string>()
+  for (const p of kids(kid(c, 'parameters'))) if (p.attrs.name) params.set(p.attrs.name, text(p))
+  const cmd = (params.get('Command') ?? '').split('/')
+  const number = Number(params.get('Number') ?? cmd[2] ?? 0) || (ctx.memos?.length ?? 0) + 1
+  const shape = Number(params.get('MemoShapeIDRef') ?? cmd[1] ?? 65535)
+  const memo: Memo = {
+    kind: 'memo',
+    number,
+    paras: readParas(kid(c, 'subList'), ctx),
+    shapeId: Number.isFinite(shape) ? shape : 65535,
+    author: params.get('Author') ?? cmd[5] ?? '',
+    date: memoDate(params.get('CreateDateTime') ?? '')
+  }
+  ctx.memos?.push(memo)
+  return memo
+}
+
+/** "2026-12-09T15:58:50Z" → "2026/12/09 15:58". Hangul writes its local time (with a Z) and shows
+ *  it unchanged. */
+export function memoDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(iso)
+  return m ? `${m[1]}/${m[2]}/${m[3]} ${m[4]}:${m[5]}` : iso
 }
 
 /** Default tab stop interval of a section: tabStopVal in HWPUNIT, else the doubled legacy tabStop. */

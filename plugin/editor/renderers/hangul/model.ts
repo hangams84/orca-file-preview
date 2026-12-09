@@ -23,6 +23,21 @@ export interface CharShape {
   /** Highlight / shade colour or null. */
   shade: string | null
   underlineColor: string | null
+  /** Underline line style as CSS text-decoration-style (solid when absent). */
+  underlineStyle?: 'solid' | 'dashed' | 'dotted' | 'double' | 'wavy'
+  strikeColor?: string | null
+  /** Emphasis mark (강조점) drawn over each character: the mark character, '' for none. */
+  emphasis?: string
+  /** Outline (외곽선), shadow (그림자), emboss (양각), engrave (음각). */
+  outline?: boolean
+  shadow?: { color: string; x: number; y: number } | null
+  emboss?: boolean
+  engrave?: boolean
+  /** Vertical offset (글자 위치), % of the size; negative raises the text. */
+  offset?: number
+  /** 글꼴에 어울리는 빈칸: spaces as wide as the font's own space; otherwise Hangul draws a space half
+   *  as wide as the character size. */
+  fontSpace?: boolean
 }
 
 export type Align = 'justify' | 'left' | 'right' | 'center' | 'distribute' | 'divide'
@@ -47,6 +62,12 @@ export interface ParaShape {
   /** Line breaking: Latin words kept whole or broken anywhere; Hangul / CJK likewise. */
   breakLatin?: 'keep' | 'break'
   breakNonLatin?: 'keep' | 'break'
+  /** Pagination (문단 모양 > 줄 나눔): start on a new page, keep with the next paragraph, keep the
+   *  lines together (문단 보호), widow / orphan control (외톨이줄 보호). */
+  pageBreakBefore?: boolean
+  keepWithNext?: boolean
+  keepLines?: boolean
+  widowOrphan?: boolean
 }
 
 export type TabType = 'left' | 'right' | 'center' | 'decimal'
@@ -148,6 +169,10 @@ export interface Para {
   tabLeader?: Leader[]
   /** The line segments were made by this viewer (the saved ones were missing or inconsistent). */
   relaid?: boolean
+  /** Memo anchors (메모 표시 영역): text range [start, end) of each memo field in this paragraph. */
+  memos?: { memo: Memo; start: number; end: number }[]
+  /** Highlighter pen (형광펜, HWPX markpen) ranges [start, end) with their colour. */
+  marks?: { start: number; end: number; color: string }[]
 }
 
 export interface ObjPos {
@@ -291,7 +316,32 @@ export interface Break {
   kind: 'hidden'
 }
 
-export type Ctrl = Obj | Note | HeaderFooter | AutoNumber | PageNumberPos | Columns | SectionCtrl | Break
+/** A memo (메모): a field around the marked text whose body is a list of paragraphs. */
+export interface Memo {
+  kind: 'memo'
+  /** Memo number (HWP MEMO_LIST index / OWPML Number), 1-based. */
+  number: number
+  paras: Para[]
+  /** Memo shape id (65535 or missing: the document default). */
+  shapeId: number
+  author: string
+  /** Creation time as written (ISO or yyyy-mm-dd hh:mm), '' when absent. */
+  date: string
+}
+
+/** Memo shape (메모 모양): balloon width, border and fill. */
+export interface MemoShape {
+  width: number
+  lineColor: string
+  lineWidth: number
+  fillColor: string
+  activeColor: string
+}
+
+/** Hangul's default memo shape (as Hangul 2024 draws a memo without its own shape). */
+export const DEFAULT_MEMO_SHAPE: MemoShape = { width: 15591, lineColor: '#b6d7ae', lineWidth: 1, fillColor: '#f0ffe9', activeColor: '#cfe8c6' }
+
+export type Ctrl = Obj | Note | HeaderFooter | AutoNumber | PageNumberPos | Columns | SectionCtrl | Break | Memo
 
 export interface PageDef {
   width: number
@@ -338,6 +388,9 @@ export interface HangulDoc {
   sections: Section[]
   /** Things the reader skipped, for the info line (e.g. 'ole', 'chart'). */
   notes: string[]
+  /** Memo shapes by id (OWPML memoPr / HWP MEMO_SHAPE), and every memo in document order. */
+  memoShapes?: MemoShape[]
+  memos?: Memo[]
 }
 
 export const A4: PageDef = {

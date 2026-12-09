@@ -43,6 +43,22 @@ def delete_tree(path):
         pass
 
 
+def register_tlb(tlb, keys):
+    lib = pythoncom.LoadTypeLib(tlb)
+    libid, _, _, major, minor, *_ = lib.GetLibAttr()
+    ptl = ctypes.c_void_p()
+    if ctypes.windll.oleaut32.LoadTypeLibEx(ctypes.c_wchar_p(tlb), 0, ctypes.byref(ptl)) == 0:
+        hr = ctypes.windll.oleaut32.RegisterTypeLibForUser(ptl, ctypes.c_wchar_p(tlb), None)
+        print(os.path.basename(tlb), 'registered for this user' if hr == 0 else f'RegisterTypeLibForUser failed: {hr:#x}')
+    # Hangul is a 32-bit server: RegisterTypeLibForUser writes only the win32 path, and a 64-bit client (64-bit
+    # Python) cannot then marshal calls. The same .tlb serves both, so add the win64 path too (recorded and
+    # removed with the rest).
+    win64 = '\\'.join([ROOT, 'TypeLib', str(libid), f'{major}.{minor}', '0', 'win64'])
+    set_key(win64, tlb)
+    keys.append(win64)
+    return [str(libid), major, minor]
+
+
 def register():
     bin_dir = find_bin()
     tlb = os.path.join(bin_dir, 'HwpObject.tlb')
@@ -70,13 +86,12 @@ def register():
     set_key(keys[2] + '\\VersionIndependentProgID', 'HWPFrame.HwpObject')
     set_key(keys[2] + '\\LocalServer32', f'"{exe}" -Automation')
     set_key(keys[2] + '\\TypeLib', str(libid))
-    # The type library, for this user only (oleaut32 RegisterTypeLibForUser).
-    ptl = ctypes.c_void_p()
-    if ctypes.windll.oleaut32.LoadTypeLibEx(ctypes.c_wchar_p(tlb), 0, ctypes.byref(ptl)) == 0:
-        hr = ctypes.windll.oleaut32.RegisterTypeLibForUser(ptl, ctypes.c_wchar_p(tlb), None)
-        print('type library registered for this user' if hr == 0 else f'RegisterTypeLibForUser failed: {hr:#x}')
+    # The type libraries, for this user only (oleaut32 RegisterTypeLibForUser): HwpObject.tlb describes the
+    # object itself, HwpAutomation.tlb the sub-objects it hands out (HAction, HParameterSet, ...); without the
+    # second, every call on a sub-object fails with "library not registered".
+    typelibs = [register_tlb(os.path.join(bin_dir, f), keys) for f in ('HwpObject.tlb', 'HwpAutomation.tlb')]
     os.makedirs(os.path.dirname(RECORD), exist_ok=True)
-    json.dump({'keys': keys, 'libid': str(libid), 'version': [major, minor], 'tlb': tlb}, open(RECORD, 'w'), indent=2)
+    json.dump({'keys': keys, 'typelibs': typelibs, 'tlb': tlb}, open(RECORD, 'w'), indent=2)
     print('registered', clsid, '->', exe)
     print('record:', RECORD)
 
@@ -87,14 +102,15 @@ def remove():
     rec = json.load(open(RECORD))
     for k in rec['keys']:
         delete_tree(k)
-    try:
-        import uuid
-        guid = (ctypes.c_byte * 16).from_buffer_copy(uuid.UUID(rec['libid']).bytes_le)
-        ctypes.windll.oleaut32.UnRegisterTypeLibForUser(ctypes.byref(guid), rec['version'][0], rec['version'][1], 0, 1)
-    except Exception as e:
-        print('type library:', e)
+    import uuid
+    for libid, major, minor in rec.get('typelibs') or [[rec['libid'], *rec['version']]]:
+        try:
+            guid = (ctypes.c_byte * 16).from_buffer_copy(uuid.UUID(libid).bytes_le)
+            ctypes.windll.oleaut32.UnRegisterTypeLibForUser(ctypes.byref(guid), major, minor, 0, 1)
+        except Exception as e:
+            print('type library:', e)
     os.remove(RECORD)
-    print('removed', len(rec['keys']), 'keys and the per-user type library')
+    print('removed', len(rec['keys']), 'keys and the per-user type libraries')
 
 
 if __name__ == '__main__':

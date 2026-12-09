@@ -364,7 +364,7 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
     for (const para of sec.paras) {
       collectSectionCtrls(para)
       assign(pg)
-      if (para.pageBreak && started && pg.lines.length) advance(true)
+      if ((para.pageBreak || doc.paraShapes[para.ps]?.pageBreakBefore) && started && pg.lines.length) advance(true)
       else if (para.columnBreak && started) advance(false)
       const linePage: number[] = []
       /** Bottom of the text before this paragraph's first line (after any page or column change). */

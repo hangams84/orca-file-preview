@@ -1,6 +1,6 @@
 import { assert, test } from 'orca/testing'
 import { readBorderFillXml, readCharPr, readHeader, readObject, readP, readPagePr, readParaPr } from './hwpx.ts'
-import { paperSize } from './model.ts'
+import { paperSize, type Memo } from './model.ts'
 import { find, kid, parseXml, text, XmlError } from './xml.ts'
 
 const NS = 'xmlns:hp="p" xmlns:hh="h" xmlns:hc="c"'
@@ -147,4 +147,65 @@ test('hwpx: pictures, equations and drawing text', () => {
   assert.equal(rect.text?.paras[0].text, 'ABC')
   assert.equal(rect.text?.vAlign, 'center')
   assert.ok(find(parseXml(`<a><b><c x="1"/></b></a>`), 'c'))
+})
+
+test('hwpx: breakSetting: OWPML names 글자 KEEP_WORD and 어절 BREAK_WORD; pagination flags', () => {
+  const pr = (bs: string) =>
+    readParaPr(parseXml(`<hh:paraPr ${NS} id="0"><hh:align horizontal="JUSTIFY"/><hh:breakSetting ${bs}/><hh:margin><hc:intent value="0"/><hc:left value="0"/></hh:margin><hh:lineSpacing type="PERCENT" value="160"/></hh:paraPr>`))
+  // Hangul writes KEEP_WORD for 글자 (break anywhere) and BREAK_WORD for 어절 (keep words whole).
+  assert.equal(pr('breakNonLatinWord="KEEP_WORD"').breakNonLatin, 'break')
+  assert.equal(pr('breakNonLatinWord="BREAK_WORD"').breakNonLatin, 'keep')
+  const all = pr('breakNonLatinWord="BREAK_WORD" widowOrphan="1" keepWithNext="1" keepLines="1" pageBreakBefore="1"')
+  assert.ok(all.widowOrphan && all.keepWithNext && all.keepLines && all.pageBreakBefore)
+  const none = pr('widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0"')
+  assert.ok(!none.widowOrphan && !none.keepWithNext && !none.keepLines && !none.pageBreakBefore)
+})
+
+test('hwpx: charPr extras: underline shape, strike colour, outline, shadow, emboss, emphasis, offset', () => {
+  const cs = readCharPr(
+    parseXml(
+      `<hh:charPr ${NS} id="1" height="1000" textColor="#000000" shadeColor="none" useFontSpace="1" symMark="DOT_ABOVE"><hh:fontRef hangul="0" latin="0"/><hh:ratio hangul="100"/><hh:spacing hangul="0"/><hh:relSz hangul="100"/><hh:offset hangul="-30"/><hh:underline type="BOTTOM" shape="DASH" color="#DC0000"/><hh:strikeout shape="SOLID" color="#0000FF"/><hh:outline type="SOLID"/><hh:shadow type="DROP" color="#A0A0A0" offsetX="10" offsetY="10"/><hh:emboss/></hh:charPr>`
+    ),
+    { HANGUL: ['함초롬바탕'], LATIN: ['함초롬바탕'] }
+  )
+  assert.equal(cs.underline, 'below')
+  assert.equal(cs.underlineStyle, 'dashed')
+  assert.equal(cs.underlineColor, '#dc0000')
+  assert.equal(cs.strike, true)
+  assert.equal(cs.strikeColor, '#0000ff')
+  assert.equal(cs.outline, true)
+  assert.deepEqual(cs.shadow, { color: '#a0a0a0', x: 10, y: 10 })
+  assert.equal(cs.emboss, true)
+  assert.equal(cs.emphasis, '•')
+  assert.equal(cs.offset, -30)
+  assert.equal(cs.fontSpace, true)
+})
+
+test('hwpx: memos: fieldBegin type MEMO with its parameters and body, anchored up to fieldEnd; highlighter marks', () => {
+  const memos: Memo[] = []
+  const p = readP(
+    parseXml(
+      `<hp:p ${NS} paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>첫 문단의 </hp:t><hp:ctrl><hp:fieldBegin id="77" type="MEMO" name=""><hp:parameters cnt="5"><hp:stringParam name="Command">MEMO/65535/1/80000528/31295407/담당자 A/\;;</hp:stringParam><hp:integerParam name="Number">1</hp:integerParam><hp:stringParam name="Author">담당자 A</hp:stringParam><hp:stringParam name="MemoShapeIDRef">65535</hp:stringParam><hp:stringParam name="CreateDateTime">2026-12-09T16:29:26Z</hp:stringParam></hp:parameters><hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>짧은 메모</hp:t></hp:run></hp:p></hp:subList></hp:fieldBegin></hp:ctrl><hp:t>표시어</hp:t><hp:ctrl><hp:fieldEnd beginIDRef="77"/></hp:ctrl><hp:t> 다음에 <hp:markpenBegin color="#FFFF00"/>형광<hp:markpenEnd/></hp:t></hp:run></hp:p>`
+    ),
+    { notes: new Set<string>(), memos }
+  )
+  assert.equal(memos.length, 1)
+  const m = memos[0]
+  assert.equal(m.number, 1)
+  assert.equal(m.author, '담당자 A')
+  assert.equal(m.date, '2026/12/09 16:29', 'Hangul writes local time with a Z: shown as written')
+  assert.equal(m.shapeId, 65535)
+  assert.equal(m.paras[0].text, '짧은 메모')
+  assert.deepEqual(p.memos?.map((a) => p.text.slice(a.start, a.end)), ['표시어'])
+  assert.deepEqual(p.marks?.map((a) => [p.text.slice(a.start, a.end), a.color]), [['형광', '#ffff00']])
+  assert.equal(p.text.replace(/￼/g, ''), '첫 문단의 표시어 다음에 형광')
+})
+
+test('hwpx: memoProperties give the memo shapes by id', () => {
+  const h = readHeader(
+    parseXml(`<hh:head ${NS}><hh:refList><hh:memoProperties itemCnt="1"><hh:memoPr id="0" width="15591" lineWidth="1" lineType="SOLID" lineColor="#B6D7AE" fillColor="#F0FFE9" activeColor="#CFE8C6" memoType="NOMAL"/></hh:memoProperties></hh:refList></hh:head>`)
+  )
+  assert.equal(h.memoShapes[0].width, 15591)
+  assert.equal(h.memoShapes[0].fillColor, '#f0ffe9')
+  assert.equal(h.memoShapes[0].lineColor, '#b6d7ae')
 })
