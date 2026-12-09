@@ -20,7 +20,7 @@
  *
  *  Lists Hangul saved are left exactly as they are. Pure computation: text widths come from a
  *  `Measure` (canvas in the page, an estimate in tests). */
-import { capTop, columnBoxes, headRows, numberParas, splitRows, tableGeom } from './layout.ts'
+import { anchorAbove, capTop, columnBoxes, headRows, numberParas, splitRows, tableGeom } from './layout.ts'
 import {
   DEFAULT_CHAR,
   DEFAULT_PARA,
@@ -198,6 +198,7 @@ export function untrustReason(paras: Para[], ctx: Ctx, area: { body: number; wid
   for (let pi = 0; pi < paras.length; pi++) {
     const p = paras[pi]
     if (!p.lines.length) return `paragraph ${pi}: no line segments`
+    const before = prevBottom
     let k = -1
     for (let li = 0; li < p.lines.length; li++) {
       const l = p.lines[li]
@@ -263,7 +264,9 @@ export function untrustReason(paras: Para[], ctx: Ctx, area: { body: number; wid
     for (const c of p.ctrls) {
       if (!c || !(c.kind === 'table' || c.kind === 'picture' || c.kind === 'shape' || c.kind === 'placeholder')) continue
       if (c.pos.inline || c.pos.vertRel !== 'para' || !(c.pos.wrap === 'topbottom' || c.pos.wrap === 'square')) continue
-      const bottom = p.lines[0].y + c.pos.y + c.pos.height
+      // Hangul saves the anchor paragraph's first line under a top-and-bottom object that pushed it.
+      const top0 = c.pos.wrap === 'topbottom' ? (anchorAbove(c, p.lines[0].y, Math.max(0, before)) ?? p.lines[0].y) : p.lines[0].y
+      const bottom = top0 + c.pos.y + c.pos.height
       if (area.body > 0 && bottom > area.body) {
         // It runs onto the next page: the text after it continues wherever the table ends there.
         prevTop = -Infinity

@@ -17,6 +17,7 @@ import {
   objHeight,
   objPosition,
   objWidth,
+  placedAsBlock,
   tableGeom,
   type Layout,
   type Page,
@@ -223,6 +224,9 @@ function appendRange(
         flush()
         if (opts.flow) {
           if (c.pos.inline) parent.append(flowObj(c, env, true))
+        } else if (placedAsBlock.has(c)) {
+          // Drawn by the page from Page.objs (a table alone on its line); its line keeps the saved height.
+          objects++
         } else {
           const box = h('span', 'hi')
           const [ml, mr, mt, mb] = c.pos.margin

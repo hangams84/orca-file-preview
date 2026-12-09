@@ -24,7 +24,7 @@ import { crc32, deflateRawSync } from 'node:zlib'
 const HERE = dirname(fileURLToPath(import.meta.url))
 
 // ---------------------------------------------------------------- zip (store mimetype, deflate the rest)
-function zip(files) {
+export function zip(files) {
   const chunks = []
   const central = []
   let offset = 0
@@ -75,14 +75,14 @@ function zip(files) {
 }
 
 // ---------------------------------------------------------------- package parts
-const NS =
+export const NS =
   'xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hp10="http://www.hancom.co.kr/hwpml/2016/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/"'
-const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>'
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+export const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>'
+export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-const container = `${XML}<ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/></ocf:rootfiles></ocf:container>`
-const hpf = `${XML}<opf:package ${NS} version="" unique-identifier="" id=""><opf:metadata><opf:title>공개 조작 벤치마크 분석 보고서</opf:title><opf:language>ko</opf:language></opf:metadata><opf:manifest><opf:item id="header" href="Contents/header.xml" media-type="application/xml"/><opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/></opf:manifest><opf:spine><opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine></opf:package>`
-const version = `${XML}<hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" tagetApplication="WORDPROCESSOR" major="5" minor="1" micro="0" buildNumber="1" os="1" xmlVersion="1.4" application="gen_owpml" appVersion="1"/>`
+export const container = `${XML}<ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/></ocf:rootfiles></ocf:container>`
+export const hpf = `${XML}<opf:package ${NS} version="" unique-identifier="" id=""><opf:metadata><opf:title>공개 조작 벤치마크 분석 보고서</opf:title><opf:language>ko</opf:language></opf:metadata><opf:manifest><opf:item id="header" href="Contents/header.xml" media-type="application/xml"/><opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/></opf:manifest><opf:spine><opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine></opf:package>`
+export const version = `${XML}<hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" tagetApplication="WORDPROCESSOR" major="5" minor="1" micro="0" buildNumber="1" os="1" xmlVersion="1.4" application="gen_owpml" appVersion="1"/>`
 
 const font = (id, face) => `<hh:font id="${id}" face="${face}" type="TTF" isEmbedded="0"/>`
 const fontfaces = ['HANGUL', 'LATIN', 'HANJA', 'JAPANESE', 'OTHER', 'SYMBOL', 'USER']
@@ -102,7 +102,7 @@ const paraHead = (level, text, fmt = 'DIGIT') =>
 const numbering1 = `<hh:numbering id="1" start="0">${paraHead(1, '^1.')}${paraHead(2, '^1.^2', 'DIGIT')}${paraHead(3, '^3)')}</hh:numbering>`
 const numbering2 = `<hh:numbering id="2" start="0">${[1, 2, 3, 4, 5, 6, 7].map((l) => `<hh:paraHead start="1" level="${l}" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0"/>`).join('')}</hh:numbering>`
 
-function header({ outline2 }) {
+export function header({ outline2 }) {
   return `${XML}<hh:head ${NS} version="1.4" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList><hh:fontfaces itemCnt="7">${fontfaces}</hh:fontfaces><hh:borderFills itemCnt="3">${border(1, 'NONE')}${border(2, 'SOLID')}${shadedBorder(3)}</hh:borderFills><hh:charProperties itemCnt="4">${charPr(0, 1000)}${charPr(1, 1600, { bold: true, face: 1 })}${charPr(2, 1300, { bold: true, face: 1 })}${charPr(3, 2000, { bold: true, face: 1 })}</hh:charProperties><hh:tabProperties itemCnt="3"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/><hh:tabPr id="1" autoTabLeft="0" autoTabRight="1"/><hh:tabPr id="2" autoTabLeft="0" autoTabRight="0"><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:tabItem pos="42520" type="RIGHT" leader="DOT" unit="HWPUNIT"/></hp:case><hp:default><hh:tabItem pos="85040" type="RIGHT" leader="DOT"/></hp:default></hp:switch></hh:tabPr></hh:tabProperties><hh:numberings itemCnt="${outline2 ? 2 : 1}">${numbering1}${outline2 ? numbering2 : ''}</hh:numberings><hh:paraProperties itemCnt="6">${paraPr(0)}${paraPr(1, { heading: 'OUTLINE', level: 0, prev: 1200, next: 600, align: 'LEFT' })}${paraPr(2, { heading: 'OUTLINE', level: 1, prev: 600, next: 300, align: 'LEFT' })}${paraPr(3, { tab: 2, align: 'LEFT' })}${paraPr(4, { align: 'CENTER' })}${paraPr(5, { align: 'LEFT', line: 130 })}</hh:paraProperties><hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles></hh:refList><hh:compatibleDocument targetProgram="HWP201X"/></hh:head>`
 }
 
@@ -193,7 +193,8 @@ const VARIANTS = [
   ['owpml-stale-rows', { segs: 'naive', staleRows: true }],
   ['owpml-outline2', { segs: 'none', outline2: true }]
 ]
-for (const [name, v] of VARIANTS) {
+// Run only as a script (gen_anchored.mjs imports the helpers above).
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) for (const [name, v] of VARIANTS) {
   const bytes = zip([
     ['mimetype', 'application/hwp+zip'],
     ['version.xml', version],

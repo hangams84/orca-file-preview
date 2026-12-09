@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { boundaries, columnBoxes, layoutDoc, numberParas, objPosition, tableGeom } from './layout.ts'
+import { anchorAbove, boundaries, columnBoxes, layoutDoc, numberParas, objPosition, placedAsBlock, tableGeom } from './layout.ts'
 import { A4, DEFAULT_CHAR, DEFAULT_PARA, DEFAULT_POS, type HangulDoc, type LineSeg, type Para, type ParaShape, type Table } from './model.ts'
 import { fontStack } from './fonts.ts'
 
@@ -114,4 +114,34 @@ test('fonts: Hangul faces map to serif or sans Korean stacks', () => {
   assert.ok(fontStack('맑은 고딕', '맑은 고딕').includes('Noto Sans KR'))
   assert.ok(fontStack('함초롬돋움', '함초롬돋움').endsWith('sans-serif'))
   assert.ok(!fontStack('a"b;c', '').includes(';'), 'names are sanitised')
+})
+
+const benchTable = (inline: boolean): Table => {
+  const cellPara = () => [para('x', [line(0)])]
+  const cells = [0, 1, 2].flatMap((row) =>
+    [0, 1].map((col) => ({ col, row, colSpan: 1, rowSpan: 1, width: 10000, height: 0, margin: [510, 510, 141, 141] as [number, number, number, number], borderFillId: 0, vAlign: 'center' as const, paras: cellPara() }))
+  )
+  return { kind: 'table', pos: { ...DEFAULT_POS, inline, vertRel: 'para', wrap: 'topbottom', width: 20000, height: 3 * 1282 }, rows: 3, cols: 2, cellSpacing: 0, borderFillId: 0, cells }
+}
+
+test('layout: an anchored top-and-bottom table starts above the paragraph line Hangul pushed under it', () => {
+  const t = benchTable(false)
+  assert.equal(anchorAbove(t, 1600 + 3846 + 400, 1000), 1600 + 400, 'line minus the table')
+  assert.equal(anchorAbove(t, 1600, 1000), null, 'a line that was not pushed keeps the object at the line')
+  const caption = para('<표 1>', [line(0)])
+  const anchor: Para = { ...para('￼', [line(1600 + 3846 + 400)]), ctrls: [t] }
+  const after = para('after', [line(1600 + 3846 + 400 + 1600)])
+  const pages = layoutDoc(doc([caption, anchor, after])).pages
+  const placed = pages[0].objs.find((o) => o.obj === t)
+  assert.ok(placed, 'the table is placed on the first page')
+  const body = pages[0].body
+  assert.ok(placed.y - body.y < 1600 + 600, `table top ${placed.y - body.y} sits under the caption, not at the pushed line`)
+})
+
+test('layout: a table set as a character alone on its line is drawn once, as a block', () => {
+  const t = benchTable(true)
+  const p: Para = { ...para('￼', [{ ...line(0), height: 3846 }]), ctrls: [t] }
+  const pages = layoutDoc(doc([p])).pages
+  assert.equal(pages[0].objs.filter((o) => o.obj === t).length, 1)
+  assert.ok(placedAsBlock.has(t), 'the line drawing must skip it')
 })

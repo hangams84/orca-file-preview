@@ -3,6 +3,18 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [0.5.2] — 2026-12-09
+
+### Fixed
+- **HWPX page view, from the user's actual report.**
+  - A cover table set as a character and alone on its line was drawn twice: as a block and again inside its line.
+    This made the rows look overlapped.
+  - A table anchored to a paragraph with top-and-bottom wrap was placed at the line Hangul had pushed under it. This
+    left a large gap after its caption, and the table covered the following text.
+  - Both now follow Hangul's layout. The trust check uses the same anchor rule.
+  - HWP/HWPX fidelity is unchanged (23/23). New sample: `samples/hangul-gen/hangul-anchored.hwpx`. Evidence:
+    `docs/evidence/hwpx-fix/`.
+
 ## [0.5.1] — 2026-12-08
 
 HWPX page-view fixes reported by a user (tool-generated report on WSL2 Ubuntu 24.04). Evidence: `docs/evidence/hwpx-fix/`.

@@ -136,3 +136,37 @@ right edge after dot leaders.
 
 `owpml-outline2.hwpx`: `1. 개요`, a single number.
 ![Orca outline2](orca-outline2.png)
+
+## Follow-up (0.5.2): Hangul-consistent layout, inline cover table drawn twice, anchored table one table too low
+
+The user later shared the actual report (checked locally only; it is not in the repository). Its line layout cache
+is consistent, so it takes the saved-layout path. That path had two bugs, which the generated corpus above did not hit:
+
+1. **Cover table drawn twice, rows overlapping.**
+   - The table is set as a character and alone on its line, so the page layout places it as a block (it can then
+     continue on the next page). The line drawing painted it a second time inside its line, a few pixels lower.
+   - Fix: `placedAsBlock` (layout) is skipped by the line drawing (view).
+2. **Gap under a caption, and the table over the text after it.**
+   - A table anchored to a paragraph with top-and-bottom wrap pushes that paragraph's text below it, so Hangul saves
+     the anchor paragraph's first line under the table.
+   - We used that pushed line as the table's top: the table went one table-height too low, leaving the gap and
+     covering the next paragraphs.
+   - Fix: `anchorAbove` places the object at the line minus its height (and margins and caption), never above the
+     text before it. The trust check uses the same rule, so such Hangul layouts stay trusted.
+
+The generated sample `samples/hangul-gen/hangul-anchored.hwpx` (`gen_anchored.mjs`) has the same structure: a cover
+table alone on its line, a caption, a paragraph-anchored table with a pushed line, and text after it. Page view:
+
+![](hangul-anchored-page.png)
+
+Checks:
+
+| Check | Result |
+| --- | --- |
+| HWP/HWPX fidelity | 23/23, unchanged |
+| .doc fidelity | 24/28, unchanged |
+| Harness | 256/256; hangul-gen 20/20 |
+| Unit tests | 309/309 (2 new: `anchorAbove`, inline table drawn once) |
+
+The user's report rendered correctly in Orca 1.4.277 with no log lines: 3 pages, title, cover table, TOC with dot
+leaders, table 1 under its caption, table 2 without overlapping rows.

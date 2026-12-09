@@ -95,7 +95,7 @@ Ekran görüntülü adım adım kılavuz: [docs/install-guide/tr.md](docs/instal
 # GitHub'dan en son sürümü kurun (Orca 1.4.252+). Orca istenen erişimi ve onay parmak izini yazdırır.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# Belirli bir sürüm: https://github.com/hangams84/orca-file-preview#v0.5.1
+# Belirli bir sürüm: https://github.com/hangams84/orca-file-preview#v0.5.2
 
 # Veya yerel bir klasörden
 orca plugin install ./plugin
