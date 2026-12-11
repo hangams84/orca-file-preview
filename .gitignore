@@ -13,3 +13,4 @@ samples/pptx-images/render/
 dwg-plugin/.orca/
 __pycache__/
 *.pyc
+.orca-preview-cache/
