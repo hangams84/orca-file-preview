@@ -15,13 +15,26 @@ export type Geometry =
   | { type: 'cylinder'; radius: number; length: number }
   | { type: 'sphere'; radius: number }
   | { type: 'capsule'; radius: number; length: number }
-  | { type: 'mesh'; filename: string; scale: Vec3 }
+  | { type: 'mesh'; filename: string; scale: Vec3; submesh?: { name: string; center: boolean } }
+  // SDFormat only (renderers/sdf): drawn by the same scene.
+  | { type: 'ellipsoid'; radii: Vec3 }
+  | { type: 'plane'; normal: Vec3; size: [number, number] }
+  | { type: 'polyline'; lines: { points: [number, number][]; height: number }[] }
+  | { type: 'heightmap'; filename: string; size: Vec3; pos: Vec3 }
+
+/** Geometry that lives in another file (a mesh, a heightmap image): drawn as a placeholder until loaded. */
+export type FileGeometry = Extract<Geometry, { type: 'mesh' | 'heightmap' }>
+export const isFileGeometry = (g: Geometry): g is FileGeometry => g.type === 'mesh' || g.type === 'heightmap'
 
 export interface Material {
   name?: string
   /** Linear 0–1 RGBA as written in the file (URDF colours are not gamma-encoded by convention). */
   rgba?: [number, number, number, number]
   texture?: string
+  /** SDFormat: emissive colour (linear RGB), PBR roughness and metalness. */
+  emissive?: [number, number, number]
+  roughness?: number
+  metalness?: number
 }
 export interface Shape {
   name?: string
@@ -37,9 +50,37 @@ export interface Link {
   /** Index of the joint whose child this link is; -1 for a root. */
   parentJoint: number
   childJoints: number[]
+  /** SDFormat: where the link's own frame sits in its joint frame (drawn by the Frames toggle). */
+  frameOffset?: Origin
+  /** SDFormat: sensors, cameras and lights drawn as icons, in the link frame used for drawing. */
+  gizmos?: Gizmo[]
+  /** Extra lines for the selection panel (static, self_collide, gravity …). */
+  info?: string[]
+  /** An intermediate link of a multi-axis joint (universal, ball …): no row in the tree. */
+  virtual?: boolean
+}
+
+/** A sensor, camera or light shown as an icon. Cameras look along +X (Gazebo), lights shine along `direction`. */
+export interface Gizmo {
+  kind: 'light' | 'camera' | 'lidar' | 'sensor'
+  name: string
+  /** The SDF type (camera, depth_camera, gpu_lidar, imu, directional, spot …). */
+  type: string
+  origin: Origin
+  color?: [number, number, number]
+  /** Camera: horizontal field of view (rad) and width / height. */
+  fov?: number
+  aspect?: number
+  /** Light direction in the gizmo frame. */
+  direction?: Vec3
+  /** Lidar: horizontal sweep (rad) and range (m). */
+  minAngle?: number
+  maxAngle?: number
+  range?: number
 }
 export const JOINT_TYPES = ['fixed', 'revolute', 'continuous', 'prismatic', 'floating', 'planar'] as const
-export type JointType = (typeof JOINT_TYPES)[number]
+/** `screw` comes from SDFormat (rotation with a coupled translation along the axis). */
+export type JointType = (typeof JOINT_TYPES)[number] | 'screw'
 export interface Joint {
   name: string
   type: JointType
@@ -51,6 +92,10 @@ export interface Joint {
   mimic?: { joint: string; multiplier: number; offset: number }
   /** False when the joint is not part of the tree (missing link, second parent, cycle). */
   inTree: boolean
+  /** Label shown in place of `type` (SDFormat: "universal · axis 2", "ball · roll", "static" …). */
+  kind?: string
+  /** Screw joints: translation along the axis per radian of rotation (m/rad). */
+  pitch?: number
 }
 export interface Robot {
   name: string
@@ -77,7 +122,7 @@ export class UrdfError extends Error {
 const ZERO: Vec3 = [0, 0, 0]
 
 /** Movable single-axis joints: these get a slider. */
-export const isMovable = (j: Joint) => j.type === 'revolute' || j.type === 'continuous' || j.type === 'prismatic'
+export const isMovable = (j: Joint) => j.type === 'revolute' || j.type === 'continuous' || j.type === 'prismatic' || j.type === 'screw'
 
 /** Degrees of freedom: independent (non-mimic) joint coordinates. */
 export function dof(robot: Robot): number {
@@ -262,7 +307,7 @@ export function parseRobot(root: XElement, allowEmpty = false): Robot {
     }
     const where = `joint "${name}"`
     let type = (attr(el, 'type') ?? '') as JointType
-    if (!JOINT_TYPES.includes(type)) {
+    if (!(JOINT_TYPES as readonly string[]).includes(type)) {
       note('error', `${where}: unknown type "${type}", treated as fixed`, el.line)
       type = 'fixed'
     }
@@ -299,6 +344,14 @@ export function parseRobot(root: XElement, allowEmpty = false): Robot {
     robot.joints.push(joint)
   }
 
+  linkTree(robot, note)
+  checkMimics(robot, note)
+  return robot
+}
+
+/** Builds the kinematic tree: each link has at most one parent joint and joints must name existing
+ *  links; loops are broken at their first link. Sets `inTree`, `parentJoint`, `childJoints`, `roots`. */
+export function linkTree(robot: Robot, note: (level: Note['level'], message: string, line?: number) => void, rootNote = true): void {
   // Tree: each link has at most one parent joint; joints must name existing links.
   robot.joints.forEach((j, k) => {
     const p = robot.linkIndex.get(j.parent)
@@ -348,9 +401,13 @@ export function parseRobot(root: XElement, allowEmpty = false): Robot {
     walk([k])
   }
   robot.roots = roots
-  if (roots.length > 1) {
+  if (rootNote && roots.length > 1) {
     note('warning', `${roots.length} root links (${roots.slice(0, 5).map((k) => `"${robot.links[k].name}"`).join(', ')}${roots.length > 5 ? ', …' : ''}): URDF expects one; each is drawn at the origin`)
   }
+}
+
+/** Drops mimic relations to missing joints and breaks mimic loops. */
+export function checkMimics(robot: Robot, note: (level: Note['level'], message: string, line?: number) => void): void {
   for (const j of robot.joints) {
     if (!j.mimic) continue
     const m = robot.jointIndex.get(j.mimic.joint)
@@ -376,7 +433,6 @@ export function parseRobot(root: XElement, allowEmpty = false): Robot {
       cur = next
     }
   }
-  return robot
 }
 
 /** Slider range of a movable joint. Continuous joints and unlimited ones get ±π (prismatic ±1). */

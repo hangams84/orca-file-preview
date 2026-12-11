@@ -3,6 +3,28 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [Unreleased]
+
+### Added
+- **Gazebo SDFormat (`.sdf`, `.world`).** Worlds and models open in the robot scene shared with URDF and xacro.
+  - Reads SDFormat 1.4 to 1.11: worlds with several models, `<include>` (`model://`, relative and `file://` URIs),
+    lights, ground planes, nested models, `<frame>`, poses with `relative_to` and `degrees="true"`.
+  - Geometry: box, cylinder, sphere, capsule, ellipsoid, plane, mesh (`scale`, `submesh`), polyline and heightmap.
+  - Materials: ambient, diffuse, emissive and PBR albedo maps. Script materials get a colour fallback.
+  - All joint types: revolute, prismatic, continuous, fixed, ball, universal, revolute2, screw and gearbox. Limits and
+    axis `expressed_in` are read by the rules of each version.
+  - Visual and collision toggle. Sensors are drawn as camera frustums, lidar fans and markers. Plugins are listed and
+    never run.
+  - Included models, meshes and heightmap images load from the companion folder (📁 or drop). Fuel and other web URIs
+    are listed and never fetched. Missing meshes are drawn as labelled placeholders.
+  - `model.config` opens from File Preview's panel.
+- The `.sdf` suffix is shared with other formats, so the content decides what is shown. Chemical structure files (MDL
+  V2000/V3000) show as text with a list of records. Binary files (such as SQL Server Compact) show file info.
+- Samples from `tools/sdf/make-sdf-samples.mjs`. Evidence is in `docs/evidence/sdf/`.
+
+### Changed
+- CI: the Orca compatibility matrix now includes releases up to 1.4.304 (`docs/research/orca-1.4.278-1.4.304.md`).
+
 ## [0.6.0] - 2026-12-09
 
 ### Fixed

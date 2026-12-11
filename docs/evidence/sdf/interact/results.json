@@ -1,0 +1,152 @@
+[
+  {
+    "name": "world-folder: without files, 5 includes are listed as not loaded",
+    "ok": true,
+    "detail": "World | Selection | Links and joints (5 / 0) | Includes not loaded 5 | Models 5 | Lights 2 | Plugins 2 (listed, not run) | Notes 1"
+  },
+  {
+    "name": "world-folder: idle draws nothing",
+    "ok": true,
+    "detail": "0 frames in 0.8 s"
+  },
+  {
+    "name": "world-folder: includes load, 7 meshes (STL, DAE, OBJ, GLB, heightmap) replace their placeholders",
+    "ok": true,
+    "detail": "SDF 1.8 world · sample_world · 5 links · 0 joints · 0 DOF · 0.300 × 0.840 × 0.800 m · 3.9 KB → SDF 1.8 world · sample_world · 17 links · 9 joints · 11 DOF · 5.24 × 5.52 × 0.870 m · 3.9 KB; meshes 7/7"
+  },
+  {
+    "name": "world-folder: Fuel URI and the missing model stay listed",
+    "ok": true,
+    "detail": "World | Selection | Joints (11)Reset pose | Links and joints (17 / 9) | Meshes loaded 8 | Includes not loaded 2 | Includes loaded 3 | Models 8 | Lights 2 | Sens"
+  },
+  {
+    "name": "world-folder: plugins and sensors listed",
+    "ok": true,
+    "detail": "World | Selection | Joints (11)Reset pose | Links and joints (17 / 9) | Meshes loaded 8 | Includes not loaded 2 | Includes loaded 3 | Models 8 | Lights 2 | Sensors 4 | Plugins 4 (listed, not run) | Notes 1"
+  },
+  {
+    "name": "world-folder: picture changes",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "world-folder: included arm joints move",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "world-folder: no page errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "world-folder: no request leaves the page",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "model: universal, ball, screw, revolute sliders move the model",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "model: screw shows angle and travel",
+    "ok": true,
+    "detail": "286.4° · 0.040 m"
+  },
+  {
+    "name": "model: gearbox follower turns −2× its driver",
+    "ok": true,
+    "detail": "-114.5°"
+  },
+  {
+    "name": "model: Sensors toggle hides the camera, lidar and light icons",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "model: Collision toggle shows collision shapes",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "model: tree row selects a link and shows its sensors",
+    "ok": true,
+    "detail": "Model feature_testSDFormat 1.11 · 2 models · 1 lights · 4 sensorsContents 13 links · 12 joints · 12 DOF | Link headGeometry 1 visual · 0 collisionSensors, lights head_camera (rgbd_camera), head_lidar "
+  },
+  {
+    "name": "model: no page errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "model: no request leaves the page",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "sdf14: 1.4 file draws and its hinge moves",
+    "ok": true,
+    "detail": "SDF 1.4 · pendulum_14 · 2 links · 2 joints · 1 DOF · 0.400 × 0.400 × 1.00 m · 1.5 KB"
+  },
+  {
+    "name": "sdf14: no page errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "sdf14: no request leaves the page",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "chemical: labelled as chemical data with 4 records, shown as text",
+    "ok": true,
+    "detail": "Chemical structure data (MDL SD file) · 4 records · V2000/V3000. Not Gazebo SDFormat, so it is shown as text.Recordswate; 81 lines"
+  },
+  {
+    "name": "chemical: no page errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "chemical: no request leaves the page",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binary: file facts and a hex dump, no crash",
+    "ok": true,
+    "detail": "Binary .sdf file | 000000  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................\n000010 "
+  },
+  {
+    "name": "binary: no page errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binary: no request leaves the page",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "model-config: metadata shown",
+    "ok": true,
+    "detail": ".fp-sdf-page h2{font-size:15px;margin:0 0 10px}.fp-sdf-page p{color:var(--orca-muted-foreground,#666);margin:8px 0}\n.fp-"
+  },
+  {
+    "name": "model-config: its folder shows the model with meshes",
+    "ok": true,
+    "detail": "3/3; Model | Selection | Joints (5)Reset pose | Links and joints (4 / 3) | Meshes loaded 3 | Models 1 | Sensors 3 | Plugins 1"
+  },
+  {
+    "name": "model-config: no page errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "model-config: no request leaves the page",
+    "ok": true,
+    "detail": ""
+  }
+]

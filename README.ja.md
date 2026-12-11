@@ -28,6 +28,7 @@ File Preview は、Office・ハングル（Hangul）・PDF・テキスト・画�
 | 2D CAD 図面 | `.dxf` `.dwf` `.dwfx` | 独自の Canvas 2D レンダラー: DXF（ASCII・バイナリ、R12–2018+、ブロック・寸法・ハッチング・MTEXT・韓国語）、DWF（W2D ストリーム、シート、サムネイルへのフォールバック）、DWFx（XPS ページ、埋め込みフォント）。画層リスト、モデル／レイアウト（ビューポート）／シートの選択、明るい／暗い背景、情報バー。DXF の外部参照（xref）と IMAGE は関連ファイルから読み込みます（xref の画層は `XREF\|画層`） |
 | AutoCAD 図面（別プラグイン） | `.dwg` `.dwt` | **File Preview DWG** — [別リポジトリ](https://github.com/hangams84/orca-file-preview-dwg)、GPL-3.0-or-later、個別にインストールします（Git URL `https://github.com/hangams84/orca-file-preview-dwg.git`、ソースは [dwg-plugin/](dwg-plugin/README.md)）。LibreDWG（WebAssembly、Web Worker）+ Canvas: モデル／レイアウト、画層、ブロック、韓国語の文字、寸法、ハッチング |
 | ロボット記述（ROS） | `.urdf` `.xacro` | 独自の XML リーダー + xacro プロセッサー（ROS 2 xacro 2.x の規則に準拠、eval を使わない安全な式評価）+ three.js: キネマティックツリー、基本形状、原点・マテリアル、6 種類すべてのジョイント・可動範囲・mimic、ジョイントスライダー、外観／衝突／座標系／ジョイント軸の表示切り替え。`.urdf.xacro` も開けます。メッシュと `xacro:include` は関連ファイルから読み込みます |
+| Gazebo ワールド・モデル（SDFormat） | `.sdf` `.world` | 独自の SDFormat 1.4–1.11 リーダー + ロボットシーン（three.js）：複数モデルのワールド、`<include>`、ライト、入れ子モデル、フレームと `relative_to`、基本形状・メッシュ・ポリライン・ハイトマップ、マテリアル（PBR）、全 9 種のジョイント（ball、universal、screw、gearbox を含む）、センサー・カメラ表示、プラグイン一覧。化学構造 SDF（MDL）はテキスト、バイナリ `.sdf` はファイル情報で表示 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 独自の S 式パーサー + SVG レンダラー（KiCad 6–10、KiCad のストロークフォント newstroke）: 回路図、基板（レイヤーの表示／非表示、表裏の反転）、フットプリント、シンボルライブラリ、プロジェクト概要、パッド・ピン・ネットのツールチップ。プロジェクトフォルダーを渡すと階層シート間の移動とカスタム図枠の表示に対応 |
 | SolidWorks | `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 独自のコンテナリーダー（2014 以前の OLE/CFB、2015 以降の形式）: 保存されたプレビュー画像、部品の表示メッシュ（3D）、**アセンブリ 3D**（保存された配置 + メッシュ、なければ 📁 で渡した部品ファイル）、プロパティ・コンフィギュレーション・参照ファイル・フィーチャー名・保存履歴 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 独自の 7z（LZMA/LZMA2）・ZIP リーダー: EDZ の部品データ・画像・PDF 文書、**マクロ図形**（PXF: 線・円弧・曲線・文字、バリアント別）、プロジェクトバックアップのプロパティ・ページ説明・**部品リスト**・画像・内容ツリー、リンクファイル + 📁 プロジェクトフォルダー（`.edb`） |
@@ -48,7 +49,7 @@ Orca がエディターに渡すのは、開いたファイル 1 つだけです
 
 | プレビュー | フォルダーやファイルを渡すと追加されるもの |
 | --- | --- |
-| ロボット（URDF/xacro） | プレースホルダーがメッシュ（STL、テクスチャ付き DAE、`.mtl` 付き OBJ、glTF）に置き換わり、ジョイントの姿勢はそのまま維持。`xacro:include` を展開（`$(find pkg)`、相対パス、入れ子） |
+| ロボット（URDF/xacro） | プレースホルダーがメッシュ（STL、テクスチャ付き DAE、`.mtl` 付き OBJ、glTF）に置き換わり、ジョイントの姿勢はそのまま維持。`xacro:include` を展開（`$(find pkg)`、相対パス、入れ子）. SDF：`<include>` のモデル（`model://`、相対パス、`model.config`）とハイトマップ画像。Fuel などの Web アドレスは一覧に出すだけで取得しない |
 | 3D | OBJ のマテリアルとテクスチャ、glTF の外部 `.bin` と画像、DAE のテクスチャ |
 | CAD 図面（DXF） | 外部参照（xref）を `XREF\|画層` として挿入、IMAGE エンティティを表示 |
 | KiCad | サブシート間の移動（インスタンスごとのリファレンス指定子）、`.kicad_pro` → 回路図・基板、カスタム図枠（`.kicad_wks`） |

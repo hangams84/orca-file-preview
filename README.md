@@ -29,6 +29,7 @@ File Preview는 [Orca](https://github.com/stablyai/orca) 안에서 Office · 한
 | CAD 2D 도면 | `.dxf` `.dwf` `.dwfx` | 자체 Canvas 2D 렌더러: DXF(ASCII·바이너리, R12–2018+, 블록·치수·해치·MTEXT·한글), DWF(W2D 스트림, 시트, 썸네일 대체), DWFx(XPS 페이지, 내장 글꼴). 레이어 목록, 모형·배치(뷰포트)·시트 선택, 밝은/어두운 배경, 정보 표시줄. DXF 외부 참조(xref)와 IMAGE 엔터티는 참조 파일에서 읽음 (xref 레이어는 `XREF\|레이어`) |
 | AutoCAD 도면 (별도 플러그인) | `.dwg` `.dwt` | **File Preview DWG** — [별도 저장소](https://github.com/hangams84/orca-file-preview-dwg), GPL-3.0-or-later, 따로 설치합니다 (Git URL `https://github.com/hangams84/orca-file-preview-dwg.git`, 소스 [dwg-plugin/](dwg-plugin/README.md)). LibreDWG (WebAssembly, Web Worker) + Canvas: 모형/배치, 레이어, 블록, 한글 문자, 치수, 해치 |
 | 로봇 모델 (ROS) | `.urdf` `.xacro` | 자체 XML 리더 + xacro 처리기(ROS 2 xacro 2.x 규칙, eval 없는 안전한 식 계산기) + three.js: 기구학 트리, 기본 형상, 원점·재질, 조인트 6종·한계·mimic, 조인트 슬라이더, 외형/충돌/좌표계/조인트 축 표시. `.urdf.xacro`도 엽니다. 메시와 `xacro:include`는 참조 파일에서 읽음 |
+| Gazebo 월드·모델 (SDFormat) | `.sdf` `.world` | 자체 SDFormat 1.4–1.11 리더 + 로봇 장면(three.js): 월드의 여러 모델, `<include>`, 조명, 중첩 모델, 프레임·`relative_to`, 기본 형상·메시·폴리라인·높이맵, 재질(PBR), 조인트 9종(ball, universal, screw, gearbox 포함), 센서·카메라 표시, 플러그인 목록. 화학 구조 SDF(MDL)는 텍스트로, 바이너리 `.sdf`는 파일 정보로 보여 줌 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 자체 S-expression 파서 + SVG 렌더러 (KiCad 6–10, 스트로크 글꼴 newstroke): 회로도, PCB(레이어 표시/숨김, 앞/뒷면 뒤집기), 풋프린트, 심볼 라이브러리, 프로젝트 요약, 패드·핀·넷 정보 툴팁. 프로젝트 폴더를 지정하면 계층 시트 탐색과 사용자 도면 틀 표시 |
 | SolidWorks | `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 자체 컨테이너 리더 (2014 이전 OLE/CFB, 2015 이후 형식): 저장된 미리보기 그림, 파트의 표시 메시(3D), **어셈블리 3D**(저장된 배치 + 메시, 없으면 📁로 지정한 파트 파일), 속성·구성·참조 파일·피처 이름·저장 기록 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 자체 7z(LZMA/LZMA2)·ZIP 리더: EDZ 부품 데이터·그림·PDF 문서, **매크로 그래픽**(PXF: 선·호·곡선·문자, 변형별), 프로젝트 백업의 속성·페이지 설명·**부품 목록**·그림·내용 트리, 링크 파일 + 📁 프로젝트 폴더(`.edb`) |
@@ -54,7 +55,7 @@ Orca는 편집기에 연 파일 하나만 플러그인에 전달합니다. 툴�
 
 | 미리보기 | 폴더나 파일을 지정하면 추가되는 기능 |
 | --- | --- |
-| 로봇 (URDF/xacro) | 메시(STL, 텍스처가 있는 DAE, `.mtl`이 있는 OBJ, glTF)가 자리 표시자를 대체하고 조인트 자세는 유지. `xacro:include` 처리(`$(find pkg)`, 상대 경로, 중첩) |
+| 로봇 (URDF/xacro) | 메시(STL, 텍스처가 있는 DAE, `.mtl`이 있는 OBJ, glTF)가 자리 표시자를 대체하고 조인트 자세는 유지. `xacro:include` 처리(`$(find pkg)`, 상대 경로, 중첩). SDF: `<include>` 모델(`model://`, 상대 경로, `model.config`)과 높이맵 이미지. Fuel 등 웹 주소는 받지 않고 목록으로 표시 |
 | 3D | OBJ 재질과 텍스처, glTF 외부 `.bin`과 이미지, DAE 텍스처 |
 | CAD 도면 (DXF) | 외부 참조(xref)를 `XREF\|레이어`로 삽입, IMAGE 엔터티 표시 |
 | KiCad | 하위 시트 탐색(인스턴스별 참조 기호), `.kicad_pro` → 회로도·보드, 사용자 `.kicad_wks` |
