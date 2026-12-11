@@ -1,19 +1,14 @@
 /** `.sdf` means three unrelated things: SDFormat (Gazebo robots and worlds, XML), MDL structure-data
  *  files (chemistry, text records ending in `$$$$`) and SQL Server Compact databases (binary). This
  *  tells them apart from the content, and reads the record list of a chemical file. No DOM here. */
+import { decodeText, looksBinary } from '../../core/encoding.ts'
 
 export type SdfKind = 'sdformat' | 'modelconfig' | 'chemical' | 'binary' | 'xml' | 'text'
 
 export function sniffSdf(bytes: Uint8Array): SdfKind {
-  const n = Math.min(bytes.length, 8192)
-  let ctrl = 0
-  for (let i = 0; i < n; i++) {
-    const b = bytes[i]
-    if (b === 0) return 'binary'
-    if (b < 9 || (b > 13 && b < 32)) ctrl++
-  }
-  if (n > 0 && ctrl / n > 0.1) return 'binary'
-  const head = new TextDecoder().decode(bytes.subarray(0, 65536)).replace(/^﻿/, '')
+  // UTF-16 text (with or without a BOM) holds NUL bytes but is text.
+  if (looksBinary(bytes)) return 'binary'
+  const head = decodeText(bytes.subarray(0, 65536)).text.replace(/^﻿/, '')
   const start = head.replace(/^\s*(<\?xml[\s\S]*?\?>\s*)?((<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*/i, '')
   if (/^<(sdf|gazebo)[\s>/]/.test(start)) return 'sdformat'
   if (/^<model[\s>]/.test(start)) {

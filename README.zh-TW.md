@@ -29,6 +29,7 @@ File Preview 是 [Orca](https://github.com/stablyai/orca) 的外掛程式，可�
 | 2D CAD 圖面 | `.dxf` `.dwf` `.dwfx` | 自行開發的 Canvas 2D 轉譯器：DXF（ASCII 與二進位、R12–2018+、圖塊、標註、填充線、MTEXT、韓文），DWF（W2D 串流、圖紙、縮圖備援），DWFx（XPS 頁面、內嵌字型）。圖層清單、模型／配置（視埠）／圖紙選擇、淺色／深色背景、資訊列。DXF 外部參考（xref）與 IMAGE 從關聯檔案讀取（xref 圖層顯示為 `XREF\|圖層`） |
 | AutoCAD 圖面（獨立外掛） | `.dwg` `.dwt` | **File Preview DWG** —— [獨立存放庫](https://github.com/hangams84/orca-file-preview-dwg)，GPL-3.0-or-later，需另外安裝（Git URL `https://github.com/hangams84/orca-file-preview-dwg.git`，原始碼位於 [dwg-plugin/](dwg-plugin/README.md)）。LibreDWG（WebAssembly、Web Worker）+ Canvas：模型／配置、圖層、圖塊、韓文文字、標註、填充線 |
 | 機器人描述（ROS） | `.urdf` `.xacro` | 自行開發的 XML 讀取器 + xacro 處理器（遵循 ROS 2 xacro 2.x 規則，不使用 eval 的安全運算式求值器）+ three.js：運動學樹、基本幾何形狀、原點與材質、全部 6 種關節、限制、mimic、關節滑桿，可切換外觀／碰撞／座標系／關節軸顯示。也能開啟 `.urdf.xacro`。網格與 `xacro:include` 檔案從關聯檔案讀取 |
+| Gazebo 世界與模型（SDFormat） | `.sdf` `.world` | 自行開發的 SDFormat 1.4–1.11 讀取器 + 機器人場景（three.js）：含多個模型的世界、`<include>`、燈光、巢狀模型、座標系與 `relative_to`、基本形狀、網格、折線、高度圖、材質（PBR）、全部 9 種關節（含 ball、universal、screw、gearbox）、感測器與相機圖示、外掛清單。化學結構 SDF（MDL）以文字顯示，二進位 `.sdf` 顯示檔案資訊 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 自行開發的 S-expression 剖析器 + SVG 轉譯器（KiCad 6–10，KiCad 筆畫字型 newstroke）：電路圖、電路板（圖層顯示／隱藏、正反面翻轉）、封裝、符號庫、專案摘要，以及焊墊、接腳與網路的工具提示。提供專案資料夾後可瀏覽階層圖頁並顯示自訂圖框 |
 | SolidWorks | `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 自行開發的容器讀取器（2014 以前的 OLE/CFB、2015 以後的格式）：儲存的預覽圖、零件的顯示網格（3D）、**組合件 3D**（儲存的位置 + 網格，若無則使用以 📁 提供的零件檔）、屬性、組態、參考檔案、特徵名稱、儲存記錄 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 自行開發的 7z（LZMA/LZMA2）與 ZIP 讀取器：EDZ 零件資料、圖片與 PDF 文件，**巨集圖形**（PXF：線、弧、曲線、文字，依變體顯示），專案備份中的屬性、頁面描述、**零件清單**、圖片與內容樹，連結檔案 + 📁 專案資料夾（`.edb`） |
@@ -53,7 +54,7 @@ Orca 只會把您開啟的那一個檔案交給編輯器。按下工具列的 �
 
 | 預覽 | 提供資料夾或檔案後增加的內容 |
 | --- | --- |
-| 機器人（URDF/xacro） | 網格（STL、含紋理的 DAE、含 `.mtl` 的 OBJ、glTF）取代預留位置，關節姿勢維持不變；解析 `xacro:include`（`$(find pkg)`、相對路徑、巢狀） |
+| 機器人（URDF/xacro） | 網格（STL、含紋理的 DAE、含 `.mtl` 的 OBJ、glTF）取代預留位置，關節姿勢維持不變；解析 `xacro:include`（`$(find pkg)`、相對路徑、巢狀）. SDF：`<include>` 模型（`model://`、相對路徑、`model.config`）與高度圖影像。Fuel 等網路位址只列出，不下載 |
 | 3D | OBJ 材質與紋理、glTF 外部 `.bin` 與圖片、DAE 紋理 |
 | CAD 圖面（DXF） | 外部參考（xref）以 `XREF\|圖層` 插入，繪製 IMAGE 圖元 |
 | KiCad | 子圖頁導覽（依實例顯示參考編號）、`.kicad_pro` → 電路圖與電路板、自訂 `.kicad_wks` |

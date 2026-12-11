@@ -51,6 +51,9 @@ test('sniff: SDFormat, model.config, chemistry, binary, other', () => {
   assert.equal(sniffSdf(new Uint8Array([1, 0, 0, 0, 0x46, 0x50, 0, 0])), 'binary')
   assert.equal(sniffSdf(enc('<robot name="r"/>')), 'xml')
   assert.equal(sniffSdf(enc('hello world\n')), 'text')
+  // UTF-16 (Orca hands those to the bytes editor): text, not binary
+  const u16 = (t: string) => new Uint8Array([0xff, 0xfe, ...[...t].flatMap((c) => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8])])
+  assert.equal(sniffSdf(u16('<sdf version="1.9"><model name="m"/></sdf>')), 'sdformat')
 })
 
 test('text routing: .sdf/.world in the robot family', () => {
