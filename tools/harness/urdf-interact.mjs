@@ -4,7 +4,7 @@
 //  - toggles (collision, frames, joint axes, visual) change the picture
 //  - clicking a link in 3D selects it (tree row highlighted); clicking a tree row selects it
 //  - large robot (samples/sample-large.urdf, 141 links): time to ready, slider drag frame time
-//  - mesh placeholders are listed under "Not loaded (external file)"
+//  - mesh placeholders are listed under "Files not loaded"
 // Screenshots go to --out (default .orca/urdf-interact); results.json beside them.
 //
 //   node tools/harness/urdf-interact.mjs [--out docs/evidence/urdf/interact]
@@ -128,8 +128,8 @@ await context.addInitScript(PROBE)
   const mimic = await page.locator('.fp-urdf-joint:has(input[aria-label="right_finger_joint"]) .v').textContent()
   const knuckle = await page.locator('.fp-urdf-joint:has(input[aria-label="right_knuckle_joint"]) .v').textContent()
   record('gripper: driving finger_joint moves the mimic joints', differs(home, closed) && mimic === '40.1°' && knuckle === '-40.1°', `right_knuckle ${knuckle}, right_finger ${mimic}`)
-  const listed = await page.evaluate(() => [...document.querySelectorAll('.fp-urdf-panel h3')].map((x) => x.textContent).find((t) => /Not loaded/.test(t)))
-  record('gripper: meshes listed as not loaded', /Not loaded \(external file\) 4/.test(listed ?? ''), listed)
+  const listed = await page.evaluate(() => [...document.querySelectorAll('.fp-urdf-panel h3')].map((x) => x.textContent).find((t) => /not loaded/i.test(t)))
+  record('gripper: meshes listed as not loaded', /Files not loaded 4/.test(listed ?? ''), listed)
   const labels = await page.locator('.fp-urdf-label:visible').count()
   record('gripper: placeholders are labelled with file names', labels === 4, `${labels} labels`)
   record('gripper: no page errors', errors.length === 0, errors.join(' | '))

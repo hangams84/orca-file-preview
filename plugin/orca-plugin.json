@@ -85,7 +85,9 @@
           ".igs",
           ".brep",
           ".urdf",
-          ".xacro"
+          ".xacro",
+          ".sdf",
+          ".world"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -248,7 +250,9 @@
         "title": "Robot Preview",
         "extensions": [
           ".urdf",
-          ".xacro"
+          ".xacro",
+          ".sdf",
+          ".world"
         ],
         "entry": "editor/text/robot.ts",
         "contentKind": "text",

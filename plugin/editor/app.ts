@@ -80,6 +80,8 @@ export const RENDERERS: Record<string, Loader> = {
   kicad_wks: () => import('./renderers/kicad.ts'),
   urdf: () => import('./renderers/urdf.ts'),
   xacro: () => import('./renderers/urdf.ts'),
+  sdf: () => import('./renderers/sdf.ts'),
+  world: () => import('./renderers/sdf.ts'),
   pt: () => import('./renderers/aimodel.ts'),
   pth: () => import('./renderers/aimodel.ts'),
   ckpt: () => import('./renderers/aimodel.ts'),
@@ -98,7 +100,9 @@ export const RENDERERS: Record<string, Loader> = {
   // Generic suffixes: not registered as editors (orca-plugin.json), opened by the panel and told apart
   // by content (PyTorch zip/pickle, safetensors, GGUF).
   bin: () => import('./renderers/aimodel.ts'),
-  pkl: () => import('./renderers/aimodel.ts')
+  pkl: () => import('./renderers/aimodel.ts'),
+  // Gazebo model.config (a generic suffix, so panel-only): its metadata, and its model when the folder is given.
+  config: () => import('./renderers/sdf.ts')
 }
 
 /** Suffixes whose renderer reads by range (RandomAccessSource): the panel hands them a File instead of
@@ -106,7 +110,7 @@ export const RENDERERS: Record<string, Loader> = {
 export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl'])
 
 /** Suffixes in RENDERERS that the manifest deliberately does not register (generic binaries). */
-export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl'])
+export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl', 'config'])
 
 /** Starts the viewer. `textFamily` is set by the text entries (editor/text/<family>.ts): Orca sends a text
  *  document without its suffix, so the exact type comes from the content (textType). */
@@ -256,8 +260,14 @@ export function textType(family: string, bytes: Uint8Array): string {
     case 'office':
       // .doc saved as RTF/HTML by other word processors, .xls saved as SpreadsheetML or HTML by Excel.
       return /<\?mso-application\s+progid="Excel|<Workbook[\s>]|urn:schemas-microsoft-com:office:excel/i.test(head) ? 'xls' : 'doc'
-    case 'robot':
+    case 'robot': {
+      // .sdf/.world: SDFormat, or a chemical structure-data file (the sdf renderer tells them apart).
+      const root = /^(?:<\?xml[\s\S]*?\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*<([\w:.-]+)/.exec(start)?.[1]
+      if (root === 'sdf' || root === 'gazebo') return /<world[\s>]/.test(head) ? 'world' : 'sdf'
+      if (root === 'world' || (root === 'model' && !/xmlns:xacro/.test(head))) return 'sdf'
+      if (!root && (/^M {2}END\s*$/m.test(head) || /^\$\$\$\$\s*$/m.test(head))) return 'sdf'
       return /xmlns:xacro\s*=|<xacro:/.test(head) ? 'xacro' : 'urdf'
+    }
     case 'kicad':
       if (start.startsWith('{')) return 'kicad_pro'
       if (/^\(\s*kicad_sch\b/.test(start)) return 'kicad_sch'
