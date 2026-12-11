@@ -57,7 +57,7 @@ export async function slimOffice(src: string, dst: string, budget: number, progr
             try {
               const scaled = await downscaleImageBytes(await zip.read(e), isPng ? 'png' : 'jpeg', maxSide)
               if (scaled && scaled.bytes.length < e.size) {
-                await w.add(e.name, scaled.bytes, isPng ? false : false)
+                await w.add(e.name, scaled.bytes, false)
                 res.imagesScaled++
                 continue
               }

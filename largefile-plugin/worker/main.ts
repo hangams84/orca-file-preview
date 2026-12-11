@@ -18,7 +18,7 @@ import { plan } from './lib/planner.ts'
 import { firstLine } from './lib/proc.ts'
 import { scanLarge, type ScanResult } from './lib/scan.ts'
 import { TextDoc } from './lib/textdoc.ts'
-import { CancelledError, extOf, MB, UserError } from './lib/util.ts'
+import { CancelledError, MB, UserError } from './lib/util.ts'
 
 interface Settings {
   thresholdMB: number
