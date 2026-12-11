@@ -1,0 +1,63 @@
+name: largefile-plugin
+# Checks the separate plugin folder largefile-plugin/ (File Preview Large File Extension): its own
+# limits, licences and safety rules (tools/check-largefile-plugin.mjs), then Orca's manifest
+# validation and its unit tests (orca plugin validate / orca plugin test) on Windows with the
+# Orca release the plugin is developed against.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'largefile-plugin/**'
+      - 'tools/check-largefile-plugin.mjs'
+      - '.github/workflows/largefile-plugin.yml'
+  pull_request:
+    paths:
+      - 'largefile-plugin/**'
+      - 'tools/check-largefile-plugin.mjs'
+      - '.github/workflows/largefile-plugin.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: largefile-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: windows-2025 · Orca ${{ matrix.orca }}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        orca: ['1.4.277']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Folder check (limits, licences, self-contained, CSP, no shell strings, no network)
+        run: node tools/check-largefile-plugin.mjs
+      - name: Install Orca ${{ matrix.orca }} (per-user, silent)
+        shell: pwsh
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'orca-setup.exe'
+          Invoke-WebRequest -Uri "https://github.com/stablyai/orca/releases/download/v${{ matrix.orca }}/orca-windows-setup.exe" -OutFile $setup
+          Start-Process -Wait -FilePath $setup -ArgumentList '/S'
+          $cli = Join-Path $env:LOCALAPPDATA 'Programs\orca\resources\bin\orca.exe'
+          if (-not (Test-Path $cli)) { throw 'Orca CLI not found' }
+          & $cli --version
+          Get-Process Orca -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          "ORCA_CLI=$cli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: orca plugin validate
+        shell: pwsh
+        run: |
+          & $env:ORCA_CLI plugin validate largefile-plugin
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: orca plugin test
+        shell: pwsh
+        run: |
+          & $env:ORCA_CLI plugin test largefile-plugin
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

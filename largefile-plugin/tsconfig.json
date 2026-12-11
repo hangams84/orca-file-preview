@@ -1,0 +1,9 @@
+{
+  // Type-check: `npm i -D @types/node typescript` next to the plugin (or one folder up), then `npx tsc -p .`
+  "extends": "./.orca/types/tsconfig.json",
+  "include": ["worker", "panel", "viewer", "vendor/**/*.d.ts"],
+  "compilerOptions": {
+    "types": ["orca", "orca-host", "orca-frame", "orca-worker", "orca-services", "orca-testing", "node"],
+    "typeRoots": ["./.orca/types", "./node_modules/@types", "../node_modules/@types"]
+  }
+}

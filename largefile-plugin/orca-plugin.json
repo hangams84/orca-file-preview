@@ -1,0 +1,62 @@
+{
+  "manifestVersion": 2,
+  "id": "file-preview-largefile",
+  "name": "File Preview Large File Extension",
+  "version": "0.1.0",
+  "description": "Opens files over Orca's 50 MB limit: a worker reads them, or runs FreeCAD, Blender, LibreOffice, ffmpeg or kicad-cli on them, outside Orca and opens a preview under the limit (decimated GLB, slimmed Office file, PDF page range, downscaled image, low-resolution video, AI model skeleton), or pages through text, logs and CSV in its own Large Text viewer.",
+  "license": "MIT",
+  "repository": "https://github.com/hangams84/orca-file-preview-largefile-extention",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "worker/main.ts",
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" },
+    { "kind": "storage:own" },
+    { "kind": "settings:own" }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "largefiles",
+        "title": "대용량 파일 / Large Files",
+        "icon": "database",
+        "entry": "panel/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "lfview",
+        "title": "Large Text",
+        "extensions": [".lfview"],
+        "entry": "viewer/main.ts",
+        "contentKind": "text",
+        "frame": "any"
+      }
+    ],
+    "commands": [
+      {
+        "id": "largefile.openLargest",
+        "title": "Large File: Open the largest file of this workspace",
+        "when": "workspace"
+      }
+    ],
+    "settings": [
+      { "key": "thresholdMB", "title": "Large file threshold (MB)", "description": "The panel lists files at least this large.", "type": "number", "default": 50, "minimum": 1 },
+      { "key": "targetMB", "title": "Preview size budget (MB)", "description": "Largest preview the engines write; Orca opens at most 50 MiB.", "type": "number", "default": 45, "minimum": 5, "maximum": 49 },
+      { "key": "cacheMaxMB", "title": "Preview cache cap (MB)", "description": "Older previews in .orca-preview-cache/ are removed beyond this size.", "type": "number", "default": 4096, "minimum": 100 },
+      { "key": "maxTriangles", "title": "3D: most triangles kept", "type": "integer", "default": 1500000, "minimum": 10000 },
+      { "key": "engineTimeoutSec", "title": "Engine time limit (seconds)", "type": "integer", "default": 1800, "minimum": 30 },
+      { "key": "scanMaxFiles", "title": "Scan: most files visited", "type": "integer", "default": 200000, "minimum": 1000 },
+      { "key": "freecadPath", "title": "FreeCAD (freecadcmd) path", "description": "Leave empty to detect it.", "type": "string", "default": "", "placeholder": "auto" },
+      { "key": "blenderPath", "title": "Blender path", "description": "Leave empty to detect it.", "type": "string", "default": "", "placeholder": "auto" },
+      { "key": "libreofficePath", "title": "LibreOffice (soffice) path", "description": "Leave empty to detect it.", "type": "string", "default": "", "placeholder": "auto" },
+      { "key": "ffmpegPath", "title": "ffmpeg path", "description": "Leave empty to detect it.", "type": "string", "default": "", "placeholder": "auto" },
+      { "key": "kicadCliPath", "title": "kicad-cli path", "description": "Leave empty to detect it.", "type": "string", "default": "", "placeholder": "auto" }
+    ]
+  }
+}
