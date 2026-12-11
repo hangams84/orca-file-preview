@@ -24,7 +24,7 @@ The CI matrix stopped at 1.4.277. The plugin was last checked by hand in Orca 1.
 | CLI | — | `orca plugin shot` keeps the positional after its switches (1.4.287) | the CI captures with `plugin shot`; covered by the Windows 1.4.287 job |
 | Install | — | Git installs accept fully qualified branch and tag refs (1.4.299) | `#v0.6.0` style installs keep working; nothing to change |
 
-No breakage was found from the notes, the schema or the code history. The CI runs the real checks: the matrix below, plus the local Docker run noted at the end.
+No breakage was found: not in the notes, not in the schema, not in the code history, and not in a real run of Orca 1.4.304 (9 / 9, see *Local check*). The CI matrix below repeats the checks on every OS.
 
 ## Releases with plugin-host changes
 
@@ -70,4 +70,18 @@ This adds 17 jobs (2 + 2 + 2 + 4 + 7). A Windows job took 10–12 minutes in run
 
 ## Local check
 
-Docker in WSL2, Ubuntu 24.04 image, Orca 1.4.304 (`tools/platform-test`, the same script as the Linux CI job): see the result below.
+Docker in WSL2, Ubuntu 24.04.5, Orca 1.4.304, using `tools/platform-test/run-tests.sh`, the same script as the Linux CI job. Result: **9 / 9**.
+
+| Check | Result |
+| --- | --- |
+| Orca 1.4.304 desktop starts (Xvfb) | ✅ |
+| plugin install (folder, approval) | ✅ |
+| plugin listed and enabled | ✅ 16 editors |
+| plugin validate | ✅ |
+| plugin test (unit) | ✅ 340 / 340 |
+| plugin check (static) | ✅ |
+| editors mount in Orca without errors | ✅ 115 / 115, including the 6 SDF samples; 19 open in Orca's own view first, as in 1.4.277 |
+| finished renders captured from open tabs | ✅ 8 / 8 |
+| no error lines in the plugin log | ✅ 0 |
+
+Packaging note: the 1.4.304 `.deb` depends on `libglib2.0-bin`, which the 1.4.258 image did not have. Installing the `.deb` with `dpkg -i` alone fails. The CI Dockerfile installs it with `apt-get install /tmp/orca.deb`, which pulls in the new dependency, so nothing changes there. For this local run, the 1.4.304 `.deb` was installed with apt on top of the cached 1.4.258 image, because plain-HTTP package downloads on this network fail with "Hash Sum mismatch" (the reason the Dockerfile uses an HTTPS mirror).
