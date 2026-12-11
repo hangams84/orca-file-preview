@@ -82,14 +82,15 @@ export interface TextLineOut {
 
 declare module 'orca' {
   interface PluginRequests {
-    'lf.state': { input: { rescanTools?: boolean }; output: StateOut }
-    'lf.scan': { input: Record<string, never>; output: { jobId: string } }
-    'lf.plan': { input: { path: string }; output: FileRow }
-    'lf.open': { input: { path: string; engine?: string; from?: number }; output: { jobId: string } }
+    // workspaceId (optional): a workspace from workspace.list; without it the focused one
+    'lf.state': { input: { rescanTools?: boolean; workspaceId?: string }; output: StateOut }
+    'lf.scan': { input: { workspaceId?: string }; output: { jobId: string } }
+    'lf.plan': { input: { path: string; workspaceId?: string }; output: FileRow }
+    'lf.open': { input: { path: string; engine?: string; from?: number; workspaceId?: string }; output: { jobId: string } }
     'lf.wait': { input: { jobId: string; timeoutMs?: number }; output: JobRow | null }
     'lf.cancel': { input: { jobId: string }; output: { ok: boolean } }
-    'lf.external': { input: { path: string }; output: { ok: boolean } }
-    'lf.cache.clear': { input: Record<string, never>; output: { removed: number; bytes: number } }
+    'lf.external': { input: { path: string; workspaceId?: string }; output: { ok: boolean } }
+    'lf.cache.clear': { input: { workspaceId?: string }; output: { removed: number; bytes: number } }
     'lf.text.open': { input: { token: string }; output: TextInfo }
     'lf.text.lines': { input: { token: string; start: number; count: number }; output: { lines: TextLineOut[]; total: number; done: boolean } }
     'lf.text.index': { input: { token: string; waitMs?: number }; output: TextInfo }

@@ -19,6 +19,20 @@ function fakeEnv(platform: NodeJS.Platform, files: string[], dirs: Record<string
   }
 }
 
+test('Windows: environment names in any case (the worker gets a plain env object)', async () => {
+  const PF = 'D:\\Apps'
+  const bl = join(PF, 'Blender Foundation', 'Blender 5.2', 'blender.exe')
+  const ff = join('C:\\bin', 'ffmpeg.exe')
+  const de = fakeEnv('win32', [bl, ff], { [join(PF, 'Blender Foundation')]: ['Blender 5.2'] }, { PROGRAMFILES: PF, Path: 'C:\\bin', PATHEXT: '.EXE' })
+  const t = await detectTools(de, {})
+  assert.equal(t.blender?.path, bl)
+  assert.equal(t.ffmpeg?.path, ff)
+  // without any ProgramFiles variable, the system drive's Program Files is still searched
+  const lo = join('C:\\Program Files', 'LibreOffice', 'program', 'soffice.exe')
+  const t2 = await detectTools(fakeEnv('win32', [lo], {}, {}), {})
+  assert.equal(t2.libreoffice?.path, lo)
+})
+
 test('Windows: finds tools in version folders, newest first, and on PATH', async () => {
   const PF = 'C:\\Program Files'
   const fc = join(PF, 'FreeCAD 1.1', 'bin', 'freecadcmd.exe')

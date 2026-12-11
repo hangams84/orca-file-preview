@@ -47,6 +47,9 @@ export async function occtSource(path: string, ext: string, relDeflection: numbe
     nv += m.attributes.position.array.length / 3
     ni += m.index ? m.index.array.length : m.attributes.position.array.length / 3
   }
+  // occt-import-js 0.0.23 answers success with empty meshes when its tessellation runs out of room:
+  // measured here with STEP files from about 30 MB up (7 MB still meshed). Say so instead of "no triangles".
+  if (ni === 0) throw new UserError('OpenCascade (WebAssembly) read the model but could not tessellate it; this happens with very large STEP files. Install FreeCAD (preferred engine) or open the file as text.', 'occt-empty')
   const pos = new Float32Array(nv * 3)
   const idx = new Uint32Array(ni)
   let v = 0

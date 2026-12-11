@@ -111,12 +111,23 @@ export const TOOL_SETTING: Record<ToolId, string> = {
 const newestFirst = (names: string[]): string[] =>
   [...names].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
 
+/** Environment lookup that ignores case on Windows: the worker's env is a plain object there, so
+ *  `ProgramFiles` may arrive as `PROGRAMFILES`. */
+function envOf(de: DetectEnv, key: string): string | undefined {
+  if (de.env[key] !== undefined) return de.env[key]
+  if (de.platform !== 'win32') return undefined
+  const k = Object.keys(de.env).find((n) => n.toLowerCase() === key.toLowerCase())
+  return k ? de.env[k] : undefined
+}
+
 /** Usual install locations, per platform. Version folders are expanded with `listDirs`. */
 export function knownLocations(tool: ToolId, de: DetectEnv): string[] {
   const join = joinFor(de)
   const out: string[] = []
   if (de.platform === 'win32') {
-    const roots = [de.env['ProgramFiles'], de.env['ProgramFiles(x86)'], de.env['LOCALAPPDATA'] && join(de.env['LOCALAPPDATA'], 'Programs')].filter(Boolean) as string[]
+    const sysDrive = envOf(de, 'SystemDrive') ?? 'C:'
+    const local = envOf(de, 'LOCALAPPDATA')
+    const roots = [...new Set([envOf(de, 'ProgramFiles'), envOf(de, 'ProgramW6432'), envOf(de, 'ProgramFiles(x86)'), join(sysDrive + '\\', 'Program Files'), local && join(local, 'Programs')].filter(Boolean) as string[])]
     for (const pf of roots) {
       if (tool === 'freecad') for (const d of newestFirst(de.listDirs(pf).filter((n) => /^freecad/i.test(n)))) out.push(join(pf, d, 'bin', 'freecadcmd.exe'), join(pf, d, 'bin', 'FreeCADCmd.exe'))
       if (tool === 'libreoffice') out.push(join(pf, 'LibreOffice', 'program', 'soffice.exe'))
@@ -127,9 +138,9 @@ export function knownLocations(tool: ToolId, de: DetectEnv): string[] {
       }
       if (tool === 'ffmpeg') out.push(join(pf, 'ffmpeg', 'bin', 'ffmpeg.exe'))
     }
-    if (tool === 'ffmpeg' && de.env['LOCALAPPDATA']) {
+    if (tool === 'ffmpeg' && local) {
       // WinGet installs ffmpeg under Packages and links it from Links (also on PATH).
-      out.push(join(de.env['LOCALAPPDATA'], 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe'))
+      out.push(join(local, 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe'))
     }
   } else if (de.platform === 'darwin') {
     if (tool === 'freecad') out.push('/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd', '/Applications/FreeCAD.app/Contents/MacOS/FreeCADCmd')
@@ -147,8 +158,8 @@ export function knownLocations(tool: ToolId, de: DetectEnv): string[] {
 export function onPath(names: string[], de: DetectEnv): string | null {
   const join = joinFor(de)
   const sep = de.platform === 'win32' ? ';' : ':'
-  const dirs = (de.env['PATH'] ?? de.env['Path'] ?? '').split(sep).filter(Boolean)
-  const exts = de.platform === 'win32' ? (de.env['PATHEXT'] ?? '.EXE;.CMD;.BAT').split(';').filter((e) => /^\.(exe|com)$/i.test(e)) : ['']
+  const dirs = (envOf(de, 'PATH') ?? '').split(sep).filter(Boolean)
+  const exts = de.platform === 'win32' ? (envOf(de, 'PATHEXT') ?? '.EXE;.CMD;.BAT').split(';').filter((e) => /^\.(exe|com)$/i.test(e)) : ['']
   for (const dir of dirs) for (const n of names) for (const e of exts.length ? exts : ['']) {
     const p = join(dir.replace(/^"|"$/g, ''), n + e.toLowerCase())
     if (de.isFile(p)) return p

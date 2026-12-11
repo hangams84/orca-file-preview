@@ -48,7 +48,13 @@ const RUNNABLE = /\.(exe|com|bat|cmd|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|msi|msp|scr
 /** Every running job's controller: deactivate stops them, which kills engine process trees. */
 const running = new Set<AbortController>()
 
+/** Orca refuses an answer or post that is not plain JSON, and an `undefined` field counts: drop them. */
+const plain = <T>(v: T): T => (v === undefined ? (null as T) : (JSON.parse(JSON.stringify(v)) as T))
+
 export default function activate(orca: OrcaWorkerApi): void {
+  // every handler answers plain JSON (see `plain`)
+  const handle = ((name: string, fn: (input: unknown, ctx: never) => unknown) =>
+    orca.panels.handle(name as never, (async (input: unknown, ctx: never) => plain(await fn(input, ctx))) as never)) as typeof orca.panels.handle
   const jobs = new Map<string, Job>()
   const docs = new Map<string, { doc: TextDoc; used: number }>()
   const searches = new Map<string, AbortController>()
@@ -105,17 +111,19 @@ export default function activate(orca: OrcaWorkerApi): void {
   })
 
   /** The focused workspace, with its path; refuses remote hosts. */
-  const workspace = async (): Promise<(WorkspaceRow & { path: string }) | null> => {
-    const ctx = await orca.host.call('workspace.readContext', {})
-    if (!ctx?.workspaceId) return null
+  /** The workspace a request names (`workspaceId`, from `workspace.list`), else the focused one.
+   *  Naming it keeps a request on its workspace when the person switches to another meanwhile. */
+  const workspace = async (id?: string): Promise<(WorkspaceRow & { path: string }) | null> => {
+    const wid = typeof id === 'string' && id ? id : (await orca.host.call('workspace.readContext', {}))?.workspaceId
+    if (!wid) return null
     const list = await orca.host.call('workspace.list', {})
-    const w = list.workspaces.find((x) => x.id === ctx.workspaceId)
+    const w = list.workspaces.find((x) => x.id === wid)
     if (!w) return null
     return { id: w.id, name: w.name, path: w.path, hostId: w.hostId, local: w.hostId === 'local' || w.hostId === null }
   }
-  const localWorkspace = async (): Promise<WorkspaceRow & { path: string }> => {
-    const w = await workspace()
-    if (!w) throw new UserError('No workspace is focused. Open a workspace first.', 'not_permitted')
+  const localWorkspace = async (id?: string): Promise<WorkspaceRow & { path: string }> => {
+    const w = await workspace(id)
+    if (!w) throw new UserError(id ? 'No such workspace.' : 'No workspace is focused. Open a workspace first.', id ? 'invalid_params' : 'not_permitted')
     if (!w.local) throw new UserError('Remote (SSH) workspaces are not supported yet: the worker can only read files on this computer.', 'not_permitted')
     return w
   }
@@ -135,7 +143,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const { abort: _a, done: _d, ...rest } = j
     return rest
   }
-  const post = (j: Job): void => orca.panels.post('lf.job', row(j))
+  const post = (j: Job): void => orca.panels.post('lf.job', plain(row(j)))
 
   const newJob = (kind: JobRow['kind'], name: string, engine?: string): Job => {
     const id = randomBytes(6).toString('hex')
@@ -208,8 +216,13 @@ export default function activate(orca: OrcaWorkerApi): void {
   // ---------------------------------------------------------------------------------------------
   // panel requests
 
-  orca.panels.handle('lf.state', async (input) => {
-    const ws = await workspace()
+  const wsIdOf = (input: unknown): string | undefined => {
+    const id = (input as { workspaceId?: unknown } | null)?.workspaceId
+    return typeof id === 'string' ? id : undefined
+  }
+
+  handle('lf.state', async (input) => {
+    const ws = await workspace(wsIdOf(input))
     const s = await settings()
     const t = await getTools(!!(input as { rescanTools?: boolean } | undefined)?.rescanTools)
     const out: StateOut = {
@@ -224,8 +237,8 @@ export default function activate(orca: OrcaWorkerApi): void {
     return out
   })
 
-  const startScan = async (): Promise<Job> => {
-    const ws = await localWorkspace()
+  const startScan = async (wsId?: string): Promise<Job> => {
+    const ws = await localWorkspace(wsId)
     const s = await settings()
     const j = newJob('scan', ws.name)
     j.done = (async () => {
@@ -250,19 +263,19 @@ export default function activate(orca: OrcaWorkerApi): void {
     post(j)
     return j
   }
-  orca.panels.handle('lf.scan', async () => ({ jobId: (await startScan()).id }))
+  handle('lf.scan', async (input) => ({ jobId: (await startScan(wsIdOf(input))).id }))
 
-  orca.panels.handle('lf.plan', async (input) => {
+  handle('lf.plan', async (input) => {
     const { path } = input as { path: string }
-    const ws = await localWorkspace()
+    const ws = await localWorkspace(wsIdOf(input))
     const abs = resolvePath(ws, path)
     const st = statSync(abs, { throwIfNoEntry: false })
     if (!st?.isFile()) throw new UserError('No such file.', 'invalid_params')
     return rowFor(abs, path, st.size)
   })
 
-  const startOpen = async (path: string, engineIn?: string, from?: number): Promise<Job> => {
-    const ws = await localWorkspace()
+  const startOpen = async (path: string, engineIn?: string, from?: number, wsId?: string): Promise<Job> => {
+    const ws = await localWorkspace(wsId)
     const abs = resolvePath(ws, path)
     const st = statSync(abs, { throwIfNoEntry: false })
     if (!st?.isFile()) throw new UserError('No such file.', 'invalid_params')
@@ -299,33 +312,42 @@ export default function activate(orca: OrcaWorkerApi): void {
     post(j)
     return j
   }
-  orca.panels.handle('lf.open', async (input) => {
+  handle('lf.open', async (input) => {
     const { path, engine, from } = input as { path: string; engine?: string; from?: number }
-    return { jobId: (await startOpen(path, engine, from)).id }
+    return { jobId: (await startOpen(path, engine, from, wsIdOf(input))).id }
   })
 
-  orca.panels.handle('lf.wait', async (input, { signal }) => {
+  handle('lf.wait', async (input, { signal }) => {
     const { jobId, timeoutMs } = input as { jobId: string; timeoutMs?: number }
     const j = jobs.get(jobId)
     if (!j) return null
-    await Promise.race([j.done, new Promise((r) => setTimeout(r, Math.min(timeoutMs ?? 100000, 110000))), new Promise((r) => signal.addEventListener('abort', r, { once: true }))])
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let onAbort: (() => void) | undefined
+    await Promise.race([
+      j.done,
+      new Promise<void>((r) => (timer = setTimeout(r, Math.min(timeoutMs ?? 100000, 110000)))),
+      new Promise<void>((r) => signal.addEventListener('abort', (onAbort = () => r()), { once: true }))
+    ])
+    // a finished job must not leave a 100 s timer behind (it would keep the worker busy)
+    clearTimeout(timer)
+    if (onAbort) signal.removeEventListener('abort', onAbort)
     return row(j)
   })
 
-  orca.panels.handle('lf.cancel', async (input) => {
+  handle('lf.cancel', async (input) => {
     const j = jobs.get((input as { jobId: string }).jobId)
     if (!j || j.state !== 'running') return { ok: false }
     j.abort.abort()
     return { ok: true }
   })
 
-  orca.panels.handle('lf.cache.clear', async () => {
-    const ws = await localWorkspace()
+  handle('lf.cache.clear', async (input) => {
+    const ws = await localWorkspace(wsIdOf(input))
     return (await cacheFor(ws.path)).clear()
   })
 
-  orca.panels.handle('lf.external', async (input) => {
-    const ws = await localWorkspace()
+  handle('lf.external', async (input) => {
+    const ws = await localWorkspace(wsIdOf(input))
     const abs = resolvePath(ws, (input as { path: string }).path)
     if (!statSync(abs, { throwIfNoEntry: false })?.isFile()) throw new UserError('No such file.', 'invalid_params')
     if (RUNNABLE.test(abs)) throw new UserError('This file type can run code, so it is not opened from here.', 'not_permitted')
@@ -371,7 +393,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     done: doc.done
   })
 
-  orca.panels.handle('lf.text.open', async (input, { panel }) => {
+  handle('lf.text.open', async (input, { panel }) => {
     const { token } = input as { token: string }
     const { doc, ptr } = await docFor(token)
     if (!doc.sniff.binary && ptr.mode === 'text') {
@@ -391,21 +413,21 @@ export default function activate(orca: OrcaWorkerApi): void {
     return info(doc, ptr)
   })
 
-  orca.panels.handle('lf.text.index', async (input) => {
+  handle('lf.text.index', async (input) => {
     const { token, waitMs } = input as { token: string; waitMs?: number }
     const { doc, ptr } = await docFor(token)
     if (waitMs) await Promise.race([doc.indexAll(), new Promise((r) => setTimeout(r, Math.min(waitMs, 100000)))])
     return info(doc, ptr)
   })
 
-  orca.panels.handle('lf.text.lines', async (input) => {
+  handle('lf.text.lines', async (input) => {
     const { token, start, count } = input as { token: string; start: number; count: number }
     const { doc } = await docFor(token)
     const lines = await doc.lines(Math.max(0, Math.floor(start)), Math.max(1, Math.min(2000, Math.floor(count))))
     return { lines, total: doc.lineCount(), done: doc.done }
   })
 
-  orca.panels.handle('lf.text.search', async (input, { panel, signal }) => {
+  handle('lf.text.search', async (input, { panel, signal }) => {
     const q = input as { token: string; searchId: string; text: string; regex?: boolean; caseSensitive?: boolean; from?: number; max?: number }
     const { doc } = await docFor(q.token)
     if (q.regex) {
@@ -443,13 +465,13 @@ export default function activate(orca: OrcaWorkerApi): void {
     }
   })
 
-  orca.panels.handle('lf.text.cancel', async (input) => {
+  handle('lf.text.cancel', async (input) => {
     const ac = searches.get((input as { searchId: string }).searchId)
     ac?.abort()
     return { ok: !!ac }
   })
 
-  orca.panels.handle('lf.hex', async (input) => {
+  handle('lf.hex', async (input) => {
     const { token, offset, length } = input as { token: string; offset: number; length: number }
     const { doc } = await docFor(token)
     const off = Math.max(0, Math.min(doc.size, Math.floor(offset)))

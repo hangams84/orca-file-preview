@@ -40,6 +40,12 @@ const engine = atom<string>('')
 const pathText = atom('largefile.path', '', { persist: 'workspace' })
 const notice = atom<{ tone: 'danger' | 'success' | 'neutral'; text: string } | null>(null)
 
+/** The workspace this panel shows: requests name it, so a job stays there if the person switches. */
+const ws = (): { workspaceId: string } | Record<string, never> => {
+  const id = read(state)?.workspace?.id
+  return id ? { workspaceId: id } : {}
+}
+
 const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 
 async function refresh(rescanTools = false): Promise<void> {
@@ -77,7 +83,7 @@ async function follow(jobId: string): Promise<JobRow | null> {
 async function scan(): Promise<void> {
   set(notice, null)
   try {
-    const { jobId } = await plugin.request('lf.scan', {})
+    const { jobId } = await plugin.request('lf.scan', ws())
     await follow(jobId)
     await refresh()
   } catch (e) {
@@ -95,7 +101,7 @@ async function inspect(): Promise<void> {
   if (!p) return
   set(notice, null)
   try {
-    await choose(await plugin.request('lf.plan', { path: p }, { timeoutMs: 60000 }))
+    await choose(await plugin.request('lf.plan', { ...ws(), path: p }, { timeoutMs: 60000 }))
   } catch (e) {
     set(notice, { tone: 'danger', text: msg(e) })
   }
@@ -107,7 +113,8 @@ async function openSelected(from?: number): Promise<void> {
   set(notice, null)
   try {
     // undefined is not JSON: leave `from` out unless a range is asked for
-    const input = from === undefined ? { path: row.path, engine: read(engine) || row.engine } : { path: row.path, engine: read(engine) || row.engine, from }
+    const base = { ...ws(), path: row.path, engine: read(engine) || row.engine }
+    const input = from === undefined ? base : { ...base, from }
     const { jobId } = await plugin.request('lf.open', input)
     const r = await follow(jobId)
     if (r?.state === 'failed') set(notice, { tone: 'danger', text: r.error ?? 'failed' })
@@ -121,7 +128,7 @@ async function openExternal(): Promise<void> {
   const row = read(selected)
   if (!row) return
   try {
-    await plugin.request('lf.external', { path: row.path })
+    await plugin.request('lf.external', { ...ws(), path: row.path })
   } catch (e) {
     set(notice, { tone: 'danger', text: msg(e) })
   }
@@ -133,7 +140,7 @@ async function cancel(jobId: string): Promise<void> {
 
 async function clearCache(): Promise<void> {
   try {
-    const r = await plugin.request('lf.cache.clear', {})
+    const r = await plugin.request('lf.cache.clear', ws())
     set(notice, { tone: 'success', text: strings(env.locale).cleared(r.removed) })
     await refresh()
   } catch (e) {

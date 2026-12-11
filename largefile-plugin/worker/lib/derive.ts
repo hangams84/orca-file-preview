@@ -1,7 +1,7 @@
 /** One derivation: reads the chosen file (or runs an engine on it) and writes a derivative under
  *  Orca's limit into the workspace cache. Answers the cache entry and the path to open. */
 import { existsSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { blenderToGlb, ffmpegAudio, ffmpegImage, ffmpegVideo, freecadToStl, kicadToPdf, libreofficeToPdf, type ExtCtx } from './external.ts'
 import { writeSkeleton } from './ai.ts'
 import { cacheKey, type CacheEntry, type PreviewCache, type SourceStamp } from './cache.ts'
@@ -47,7 +47,9 @@ export interface DeriveResult {
 /** Engines that write their result as File Preview opens it best when it shows video and audio. */
 const VIDEO_OPENS: 'mp4' | 'sheet' = 'mp4'
 
-export async function derive(path: string, engine: EngineId, opts: DeriveOptions, ctx: DeriveCtx): Promise<DeriveResult> {
+export async function derive(input: string, engine: EngineId, opts: DeriveOptions, ctx: DeriveCtx): Promise<DeriveResult> {
+  // engines run in the cache folder, so a relative path would point elsewhere
+  const path = resolve(input)
   const st = statSync(path)
   if (!st.isFile()) throw new UserError('Not a file.')
   const src: SourceStamp = { path, size: st.size, mtimeMs: st.mtimeMs }

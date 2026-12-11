@@ -15,7 +15,7 @@ const file = {
 }
 const state = (over: Record<string, unknown> = {}) => ({
   workspace: { id: 'w1', name: 'demo', local: true, hostId: 'local' },
-  tools: [{ id: 'ffmpeg', path: '/usr/bin/ffmpeg', version: 'ffmpeg version 9', source: 'path' }],
+  tools: [{ id: 'ffmpeg', path: '/usr/bin/ffmpeg', version: 'ffmpeg version 9', source: 'path' as const }],
   cache: { entries: 2, bytes: 3 * 2 ** 20, maxBytes: 4096 * 2 ** 20 },
   thresholdMB: 50,
   targetMB: 45,
@@ -42,7 +42,8 @@ test('lists large files, picks an engine and opens a preview', async () => {
   assert.ok(view.find({ type: 'Card' }))
   assert.equal(view.valueOf({ label: 'Engine' }), 'mesh')
   await view.press({ text: 'Open preview' })
-  assert.deepEqual(opened, [{ path: 'models/part.stl', engine: 'mesh' }])
+  // the request names the workspace the panel shows, so the job stays there if focus moves
+  assert.deepEqual(opened, [{ workspaceId: 'w1', path: 'models/part.stl', engine: 'mesh' }])
   assert.ok(view.find({ text: /part\.preview\.glb/ }))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.refusals, [])

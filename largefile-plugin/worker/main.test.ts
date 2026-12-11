@@ -10,12 +10,13 @@ after(cleanup)
 
 const settings = { thresholdMB: 1, freecadPath: '', blenderPath: '', libreofficePath: '', ffmpegPath: '', kicadCliPath: '' }
 
-function host(path: string, hostId = 'local') {
+function host(path: string, hostId = 'local', other?: string) {
+  const extra = other ? [{ id: 'w2', kind: 'folder', name: 'other', path: other, branch: null, hostId: 'local' }] : []
   return mockHost({
     settings,
     results: {
       'workspace.readContext': { workspaceId: 'w1', branch: 'main', displayName: 'demo', terminals: [] },
-      'workspace.list': { workspaces: [{ id: 'w1', kind: 'folder', name: 'demo', path, branch: null, hostId }], truncated: false },
+      'workspace.list': { workspaces: [{ id: 'w1', kind: 'folder', name: 'demo', path, branch: null, hostId }, ...extra], truncated: false },
       'editor.open': { opened: true }
     }
   })
@@ -40,6 +41,8 @@ test('scans, opens a large log in the Large Text viewer and pages through it', a
   const open = (await w.request('lf.open', { path: 'big.log' })) as { jobId: string }
   const done = (await w.request('lf.wait', { jobId: open.jobId })) as { state: string; open: string; error?: string }
   assert.equal(done.state, 'done', done.error)
+  // Orca refuses answers with undefined fields ("non-JSON value"); mountWorker does not
+  assert.deepEqual(done, JSON.parse(JSON.stringify(done)))
   assert.match(done.open, /^\.orca-preview-cache\/[0-9a-f]{16}\/big\.log\.lfview$/)
   assert.ok(JSON.stringify(h.callsOf('editor.open')).includes(done.open), JSON.stringify(h.callsOf('editor.open')))
   assert.equal(readFileSync(join(ws, '.orca-preview-cache', '.gitignore'), 'utf8').trim().endsWith('*'), true)
@@ -82,7 +85,7 @@ test('an absolute path outside the workspace derives into the workspace cache (S
   const row = (await w.request('lf.plan', { path: src })) as { engine: string; engines: { id: string }[] }
   assert.equal(row.engine, 'mesh')
   const { jobId } = (await w.request('lf.open', { path: src })) as { jobId: string }
-  const r = (await w.request('lf.wait', { jobId })) as { state: string; open: string; info: { outputTriangles: number }; error?: string }
+  const r = (await w.request('lf.wait', { jobId })) as unknown as { state: string; open: string; info: { outputTriangles: number }; error?: string }
   assert.equal(r.state, 'done', r.error)
   assert.match(r.open, /^\.orca-preview-cache\/.+\/part\.preview\.glb$/)
   assert.ok(r.info.outputTriangles > 0)
@@ -104,4 +107,20 @@ test('remote workspaces are refused with a clear message; runnable files are not
   const w2 = await mountWorker(main, { host: host(ws) })
   await assert.rejects(w2.request('lf.external', { path: 'x.bat' }), /can run code/)
   await w2.deactivate()
+})
+
+test('a request naming a workspace stays there even when another one is focused', async () => {
+  const focused = tmp()
+  const named = tmp()
+  writeFileSync(join(named, 'a.log'), 'line\n'.repeat(1000))
+  const h = host(focused, 'local', named)
+  const w = await mountWorker(main, { host: h })
+  const { jobId } = (await w.request('lf.open', { workspaceId: 'w2', path: 'a.log' })) as { jobId: string }
+  const r = (await w.request('lf.wait', { jobId })) as { state: string; open: string; error?: string }
+  assert.equal(r.state, 'done', r.error)
+  assert.ok(existsSync(join(named, r.open)))
+  assert.equal(existsSync(join(focused, '.orca-preview-cache')), false)
+  assert.ok(JSON.stringify(h.callsOf('editor.open')).includes('"w2"'))
+  await assert.rejects(w.request('lf.open', { workspaceId: 'nope', path: 'a.log' }), /No such workspace/)
+  await w.deactivate()
 })
