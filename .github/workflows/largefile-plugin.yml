@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        orca: ['1.4.277']
+        orca: ['1.4.277', '1.4.304']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
