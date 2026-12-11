@@ -97,7 +97,7 @@ Orca передаёт редактору только открытый файл.
 # Установить последнюю версию с GitHub (Orca 1.4.252+). Orca выведет запрашиваемый доступ и отпечаток для подтверждения.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# Конкретная версия: https://github.com/hangams84/orca-file-preview#v0.6.0
+# Конкретная версия: https://github.com/hangams84/orca-file-preview#v0.7.0
 
 # Или из локальной папки
 orca plugin install ./plugin

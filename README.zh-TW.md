@@ -91,7 +91,7 @@ Orca 只會把您開啟的那一個檔案交給編輯器。按下工具列的 �
 # 從 GitHub 安裝最新版本（Orca 1.4.252+）。Orca 會輸出要求的權限與核准指紋。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 指定版本：https://github.com/hangams84/orca-file-preview#v0.6.0
+# 指定版本：https://github.com/hangams84/orca-file-preview#v0.7.0
 
 # 或從本機資料夾安裝
 orca plugin install ./plugin

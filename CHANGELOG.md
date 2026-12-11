@@ -3,7 +3,7 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-11
 
 ### Added
 - **Gazebo SDFormat (`.sdf`, `.world`).** Worlds and models open in the robot scene shared with URDF and xacro.

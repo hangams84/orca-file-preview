@@ -98,7 +98,7 @@ Pour les fichiers `.dwg` et `.dwt`, installez de la même manière `https://gith
 # Installer la dernière version depuis GitHub (Orca 1.4.252+). Orca affiche les accès demandés et une empreinte d'approbation.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# Une version précise : https://github.com/hangams84/orca-file-preview#v0.6.0
+# Une version précise : https://github.com/hangams84/orca-file-preview#v0.7.0
 
 # Ou depuis un dossier local
 orca plugin install ./plugin
