@@ -3,6 +3,7 @@
 import { dof, parseRobot, type Robot, UrdfError } from './model.ts'
 import { processXacro, usesXacro, XacroFatal, type XacroOptions, type XacroResult } from './xacro.ts'
 import { parseXml, XmlError } from './xml.ts'
+import type { SdfInfo } from '../sdf/parse.ts'
 
 export interface Loaded {
   robot: Robot
@@ -12,6 +13,8 @@ export interface Loaded {
   meshes: { link: string; filename: string; kind: 'visual' | 'collision' }[]
   textures: { link: string; filename: string }[]
   dof: number
+  /** Present for SDFormat files (renderers/sdf.ts): worlds, models, includes, sensors, plugins. */
+  sdf?: SdfInfo
 }
 
 /** Why loading failed, with a stable code for the error screen. */

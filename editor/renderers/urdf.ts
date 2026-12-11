@@ -16,7 +16,8 @@ import * as THREE from '../../vendor/three.js'
 import { parseMeshFile, type MeshFile } from './meshfiles.ts'
 import { BACKDROP_COLOR, type Backdrop, createRenderer, frameCamera, isDark, niceStep, samplePoints } from './model3d.ts'
 import { fileLabel, LoadError, loadRobotWithIncludes, type Loaded } from './urdf/load.ts'
-import { homePosition, isMovable, jointRange, resolvePositions, type Geometry, type Joint, type Material, type Robot, type Shape } from './urdf/model.ts'
+import { homePosition, isFileGeometry, isMovable, jointRange, resolvePositions, type FileGeometry, type Geometry, type Gizmo, type Joint, type Material, type Robot, type Shape } from './urdf/model.ts'
+import { heightfield, pickSubmesh, planeGeometry, polylineGeometry } from './urdf/shapes.ts'
 import type { Note } from './urdf/xacro.ts'
 
 const MAX_BYTES = 30 * 1024 * 1024
@@ -96,17 +97,17 @@ export async function render(ctx: PreviewContext): Promise<() => void> {
     watchCompanions(ctx, loaded, selfPath)
     return showLibrary(ctx, loaded)
   }
-  return mount(ctx, loaded, selfPath)
+  return mountRobot(ctx, loaded, selfPath)
 }
 
 /** The 📁 button and drop target. Files that complete a missing include (or show where the opened
  *  file lives) expand the file again; other files go to `live` (meshes replace their placeholders). */
-function watchCompanions(ctx: PreviewContext, loaded: Loaded | null, selfPath: string | undefined, live?: () => void): void {
+export function watchCompanions(ctx: PreviewContext, loaded: Loaded | null, selfPath: string | undefined, live?: () => void, reload?: () => boolean): void {
   const off = companionControls(
     ctx,
     () => {
       const includes = loaded?.xacro?.includes ?? []
-      if (!live || includes.some((i) => resolveRef(i.filename, selfPath))) ctx.rerender?.()
+      if (!live || includes.some((i) => resolveRef(i.filename, selfPath)) || reload?.()) ctx.rerender?.()
       else live()
     },
     { what: { ko: '패키지(메시·include) 파일', en: 'package files (meshes, includes)' } }
@@ -238,9 +239,17 @@ interface MeshSlot {
 const COLLISION_COLOR = 0xc04cff
 const PLACEHOLDER_COLOR = 0x8a94a6
 
-function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined): () => void {
+const BLACK = new THREE.Color(0)
+/** Planes (an SDF ground plane) are drawn at most this large (metres per side), and at most a few
+ *  times the size of what stands on them. */
+const MAX_PLANE = 400
+
+/** Draws a robot model (URDF, xacro, or SDFormat through renderers/sdf.ts). `opts.reload` tells
+ *  whether newly handed files should read the source again (SDF includes). */
+export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined, opts: { reload?: () => boolean } = {}): () => void {
   const { root, tr, toolbar, signal } = ctx
   const { robot } = loaded
+  const sdf = loaded.sdf
   const renderer = createRenderer(tr)
   const disposers: (() => void)[] = [
     () => {
@@ -307,13 +316,49 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
   const scale = robotScale(robot)
   const frameSize = Math.max(scale * 0.08, 0.01)
   const markerSize = Math.max(scale * 0.05, 0.01)
+  // SDF worlds: frames, joint axes and sensor icons are sized by their own model, not by the world.
+  const tops = new Map<number, number>()
+  const localScale = (k: number): number => {
+    if (!sdf || k === 0) return scale
+    let top = k
+    for (let guard = 0; guard < 4096; guard++) {
+      const pj = robot.links[top].parentJoint
+      if (pj < 0) break
+      const parent = robot.linkIndex.get(robot.joints[pj].parent)!
+      if (parent === 0) break
+      top = parent
+    }
+    let v = tops.get(top)
+    if (v == null) tops.set(top, (v = robotScale(robot, [top])))
+    return v
+  }
+  const frameSizeOf = (k: number) => (sdf ? Math.max(localScale(k) * 0.08, 0.005) : frameSize)
+  const markerSizeOf = (k: number) => (sdf ? Math.max(localScale(k) * 0.05, 0.005) : markerSize)
 
   const geomCache = new Map<string, THREE.BufferGeometry>()
-  const geometryFor = (g: Exclude<Geometry, { type: 'mesh' }>): THREE.BufferGeometry => {
+  const geometryFor = (g: Exclude<Geometry, FileGeometry> | { type: 'heightbox'; size: [number, number, number]; pos: [number, number, number] }): THREE.BufferGeometry => {
     const key = JSON.stringify(g)
     let geo = geomCache.get(key)
     if (geo) return geo
     switch (g.type) {
+      case 'ellipsoid':
+        geo = new THREE.SphereGeometry(1, 32, 16)
+        geo.scale(g.radii[0] || 1e-6, g.radii[1] || 1e-6, g.radii[2] || 1e-6)
+        break
+      case 'plane':
+        {
+          const cap = Math.min(MAX_PLANE, Math.max(scale * 4, 2))
+          geo = planeGeometry(g.normal, [Math.min(g.size[0], cap), Math.min(g.size[1], cap)])
+        }
+        break
+      case 'polyline':
+        geo = polylineGeometry(g.lines)
+        break
+      case 'heightbox':
+        // A heightmap without its image: a box of its size, standing on its position.
+        geo = new THREE.BoxGeometry(g.size[0] || 1e-6, g.size[1] || 1e-6, g.size[2] || 1e-6)
+        geo.translate(g.pos[0], g.pos[1], g.pos[2] + g.size[2] / 2)
+        break
       case 'box':
         geo = new THREE.BoxGeometry(g.size[0] || 1e-6, g.size[1] || 1e-6, g.size[2] || 1e-6)
         break
@@ -342,7 +387,11 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     for (const m of allMaterials) m.dispose()
   })
   const surface = (mat: Material | undefined, opts: { placeholder?: boolean; collision?: boolean } = {}): THREE.MeshStandardMaterial => {
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1 })
+    const m = new THREE.MeshStandardMaterial({ roughness: mat?.roughness ?? 0.55, metalness: mat?.metalness ?? 0.1 })
+    if (mat?.emissive && !opts.collision) {
+      m.emissive.setRGB(mat.emissive[0], mat.emissive[1], mat.emissive[2], THREE.SRGBColorSpace)
+      m.userData.baseEmissive = m.emissive.clone()
+    }
     if (opts.collision) {
       m.color.setHex(COLLISION_COLOR)
       m.transparent = true
@@ -385,7 +434,96 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     obj.rotation.set(s.origin.rpy[0], s.origin.rpy[1], s.origin.rpy[2], 'ZYX')
   }
 
+  // Sensors, cameras and lights (SDF): icons in the link frame.
+  const gizmoGroups: THREE.Group[] = []
+  const gizmoMats = {
+    camera: new THREE.LineBasicMaterial({ color: 0x22c55e }),
+    lidar: new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7 }),
+    sensor: new THREE.MeshBasicMaterial({ color: 0xf59e0b }),
+    lightLine: new THREE.LineBasicMaterial({ color: 0xfacc15 })
+  }
+  allMaterials.push(...Object.values(gizmoMats))
+  const gizmoGeos: THREE.BufferGeometry[] = []
+  disposers.push(() => {
+    for (const g of gizmoGeos) g.dispose()
+  })
+  const lines = (pts: number[]): THREE.BufferGeometry => {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
+    gizmoGeos.push(g)
+    return g
+  }
+  const gizmoGroup = (list: Gizmo[], k: number): THREE.Group => {
+    const out = new THREE.Group()
+    out.userData.gizmos = true
+    const d = frameSizeOf(k) * 2.2
+    const markerSize = markerSizeOf(k)
+    for (const gz of list) {
+      const g = new THREE.Group()
+      g.name = gz.name
+      g.position.set(...gz.origin.xyz)
+      g.rotation.set(gz.origin.rpy[0], gz.origin.rpy[1], gz.origin.rpy[2], 'ZYX')
+      if (gz.kind === 'camera') {
+        // Frustum looking along +X (Gazebo cameras), with an "up" mark above the image.
+        const hw = d * Math.tan(Math.min(gz.fov ?? 1.047, 3) / 2)
+        const hh = hw / (gz.aspect || 4 / 3)
+        const c = [
+          [d, hw, hh],
+          [d, -hw, hh],
+          [d, -hw, -hh],
+          [d, hw, -hh]
+        ]
+        const pts: number[] = []
+        for (let i = 0; i < 4; i++) pts.push(0, 0, 0, ...c[i], ...c[i], ...c[(i + 1) % 4])
+        pts.push(d, hw * 0.4, hh * 1.15, d, 0, hh * 1.5, d, 0, hh * 1.5, d, -hw * 0.4, hh * 1.15)
+        g.add(new THREE.LineSegments(lines(pts), gizmoMats.camera))
+      } else if (gz.kind === 'lidar') {
+        // The scan fan, shortened to the model's size (the real range is in the panel).
+        const r = Math.min(gz.range ?? 10, Math.max(localScale(k), d * 1.5))
+        let a0 = gz.minAngle ?? 0
+        let a1 = gz.maxAngle ?? 0
+        if (a1 < a0) [a0, a1] = [a1, a0]
+        const full = a1 - a0 >= 2 * Math.PI - 1e-3
+        const n = Math.max(8, Math.min(96, Math.ceil(((a1 - a0) / (2 * Math.PI)) * 96)))
+        const pts: number[] = []
+        if (a1 - a0 < 1e-6) pts.push(0, 0, 0, r, 0, 0)
+        else {
+          if (!full) pts.push(0, 0, 0, r * Math.cos(a0), r * Math.sin(a0), 0, 0, 0, 0, r * Math.cos(a1), r * Math.sin(a1), 0)
+          for (let i = 0; i < n; i++) {
+            const t0 = a0 + ((a1 - a0) * i) / n
+            const t1 = a0 + ((a1 - a0) * (i + 1)) / n
+            pts.push(r * Math.cos(t0), r * Math.sin(t0), 0, r * Math.cos(t1), r * Math.sin(t1), 0)
+          }
+        }
+        g.add(new THREE.LineSegments(lines(pts), gizmoMats.lidar))
+      } else if (gz.kind === 'light') {
+        const col = new THREE.Color().setRGB(...(gz.color ?? [1, 1, 1]), THREE.SRGBColorSpace)
+        const mat = new THREE.MeshBasicMaterial({ color: col })
+        allMaterials.push(mat)
+        const bulb = new THREE.SphereGeometry(markerSize * 0.6, 12, 8)
+        gizmoGeos.push(bulb)
+        g.add(new THREE.Mesh(bulb, mat))
+        const dir = gz.direction ?? [0, 0, -1]
+        const r = markerSize
+        if (gz.type !== 'point') {
+          const n = Math.hypot(...dir) || 1
+          const len = d * 1.2
+          g.add(new THREE.LineSegments(lines([0, 0, 0, (dir[0] / n) * len, (dir[1] / n) * len, (dir[2] / n) * len]), gizmoMats.lightLine))
+        } else g.add(new THREE.LineSegments(lines([-r, 0, 0, r, 0, 0, 0, -r, 0, 0, r, 0, 0, 0, -r, 0, 0, r]), gizmoMats.lightLine))
+      } else {
+        const geo = new THREE.SphereGeometry(markerSize * 0.45, 4, 2)
+        gizmoGeos.push(geo)
+        const m = new THREE.Mesh(geo, gizmoMats.sensor)
+        m.userData.link = k
+        g.add(m)
+      }
+      out.add(g)
+    }
+    return out
+  }
+
   // Links
+  let hasPlane = false
   const slots: MeshSlot[] = []
   const links: LinkView[] = robot.links.map((l, k) => {
     const group = new THREE.Group()
@@ -394,23 +532,34 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     const visual = new THREE.Group()
     const collision = new THREE.Group()
     collision.visible = false
-    const axes = new THREE.AxesHelper(frameSize)
+    const axes = new THREE.AxesHelper(frameSizeOf(k))
     axes.visible = false
     ;(axes.material as THREE.Material).depthTest = false
     axes.renderOrder = 2
+    if (l.frameOffset) {
+      axes.position.set(...l.frameOffset.xyz)
+      axes.rotation.set(l.frameOffset.rpy[0], l.frameOffset.rpy[1], l.frameOffset.rpy[2], 'ZYX')
+    }
     group.add(visual, collision, axes)
     const view: LinkView = { name: l.name, group, visual, collision, axes, materials: [], labels: [] }
-    const primitiveCollisions = l.collisions.filter((c) => c.geometry.type !== 'mesh')
+    if (l.gizmos?.length) {
+      const gz = gizmoGroup(l.gizmos, k)
+      group.add(gz)
+      gizmoGroups.push(gz)
+    }
+    const primitiveCollisions = l.collisions.filter((c) => !isFileGeometry(c.geometry))
     for (const s of l.visuals) {
-      if (s.geometry.type === 'mesh') {
-        // Placeholder: the link's primitive collision shapes when there are any, else a marker.
+      if (isFileGeometry(s.geometry)) {
+        // Placeholder: the link's primitive collision shapes when there are any, else a marker
+        // (a heightmap: a box of its size).
         const holder = new THREE.Group()
         const mat = surface(s.material, { placeholder: true })
         view.materials.push(mat)
-        const shapes = primitiveCollisions.length ? primitiveCollisions : null
+        const hm = s.geometry.type === 'heightmap' ? s.geometry : null
+        const shapes = hm ? null : primitiveCollisions.length ? primitiveCollisions : null
         if (shapes) {
           for (const c of shapes) {
-            const geo = geometryFor(c.geometry as Exclude<Geometry, { type: 'mesh' }>)
+            const geo = geometryFor(c.geometry as Exclude<Geometry, FileGeometry>)
             const mesh = new THREE.Mesh(geo, mat)
             place(mesh, c)
             mesh.userData.link = k
@@ -419,15 +568,17 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
             holder.add(mesh, edges)
           }
         } else {
-          const mesh = new THREE.Mesh(markerGeo, mat)
+          const geo = hm ? geometryFor({ type: 'heightbox', size: hm.size, pos: hm.pos }) : markerGeo
+          const mesh = new THREE.Mesh(geo, mat)
           place(mesh, s)
           mesh.userData.link = k
-          const edges = new THREE.LineSegments(edgesOf(markerGeo), edgeMat)
+          const edges = new THREE.LineSegments(edgesOf(geo), edgeMat)
           place(edges, s)
           holder.add(mesh, edges)
         }
         holder.userData.placeholder = true
         visual.add(holder)
+        if (!s.geometry.filename) continue
         const anchor = new THREE.Object3D()
         place(anchor, shapes ? shapes[0] : s)
         visual.add(anchor)
@@ -444,16 +595,27 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
       const mesh = new THREE.Mesh(geometryFor(s.geometry), mat)
       place(mesh, s)
       mesh.userData.link = k
+      if (s.geometry.type === 'plane') {
+        // A ground plane: behind the grid, and left out of framing.
+        mat.polygonOffset = true
+        mat.polygonOffsetFactor = 2
+        mat.polygonOffsetUnits = 4
+        mat.side = THREE.DoubleSide
+        mesh.userData.noFit = true
+        hasPlane = true
+      }
       visual.add(mesh)
     }
     for (const s of l.collisions) {
       const mat = surface(undefined, { collision: true })
       view.materials.push(mat)
-      const geo = s.geometry.type === 'mesh' ? markerGeo : geometryFor(s.geometry)
+      const geo =
+        s.geometry.type === 'heightmap' ? geometryFor({ type: 'heightbox', size: s.geometry.size, pos: s.geometry.pos }) : isFileGeometry(s.geometry) ? markerGeo : geometryFor(s.geometry)
       const mesh = new THREE.Mesh(geo, mat)
       place(mesh, s)
       mesh.userData.link = k
-      if (s.geometry.type === 'mesh') {
+      if (s.geometry.type === 'plane') mesh.userData.noFit = true
+      if (isFileGeometry(s.geometry) && s.geometry.filename) {
         const holder = new THREE.Group()
         holder.add(mesh)
         collision.add(holder)
@@ -502,6 +664,7 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
       ag.add(shaft, cone)
       // Arrow along +Y in its own frame → along the joint axis.
       ag.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...j.axis))
+      ag.scale.setScalar(frameSizeOf(robot.linkIndex.get(j.child)!) / frameSize)
       ag.visible = false
       ag.renderOrder = 3
       shaft.renderOrder = 3
@@ -534,6 +697,10 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
         jv.motion.position.set(j.axis[0] * q, j.axis[1] * q, j.axis[2] * q)
       } else {
         jv.motion.quaternion.setFromAxisAngle(new THREE.Vector3(j.axis[0], j.axis[1], j.axis[2]), q)
+        if (j.type === 'screw') {
+          const t = q * (j.pitch ?? 0)
+          jv.motion.position.set(j.axis[0] * t, j.axis[1] * t, j.axis[2] * t)
+        }
       }
       if (jv.slider && j.mimic) {
         jv.slider.value = String(q)
@@ -549,10 +716,26 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
   let radius = 1
   let samples = new Float32Array(0)
   let extents = new THREE.Vector3()
+  /** Objects left out of framing: ground planes and sensor/light icons (a sun 10 m up). */
+  const unframed = () => {
+    const out: THREE.Object3D[] = [...gizmoGroups]
+    for (const l of links) for (const g of [l.visual, l.collision]) g.traverse((o) => void (o.userData.noFit && out.push(o)))
+    return out
+  }
   const measure = () => {
     scene.updateMatrixWorld(true)
     const box = new THREE.Box3()
-    for (const l of links) box.expandByObject(l.visual)
+    const hidden = unframed().filter((o) => o.visible)
+    for (const o of hidden) o.visible = false
+    for (const l of links) {
+      l.visual.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!m.isMesh || !m.geometry) return
+        for (let p: THREE.Object3D | null = m; p && p !== l.visual; p = p.parent) if (p.userData.noFit) return
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox()
+        if (m.geometry.boundingBox) box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))
+      })
+    }
     if (box.isEmpty()) for (const l of links) box.expandByPoint(l.group.getWorldPosition(new THREE.Vector3()))
     if (box.isEmpty()) box.set(new THREE.Vector3(-0.5, -0.5, -0.5), new THREE.Vector3(0.5, 0.5, 0.5))
     const size = box.getSize(new THREE.Vector3())
@@ -560,6 +743,7 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     // world Y-up: robot extents x (ROS x), z (ROS -y), y (ROS z)
     extents = new THREE.Vector3(size.x, size.z, size.y)
     const pts = samplePoints(world, 20000)
+    for (const o of hidden) o.visible = true
     // Frames of empty links count for framing too.
     const extra: number[] = []
     const v = new THREE.Vector3()
@@ -586,7 +770,8 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     const dark = isDark(background())
     const grid = new THREE.GridHelper(divisions * step, divisions, dark ? 0x6b7280 : 0x9ca3af, dark ? 0x33373e : 0xd8dbe0)
     const c = box.getCenter(new THREE.Vector3())
-    grid.position.set(Math.round(c.x / step) * step, Math.min(box.min.y, 0), Math.round(c.z / step) * step)
+    // Over a ground plane, the grid floats a hair above it so it stays visible from far away.
+    grid.position.set(Math.round(c.x / step) * step, Math.min(box.min.y, 0) + (hasPlane ? radius * 2e-3 : 0), Math.round(c.z / step) * step)
     grid.visible = showGrid
     helpers.add(grid)
   }
@@ -706,7 +891,7 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
   const select = (k: number, from: 'scene' | 'panel') => {
     if (selected >= 0) {
       const old = links[selected]
-      for (const m of old.materials) m.emissive.setHex(0)
+      for (const m of old.materials) m.emissive.copy((m.userData.baseEmissive as THREE.Color | undefined) ?? BLACK)
       old.axes.visible = showFrames
       old.axes.scale.setScalar(1)
       old.treeRow?.classList.remove('sel')
@@ -785,6 +970,10 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
   toggle(tr('축', 'Axes'), tr('조인트 회전·이동 축 표시', 'Joint axes'), false, (on) => {
     for (const a of axisGroups) a.visible = on
   })
+  if (gizmoGroups.length)
+    toggle(tr('센서', 'Sensors'), tr('센서·카메라·조명 아이콘 표시', 'Sensor, camera and light icons'), true, (on) => {
+      for (const g of gizmoGroups) g.visible = on
+    })
   const labelsBtn = labelCount ? toggle(tr('이름표', 'Labels'), tr('메시 자리표시에 파일 이름 표시', 'File names on mesh placeholders'), true, (on) => (showLabels = on), true) : null
   toggle('#', tr('바닥 격자', 'Ground grid'), true, (on) => {
     showGrid = on
@@ -851,8 +1040,10 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     }
     add(tr('링크', 'Link'), l.name)
     add(tr('형상', 'Geometry'), `${l.visuals.length} ${tr('외형', 'visual')} · ${l.collisions.length} ${tr('충돌', 'collision')}${l.mass != null ? ` · ${l.mass} kg` : ''}`)
+    if (l.info?.length) add(tr('속성', 'Properties'), l.info.join(' · '))
+    if (l.gizmos?.length) add(tr('센서·조명', 'Sensors, lights'), l.gizmos.map((g) => `${g.name} (${g.type}${g.kind === 'lidar' && g.range ? `, ${fmt(g.range)} m` : ''})`).join(', '))
     if (pj) {
-      add(tr('부모 조인트', 'Parent joint'), `${pj.name} (${pj.type}) ← ${pj.parent}`)
+      add(tr('부모 조인트', 'Parent joint'), `${pj.name} (${pj.kind ?? pj.type}) ← ${pj.parent}`)
       add('xyz / rpy', `${pj.origin.xyz.map(fmt).join(' ')} / ${pj.origin.rpy.map(fmt).join(' ')}`)
       if (isMovable(pj)) add(tr('축', 'Axis'), `${pj.axis.map(fmt).join(' ')}${pj.limit ? ` · ${tr('범위', 'limits')} ${fmt(pj.limit.lower)} … ${fmt(pj.limit.upper)}` : ''}`)
     } else add(tr('부모 조인트', 'Parent joint'), tr('없음 (루트 링크)', 'none (root link)'))
@@ -860,7 +1051,11 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     if (kids.length) add(tr('자식 링크', 'Child links'), kids.join(', '))
   }
 
-  // Summary
+  // Summary. SDF adds a `world` root link, hidden links inside multi-axis joints and a pose joint per
+  // free body: those are not counted as the file's links and joints.
+  const realLinks = sdf ? robot.links.filter((l, k) => k > 0 && !l.virtual).length : robot.links.length
+  const realJoints = sdf ? robot.joints.filter((j) => j.kind !== 'free' && j.kind !== 'static' && !/::(axis2|pitch|yaw)$/.test(j.name)).length : robot.joints.length
+  const kindName = sdf ? (sdf.kind === 'world' ? tr('월드', 'World') : tr('모델', 'Model')) : tr('로봇', 'Robot')
   {
     const s = h('div', 'fp-urdf-detail')
     const add = (k: string, v: string) => {
@@ -868,13 +1063,15 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
       row.append(h('b', undefined, k + ' '), document.createTextNode(v))
       s.append(row)
     }
-    add(tr('로봇', 'Robot'), robot.name || tr('(이름 없음)', '(unnamed)'))
-    add(tr('구성', 'Contents'), tr(`링크 ${robot.links.length} · 조인트 ${robot.joints.length} · 자유도 ${loaded.dof}`, `${robot.links.length} links · ${robot.joints.length} joints · ${loaded.dof} DOF`))
+    add(kindName, robot.name || tr('(이름 없음)', '(unnamed)'))
+    if (sdf) add('SDFormat', `${sdf.version} · ${tr(`모델 ${sdf.models.length} · 조명 ${sdf.lights.length} · 센서 ${sdf.sensors.length}`, `${sdf.models.length} models · ${sdf.lights.length} lights · ${sdf.sensors.length} sensors`)}`)
+    add(tr('구성', 'Contents'), tr(`링크 ${realLinks} · 조인트 ${realJoints} · 자유도 ${loaded.dof}`, `${realLinks} links · ${realJoints} joints · ${loaded.dof} DOF`))
+    for (const [k, v] of sdf?.world ?? []) add(k, v)
     if (loaded.xacro) {
       const args = Object.entries(loaded.xacro.args)
       add('xacro', args.length ? tr(`인자: ${args.map(([k, v]) => `${k}=${v}`).join(', ')}`, `args: ${args.map(([k, v]) => `${k}=${v}`).join(', ')}`) : tr('펼침', 'expanded'))
     }
-    section(tr('로봇', 'Robot'))
+    section(kindName)
     panel.append(s)
   }
   section(tr('선택', 'Selection'))
@@ -929,25 +1126,34 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
 
   // Tree (iterative depth-first, joints between links)
   {
-    section(tr(`링크와 조인트 (${robot.links.length} / ${robot.joints.length})`, `Links and joints (${robot.links.length} / ${robot.joints.length})`))
+    section(tr(`링크와 조인트 (${realLinks} / ${realJoints})`, `Links and joints (${realLinks} / ${realJoints})`))
     const ul = h('ul', 'fp-urdf-tree')
     const stack: { link: number; depth: number; via?: Joint }[] = [...robot.roots].reverse().map((r) => ({ link: r, depth: 0 }))
     const pad = (d: number) => `${10 + Math.min(d, 14) * 12}px`
     while (stack.length) {
       const { link, depth, via } = stack.pop()!
-      if (via) {
+      // SDF free bodies and static models hang from `world` by a pose joint: shown as a tag on the link.
+      const poseJoint = via && (via.kind === 'free' || via.kind === 'static') ? via.kind : undefined
+      if (via && !poseJoint) {
         const jl = h('li', 'joint')
         jl.style.paddingLeft = pad(depth - 1)
-        jl.append(document.createTextNode(`↳ ${via.name}`), h('span', 't', via.type + (via.mimic ? ' · mimic' : '')))
-        jl.title = `${via.name} (${via.type})`
+        jl.append(document.createTextNode(`↳ ${via.name}`), h('span', 't', (via.kind ?? via.type) + (via.mimic ? ' · mimic' : '')))
+        jl.title = `${via.name} (${via.kind ?? via.type})`
         jl.addEventListener('click', () => select(link, 'panel'), { signal })
         ul.append(jl)
       }
       const l = robot.links[link]
+      if (l.virtual) {
+        // Inside a multi-axis joint: its axes follow each other on the same level.
+        const kids = l.childJoints.map((jk) => robot.joints[jk])
+        for (let i = kids.length - 1; i >= 0; i--) stack.push({ link: robot.linkIndex.get(kids[i].child)!, depth, via: kids[i] })
+        continue
+      }
       const li = h('li')
       li.style.paddingLeft = pad(depth)
       const meshes = l.visuals.filter((v) => v.geometry.type === 'mesh').length
       li.append(document.createTextNode(l.name))
+      if (poseJoint) li.append(h('span', 't', poseJoint))
       if (meshes) li.append(h('span', 't', tr(`메시 ${meshes}`, `${meshes} mesh`)))
       li.title = l.name
       li.addEventListener('click', () => select(link, 'panel'), { signal })
@@ -1015,6 +1221,39 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     if (loaded.xacro?.included.length) list(tr(`읽은 include ${loaded.xacro.included.length}`, `Includes loaded ${loaded.xacro.included.length}`), loaded.xacro.included.map((i) => ({ text: i.path })), filesBox)
   }
   renderFiles()
+  if (sdf) {
+    const incState = { missing: tr('없음', 'not found'), web: tr('웹 주소, 받지 않음', 'web URI, not fetched'), error: tr('읽을 수 없음', 'cannot be read'), loaded: '' }
+    const notLoaded = sdf.includes.filter((i) => i.state !== 'loaded')
+    list(
+      tr(`불러오지 않은 include ${notLoaded.length}`, `Includes not loaded ${notLoaded.length}`),
+      notLoaded.map((i) => ({ key: tr(`${i.line}행`, `line ${i.line}`), text: `${i.uri} — ${incState[i.state]}${i.detail ? ` (${i.detail})` : ''}`, cls: i.state === 'error' ? 'error' : undefined }))
+    )
+    const webOther = sdf.web.filter((u) => !sdf.includes.some((i) => i.uri === u))
+    list(tr(`웹 주소, 받지 않음 ${webOther.length}`, `Web URIs, not fetched ${webOther.length}`), webOther.map((u) => ({ text: u })))
+    const loadedInc = sdf.includes.filter((i) => i.state === 'loaded')
+    list(tr(`읽은 include ${loadedInc.length}`, `Includes loaded ${loadedInc.length}`), loadedInc.map((i) => ({ text: `${i.uri} → ${i.path ?? '?'}` })))
+    list(
+      tr(`모델 ${sdf.models.length}`, `Models ${sdf.models.length}`),
+      sdf.models.map((m) => ({
+        text: `${m.name}${m.static ? ' · static' : ''} · ${tr(`링크 ${m.links} · 조인트 ${m.joints}`, `${m.links} links · ${m.joints} joints`)}${m.uri ? ` · ${m.uri}` : ''}`
+      }))
+    )
+    list(tr(`조명 ${sdf.lights.length}`, `Lights ${sdf.lights.length}`), sdf.lights.map((l) => ({ key: `${l.owner}:`, text: `${l.name} (${l.type})` })))
+    list(tr(`센서 ${sdf.sensors.length}`, `Sensors ${sdf.sensors.length}`), sdf.sensors.map((l) => ({ key: `${l.owner}:`, text: `${l.name} (${l.type})` })))
+    list(
+      tr(`플러그인 ${sdf.plugins.length} (실행하지 않음)`, `Plugins ${sdf.plugins.length} (listed, not run)`),
+      sdf.plugins.map((p) => ({ key: `${p.owner}:`, text: `${p.name || '?'} — ${p.filename || '?'}` }))
+    )
+    if (sdf.config) {
+      const c = sdf.config
+      list(`model.config — ${c.path}`, [
+        { key: tr('이름', 'name'), text: c.name || '?' },
+        ...(c.version ? [{ key: tr('버전', 'version'), text: c.version }] : []),
+        ...(c.description ? [{ key: tr('설명', 'description'), text: c.description }] : []),
+        ...c.sdf.map((x) => ({ key: 'sdf', text: `${x.file} (${x.version || '?'})` }))
+      ])
+    }
+  }
   if (loaded.xacro) {
     list(
       tr('해석하지 못한 매크로', 'Unresolved macros'),
@@ -1034,7 +1273,7 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
 
   // Banner for meshes that are not drawn (updated as files arrive)
   const banner = h('div', 'fp-urdf-banner')
-  const missingIncludes = loaded.xacro?.includes.length ?? 0
+  const missingIncludes = (loaded.xacro?.includes.length ?? 0) + (sdf?.includes.filter((i) => i.state === 'missing').length ?? 0)
   const updateBanner = () => {
     const nMesh = slots.filter((m) => m.kind === 'visual' && m.state !== 'loaded').length
     const nLoaded = slots.filter((m) => m.kind === 'visual' && m.state === 'loaded').length
@@ -1065,10 +1304,10 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     const ext = `${placeholders ? '≈ ' : ''}${fmtLen(extents.x)} × ${fmtLen(extents.y)} × ${fmtLen(extents.z)} m`
     toolbar.info(
       [
-        loaded.xacro ? 'xacro' : 'URDF',
+        sdf ? `SDF ${sdf.version}${sdf.kind === 'world' ? tr(' 월드', ' world') : ''}` : loaded.xacro ? 'xacro' : 'URDF',
         robot.name || tr('(이름 없음)', '(unnamed)'),
-        tr(`링크 ${robot.links.length}`, `${robot.links.length} links`),
-        tr(`조인트 ${robot.joints.length}`, `${robot.joints.length} joints`),
+        tr(`링크 ${realLinks}`, `${realLinks} links`),
+        tr(`조인트 ${realJoints}`, `${realJoints} joints`),
         tr(`자유도 ${loaded.dof}`, `${loaded.dof} DOF`),
         ext,
         formatBytes(ctx.bytes.byteLength)
@@ -1112,6 +1351,7 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
         const own = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((x) => {
           const c = x.clone()
           allMaterials.push(c)
+          if ((c as Tintable).emissive) c.userData.baseEmissive = (c as Tintable).emissive.clone()
           if ((c as Tintable).emissive) view.materials.push(c as Tintable)
           return c
         })
@@ -1119,10 +1359,10 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
       }
     })
     const g = new THREE.Group()
-    const geo = slot.shape.geometry as Extract<Geometry, { type: 'mesh' }>
+    const geo = slot.shape.geometry as FileGeometry
     place(g, slot.shape)
-    g.scale.set(geo.scale[0] || 1, geo.scale[1] || 1, geo.scale[2] || 1)
-    g.add(inst)
+    if (geo.type === 'mesh') g.scale.set(geo.scale[0] || 1, geo.scale[1] || 1, geo.scale[2] || 1)
+    g.add(pickSubmesh(inst, geo, (m) => console.warn(m)))
     slot.holder.clear()
     slot.holder.add(g)
     slot.holder.userData.placeholder = false
@@ -1170,8 +1410,25 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
         primitiveTextures()
         for (const slot of slots) {
           if (slot.state === 'loaded' || slot.state === 'loading') continue
+          // Web URIs (Gazebo Fuel) are never fetched, nor matched to local files.
+          if (/^https?:\/\//i.test(slot.filename)) continue
           const c = resolveRef(slot.filename, selfPath)
           if (!c) continue
+          if (slot.shape.geometry.type === 'heightmap') {
+            const hm = slot.shape.geometry
+            slot.state = 'loading'
+            const mf = await heightfield(c.file, hm).catch((e: unknown) => {
+              console.warn(`sdf: cannot read heightmap ${c.path}:`, (e as Error)?.message ?? e)
+              return null
+            })
+            if (disposed) return
+            if (mf) {
+              originals.push(mf.object)
+              attach(slot, mf)
+            } else slot.state = 'failed'
+            changed = true
+            continue
+          }
           let p = parsed.get(c.file)
           if (!p) {
             const before = urls.missing.length
@@ -1223,7 +1480,7 @@ function mount(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined
     }
     for (const slot of slots) if (slot.state === 'failed') slot.state = 'missing'
     void loadMeshes()
-  })
+  }, opts.reload)
   if (companionFiles().length) void loadMeshes()
 
   controls.listenToKeyEvents(canvas)
@@ -1258,19 +1515,33 @@ function disposeTree(root: THREE.Object3D): void {
 }
 
 /** A length scale for helpers: the spread of link origins and primitive sizes at the home pose. */
-function robotScale(robot: Robot): number {
+function robotScale(robot: Robot, roots: number[] = robot.roots): number {
+  // Links of the subtrees under `roots`.
+  const within = new Set<number>()
+  for (const todo = [...roots]; todo.length; ) {
+    const k = todo.pop()!
+    if (within.has(k)) continue
+    within.add(k)
+    for (const jk of robot.links[k].childJoints) todo.push(robot.linkIndex.get(robot.joints[jk].child)!)
+  }
   let maxDim = 0
-  for (const l of robot.links) {
+  for (const l of robot.links.filter((_, k) => within.has(k))) {
     for (const s of [...l.visuals, ...l.collisions]) {
       const g = s.geometry
-      const d = g.type === 'box' ? Math.max(...g.size) : g.type === 'sphere' ? 2 * g.radius : g.type === 'mesh' ? 0 : Math.max(2 * g.radius, g.length)
+      let d = 0
+      if (g.type === 'box') d = Math.max(...g.size)
+      else if (g.type === 'sphere') d = 2 * g.radius
+      else if (g.type === 'cylinder' || g.type === 'capsule') d = Math.max(2 * g.radius, g.length)
+      else if (g.type === 'ellipsoid') d = 2 * Math.max(...g.radii)
+      else if (g.type === 'heightmap') d = Math.max(...g.size)
+      else if (g.type === 'polyline') for (const l of g.lines) d = Math.max(d, l.height, ...l.points.map((p) => Math.hypot(p[0], p[1])))
       maxDim = Math.max(maxDim, d + Math.hypot(...s.origin.xyz))
     }
   }
   // Accumulate joint offsets along each chain.
   const reach = new Map<number, number>()
   let maxReach = 0
-  const stack = robot.roots.map((r) => [r, 0] as [number, number])
+  const stack = roots.map((r) => [r, 0] as [number, number])
   while (stack.length) {
     const [k, d] = stack.pop()!
     reach.set(k, d)
@@ -1293,5 +1564,6 @@ function fmtLen(x: number): string {
 }
 function formatJointValue(j: Joint, q: number): string {
   if (j.type === 'prismatic') return `${q.toFixed(3)} m`
+  if (j.type === 'screw') return `${((q * 180) / Math.PI).toFixed(1)}° · ${(q * (j.pitch ?? 0)).toFixed(3)} m`
   return `${((q * 180) / Math.PI).toFixed(1)}°`
 }
