@@ -1,0 +1,74 @@
+[
+  {
+    "id": "R7-1",
+    "severity": "medium",
+    "area": "solidcraft",
+    "title": "SolidCraft 3D CAD designs (.sc, .solidcraft) requested (user request)",
+    "cause": "No renderer",
+    "fix": "Package/JSON reader, feature timeline, sketches, parameters; 3D from display meshes or from the saved native B-rep meshed here (Delaunay in the face parameter space); volumes within 0.2 % of SolidCraft's measure",
+    "status": "fixed"
+  },
+  {
+    "id": "R7-2",
+    "severity": "medium",
+    "area": "spice",
+    "title": "PSpice circuit simulation requested (user request)",
+    "cause": "No renderer, no simulator",
+    "fix": "SPICE/PSpice netlist reader and ngspice 46 (WebAssembly, PSpice mode) in a worker; PSpice-only statements adapted (.STEP, .PROBE, nom.lib, .TRAN 0, .DC LIN); waveform plot; results checked against circuit theory",
+    "status": "fixed"
+  },
+  {
+    "id": "R7-3",
+    "severity": "medium",
+    "area": "orcad",
+    "title": "OrCAD PCB design files requested (user request)",
+    "cause": "No renderer",
+    "fix": "Readers for .opj projects, Capture .dsn/.olb (CFB) and Allegro .brd (16.x-19.0): structure, pages, placed parts, packages, nets, placement map; checked against public files (not distributed)",
+    "status": "fixed"
+  },
+  {
+    "id": "R7-4",
+    "severity": "high",
+    "area": "3d",
+    "title": "Truncated text BREP files hang the CAD engine (fuzz: sample.trunc50/90.brep timed out)",
+    "cause": "OpenCascade loops forever when the TShapes table ends early",
+    "fix": "brepTruncated() pre-check: a text BREP must hold all announced shapes and the root reference, else a 'file ends early' message at once",
+    "status": "fixed"
+  },
+  {
+    "id": "R7-5",
+    "severity": "medium",
+    "area": "harness",
+    "title": "Old-engine harness: all STEP/IGES/BREP samples failed, later the spreadsheet samples",
+    "cause": "The worker wrapper imported a blob: script (refused by the Orca-like CSP); after inlining it, messages posted while the module loaded were dropped",
+    "fix": "Strip code inline in the wrapper; early messages queued and replayed after the import (harness only, plugin unchanged)",
+    "status": "fixed"
+  },
+  {
+    "id": "R7-6",
+    "severity": "medium",
+    "area": "spice",
+    "title": "ngspice .control scripts failed ('Setting the output memory is not possible')",
+    "cause": "ngspice sizes in-memory results from /proc/meminfo, which WebAssembly lacks; -r is refused together with a script",
+    "fix": "The worker provides /proc/meminfo and runs scripts without -r; a write follows each analysis",
+    "status": "fixed"
+  },
+  {
+    "id": "R7-7",
+    "severity": "low",
+    "area": "spice",
+    "title": "Switching to the operating point kept the previous plot's controls and data table",
+    "cause": "The analysis switch destroyed only the canvas",
+    "fix": "The view is cleared before the next analysis is drawn (caught by tools/harness/spice-interact.mjs)",
+    "status": "fixed"
+  },
+  {
+    "id": "R7-8",
+    "severity": "medium",
+    "area": "kicad",
+    "title": "broken.kicad_pcb (legacy EESchema text) rendered as plain text instead of the KiCad message",
+    "cause": "The shared KiCad/SPICE text editor sent unknown text to the SPICE viewer",
+    "fix": "Text in KiCad's syntax (also legacy EESchema/PCBNEW headers) stays with the KiCad viewer",
+    "status": "fixed"
+  }
+]

@@ -1,0 +1,412 @@
+{
+  "format": "solidcraft/93",
+  "name": "sample-legacy",
+  "units": "mm",
+  "params": [
+    {
+      "name": "L",
+      "expr": "80 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "W",
+      "expr": "50 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "T",
+      "expr": "6 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "inset",
+      "expr": "8 mm",
+      "unit": "mm",
+      "model": false
+    },
+    {
+      "name": "d1",
+      "expr": "W",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d2",
+      "expr": "L",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d6",
+      "expr": "L/2 - inset",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d7",
+      "expr": "W/2 - inset",
+      "unit": "mm",
+      "model": true
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "name": "PlateSketch",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "p1",
+            "pos": [-40.0, -25.0],
+            "fixed": false
+          },
+          {
+            "id": "p2",
+            "pos": [40.0, -25.0],
+            "fixed": false
+          },
+          {
+            "id": "p3",
+            "pos": [40.0, 25.0],
+            "fixed": false
+          },
+          {
+            "id": "p4",
+            "pos": [-40.0, 25.0],
+            "fixed": false
+          },
+          {
+            "id": "p5",
+            "pos": [0.0, 0.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 1,
+            "construction": false
+          },
+          {
+            "id": "l5",
+            "type": "line",
+            "a": 1,
+            "b": 3,
+            "construction": true
+          },
+          {
+            "id": "l6",
+            "type": "line",
+            "a": 2,
+            "b": 4,
+            "construction": true
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "horizontal",
+            "l": 0
+          },
+          {
+            "id": "k2",
+            "type": "horizontal",
+            "l": 2
+          },
+          {
+            "id": "k3",
+            "type": "vertical",
+            "l": 1
+          },
+          {
+            "id": "k4",
+            "type": "vertical",
+            "l": 3
+          },
+          {
+            "id": "k5",
+            "type": "midpoint",
+            "p": 5,
+            "l": 4
+          },
+          {
+            "id": "k6",
+            "type": "coincident",
+            "p": 0,
+            "q": 5
+          },
+          {
+            "id": "k7",
+            "type": "length",
+            "l": 1,
+            "value": 50.0,
+            "param": "d1"
+          },
+          {
+            "id": "k8",
+            "type": "length",
+            "l": 0,
+            "value": 80.0,
+            "param": "d2"
+          }
+        ],
+        "counters": {
+          "k": 8,
+          "l": 6,
+          "p": 5
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Plate",
+      "suppressed": false,
+      "body_names": [
+        "Plate"
+      ],
+      "requested_body_names": [
+        "Plate"
+      ],
+      "param_names": [
+        "d3"
+      ],
+      "type": "extrude",
+      "sketch": 1,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "T",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "new_body"
+    },
+    {
+      "id": 3,
+      "name": "Corners",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-40.0, -25.0, 0.0],
+          "max": [40.0, 25.0, 6.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-40.0, -25.0, 0.0],
+          "max": [40.0, 25.0, 6.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-40.0, -25.0, 0.0],
+          "max": [40.0, 25.0, 6.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-40.0, -25.0, 0.0],
+          "max": [40.0, 25.0, 6.0]
+        }
+      ],
+      "edge_names": [
+        "F2:side:l2|F2:side:l3",
+        "F2:side:l3|F2:side:l4",
+        "F2:side:l1|F2:side:l2",
+        "F2:side:l1|F2:side:l4"
+      ],
+      "type": "fillet",
+      "edges": [
+        [40.0, 25.0, 3.0],
+        [-40.0, 25.0, 3.0],
+        [40.0, -25.0, 3.0],
+        [-40.0, -25.0, 3.0]
+      ],
+      "radius": "5",
+      "turn": "auto",
+      "overflow": "keep_edges"
+    },
+    {
+      "id": 4,
+      "name": "HolePts",
+      "suppressed": false,
+      "param_names": [
+        "d5"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "XY"
+        },
+        "distance": "T"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "p1",
+            "pos": [32.0, 17.0],
+            "fixed": false
+          }
+        ],
+        "curves": [],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "distance_x",
+            "p": 0,
+            "q": 1,
+            "value": 32.0,
+            "param": "d6"
+          },
+          {
+            "id": "k2",
+            "type": "distance_y",
+            "p": 0,
+            "q": 1,
+            "value": 17.0,
+            "param": "d7"
+          }
+        ],
+        "counters": {
+          "k": 2,
+          "p": 1
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Hole",
+      "suppressed": false,
+      "param_names": [
+        "d8",
+        "d9",
+        "d10"
+      ],
+      "type": "hole",
+      "position": [32.0, 17.0, 6.0],
+      "direction": [-0.0, -0.0, -1.0],
+      "diameter": "3.4",
+      "hole": {
+        "type": "counterbore",
+        "cb_diameter": "6.5",
+        "cb_depth": "3.3"
+      },
+      "points": {
+        "sketch": 4,
+        "ids": [
+          "p1"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "name": "Holes",
+      "suppressed": false,
+      "param_names": [
+        "d11",
+        "d12",
+        "d13",
+        "d14"
+      ],
+      "type": "pattern",
+      "features": [5],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [-1.0, 0.0, 0.0],
+        "count1": "2",
+        "spacing1": "L - 2*inset",
+        "dir2": [0.0, -1.0, 0.0],
+        "count2": "2",
+        "spacing2": "W - 2*inset"
+      },
+      "blend_copies_together": true
+    },
+    {
+      "id": 7,
+      "name": "Boss",
+      "suppressed": false,
+      "body_names": [
+        "Boss"
+      ],
+      "requested_body_names": [
+        "Boss"
+      ],
+      "param_names": [
+        "d15",
+        "d16"
+      ],
+      "type": "cylinder",
+      "base": [
+        0.0,
+        0.0,
+        "T"
+      ],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "9",
+      "height": "14",
+      "operation": "new_body"
+    }
+  ],
+  "next_id": 8,
+  "next_component_color_index": 0,
+  "appearances": {
+    "bodies": {
+      "Boss": {
+        "name": "Custom",
+        "color": [208, 138, 44],
+        "opacity": 1.0
+      },
+      "Plate": {
+        "name": "Custom",
+        "color": [47, 111, 180],
+        "opacity": 1.0
+      }
+    }
+  }
+}

@@ -34,6 +34,7 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | [4](#round-4) | 2026-11-12 08:02 | `459a5dc` | 8/9 | 220/220 | 66/68 | 14/14 |
 | [5](#round-5) | 2026-11-12 08:31 | `0c7fc8c` | 10/10 | 220/220 | 68/68 | 5/1 |
 | [6](#round-6) | 2026-11-13 08:49 | `2d02e1e` | 10/10 | 280/280 | 86/86 | 9/8 |
+| [7](#round-7) | 2026-12-16 11:00 | `7e00a2c` | 9/9 | 568/568 | 0/0 | 8/8 |
 
 ### Round 1
 
@@ -240,6 +241,37 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | R6-9 | info | evidence | BMP looked off-centre in an Orca capture | Fixed crop box cut the editor pane | Crops now drop only the left sidebar | fixed |
 
 증빙: [harness](evidence/round-6/harness/) · [orca](evidence/round-6/orca/) · [summary.json](evidence/round-6/summary.json)
+
+### Round 7
+
+커밋 `7e00a2c` · 2026-12-16T11:00:18.892Z · Orca 1.4.311 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 379 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 568 / 568 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 142 / 142 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 284 / 284 passed |
+| Fuzz: damaged inputs settle without page errors | ✅ | 897 / 897 settled (525 as friendly errors) |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 142 / 142 passed |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R7-1 | medium | solidcraft | SolidCraft 3D CAD designs (.sc, .solidcraft) requested (user request) | No renderer | Package/JSON reader, feature timeline, sketches, parameters; 3D from display meshes or from the saved native B-rep meshed here (Delaunay in the face parameter space); volumes within 0.2 % of SolidCraft's measure | fixed |
+| R7-2 | medium | spice | PSpice circuit simulation requested (user request) | No renderer, no simulator | SPICE/PSpice netlist reader and ngspice 46 (WebAssembly, PSpice mode) in a worker; PSpice-only statements adapted (.STEP, .PROBE, nom.lib, .TRAN 0, .DC LIN); waveform plot; results checked against circuit theory | fixed |
+| R7-3 | medium | orcad | OrCAD PCB design files requested (user request) | No renderer | Readers for .opj projects, Capture .dsn/.olb (CFB) and Allegro .brd (16.x-19.0): structure, pages, placed parts, packages, nets, placement map; checked against public files (not distributed) | fixed |
+| R7-4 | high | 3d | Truncated text BREP files hang the CAD engine (fuzz: sample.trunc50/90.brep timed out) | OpenCascade loops forever when the TShapes table ends early | brepTruncated() pre-check: a text BREP must hold all announced shapes and the root reference, else a 'file ends early' message at once | fixed |
+| R7-5 | medium | harness | Old-engine harness: all STEP/IGES/BREP samples failed, later the spreadsheet samples | The worker wrapper imported a blob: script (refused by the Orca-like CSP); after inlining it, messages posted while the module loaded were dropped | Strip code inline in the wrapper; early messages queued and replayed after the import (harness only, plugin unchanged) | fixed |
+| R7-6 | medium | spice | ngspice .control scripts failed ('Setting the output memory is not possible') | ngspice sizes in-memory results from /proc/meminfo, which WebAssembly lacks; -r is refused together with a script | The worker provides /proc/meminfo and runs scripts without -r; a write follows each analysis | fixed |
+| R7-7 | low | spice | Switching to the operating point kept the previous plot's controls and data table | The analysis switch destroyed only the canvas | The view is cleared before the next analysis is drawn (caught by tools/harness/spice-interact.mjs) | fixed |
+| R7-8 | medium | kicad | broken.kicad_pcb (legacy EESchema text) rendered as plain text instead of the KiCad message | The shared KiCad/SPICE text editor sent unknown text to the SPICE viewer | Text in KiCad's syntax (also legacy EESchema/PCBNEW headers) stays with the KiCad viewer | fixed |
+
+증빙: [harness](evidence/round-7/harness/) · [orca](evidence/round-7/orca/) · [summary.json](evidence/round-7/summary.json)
 
 ## 운영체제별 Orca 설치 테스트 / Platform tests
 

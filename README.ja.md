@@ -29,6 +29,9 @@ File Preview は、Office・ハングル（Hangul）・PDF・テキスト・画�
 | AutoCAD 図面（別プラグイン） | `.dwg` `.dwt` | **File Preview DWG** — [別リポジトリ](https://github.com/hangams84/orca-file-preview-dwg)、GPL-3.0-or-later、個別にインストールします（Git URL `https://github.com/hangams84/orca-file-preview-dwg.git`、ソースは [dwg-plugin/](dwg-plugin/README.md)）。LibreDWG（WebAssembly、Web Worker）+ Canvas: モデル／レイアウト、画層、ブロック、韓国語の文字、寸法、ハッチング |
 | ロボット記述（ROS） | `.urdf` `.xacro` | 独自の XML リーダー + xacro プロセッサー（ROS 2 xacro 2.x の規則に準拠、eval を使わない安全な式評価）+ three.js: キネマティックツリー、基本形状、原点・マテリアル、6 種類すべてのジョイント・可動範囲・mimic、ジョイントスライダー、外観／衝突／座標系／ジョイント軸の表示切り替え。`.urdf.xacro` も開けます。メッシュと `xacro:include` は関連ファイルから読み込みます |
 | Gazebo ワールド・モデル（SDFormat） | `.sdf` `.world` | 独自の SDFormat 1.4–1.11 リーダー + ロボットシーン（three.js）：複数モデルのワールド、`<include>`、ライト、入れ子モデル、フレームと `relative_to`、基本形状・メッシュ・ポリライン・ハイトマップ、マテリアル（PBR）、全 9 種のジョイント（ball、universal、screw、gearbox を含む）、センサー・カメラ表示、プラグイン一覧。化学構造 SDF（MDL）はテキスト、バイナリ `.sdf` はファイル情報で表示 |
+| SolidCraft 設計 | `.sc` `.solidcraft` | 独自リーダー：`.sc` パッケージ（ZIP）と JSON 設計のフィーチャー履歴、スケッチ（SVG）、パラメーター。3D モデルは保存された表示メッシュ、または正確な B-rep（平面・円柱・円錐・球・トーラス・NURBS）をここで三角形分割（ボディ色付き）。モデルなしで保存された設計は履歴のみを表示し、SolidCraft で再計算される旨を案内 |
+| SPICE · OrCAD PSpice 回路 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` | 独自ネットリストリーダー + ngspice 46（WebAssembly、PSpice 互換モード）でプレビュー内シミュレーション：過渡・AC（dB/位相）・DC・動作点の波形、`.STEP PARAM/TEMP` スイープ、ngspice `.control` スクリプト、参照ライブラリは 📁 またはドロップで。部品・ノード・モデル・サブサーキット表、ソース強調表示。モデルライブラリ（`.lib`）と PSpice 出力（`.out`）も表示し、他ツールの同じ拡張子のファイルはテキスト表示 |
+| OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | 独自リーダー：プロジェクト（`.opj`）の構成ツリーと設定、Capture 設計・ライブラリ（`.dsn` `.olb`、CFB）の回路図・ページ・配置部品・パッケージ（フットプリント・ピン）・シンボル・文字列、Allegro / OrCAD PCB ボード（`.brd`、16.x–19.0）のバージョン・単位・部品配置マップ・ネット・フットプリント・パッドスタック。回路図の配線、基板外形、配線パターンは描画しない。Specctra `.dsn` と Eagle `.brd` はその形式を表示 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 独自の S 式パーサー + SVG レンダラー（KiCad 6–10、KiCad のストロークフォント newstroke）: 回路図、基板（レイヤーの表示／非表示、表裏の反転）、フットプリント、シンボルライブラリ、プロジェクト概要、パッド・ピン・ネットのツールチップ。プロジェクトフォルダーを渡すと階層シート間の移動とカスタム図枠の表示に対応 |
 | SolidWorks | `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 独自のコンテナリーダー（2014 以前の OLE/CFB、2015 以降の形式）: 保存されたプレビュー画像、部品の表示メッシュ（3D）、**アセンブリ 3D**（保存された配置 + メッシュ、なければ 📁 で渡した部品ファイル）、プロパティ・コンフィギュレーション・参照ファイル・フィーチャー名・保存履歴 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 独自の 7z（LZMA/LZMA2）・ZIP リーダー: EDZ の部品データ・画像・PDF 文書、**マクロ図形**（PXF: 線・円弧・曲線・文字、バリアント別）、プロジェクトバックアップのプロパティ・ページ説明・**部品リスト**・画像・内容ツリー、リンクファイル + 📁 プロジェクトフォルダー（`.edb`） |
@@ -84,7 +87,7 @@ Orca **1.4.252** 以降が必要です。
 # GitHub から最新版をインストール（Orca 1.4.252+）。Orca が要求する権限と承認用フィンガープリントを表示します。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 特定のバージョン: https://github.com/hangams84/orca-file-preview#v0.7.1
+# 特定のバージョン: https://github.com/hangams84/orca-file-preview#v0.8.0
 
 # またはローカルフォルダーから
 orca plugin install ./plugin

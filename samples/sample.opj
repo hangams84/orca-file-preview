@@ -1,0 +1,98 @@
+(ExpressProject "DEMO"
+  (ProjectVersion "19981106")
+  (ProjectType "Analog or A/D Mixed Mode")
+  (Folder "Design Resources"
+    (Folder "Library"
+      (File ".\library\demo_parts.olb"
+        (Type "Schematic Library"))
+      (File ".\library\demo_power.olb"
+        (Type "Schematic Library")))
+    (NoModify)
+    (File ".\demo.dsn"
+      (Type "Schematic Design"))
+    (BuildFileAddedOrDeleted "x")
+    (CompileFileAddedOrDeleted "x")
+    (ANNOTATE_Scope "0")
+    (ANNOTATE_Mode "1")
+    (ANNOTATE_Action "1")
+    (ANNOTATE_Reset_References_to_1 "FALSE")
+    (ANNOTATE_No_Page_Number_Change "TRUE")
+    (ANNOTATE_Property_Combine "{Value}{Source Package}{POWER_GROUP}")
+    ("Create Allegro Netlist" "TRUE")
+    ("Allegro Netlist Directory" "allegro")
+    ("View Allegro Netlist Files" "FALSE")
+    ("Allegro Netlist Output Board File" "allegro\demo.brd")
+    ("Allegro Netlist Input Board File" "allegro\demo.brd")
+    ("Allegro Setup Part Type Length" "31")
+    ("Allegro Netlist Combine Property String" "PCB Footprint")
+    (Netlist_TAB "0")
+    (Annotate_Page_Order "0")
+    (Annotate_type "Default"))
+  (Folder "Outputs"
+    (File ".\allegro\pstxnet.dat"
+      (Type "Report")
+      (DisplayName "pstxnet.dat"))
+    (File ".\allegro\pstxprt.dat"
+      (Type "Report")
+      (DisplayName "pstxprt.dat"))
+    (File ".\allegro\pstchip.dat"
+      (Type "Report")
+      (DisplayName "pstchip.dat"))
+    (File ".\demo.bom"
+      (Type "Report")
+      (DisplayName "demo.bom")))
+  (Folder "PSpice Resources"
+    (Folder "Model Libraries"
+      (File ".\models\demo_models.lib"
+        (Type "PSpice Library")))
+    (Folder "Stimulus Files")
+    (Folder "Include Files")
+    (Folder "Simulation Profiles"
+      (File.PSpice.{00000000-0000-0000-0000-000000000000}
+         ".\demo-pspicefiles\schematic1\bias.sim"
+        (DisplayName "SCHEMATIC1-bias")
+        (Type "PSpice Profile"))
+      (File.PSpice.{00000000-0000-0000-0000-000000000000}
+         ".\demo-pspicefiles\schematic1\tran.sim"
+        (DisplayName "SCHEMATIC1-tran")
+        (Type "PSpice Profile"))))
+  (DefaultLibraryBrowseDirectory "library")
+  (PartMRUSelector
+    (R
+      (FullPartName "R.Normal")
+      (LibraryName ".\library\demo_parts.olb")
+      (DeviceIndex "0"))
+    (C
+      (FullPartName "C.Normal")
+      (LibraryName ".\library\demo_parts.olb")
+      (DeviceIndex "0"))
+    (OPAMP
+      (FullPartName "OPAMP.Normal")
+      (LibraryName ".\library\demo_parts.olb")
+      (DeviceIndex "0"))
+    (GND
+      (LibraryName ".\library\demo_power.olb")
+      (DeviceIndex "0")))
+  (GlobalState
+    (FileView
+      (Path "Design Resources")
+      (Path "Design Resources" ".\demo.dsn")
+      (Path "Design Resources" ".\demo.dsn" "SCHEMATIC1")
+      (Path "Outputs")
+      (Select "Design Resources" ".\demo.dsn" "SCHEMATIC1"))
+    (HierarchyView)
+    (Doc
+      (Type "COrCapturePMDoc")
+      (Frame
+        (Placement "44 2 3 -1 -1 -8 -30 0 400 0 600"))
+      (Tab 0))
+    (Doc
+      (Type "COrSchematicDoc")
+      (Frame
+        (Placement "44 0 1 -1 -1 -8 -30 100 800 100 520")
+        (Scroll "0 0")
+        (Zoom "100")
+        (Occurrence "/"))
+      (Path ".\demo.dsn")
+      (Schematic "SCHEMATIC1")
+      (Page "PAGE1"))))

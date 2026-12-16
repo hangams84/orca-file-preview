@@ -1,0 +1,11 @@
+* Generic model library for the File Preview samples (values typical of small-signal parts)
+.MODEL DGEN D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100 IBV=100u)
+.MODEL DFAST D(IS=4n RS=0.1 N=1.9 CJO=2p TT=4n BV=75)
+.MODEL QNPN NPN(IS=1e-14 BF=200 VAF=100 CJE=8p CJC=3p TF=0.4n TR=50n)
+.MODEL QPNP PNP(IS=1e-14 BF=150 VAF=80 CJE=10p CJC=4p TF=0.6n)
+.SUBCKT ZENER5V1 A K
+* 5.1 V Zener diode: forward diode plus a reverse breakdown branch
+D_F A K DFAST
+D_R K X DGEN
+V_Z X A DC 4.4
+.ENDS ZENER5V1

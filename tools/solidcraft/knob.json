@@ -1,0 +1,14 @@
+{"commands":[
+ {"command":"parameters.add","params":{"name":"R","expression":"20 mm"}},
+ {"command":"parameters.add","params":{"name":"H","expression":"16 mm"}},
+ {"command":"sketch.create","params":{"plane":"XZ","name":"Profile"}},
+ {"command":"sketch.line","params":{"points":[[0,0],[20,0],[20,-12],[14,-16],[0,-16]],"closed":true}},
+ {"command":"sketch.finish","params":{}},
+ {"command":"solid.revolve","params":{"axis":"Z","angle":360,"name":"Turn","body_name":"Knob"}},
+ {"command":"solid.sphere","params":{"center":[0,0,16],"radius":9,"operation":"join","name":"Dome"}},
+ {"command":"solid.fillet","params":{"edges":[[20,0,0]],"radius":2,"name":"Edge"}},
+ {"command":"solid.cylinder","params":{"base":[0,0,-1],"radius":3,"height":12,"operation":"cut","name":"Bore"}},
+ {"command":"solid.cylinder","params":{"base":[17,0,-1],"radius":1.5,"height":8,"operation":"cut","name":"Grip"}},
+ {"command":"solid.pattern.circular","params":{"features":["Grip"],"axis":"Z","count":12,"name":"Grips"}},
+ {"command":"appearance.assign","params":{"bodies":["Knob"],"color":"#3a8f5c"}}
+]}

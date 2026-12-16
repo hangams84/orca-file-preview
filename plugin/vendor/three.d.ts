@@ -36,6 +36,7 @@ export {
   REVISION,
   Raycaster,
   SRGBColorSpace,
+  ShapeUtils,
   Scene,
   Sphere,
   SphereGeometry,

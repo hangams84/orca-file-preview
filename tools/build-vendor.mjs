@@ -69,6 +69,14 @@ try {
   if (err.code !== 'ENOENT') throw err
 }
 
+// ngspice (WebAssembly) is built from source by tools/spice/build-ngspice.sh (Docker), not from npm:
+// listed here so this README stays complete.
+try {
+  for (const f of readdirSync(join(outDir, 'ngspice')).sort()) report.push([`ngspice/${f}`, statSync(join(outDir, 'ngspice', f)).size])
+} catch {
+  // not built: skip
+}
+
 // pdf.js data files fetched at run time: cMaps (CJK CID fonts), standard fonts, image decoders.
 const pdfDist = join(root, 'node_modules/pdfjs-dist')
 const pdfAssets = [

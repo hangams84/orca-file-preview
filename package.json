@@ -1,7 +1,7 @@
 {
   "name": "orca-file-preview",
   "private": true,
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Orca plugin: read-only previews for Office, PDF, text, CSV, HTML, SVG, GIF and BMP files.",
   "type": "module",
   "license": "MIT",
@@ -20,6 +20,7 @@
     "@mlightcad/libredwg-web": "0.9.4",
     "@types/three": "0.179.0",
     "cfb": "^1.2.2",
+    "delaunator": "5.1.0",
     "docx-preview": "^0.4.1",
     "dompurify": "^3.4.17",
     "esbuild": "^0.28.2",

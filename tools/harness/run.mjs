@@ -66,6 +66,12 @@ function serve() {
     try {
       const url = new URL(req.url ?? '/', 'http://x')
       let path = decodeURIComponent(url.pathname)
+      if (path === '/favicon.ico') {
+        // the browser asks for it on the first page load; a 404 would show up as a console error
+        res.writeHead(204)
+        res.end()
+        return
+      }
       if (path === '/' || path === '/harness') path = '/tools/harness/index.html'
       const file = normalize(join(ROOT, path))
       if (relative(ROOT, file).startsWith('..')) throw Object.assign(new Error('outside'), { status: 403 })
@@ -267,11 +273,21 @@ const OLD_ENGINE_INIT = () => {
   window.Worker = class extends Native {
     constructor(url, opts = {}) {
       const abs = new URL(String(url), location.href).href
-      const pre = URL.createObjectURL(new Blob([strip], { type: 'text/javascript' }))
+      // A blob: worker (three.js's Draco decoder builds one) cannot be wrapped: importing a blob is
+      // refused. It runs unstripped, as it would on a newer engine.
+      if (abs.startsWith('blob:')) {
+        super(url, opts)
+        return
+      }
+      // The strip runs inline in the wrapper: the page CSP (like Orca's) refuses blob: scripts, so a
+      // second blob for it could not be imported. The real script is a same-origin URL, which is
+      // allowed (a dynamic import, so it runs after the strip; static imports would be hoisted).
+      // Messages the page posts while the import loads are queued and replayed once the real script
+      // has installed its handler (a module worker would otherwise drop them).
       const src =
         opts.type === 'module'
-          ? `import ${JSON.stringify(pre)}; import ${JSON.stringify(abs)};`
-          : `importScripts(${JSON.stringify(pre)}, ${JSON.stringify(abs)});`
+          ? `${strip}\nconst q = []; const hold = (e) => q.push(e); self.onmessage = hold;\nawait import(${JSON.stringify(abs)});\nif (self.onmessage === hold) self.onmessage = null;\nfor (const e of q) self.dispatchEvent(new MessageEvent('message', { data: e.data }));`
+          : `${strip}\nimportScripts(${JSON.stringify(abs)});`
       super(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), opts)
     }
   }

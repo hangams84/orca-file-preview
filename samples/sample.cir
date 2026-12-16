@@ -1,0 +1,23 @@
+* Second-order Sallen-Key low-pass filter (PSpice netlist)
+* fc = 1/(2*pi*R*C) = 1.59 kHz with R = 10k, C = 10n; the gain sets Q.
+.PARAM RVAL=10k CVAL=10n GAIN=1.586
+V_VIN IN 0 DC 0 AC 1 SIN(0 1 1k)
+R_R1 IN N1 {RVAL}
+R_R2 N1 N2 {RVAL}
+C_C1 N1 OUT {CVAL}
+C_C2 N2 0 {CVAL}
+X_U1 N2 FB OUT OPAMP_IDEAL PARAMS: AOL=200k
+R_RF OUT FB {(GAIN-1)*10k}
+R_RG FB 0 10k
+.SUBCKT OPAMP_IDEAL INP INN OUT PARAMS: AOL=100k
+* single-pole op-amp: 10 Hz dominant pole, output limited to +/-12 V
+G_GM 0 P1 VALUE={LIMIT(V(INP,INN)*1m,-10m,10m)}
+R_RP P1 0 {AOL/1m}
+C_CP P1 0 {1/(2*3.14159*10*AOL/1m)}
+E_BUF OUT 0 VALUE={LIMIT(V(P1),-12,12)}
+.ENDS OPAMP_IDEAL
+.AC DEC 50 10 1MEG
+.TRAN 0 5ms 0 2u
+.STEP PARAM GAIN LIST 1.0 1.586 2.2
+.PROBE
+.END

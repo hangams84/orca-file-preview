@@ -16,6 +16,7 @@ import { companionManager, objMaterialLibs, parseMeshFile, quietly } from './mes
 import {
   CAD_KINDS,
   cadParams,
+  brepTruncated,
   cadTimeLimitMs,
   type CadQuality,
   defaultZUp,
@@ -1174,6 +1175,14 @@ async function loadCad(kind: ModelKind, ctx: PreviewContext, quality: CadQuality
   const { tr, signal } = ctx
   const buffer = copyBuffer(ctx.bytes)
   const format = kind === 'step' ? 'step' : kind === 'iges' ? 'iges' : 'brep'
+  if (kind === 'brep' && brepTruncated(ctx.bytes))
+    throw new PreviewError(
+      'cad-read',
+      tr(
+        'BREP 파일이 중간에 끝납니다 (도형 목록이 완전하지 않습니다). 파일이 잘렸거나 손상되었습니다.',
+        'This BREP file ends early (its shape table is incomplete). The file is cut short or damaged.'
+      )
+    )
   const base = new URL('../../vendor/occt/', import.meta.url).href
   const limit = cadTimeLimitMs(ctx.bytes.byteLength)
   const engineError = () =>

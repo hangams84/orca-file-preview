@@ -1,6 +1,6 @@
 // three.js (MIT) for the 3D model preview (editor/renderers/model3d.ts) and its parse worker
 // (editor/renderers/media/model3d-worker.js) and the robot preview (editor/renderers/urdf.ts): only the core classes, loaders and controls the
-// preview uses, so esbuild tree-shakes the rest. Draco's pure-JS decoder (no WebAssembly, no eval)
+// preview uses (and ShapeUtils, whose ear-clipping meshes SolidCraft faces), so esbuild tree-shakes the rest. Draco's pure-JS decoder (no WebAssembly, no eval)
 // is copied next to this bundle as vendor/draco/draco_decoder.js by tools/build-vendor.mjs.
 export {
   AmbientLight,
@@ -38,6 +38,7 @@ export {
   REVISION,
   Raycaster,
   SRGBColorSpace,
+  ShapeUtils,
   Scene,
   Sphere,
   SphereGeometry,

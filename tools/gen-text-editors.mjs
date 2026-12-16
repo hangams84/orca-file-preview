@@ -23,9 +23,9 @@ export const BYTES_GROUPS = [
   ['office', 'Office · PDF Preview', 'docx doc pptx ppt xlsx xlsm xls ods hwp hwpx pdf'],
   ['media', 'Text · Web · Image Preview', 'txt log csv tsv html htm xhtml svg gif bmp'],
   ['diagram', 'Diagram Preview', 'drawio dio vsdx vsdm vstx vssx'],
-  ['model3d', '3D · Robot Preview', 'stl obj ply glb gltf 3mf off fbx dae step stp stpz iges igs brep urdf xacro sdf world'],
+  ['model3d', '3D · Robot Preview', 'stl obj ply glb gltf 3mf off fbx dae step stp stpz iges igs brep urdf xacro sdf world sc solidcraft'],
   // 2D CAD (dxf dwf dwfx) shares the engineering editor since 2026-11 to free a slot for AI models.
-  ['engineering', 'CAD · Engineering Preview', 'dxf dwf dwfx kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks sldprt sldasm slddrw slddrt prtdot asmdot drwdot elk ell elr els elp elx ela zw1 zx1 edz ema emp'],
+  ['engineering', 'CAD · Engineering Preview', 'dxf dwf dwfx kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks sldprt sldasm slddrw slddrt prtdot asmdot drwdot elk ell elr els elp elx ela zw1 zx1 edz ema emp brd dsn olb'],
   // .bin and .pkl are generic: not registered; the File Preview panel opens them by content.
   ['aimodel', 'AI Model Preview', 'pt pth ckpt chkpt pt2 ptl safetensors onnx tflite gguf keras h5 hdf5 npy npz']
 ]
@@ -36,8 +36,9 @@ export const TEXT_FAMILIES = [
   ['csv', 'Table Preview', 'csv tsv'],
   ['web', 'HTML Preview', 'html htm xhtml'],
   ['diagram', 'Diagram Preview', 'drawio dio'],
-  ['model3d', '3D Preview', 'stl obj ply gltf off fbx dae step stp iges igs brep'],
-  ['kicad', 'KiCad Preview', 'kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks'],
+  ['model3d', '3D Preview', 'stl obj ply gltf off fbx dae step stp iges igs brep sc solidcraft'],
+  // SPICE netlists and OrCAD projects share the KiCad family (no editor slot left); textType() sorts them.
+  ['kicad', 'KiCad · OrCAD · SPICE Preview', 'kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks opj cir sp spi spice ckt net lib out'],
   ['dxf', 'CAD Drawing Preview', 'dxf'],
   ['robot', 'Robot Preview', 'urdf xacro sdf world'],
   ['office', 'Office Preview', 'doc xls'],

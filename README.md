@@ -30,6 +30,9 @@ File Preview는 [Orca](https://github.com/stablyai/orca) 안에서 Office · 한
 | AutoCAD 도면 (별도 플러그인) | `.dwg` `.dwt` | **File Preview DWG** — [별도 저장소](https://github.com/hangams84/orca-file-preview-dwg), GPL-3.0-or-later, 따로 설치합니다 (Git URL `https://github.com/hangams84/orca-file-preview-dwg.git`, 소스 [dwg-plugin/](dwg-plugin/README.md)). LibreDWG (WebAssembly, Web Worker) + Canvas: 모형/배치, 레이어, 블록, 한글 문자, 치수, 해치 |
 | 로봇 모델 (ROS) | `.urdf` `.xacro` | 자체 XML 리더 + xacro 처리기(ROS 2 xacro 2.x 규칙, eval 없는 안전한 식 계산기) + three.js: 기구학 트리, 기본 형상, 원점·재질, 조인트 6종·한계·mimic, 조인트 슬라이더, 외형/충돌/좌표계/조인트 축 표시. `.urdf.xacro`도 엽니다. 메시와 `xacro:include`는 참조 파일에서 읽음 |
 | Gazebo 월드·모델 (SDFormat) | `.sdf` `.world` | 자체 SDFormat 1.4–1.11 리더 + 로봇 장면(three.js): 월드의 여러 모델, `<include>`, 조명, 중첩 모델, 프레임·`relative_to`, 기본 형상·메시·폴리라인·높이맵, 재질(PBR), 조인트 9종(ball, universal, screw, gearbox 포함), 센서·카메라 표시, 플러그인 목록. 화학 구조 SDF(MDL)는 텍스트로, 바이너리 `.sdf`는 파일 정보로 보여 줌 |
+| SolidCraft 설계 | `.sc` `.solidcraft` | 자체 리더: `.sc` 패키지(ZIP)·JSON 설계의 피처 타임라인, 스케치(SVG), 매개변수, 저장된 표시 메시 또는 정확한 B-rep(평면·원통·원뿔·구·토러스·NURBS)을 직접 삼각분할한 3D 모델(바디 색상 포함). 모델 없이 저장된 설계는 타임라인만 보여 주고 SolidCraft에서 다시 계산된다고 안내 |
+| SPICE · OrCAD PSpice 회로 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` | 자체 넷리스트 리더 + ngspice 46(WebAssembly, PSpice 호환 모드)로 미리보기 안에서 시뮬레이션: 과도·AC(dB/위상)·DC·동작점 파형, `.STEP PARAM/TEMP` 스윕, ngspice `.control` 스크립트, 포함 라이브러리는 📁/끌어 놓기로. 소자·노드·모델·서브회로 표, 원본 강조. 모델 라이브러리(`.lib`)와 PSpice 출력(`.out`)도 읽고, 다른 도구의 같은 확장자 파일은 텍스트로 표시 |
+| OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | 자체 리더: 프로젝트(`.opj`) 구성 트리·설정, Capture 설계·라이브러리(`.dsn` `.olb`, CFB)의 회로도·페이지·배치 부품·패키지(풋프린트·핀)·심볼·문자열, Allegro/OrCAD PCB 보드(`.brd`, 16.x–19.0)의 버전·단위·부품 배치 지도·넷·풋프린트·패드스택. 회로도 선·보드 외곽선·배선은 그리지 않음. Specctra `.dsn`, Eagle `.brd`는 형식을 알려 줌 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 자체 S-expression 파서 + SVG 렌더러 (KiCad 6–10, 스트로크 글꼴 newstroke): 회로도, PCB(레이어 표시/숨김, 앞/뒷면 뒤집기), 풋프린트, 심볼 라이브러리, 프로젝트 요약, 패드·핀·넷 정보 툴팁. 프로젝트 폴더를 지정하면 계층 시트 탐색과 사용자 도면 틀 표시 |
 | SolidWorks | `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 자체 컨테이너 리더 (2014 이전 OLE/CFB, 2015 이후 형식): 저장된 미리보기 그림, 파트의 표시 메시(3D), **어셈블리 3D**(저장된 배치 + 메시, 없으면 📁로 지정한 파트 파일), 속성·구성·참조 파일·피처 이름·저장 기록 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 자체 7z(LZMA/LZMA2)·ZIP 리더: EDZ 부품 데이터·그림·PDF 문서, **매크로 그래픽**(PXF: 선·호·곡선·문자, 변형별), 프로젝트 백업의 속성·페이지 설명·**부품 목록**·그림·내용 트리, 링크 파일 + 📁 프로젝트 폴더(`.edb`) |
@@ -92,7 +95,7 @@ Orca **1.4.252** 이상에서 사용할 수 있습니다.
 # GitHub에서 최신 버전 설치 (Orca 1.4.252+). Orca가 요청 권한과 승인 지문을 출력합니다.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 특정 버전: https://github.com/hangams84/orca-file-preview#v0.7.1
+# 특정 버전: https://github.com/hangams84/orca-file-preview#v0.8.0
 
 # 또는 로컬 폴더
 orca plugin install ./plugin

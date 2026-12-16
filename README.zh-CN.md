@@ -30,6 +30,9 @@ File Preview 是一款 [Orca](https://github.com/stablyai/orca) 插件，可在 
 | AutoCAD 图纸（独立插件） | `.dwg` `.dwt` | **File Preview DWG** —— [独立仓库](https://github.com/hangams84/orca-file-preview-dwg)，GPL-3.0-or-later，需单独安装（Git URL `https://github.com/hangams84/orca-file-preview-dwg.git`，源码见 [dwg-plugin/](dwg-plugin/README.md)）。LibreDWG（WebAssembly、Web Worker）+ Canvas：模型/布局、图层、块、韩文文字、标注、图案填充 |
 | 机器人描述（ROS） | `.urdf` `.xacro` | 自研 XML 读取器 + xacro 处理器（遵循 ROS 2 xacro 2.x 规则，不使用 eval 的安全表达式求值器）+ three.js：运动学树、基本几何体、原点与材质、全部 6 种关节、限位、mimic、关节滑块，可切换外观/碰撞/坐标系/关节轴显示。也可打开 `.urdf.xacro`。网格和 `xacro:include` 文件从关联文件读取 |
 | Gazebo 世界与模型（SDFormat） | `.sdf` `.world` | 自研 SDFormat 1.4–1.11 读取器 + 机器人场景（three.js）：含多个模型的世界、`<include>`、灯光、嵌套模型、坐标系与 `relative_to`、基本形状、网格、折线、高度图、材质（PBR）、全部 9 种关节（含 ball、universal、screw、gearbox）、传感器与相机图示、插件列表。化学结构 SDF（MDL）以文本显示，二进制 `.sdf` 显示文件信息 |
+| SolidCraft 设计 | `.sc` `.solidcraft` | 自研读取器：`.sc` 包（ZIP）和 JSON 设计的特征时间线、草图（SVG）、参数；3D 模型来自保存的显示网格，或在此直接由精确 B-rep（平面、圆柱、圆锥、球、圆环、NURBS）三角化，含实体颜色。未保存模型的设计只显示时间线，并说明需在 SolidCraft 中重建 |
+| SPICE · OrCAD PSpice 电路 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` | 自研网表读取器 + ngspice 46（WebAssembly，PSpice 兼容模式）在预览中仿真：瞬态、AC（dB/相位）、DC、工作点波形，`.STEP PARAM/TEMP` 扫描，ngspice `.control` 脚本，引用的库通过 📁 或拖放提供。元件、节点、模型、子电路表，源码高亮。也读取模型库（`.lib`）和 PSpice 输出（`.out`）；其他工具的同后缀文件以文本显示 |
+| OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | 自研读取器：项目（`.opj`）结构树与设置；Capture 设计与库（`.dsn` `.olb`，CFB）的原理图、页面、放置的元件、封装（封装形式、引脚）、符号、字符串；Allegro / OrCAD PCB 板（`.brd`，16.x–19.0）的版本、单位、元件布局图、网络、封装、焊盘栈。不绘制原理图连线、板框和走线。Specctra `.dsn` 与 Eagle `.brd` 会注明其格式 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 自研 S-expression 解析器 + SVG 渲染器（KiCad 6–10，KiCad 笔画字体 newstroke）：原理图、PCB（图层显示/隐藏、正反面翻转）、封装、符号库、项目摘要，焊盘、引脚与网络信息提示。提供项目文件夹后可浏览层次图纸并显示自定义图框 |
 | SolidWorks | `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 自研容器读取器（2014 及更早的 OLE/CFB、2015 及以后的格式）：保存的预览图、零件的显示网格（3D）、**装配体 3D**（保存的位置 + 网格，若无则使用通过 📁 提供的零件文件）、属性、配置、参考文件、特征名称、保存记录 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 自研 7z（LZMA/LZMA2）与 ZIP 读取器：EDZ 部件数据、图片与 PDF 文档，**宏图形**（PXF：直线、圆弧、曲线、文字，按宏变量分别显示），项目备份中的属性、页描述、**部件列表**、图片与目录树，链接文件 + 📁 项目文件夹（`.edb`） |
@@ -91,7 +94,7 @@ Orca 只把您打开的那一个文件交给编辑器。点击工具栏中的 �
 # 从 GitHub 安装最新版本（Orca 1.4.252+）。Orca 会输出所请求的权限和批准指纹。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 指定版本：https://github.com/hangams84/orca-file-preview#v0.7.1
+# 指定版本：https://github.com/hangams84/orca-file-preview#v0.8.0
 
 # 或从本地文件夹安装
 orca plugin install ./plugin

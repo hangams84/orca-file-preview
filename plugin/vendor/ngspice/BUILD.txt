@@ -1,0 +1,1 @@
+ngspice ngspice-46, commit ebdaf58ec76a06ffaac7e0f138360dd1cf5ee4b6, emscripten emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)

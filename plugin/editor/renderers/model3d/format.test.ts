@@ -3,6 +3,7 @@ import {
   CAD_KINDS,
   CAD_QUALITY,
   cadParams,
+  brepTruncated,
   cadTimeLimitMs,
   defaultZUp,
   detectModel,
@@ -176,4 +177,19 @@ test('CAD: Z-up, labels, tessellation presets and time limit', () => {
   assert.equal(cadTimeLimitMs(18 * 1024 * 1024), 110_000)
   assert.equal(cadTimeLimitMs(500 * 1024 * 1024), 1_800_000)
   assert.equal(cadTimeLimitMs(100 * 1024 * 1024), 520_000)
+})
+
+test('brepTruncated: a text BREP cut before its root shape is refused before OpenCascade loops on it', () => {
+  const enc = (t: string) => new TextEncoder().encode(t)
+  const whole =
+    'DBRep_DrawableShape\n\nCASCADE Topology V3, (c) Open Cascade\nLocations 0\nCurve2ds 0\nCurves 0\nPolygon3D 0\n' +
+    'PolygonOnTriangulations 0\nSurfaces 0\nTriangulations 0\n\nTShapes 2\nVe\n1e-07\n0 0 0\n0 0\n\n0101101\n*\n' +
+    'Co\n\n1100000\n+2 0 *\n\n+1 0 \n'
+  assert.equal(brepTruncated(enc(whole)), false)
+  assert.equal(brepTruncated(enc(whole.replace(/\+1 0 \n$/, ''))), true)
+  assert.equal(brepTruncated(enc(whole.slice(0, whole.indexOf('Co\n')))), true)
+  assert.equal(brepTruncated(enc(whole.slice(0, 120))), true)
+  // not a text BREP: OpenCascade decides
+  assert.equal(brepTruncated(enc('Open CASCADE Topology V1 binary')), false)
+  assert.equal(brepTruncated(new Uint8Array(0)), false)
 })

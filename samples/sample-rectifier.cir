@@ -1,0 +1,16 @@
+* Full-wave bridge rectifier with a smoothing capacitor and a 5.1 V Zener clamp (PSpice netlist)
+.INC "sample-models.lib"
+V_AC LINE1 LINE2 SIN(0 12 50)
+R_SRC LINE2 0 1G
+D_D1 LINE1 VP DGEN
+D_D2 LINE2 VP DGEN
+D_D3 0 LINE1 DGEN
+D_D4 0 LINE2 DGEN
+C_SMOOTH VP 0 470u IC=0
+R_LOAD VP 0 1k
+R_SER VP VZ 220
+X_Z1 0 VZ ZENER5V1
+.TRAN 0 100ms 0 50u
+.OPTIONS RELTOL=1m
+.PROBE
+.END

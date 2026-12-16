@@ -3,6 +3,74 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [0.8.0] - 2026-12-16
+
+### Added
+- **SolidCraft designs (`.sc`, and `.solidcraft` from earlier releases).** SolidCraft is the open-source parametric CAD
+  application (MIT OR Apache-2.0).
+  - Packages (ZIP) and plain JSON designs: the feature timeline with readable details, sketches drawn as SVG (lines,
+    circles, arcs, splines, conics; construction geometry dashed), user and model parameters, file info.
+  - The 3D model, in the shared model viewer:
+    - from the display meshes the app saves;
+    - otherwise meshed here from the exact saved B-rep: planes, cylinders, cones, spheres, tori and NURBS faces,
+      trimmed by their loops. Volumes agree with SolidCraft's own `measure` within 0.2 %.
+    - Body colours and names come from the design.
+  - A design saved without its model shows its timeline and says that SolidCraft rebuilds the model.
+  - Samples (our own designs) are made with SolidCraft's command-line tool by `tools/solidcraft/make-samples.py`.
+- **SPICE and OrCAD PSpice circuits (`.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out`), with simulation.**
+  - The circuit at a glance: parts with their nodes, models and values; nodes; models and subcircuits; parameters;
+    analyses in words; the highlighted source.
+  - **Simulation in the preview** with ngspice 46 compiled to WebAssembly, in PSpice compatibility mode. It runs in a
+    worker; nothing leaves the frame.
+    - Transient, AC (magnitude in dB and phase, one plot each), DC sweep and operating-point results.
+    - The waveform viewer has a crosshair tooltip, drag to zoom (double-click to reset), a legend, a data table and the
+      ngspice log. Voltages and currents get separate plots, so there is never a second y-axis.
+  - PSpice statements that ngspice lacks are adapted, and each change is listed above the results:
+    - `.STEP PARAM` / `.STEP TEMP` (LIST, LIN, DEC, OCT) and multi-value `.TEMP` become separate runs, drawn together.
+    - `.PROBE` and `.ALIASES` are left out.
+    - The implicit `nom.lib` is left out, unless you provide it.
+    - A zero `.TRAN` print step gets a value.
+    - `.DC LIN` becomes ngspice's form.
+  - ngspice `.control` scripts run, and each analysis they start is plotted.
+  - Included model libraries (`.inc`, `.lib`, also nested) load from the folder you pick with 📁 or drop. Missing
+    ones are named.
+  - Model libraries list their models and subcircuits. PSpice output listings (`.out`) open by section. Files of
+    other tools with these suffixes (KiCad netlists, Liberty or legacy symbol libraries) show as text.
+  - Results were checked against circuit theory: Sallen-Key low-pass corner gain within 0.04 dB, RC corner at
+    −3.01 dB / −45°, common-emitter bias point.
+  - ngspice is built from the official source by `tools/spice/build-ngspice.sh` (Docker, Emscripten). It ships as
+    separate, replaceable files with its licences (BSD-3-Clause; LGPL parts). See `plugin/vendor/ngspice/README.md`.
+  - Samples: `samples/sample.cir` (stepped active filter), `samples/sample-rectifier.cir` with
+    `samples/sample-models.lib`, `samples/sample-ngspice.sp`.
+- **OrCAD Capture and Allegro PCB files (`.opj` `.dsn` `.olb` `.brd`).** These are Cadence's own undocumented
+  formats, so the preview reads their structure and contents. It draws no schematic or board graphics.
+  - Projects (`.opj`): the project tree with file kinds (designs, libraries, PSpice profiles, outputs), the
+    annotation, netlist and Allegro settings, and recent parts and pages.
+  - Capture designs and libraries (`.dsn`, `.olb`) show:
+    - schematics and pages in their stored order, with each page's placed parts (reference and part) and text;
+    - packages with footprint, reference prefix and pin numbers;
+    - symbols grouped by kind, cached library parts, the string table and the file structure.
+  - Allegro / OrCAD PCB boards (`.brd`) show:
+    - the Allegro release, units and accuracy, and object counts;
+    - a placement map of component origins (top and bottom sides), and the component table (reference, footprint,
+      position, rotation, side);
+    - named nets, footprints, padstacks, device types and the string table.
+    - Checked on public boards from 16.x to 19.0: components and nets match Allegro's own export exactly. Newer
+      releases are read with the closest known layout and flagged as such.
+  - A Specctra `.dsn`, an Eagle or KiCad `.brd`, or another file with these suffixes is named as such.
+  - Sample: `samples/sample.opj`. Unit tests use synthetic CFB and board fixtures (`tools/orcad/make-fixtures.mjs`).
+
+### Fixed
+- **BREP files cut short no longer hang the CAD engine.** OpenCascade looped forever on a text BREP whose shape table
+  ended early. These files now get a "file ends early" message at once.
+- The browser test harness's old-engine mode loaded its stripped built-ins in a way Orca's CSP refuses (a `blob:`
+  script inside workers), which made all STEP/IGES/BREP checks fail in that mode. The wrapper is now inline and queues messages that arrive while the script loads. No change
+  in the plugin itself.
+
+### Changed
+- The KiCad text editor is now "KiCad · OrCAD · SPICE Preview". Orca allows 16 editors per plugin and all are in use,
+  so SPICE netlists and OrCAD projects share it; the content decides which viewer opens.
+
 ## [0.7.1] - 2026-12-16
 
 ### Fixed
