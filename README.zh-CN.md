@@ -12,6 +12,8 @@ File Preview 是一款 [Orca](https://github.com/stablyai/orca) 插件，可在 
 
 ## 支持的格式
 
+各格式的预览截图见[样例画廊](samples/README.md)。
+
 | 格式 | 扩展名 | 引擎 · 显示内容 |
 | --- | --- | --- |
 | Word | `.docx` `.doc` | docx-preview · 自研 OLE/CFB 解析器（自动识别另存为 RTF、HTML 或 DOCX 的 `.doc`） |

@@ -1,0 +1,306 @@
+#!/usr/bin/env node
+// Writes samples/README.md, the sample gallery page, from samples/gallery/gallery.json
+// (made by tools/make-sample-gallery.mjs) and the descriptions below.
+// Every gallery entry must appear in exactly one group; the script fails otherwise,
+// so a new sample cannot silently drop off the page.
+// Usage: node tools/make-sample-page.mjs
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const SAMPLES = join(ROOT, 'samples')
+const gallery = JSON.parse(readFileSync(join(SAMPLES, 'gallery', 'gallery.json'), 'utf8'))
+const byFile = new Map(gallery.map((e) => [e.file, e]))
+
+// [file, description]. Order is the order on the page.
+const GROUPS = [
+  {
+    id: 'office', title: '문서 · Office documents',
+    intro: 'Word, PowerPoint, Excel, PDF, 한글 문서. 쪽 넘김·확대·검색은 미리보기 도구 모음에서 합니다.',
+    items: [
+      ['sample.docx', 'Word 문서'],
+      ['sample-links.docx', '하이퍼링크가 있는 Word 문서'],
+      ['sample.doc', 'Word 97-2003 바이너리 문서'],
+      ['sample-word97.doc', 'Word 97 형식 문서'],
+      ['sample-large.doc', '100쪽이 넘는 큰 .doc'],
+      ['sample-docx.doc', '확장자는 .doc이지만 실제로는 DOCX인 파일 (자동 감지)'],
+      ['sample-rtf.doc', 'RTF로 저장된 .doc (자동 감지)'],
+      ['sample-html.doc', 'HTML로 저장된 .doc (자동 감지)'],
+      ['sample.pptx', 'PowerPoint 프레젠테이션'],
+      ['sample-shapes.pptx', '도형 40종 슬라이드 (자체 OOXML 렌더러)'],
+      ['sample.ppt', 'PowerPoint 97-2003 프레젠테이션'],
+      ['sample-ppt97.ppt', 'PowerPoint 97 형식'],
+      ['sample-large.ppt', '120장짜리 큰 .ppt'],
+      ['sample-pptx.ppt', '확장자는 .ppt이지만 실제로는 PPTX인 파일'],
+      ['sample.xlsx', 'Excel 통합 문서'],
+      ['sample-large.xlsx', '6,000행 × 12열 큰 시트'],
+      ['sample.xls', 'Excel 97-2003 통합 문서'],
+      ['sample.ods', 'OpenDocument 스프레드시트'],
+      ['sample.pdf', 'PDF 문서 (pdf.js)'],
+      ['sample-slides.pdf', '슬라이드를 PDF로 내보낸 문서'],
+      ['sample-large.pdf', '여러 쪽 PDF'],
+      ['sample-password.pdf', '암호가 걸린 PDF — 암호 입력 화면'],
+      ['sample.hwp', '한글 HWP 5.0 문서'],
+      ['sample.hwpx', '한글 HWPX 문서 (16쪽)']
+    ]
+  },
+  {
+    id: 'text', title: '텍스트 · 웹 · 이미지 · Text, web and images',
+    intro: '표 형식 텍스트는 정렬·검색이 되는 표로, HTML·SVG는 스크립트를 막은 샌드박스에서 보여 줍니다.',
+    items: [
+      ['sample.csv', 'CSV 표 (502행)'],
+      ['sample-large.csv', '50,000행 CSV'],
+      ['sample-semicolon.csv', '세미콜론 구분 CSV (구분자 자동 감지)'],
+      ['sample-longcell.csv', '아주 긴 셀이 있는 CSV'],
+      ['sample-euckr.csv', 'EUC-KR 인코딩 CSV ¹'],
+      ['sample.tsv', '탭 구분 TSV'],
+      ['sample.txt', '일반 텍스트'],
+      ['sample-euckr.txt', 'EUC-KR 인코딩 텍스트 ¹'],
+      ['sample.log', '로그 파일'],
+      ['sample.html', 'HTML 문서'],
+      ['sample-euckr.html', 'EUC-KR로 선언된 HTML ¹'],
+      ['sample-utf16.xhtml', 'UTF-16LE XHTML'],
+      ['sample.svg', 'SVG 그림'],
+      ['sample-viewbox.svg', 'viewBox만 있는 SVG'],
+      ['sample.bmp', 'BMP 이미지'],
+      ['sample.gif', '움직이는 GIF (프레임 정보)']
+    ]
+  },
+  {
+    id: 'diagram', title: '다이어그램 · Diagrams',
+    intro: 'draw.io와 Visio 파일. 여러 페이지는 페이지 선택으로 바꿉니다.',
+    items: [
+      ['sample.drawio', 'draw.io 다이어그램 (2페이지)'],
+      ['sample.dio', 'draw.io (.dio)'],
+      ['sample.vsdx', 'Visio 그림'],
+      ['sample.vssx', 'Visio 스텐실 (마스터 도형)'],
+      ['sample.vstx', 'Visio 서식 파일'],
+      ['diagram/masters.vsdx', '마스터 도형을 쓰는 Visio 그림']
+    ]
+  },
+  {
+    id: 'cad3d', title: '3D 모델 · CAD · 3D models and CAD',
+    intro: 'STEP·IGES·BREP은 OpenCascade(WebAssembly)로 삼각화하고, 메시 형식은 three.js로 보여 줍니다. 마우스로 돌리고 확대합니다.',
+    items: [
+      ['sample.step', 'STEP 어셈블리 (부품 6개, 부품 트리)'],
+      ['sample-ap203.stp', 'STEP AP203'],
+      ['sample-ap242.step', 'STEP AP242'],
+      ['sample-ap242.stpz', 'gzip으로 압축한 STEP (.stpz)'],
+      ['sample.igs', 'IGES'],
+      ['sample.brep', 'OpenCascade BREP'],
+      ['sample.stl', 'STL (바이너리)'],
+      ['sample-ascii.stl', 'STL (ASCII)'],
+      ['sample.obj', 'Wavefront OBJ'],
+      ['sample.ply', 'PLY'],
+      ['sample.off', 'OFF'],
+      ['sample.3mf', '3MF'],
+      ['sample.dae', 'COLLADA'],
+      ['sample.fbx', 'FBX (ASCII)'],
+      ['sample.glb', 'glTF 바이너리 (GLB)'],
+      ['sample-embedded.gltf', '버퍼를 내장한 glTF'],
+      ['sample-draco.glb', 'Draco 압축 GLB'],
+      ['sample-meshopt.glb', 'meshopt 압축 GLB']
+    ]
+  },
+  {
+    id: 'solidcraft', title: 'SolidCraft',
+    intro: 'SolidCraft 설계 파일. B-rep 면을 삼각화해 3D로 보여 주고, 형상 트리와 속성을 함께 표시합니다.',
+    items: [
+      ['sample.sc', 'SolidCraft 부품'],
+      ['sample-knob.sc', '곡면이 많은 노브 부품'],
+      ['sample-legacy.solidcraft', '예전 확장자 .solidcraft']
+    ]
+  },
+  {
+    id: 'robot', title: '로봇 · Robots (URDF · xacro · SDF)',
+    intro: '링크·조인트 트리와 3D 모델. 조인트 슬라이더로 자세를 바꿀 수 있고, 문제가 있는 모델은 진단 목록을 보여 줍니다.',
+    items: [
+      ['sample-arm.urdf', '6축 로봇 팔'],
+      ['sample-mobile.urdf', '차동 구동 이동 로봇'],
+      ['sample-gripper.urdf', 'mimic 조인트 그리퍼'],
+      ['sample-large.urdf', '링크 141개 큰 모델'],
+      ['sample-problems.urdf', '오류가 있는 URDF — 진단 표시'],
+      ['sample-robot.urdf.xacro', 'xacro 로버 (매크로 전개)'],
+      ['sample-include.xacro', 'include를 쓰는 xacro'],
+      ['sample-macros.xacro', '매크로만 정의한 xacro'],
+      ['sample-model.sdf', 'Gazebo SDF 1.11 모델'],
+      ['sample-sdf14.sdf', 'SDF 1.4 진자'],
+      ['sample-world.world', 'SDF 월드'],
+      ['sample-chemical.sdf', '같은 확장자의 화학 SDF (분자 구조 파일) — 자동 구분'],
+      ['sample-binary.sdf', '같은 확장자의 바이너리 .sdf — 자동 구분']
+    ]
+  },
+  {
+    id: 'cad2d', title: '2D CAD · DXF · DWF',
+    intro: '모형·배치 보기, 레이어 켜고 끄기, 선 굵기(LW) 표시.',
+    items: [
+      ['sample.dxf', 'DXF (AutoCAD 2018, 보기 3개)'],
+      ['sample-binary.dxf', '바이너리 DXF'],
+      ['sample-r12.dxf', 'R12 DXF, 한글 코드페이지 949 ¹'],
+      ['cad2d/dimensions.dxf', '치수'],
+      ['cad2d/hatches.dxf', '해치'],
+      ['sample.dwf', 'DWF 6 패키지'],
+      ['sample.dwfx', 'DWFx (XPS)'],
+      ['sample-legacy.dwf', '예전 DWF 0.55'],
+      ['sample-thumbonly.dwf', '썸네일만 있는 DWF']
+    ]
+  },
+  {
+    id: 'ecad', title: 'KiCad · SolidWorks · EPLAN',
+    intro: 'KiCad는 회로도·PCB를 직접 그리고, SolidWorks·EPLAN은 파일 안의 미리보기와 정보를 보여 줍니다.',
+    items: [
+      ['sample.kicad_sch', 'KiCad 회로도'],
+      ['sample-power.kicad_sch', '전원 회로도'],
+      ['kicad-project/demo.kicad_sch', '계층 시트가 있는 회로도'],
+      ['sample.kicad_pcb', 'KiCad PCB (구리 4층)'],
+      ['sample.kicad_mod', '풋프린트'],
+      ['sample.kicad_sym', '심볼 라이브러리'],
+      ['sample.kicad_pro', '프로젝트 파일'],
+      ['sample.sldprt', 'SolidWorks 파트'],
+      ['sample-2014.sldprt', 'SolidWorks 2014 파트'],
+      ['sample.sldasm', 'SolidWorks 어셈블리'],
+      ['sample.slddrw', 'SolidWorks 도면'],
+      ['sample.elk', 'EPLAN 프로젝트'],
+      ['sample.zw1', 'EPLAN 프로젝트 백업'],
+      ['sample.edz', 'EPLAN Data Portal 부품 패키지'],
+      ['sample-zip.edz', 'ZIP으로 묶은 .edz'],
+      ['sample-terminal.ema', 'EPLAN 윈도우 매크로']
+    ]
+  },
+  {
+    id: 'spice', title: 'SPICE · PSpice 시뮬레이션',
+    intro: 'ngspice(WebAssembly)로 회로를 실제로 시뮬레이션합니다. PSpice 문법(.STEP, .PROBE, .LIB nom.lib 등)은 실행 전에 ngspice 형식으로 바꿉니다. ' +
+      '그래프에 마우스를 올리면 값이 나옵니다.',
+    items: [
+      ['sample.cir', 'PSpice 회로 — 과도·AC 해석'],
+      ['sample-ngspice.sp', '.control 스크립트가 있는 ngspice 회로'],
+      ['sample-rectifier.cir', '외부 모델 라이브러리가 필요한 정류 회로 — 라이브러리를 고르기 전 화면'],
+      ['sample-models.lib', 'PSpice 모델 라이브러리 (모델 4 · 서브회로 1)']
+    ],
+    extra: [
+      ['spice-ac-hover.jpg', '`sample.cir` AC 해석 — `.STEP PARAM GAIN` 3회 스윕, 이득(dB)·위상 패널과 마우스 위치의 값'],
+      ['spice-rectifier-library.jpg', '`sample-rectifier.cir`에 `sample-models.lib`를 지정해 시뮬레이션한 결과 (과도 해석)'],
+      ['spice-operating-point.jpg', '`sample-ngspice.sp` 동작점(.OP) 결과 표']
+    ]
+  },
+  {
+    id: 'orcad', title: 'OrCAD',
+    intro: 'OrCAD Capture 프로젝트(.opj)는 프로젝트 트리와 연결된 파일 목록을 보여 줍니다. Capture 회로도(.dsn)와 Allegro 보드(.brd) 정보도 읽습니다.',
+    items: [
+      ['sample.opj', 'OrCAD Capture 프로젝트']
+    ]
+  },
+  {
+    id: 'ai', title: 'AI 모델 · AI models',
+    intro: '모델 그래프와 텐서 목록(이름·모양·자료형·매개변수 수)을 보여 줍니다. 가중치는 실행하지 않고 읽기만 합니다.',
+    items: [
+      ['ai-formats/onnx-transformer.onnx', 'ONNX 트랜스포머 블록'],
+      ['ai-formats/gguf-tiny-llama.gguf', 'GGUF (llama, Q8_0)'],
+      ['ai-formats/keras-functional.keras', 'Keras 3 함수형 모델'],
+      ['ai-formats/tflite-int8.tflite', 'TensorFlow Lite int8'],
+      ['ai-formats/np-struct.npy', 'NumPy 구조체 배열'],
+      ['aimodel/cnn.export.pt2', 'PyTorch torch.export (.pt2)'],
+      ['aimodel/gpt.bf16.safetensors', 'safetensors (bf16)'],
+      ['aimodel/mlp.torchscript.pt', 'TorchScript']
+    ]
+  }
+]
+
+const FOLDERS = [
+  ['ai-formats', 'ONNX·GGUF·Keras·TFLite·NumPy 등 AI 모델 형식과 손상 파일'],
+  ['aimodel', 'PyTorch(.pt·.pth·.pt2)·safetensors 모델과 손상 파일'],
+  ['cad2d', 'DXF 개체 종류별 도면 (선·곡선, 폴리선, 블록, 치수, 해치 등)'],
+  ['companions', '참조 파일(텍스처·외부 버퍼·XREF·ROS 패키지)이 필요한 모델 — 📁 버튼이나 끌어 놓기로 폴더를 지정'],
+  ['diagram', 'draw.io·Visio 기능별 다이어그램'],
+  ['dwg', 'DWG R14–2018 도면 (별도 DWG 플러그인용)'],
+  ['eplan-project', 'EPLAN 프로젝트 폴더 (.elk + .edb)'],
+  ['fidelity', 'Word·한글 문서 충실도 비교용 파일'],
+  ['gazebo', 'Gazebo 모델·월드 (model:// 참조)'],
+  ['hangul-gen', '스크립트로 만든 HWPX 재현 문서'],
+  ['hangul-truth', '쪽·줄 나눔 검증용 HWP/HWPX'],
+  ['kicad-project', '계층 시트가 있는 KiCad 프로젝트'],
+  ['pptx-images', '이미지 형식·배치별 PowerPoint·Word 문서'],
+  ['sw-assembly', '여러 부품을 참조하는 SolidWorks 어셈블리·도면']
+]
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>')
+const href = (f) => f.split('/').map(encodeURIComponent).join('/')
+
+const used = new Set()
+function cell (file, desc) {
+  const e = byFile.get(file)
+  if (!e) throw new Error(`not in gallery.json: ${file}`)
+  if (!e.image) throw new Error(`no image for ${file}`)
+  if (!existsSync(join(SAMPLES, 'gallery', e.image))) throw new Error(`missing image gallery/${e.image}`)
+  used.add(file)
+  const info = e.info ? `<br><sub>${esc(e.info)}</sub>` : ''
+  return `<td width="50%" valign="top"><a href="gallery/${href(e.image)}"><img src="gallery/${href(e.image)}" alt="${esc(file)}" width="100%"></a><br>` +
+    `<a href="${href(file)}"><code>${esc(file)}</code></a> — ${md(desc)}${info}</td>`
+}
+function extraCell (image, desc) {
+  if (!existsSync(join(SAMPLES, 'gallery', image))) throw new Error(`missing image gallery/${image}`)
+  return `<td width="50%" valign="top"><a href="gallery/${image}"><img src="gallery/${image}" alt="${esc(image)}" width="100%"></a><br>${md(desc)}</td>`
+}
+function grid (cells) {
+  const rows = []
+  for (let i = 0; i < cells.length; i += 2) rows.push(`<tr>\n${cells[i]}\n${cells[i + 1] ?? '<td width="50%"></td>'}\n</tr>`)
+  return `<table>\n${rows.join('\n')}\n</table>`
+}
+
+const out = []
+out.push('# 샘플 갤러리 · Sample gallery', '')
+out.push('이 폴더의 샘플 파일을 File Preview로 연 화면입니다. 파일 이름을 누르면 샘플 파일로, 그림을 누르면 원본 크기 화면으로 갑니다.')
+out.push('그림 아래 작은 글씨는 미리보기 도구 모음에 표시되는 파일 정보입니다. 직접 열어 보려면 파일을 내려받아 Orca에서 여세요.', '')
+out.push('*These are the sample files in this folder as File Preview shows them. Click a file name for the sample, or a picture for the full-size screenshot.*', '')
+out.push('> 화면은 `node tools/make-sample-gallery.mjs`로 만들었습니다 (1280 × 800, 한국어 UI, 문서는 밝은 테마 · 나머지는 어두운 테마). ' +
+  '플러그인을 바꾼 뒤에는 이 명령과 `node tools/make-sample-page.mjs`로 갤러리와 이 페이지를 다시 만드세요.', '')
+
+out.push('## 목차 · Contents', '')
+for (const g of GROUPS) out.push(`- [${g.title}](#${g.id})`)
+out.push('- [오류 처리 샘플 · Error handling](#errors)', '- [하위 폴더 · Subfolders](#folders)', '')
+
+for (const g of GROUPS) {
+  out.push(`<a id="${g.id}"></a>`, '', `## ${g.title}`, '', g.intro, '')
+  out.push(grid(g.items.map(([f, d]) => cell(f, d))), '')
+  if (g.extra) {
+    out.push('**시뮬레이션 결과 · Simulation results**', '')
+    out.push(grid(g.extra.map(([f, d]) => extraCell(f, d))), '')
+  }
+  if (g.id === 'text' || g.id === 'cad2d') {
+    out.push('¹ EUC-KR 같은 한국어 레거시 인코딩 파일은 **File Preview 패널**에서 연 화면입니다. Orca 편집기 탭은 텍스트 파일 내용을 UTF-8로 ' +
+      '디코딩해 플러그인에 넘기므로, 편집기 탭에서 열면 한글이 깨질 수 있습니다. 패널은 파일 바이트를 그대로 받아 인코딩을 감지합니다.', '')
+  }
+}
+
+// Error-handling samples: no pictures, just what the preview says.
+const errs = gallery.filter((e) => /^(broken\.|damaged\.|xss-)/.test(e.file))
+for (const e of errs) used.add(e.file)
+const reason = (e) => {
+  if (e.state === 'error') {
+    const m = e.message.replace(/^미리보기를 표시할 수 없습니다/, '').replace(/자세히.*$/s, '').trim()
+    return `오류 화면: ${m}`
+  }
+  if (e.file.startsWith('xss-')) return '스크립트·외부 요청 없이 내용만 표시 (보안 테스트)'
+  return `형식을 확인할 수 없어 파일 정보만 표시 (${e.info})`
+}
+out.push('<a id="errors"></a>', '', '## 오류 처리 샘플 · Error handling', '')
+out.push('일부러 망가뜨린 파일과 악성 코드 흉내를 낸 파일입니다. 미리보기는 멈추거나 스크립트를 실행하지 않고 아래처럼 안내합니다. ' +
+  '(`samples/fuzz/`의 변형 파일 수백 개는 `node tools/make-fuzz.mjs`로 만들며 저장소에 올리지 않습니다.)', '')
+out.push('| 파일 | 결과 |', '| --- | --- |')
+for (const e of errs) out.push(`| [\`${e.file}\`](${href(e.file)}) | ${esc(reason(e)).replace(/\|/g, '\\|')} |`)
+out.push('')
+
+out.push('<a id="folders"></a>', '', '## 하위 폴더 · Subfolders', '')
+out.push('| 폴더 | 내용 |', '| --- | --- |')
+for (const [d, t] of FOLDERS) {
+  if (!existsSync(join(SAMPLES, d))) throw new Error(`missing folder ${d}`)
+  out.push(`| [\`${d}/\`](${d}/) | ${t} |`)
+}
+out.push('')
+
+const left = gallery.filter((e) => !used.has(e.file)).map((e) => e.file)
+if (left.length) throw new Error(`gallery entries not on the page: ${left.join(', ')}`)
+writeFileSync(join(SAMPLES, 'README.md'), out.join('\n'))
+console.log(`samples/README.md: ${GROUPS.reduce((n, g) => n + g.items.length, 0)} pictures, ${errs.length} error samples`)

@@ -13,6 +13,8 @@ tarayıcı/mobil istemcilerde çalışır.
 
 ## Desteklenen biçimler
 
+Her biçimin ekran görüntüleri [örnek galerisinde](samples/README.md).
+
 | Biçim | Uzantılar | Motor · gösterilenler |
 | --- | --- | --- |
 | Word | `.docx` `.doc` | docx-preview · kendi OLE/CFB ayrıştırıcımız (RTF, HTML veya DOCX olarak kaydedilmiş `.doc` dosyalarını otomatik algılar) |

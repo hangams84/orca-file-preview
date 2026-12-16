@@ -11,6 +11,8 @@ File Preview は、Office・ハングル（Hangul）・PDF・テキスト・画�
 
 ## 対応形式
 
+各形式のプレビュー画面は[サンプルギャラリー](samples/README.md)で見られます。
+
 | 形式 | 拡張子 | エンジン・表示内容 |
 | --- | --- | --- |
 | Word | `.docx` `.doc` | docx-preview・独自の OLE/CFB パーサー（RTF・HTML・DOCX として保存された `.doc` を自動判別） |

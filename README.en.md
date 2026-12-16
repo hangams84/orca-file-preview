@@ -13,6 +13,8 @@ and in browser/mobile clients.
 
 ## Supported formats
 
+Screenshots of every format are in the [sample gallery](samples/README.md).
+
 | Format | Extensions | Engine · what you see |
 | --- | --- | --- |
 | Word | `.docx` `.doc` | docx-preview · own OLE/CFB parser (detects `.doc` files saved as RTF, HTML or DOCX) |

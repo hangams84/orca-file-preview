@@ -14,6 +14,8 @@ d’Orca (Windows · macOS · Linux) ainsi que dans les clients navigateur et mo
 
 ## Formats pris en charge
 
+Des captures d’écran de chaque format sont dans la [galerie d’exemples](samples/README.md).
+
 | Format | Extensions | Moteur · affichage |
 | --- | --- | --- |
 | Word | `.docx` `.doc` | docx-preview · analyseur OLE/CFB maison (détecte les `.doc` enregistrés en RTF, HTML ou DOCX) |

@@ -13,6 +13,8 @@ lectura** de archivos de Office, Hangul, PDF, texto, imágenes, 3D, CAD y diseñ
 
 ## Formatos compatibles
 
+Hay capturas de pantalla de cada formato en la [galería de ejemplos](samples/README.md).
+
 | Formato | Extensiones | Motor · qué se muestra |
 | --- | --- | --- |
 | Word | `.docx` `.doc` | docx-preview · analizador OLE/CFB propio (detecta automáticamente los `.doc` guardados como RTF, HTML o DOCX) |

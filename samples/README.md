@@ -1,0 +1,450 @@
+# 샘플 갤러리 · Sample gallery
+
+이 폴더의 샘플 파일을 File Preview로 연 화면입니다. 파일 이름을 누르면 샘플 파일로, 그림을 누르면 원본 크기 화면으로 갑니다.
+그림 아래 작은 글씨는 미리보기 도구 모음에 표시되는 파일 정보입니다. 직접 열어 보려면 파일을 내려받아 Orca에서 여세요.
+
+*These are the sample files in this folder as File Preview shows them. Click a file name for the sample, or a picture for the full-size screenshot.*
+
+> 화면은 `node tools/make-sample-gallery.mjs`로 만들었습니다 (1280 × 800, 한국어 UI, 문서는 밝은 테마 · 나머지는 어두운 테마). 플러그인을 바꾼 뒤에는 이 명령과 `node tools/make-sample-page.mjs`로 갤러리와 이 페이지를 다시 만드세요.
+
+## 목차 · Contents
+
+- [문서 · Office documents](#office)
+- [텍스트 · 웹 · 이미지 · Text, web and images](#text)
+- [다이어그램 · Diagrams](#diagram)
+- [3D 모델 · CAD · 3D models and CAD](#cad3d)
+- [SolidCraft](#solidcraft)
+- [로봇 · Robots (URDF · xacro · SDF)](#robot)
+- [2D CAD · DXF · DWF](#cad2d)
+- [KiCad · SolidWorks · EPLAN](#ecad)
+- [SPICE · PSpice 시뮬레이션](#spice)
+- [OrCAD](#orcad)
+- [AI 모델 · AI models](#ai)
+- [오류 처리 샘플 · Error handling](#errors)
+- [하위 폴더 · Subfolders](#folders)
+
+<a id="office"></a>
+
+## 문서 · Office documents
+
+Word, PowerPoint, Excel, PDF, 한글 문서. 쪽 넘김·확대·검색은 미리보기 도구 모음에서 합니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.docx.jpg"><img src="gallery/sample.docx.jpg" alt="sample.docx" width="100%"></a><br><a href="sample.docx"><code>sample.docx</code></a> — Word 문서<br><sub>2 쪽</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-links.docx.jpg"><img src="gallery/sample-links.docx.jpg" alt="sample-links.docx" width="100%"></a><br><a href="sample-links.docx"><code>sample-links.docx</code></a> — 하이퍼링크가 있는 Word 문서<br><sub>1 쪽</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.doc.jpg"><img src="gallery/sample.doc.jpg" alt="sample.doc" width="100%"></a><br><a href="sample.doc"><code>sample.doc</code></a> — Word 97-2003 바이너리 문서<br><sub>Word 97-2003 · 3 쪽 · 216×279 mm</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-word97.doc.jpg"><img src="gallery/sample-word97.doc.jpg" alt="sample-word97.doc" width="100%"></a><br><a href="sample-word97.doc"><code>sample-word97.doc</code></a> — Word 97 형식 문서<br><sub>Word 97-2003 · 3 쪽 · 216×279 mm</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-large.doc.jpg"><img src="gallery/sample-large.doc.jpg" alt="sample-large.doc" width="100%"></a><br><a href="sample-large.doc"><code>sample-large.doc</code></a> — 100쪽이 넘는 큰 .doc<br><sub>Word 97-2003 · 126+ 쪽 · 210×297 mm</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-docx.doc.jpg"><img src="gallery/sample-docx.doc.jpg" alt="sample-docx.doc" width="100%"></a><br><a href="sample-docx.doc"><code>sample-docx.doc</code></a> — 확장자는 .doc이지만 실제로는 DOCX인 파일 (자동 감지)<br><sub>2 쪽</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-rtf.doc.jpg"><img src="gallery/sample-rtf.doc.jpg" alt="sample-rtf.doc" width="100%"></a><br><a href="sample-rtf.doc"><code>sample-rtf.doc</code></a> — RTF로 저장된 .doc (자동 감지)<br><sub>RTF · 3 쪽 · 216×279 mm</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-html.doc.jpg"><img src="gallery/sample-html.doc.jpg" alt="sample-html.doc" width="100%"></a><br><a href="sample-html.doc"><code>sample-html.doc</code></a> — HTML로 저장된 .doc (자동 감지)<br><sub>HTML · 1 쪽 · 5 문단</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.pptx.jpg"><img src="gallery/sample.pptx.jpg" alt="sample.pptx" width="100%"></a><br><a href="sample.pptx"><code>sample.pptx</code></a> — PowerPoint 프레젠테이션<br><sub>1 / 3</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-shapes.pptx.jpg"><img src="gallery/sample-shapes.pptx.jpg" alt="sample-shapes.pptx" width="100%"></a><br><a href="sample-shapes.pptx"><code>sample-shapes.pptx</code></a> — 도형 40종 슬라이드 (자체 OOXML 렌더러)<br><sub>1 / 40</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.ppt.jpg"><img src="gallery/sample.ppt.jpg" alt="sample.ppt" width="100%"></a><br><a href="sample.ppt"><code>sample.ppt</code></a> — PowerPoint 97-2003 프레젠테이션<br><sub>1 / 3 · 502.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-ppt97.ppt.jpg"><img src="gallery/sample-ppt97.ppt.jpg" alt="sample-ppt97.ppt" width="100%"></a><br><a href="sample-ppt97.ppt"><code>sample-ppt97.ppt</code></a> — PowerPoint 97 형식<br><sub>1 / 3 · 140.5 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-large.ppt.jpg"><img src="gallery/sample-large.ppt.jpg" alt="sample-large.ppt" width="100%"></a><br><a href="sample-large.ppt"><code>sample-large.ppt</code></a> — 120장짜리 큰 .ppt<br><sub>1 / 120 · 767.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-pptx.ppt.jpg"><img src="gallery/sample-pptx.ppt.jpg" alt="sample-pptx.ppt" width="100%"></a><br><a href="sample-pptx.ppt"><code>sample-pptx.ppt</code></a> — 확장자는 .ppt이지만 실제로는 PPTX인 파일<br><sub>1 / 3</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.xlsx.jpg"><img src="gallery/sample.xlsx.jpg" alt="sample.xlsx" width="100%"></a><br><a href="sample.xlsx"><code>sample.xlsx</code></a> — Excel 통합 문서<br><sub>매출 · 6 × 5 · 11.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-large.xlsx.jpg"><img src="gallery/sample-large.xlsx.jpg" alt="sample-large.xlsx" width="100%"></a><br><a href="sample-large.xlsx"><code>sample-large.xlsx</code></a> — 6,000행 × 12열 큰 시트<br><sub>큰 데이터 · 6,001 × 12 · 462.6 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.xls.jpg"><img src="gallery/sample.xls.jpg" alt="sample.xls" width="100%"></a><br><a href="sample.xls"><code>sample.xls</code></a> — Excel 97-2003 통합 문서<br><sub>매출 · 6 × 5 · 23.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.ods.jpg"><img src="gallery/sample.ods.jpg" alt="sample.ods" width="100%"></a><br><a href="sample.ods"><code>sample.ods</code></a> — OpenDocument 스프레드시트<br><sub>매출 · 6 × 5 · 105.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.pdf.jpg"><img src="gallery/sample.pdf.jpg" alt="sample.pdf" width="100%"></a><br><a href="sample.pdf"><code>sample.pdf</code></a> — PDF 문서 (pdf.js)<br><sub>112.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-slides.pdf.jpg"><img src="gallery/sample-slides.pdf.jpg" alt="sample-slides.pdf" width="100%"></a><br><a href="sample-slides.pdf"><code>sample-slides.pdf</code></a> — 슬라이드를 PDF로 내보낸 문서<br><sub>93.8 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-large.pdf.jpg"><img src="gallery/sample-large.pdf.jpg" alt="sample-large.pdf" width="100%"></a><br><a href="sample-large.pdf"><code>sample-large.pdf</code></a> — 여러 쪽 PDF<br><sub>261.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-password.pdf.jpg"><img src="gallery/sample-password.pdf.jpg" alt="sample-password.pdf" width="100%"></a><br><a href="sample-password.pdf"><code>sample-password.pdf</code></a> — 암호가 걸린 PDF — 암호 입력 화면</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.hwp.jpg"><img src="gallery/sample.hwp.jpg" alt="sample.hwp" width="100%"></a><br><a href="sample.hwp"><code>sample.hwp</code></a> — 한글 HWP 5.0 문서<br><sub>HWP 5.0.3.4 · 1 쪽</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.hwpx.jpg"><img src="gallery/sample.hwpx.jpg" alt="sample.hwpx" width="100%"></a><br><a href="sample.hwpx"><code>sample.hwpx</code></a> — 한글 HWPX 문서 (16쪽)<br><sub>HWPX · 16 쪽</sub></td>
+</tr>
+</table>
+
+<a id="text"></a>
+
+## 텍스트 · 웹 · 이미지 · Text, web and images
+
+표 형식 텍스트는 정렬·검색이 되는 표로, HTML·SVG는 스크립트를 막은 샌드박스에서 보여 줍니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.csv.jpg"><img src="gallery/sample.csv.jpg" alt="sample.csv" width="100%"></a><br><a href="sample.csv"><code>sample.csv</code></a> — CSV 표 (502행)<br><sub>502 × 4 · UTF-8 · 15.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-large.csv.jpg"><img src="gallery/sample-large.csv.jpg" alt="sample-large.csv" width="100%"></a><br><a href="sample-large.csv"><code>sample-large.csv</code></a> — 50,000행 CSV<br><sub>50,000 × 7 · UTF-8 · 2.3 MB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-semicolon.csv.jpg"><img src="gallery/sample-semicolon.csv.jpg" alt="sample-semicolon.csv" width="100%"></a><br><a href="sample-semicolon.csv"><code>sample-semicolon.csv</code></a> — 세미콜론 구분 CSV (구분자 자동 감지)<br><sub>2 × 3 · UTF-8 · 20 B</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-longcell.csv.jpg"><img src="gallery/sample-longcell.csv.jpg" alt="sample-longcell.csv" width="100%"></a><br><a href="sample-longcell.csv"><code>sample-longcell.csv</code></a> — 아주 긴 셀이 있는 CSV<br><sub>2 × 2 · UTF-8 · 48.9 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-euckr.csv.jpg"><img src="gallery/sample-euckr.csv.jpg" alt="sample-euckr.csv" width="100%"></a><br><a href="sample-euckr.csv"><code>sample-euckr.csv</code></a> — EUC-KR 인코딩 CSV ¹<br><sub>502 × 4 · EUC-KR · 13.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.tsv.jpg"><img src="gallery/sample.tsv.jpg" alt="sample.tsv" width="100%"></a><br><a href="sample.tsv"><code>sample.tsv</code></a> — 탭 구분 TSV<br><sub>49 × 4 · UTF-8 · 1.4 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.txt.jpg"><img src="gallery/sample.txt.jpg" alt="sample.txt" width="100%"></a><br><a href="sample.txt"><code>sample.txt</code></a> — 일반 텍스트<br><sub>UTF-8 · 305 줄 · 2.9 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-euckr.txt.jpg"><img src="gallery/sample-euckr.txt.jpg" alt="sample-euckr.txt" width="100%"></a><br><a href="sample-euckr.txt"><code>sample-euckr.txt</code></a> — EUC-KR 인코딩 텍스트 ¹<br><sub>EUC-KR · 2 줄 · 80 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.log.jpg"><img src="gallery/sample.log.jpg" alt="sample.log" width="100%"></a><br><a href="sample.log"><code>sample.log</code></a> — 로그 파일<br><sub>UTF-8 · 120 줄 · 4.1 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.html.jpg"><img src="gallery/sample.html.jpg" alt="sample.html" width="100%"></a><br><a href="sample.html"><code>sample.html</code></a> — HTML 문서<br><sub>UTF-8 · 926 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-euckr.html.jpg"><img src="gallery/sample-euckr.html.jpg" alt="sample-euckr.html" width="100%"></a><br><a href="sample-euckr.html"><code>sample-euckr.html</code></a> — EUC-KR로 선언된 HTML ¹<br><sub>EUC-KR · 1.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-utf16.xhtml.jpg"><img src="gallery/sample-utf16.xhtml.jpg" alt="sample-utf16.xhtml" width="100%"></a><br><a href="sample-utf16.xhtml"><code>sample-utf16.xhtml</code></a> — UTF-16LE XHTML<br><sub>UTF-16LE · 1.7 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.svg.jpg"><img src="gallery/sample.svg.jpg" alt="sample.svg" width="100%"></a><br><a href="sample.svg"><code>sample.svg</code></a> — SVG 그림<br><sub>400 × 240 · 639 B · SVG · UTF-8</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-viewbox.svg.jpg"><img src="gallery/sample-viewbox.svg.jpg" alt="sample-viewbox.svg" width="100%"></a><br><a href="sample-viewbox.svg"><code>sample-viewbox.svg</code></a> — viewBox만 있는 SVG<br><sub>120 × 60 · 558 B · SVG · UTF-8</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.bmp.jpg"><img src="gallery/sample.bmp.jpg" alt="sample.bmp" width="100%"></a><br><a href="sample.bmp"><code>sample.bmp</code></a> — BMP 이미지<br><sub>640 × 360 · 675.1 KB · BMP</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.gif.jpg"><img src="gallery/sample.gif.jpg" alt="sample.gif" width="100%"></a><br><a href="sample.gif"><code>sample.gif</code></a> — 움직이는 GIF (프레임 정보)<br><sub>160 × 120 · 64.0 KB · GIF · 12프레임</sub></td>
+</tr>
+</table>
+
+¹ EUC-KR 같은 한국어 레거시 인코딩 파일은 **File Preview 패널**에서 연 화면입니다. Orca 편집기 탭은 텍스트 파일 내용을 UTF-8로 디코딩해 플러그인에 넘기므로, 편집기 탭에서 열면 한글이 깨질 수 있습니다. 패널은 파일 바이트를 그대로 받아 인코딩을 감지합니다.
+
+<a id="diagram"></a>
+
+## 다이어그램 · Diagrams
+
+draw.io와 Visio 파일. 여러 페이지는 페이지 선택으로 바꿉니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.drawio.jpg"><img src="gallery/sample.drawio.jpg" alt="sample.drawio" width="100%"></a><br><a href="sample.drawio"><code>sample.drawio</code></a> — draw.io 다이어그램 (2페이지)<br><sub>draw.io · 페이지 1/2 · 350 × 570 · 도형 16개 · 1.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.dio.jpg"><img src="gallery/sample.dio.jpg" alt="sample.dio" width="100%"></a><br><a href="sample.dio"><code>sample.dio</code></a> — draw.io (.dio)<br><sub>draw.io · 340 × 80 · 도형 3개 · 786 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.vsdx.jpg"><img src="gallery/sample.vsdx.jpg" alt="sample.vsdx" width="100%"></a><br><a href="sample.vsdx"><code>sample.vsdx</code></a> — Visio 그림<br><sub>Visio · 페이지 1/2 · 633 × 1008 · 도형 12개 · 9.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.vssx.jpg"><img src="gallery/sample.vssx.jpg" alt="sample.vssx" width="100%"></a><br><a href="sample.vssx"><code>sample.vssx</code></a> — Visio 스텐실 (마스터 도형)<br><sub>Visio · 페이지 1/4 · 152 × 80 · 도형 1개 · 6.4 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.vstx.jpg"><img src="gallery/sample.vstx.jpg" alt="sample.vstx" width="100%"></a><br><a href="sample.vstx"><code>sample.vstx</code></a> — Visio 서식 파일<br><sub>Visio · 633 × 1008 · 도형 12개 · 8.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/diagram__masters.vsdx.jpg"><img src="gallery/diagram__masters.vsdx.jpg" alt="diagram/masters.vsdx" width="100%"></a><br><a href="diagram/masters.vsdx"><code>diagram/masters.vsdx</code></a> — 마스터 도형을 쓰는 Visio 그림<br><sub>Visio · 1056 × 816 · 도형 14개 · 8.1 KB</sub></td>
+</tr>
+</table>
+
+<a id="cad3d"></a>
+
+## 3D 모델 · CAD · 3D models and CAD
+
+STEP·IGES·BREP은 OpenCascade(WebAssembly)로 삼각화하고, 메시 형식은 three.js로 보여 줍니다. 마우스로 돌리고 확대합니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.step.jpg"><img src="gallery/sample.step.jpg" alt="sample.step" width="100%"></a><br><a href="sample.step"><code>sample.step</code></a> — STEP 어셈블리 (부품 6개, 부품 트리)<br><sub>STEP · 삼각형 1,868 · 정점 1,794 · 부품 6 · 120 × 80 × 70 mm · 163.6 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-ap203.stp.jpg"><img src="gallery/sample-ap203.stp.jpg" alt="sample-ap203.stp" width="100%"></a><br><a href="sample-ap203.stp"><code>sample-ap203.stp</code></a> — STEP AP203<br><sub>STEP · 삼각형 1,700 · 정점 1,328 · 90 × 60 × 14 mm · 93.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-ap242.step.jpg"><img src="gallery/sample-ap242.step.jpg" alt="sample-ap242.step" width="100%"></a><br><a href="sample-ap242.step"><code>sample-ap242.step</code></a> — STEP AP242<br><sub>STEP · 삼각형 164 · 정점 190 · 40 × 30 × 40 mm · 38.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-ap242.stpz.jpg"><img src="gallery/sample-ap242.stpz.jpg" alt="sample-ap242.stpz" width="100%"></a><br><a href="sample-ap242.stpz"><code>sample-ap242.stpz</code></a> — gzip으로 압축한 STEP (.stpz)<br><sub>STEP · 삼각형 164 · 정점 190 · 40 × 30 × 40 mm · 38.8 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.igs.jpg"><img src="gallery/sample.igs.jpg" alt="sample.igs" width="100%"></a><br><a href="sample.igs"><code>sample.igs</code></a> — IGES<br><sub>IGES · 삼각형 460 · 정점 468 · 39.98 × 39.99 × 40 mm · 13.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.brep.jpg"><img src="gallery/sample.brep.jpg" alt="sample.brep" width="100%"></a><br><a href="sample.brep"><code>sample.brep</code></a> — OpenCascade BREP<br><sub>BREP (OpenCascade) · 삼각형 1,292 · 정점 1,043 · 28 × 28 × 80 (저장된 단위) · 3.9 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.stl.jpg"><img src="gallery/sample.stl.jpg" alt="sample.stl" width="100%"></a><br><a href="sample.stl"><code>sample.stl</code></a> — STL (바이너리)<br><sub>STL (binary) · 삼각형 1,536 · 정점 4,608 · 70 × 70 × 100 (저장된 단위) · 75.1 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-ascii.stl.jpg"><img src="gallery/sample-ascii.stl.jpg" alt="sample-ascii.stl" width="100%"></a><br><a href="sample-ascii.stl"><code>sample-ascii.stl</code></a> — STL (ASCII)<br><sub>STL (ASCII) · 삼각형 768 · 정점 2,304 · 32.51 × 34.07 × 15.85 (저장된 단위) · 161.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.obj.jpg"><img src="gallery/sample.obj.jpg" alt="sample.obj" width="100%"></a><br><a href="sample.obj"><code>sample.obj</code></a> — Wavefront OBJ<br><sub>OBJ · 삼각형 3,380 · 정점 10,140 · 2.078 × 2.078 × 2.078 (저장된 단위) · 119.9 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.ply.jpg"><img src="gallery/sample.ply.jpg" alt="sample.ply" width="100%"></a><br><a href="sample.ply"><code>sample.ply</code></a> — PLY<br><sub>PLY · 삼각형 6,144 · 정점 3,201 · 2.76 × 2.76 × 0.76 (저장된 단위) · 125.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.off.jpg"><img src="gallery/sample.off.jpg" alt="sample.off" width="100%"></a><br><a href="sample.off"><code>sample.off</code></a> — OFF<br><sub>OFF · 삼각형 36 · 정점 108 · 1.868 × 1.868 × 1.868 (저장된 단위) · 1.3 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.3mf.jpg"><img src="gallery/sample.3mf.jpg" alt="sample.3mf" width="100%"></a><br><a href="sample.3mf"><code>sample.3mf</code></a> — 3MF<br><sub>3MF · 삼각형 20 · 정점 60 · 40.45 × 30.52 × 40 (저장된 단위) · 1.3 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.dae.jpg"><img src="gallery/sample.dae.jpg" alt="sample.dae" width="100%"></a><br><a href="sample.dae"><code>sample.dae</code></a> — COLLADA<br><sub>COLLADA · 삼각형 3,072 · 정점 9,216 · 2.8 × 2.8 × 0.8 (저장된 단위) · 142.9 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.fbx.jpg"><img src="gallery/sample.fbx.jpg" alt="sample.fbx" width="100%"></a><br><a href="sample.fbx"><code>sample.fbx</code></a> — FBX (ASCII)<br><sub>FBX (ASCII) · 삼각형 2,304 · 정점 6,912 · 98.37 × 102.2 × 47.99 (저장된 단위) · 57.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.glb.jpg"><img src="gallery/sample.glb.jpg" alt="sample.glb" width="100%"></a><br><a href="sample.glb"><code>sample.glb</code></a> — glTF 바이너리 (GLB)<br><sub>glTF (GLB) · 삼각형 2,400 · 정점 1,517 · 2.8 × 2.2 × 2.8 (저장된 단위) · 78.2 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-embedded.gltf.jpg"><img src="gallery/sample-embedded.gltf.jpg" alt="sample-embedded.gltf" width="100%"></a><br><a href="sample-embedded.gltf"><code>sample-embedded.gltf</code></a> — 버퍼를 내장한 glTF<br><sub>glTF (JSON) · 삼각형 2,400 · 정점 1,517 · 2.8 × 2.2 × 2.8 (저장된 단위) · 103.5 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-draco.glb.jpg"><img src="gallery/sample-draco.glb.jpg" alt="sample-draco.glb" width="100%"></a><br><a href="sample-draco.glb"><code>sample-draco.glb</code></a> — Draco 압축 GLB<br><sub>glTF (GLB) · 삼각형 2,400 · 정점 1,423 · 2.8 × 2.2 × 2.8 (저장된 단위) · 23.2 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-meshopt.glb.jpg"><img src="gallery/sample-meshopt.glb.jpg" alt="sample-meshopt.glb" width="100%"></a><br><a href="sample-meshopt.glb"><code>sample-meshopt.glb</code></a> — meshopt 압축 GLB<br><sub>glTF (GLB) · 삼각형 2,400 · 정점 1,517 · 2.8 × 2.2 × 2.8 (저장된 단위) · 34.4 KB</sub></td>
+</tr>
+</table>
+
+<a id="solidcraft"></a>
+
+## SolidCraft
+
+SolidCraft 설계 파일. B-rep 면을 삼각화해 3D로 보여 주고, 형상 트리와 속성을 함께 표시합니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.sc.jpg"><img src="gallery/sample.sc.jpg" alt="sample.sc" width="100%"></a><br><a href="sample.sc"><code>sample.sc</code></a> — SolidCraft 부품<br><sub>SolidCraft · sample · format 93 · mm · 51.9 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-knob.sc.jpg"><img src="gallery/sample-knob.sc.jpg" alt="sample-knob.sc" width="100%"></a><br><a href="sample-knob.sc"><code>sample-knob.sc</code></a> — 곡면이 많은 노브 부품<br><sub>SolidCraft · sample-knob · format 93 · mm · 143.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-legacy.solidcraft.jpg"><img src="gallery/sample-legacy.solidcraft.jpg" alt="sample-legacy.solidcraft" width="100%"></a><br><a href="sample-legacy.solidcraft"><code>sample-legacy.solidcraft</code></a> — 예전 확장자 .solidcraft<br><sub>SolidCraft · sample-legacy · format 93 · mm · 7.9 KB</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+<a id="robot"></a>
+
+## 로봇 · Robots (URDF · xacro · SDF)
+
+링크·조인트 트리와 3D 모델. 조인트 슬라이더로 자세를 바꿀 수 있고, 문제가 있는 모델은 진단 목록을 보여 줍니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-arm.urdf.jpg"><img src="gallery/sample-arm.urdf.jpg" alt="sample-arm.urdf" width="100%"></a><br><a href="sample-arm.urdf"><code>sample-arm.urdf</code></a> — 6축 로봇 팔<br><sub>URDF · six_axis_arm · 링크 9 · 조인트 8 · 자유도 6 · 0.680 × 0.280 × 0.835 m · 4.7 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-mobile.urdf.jpg"><img src="gallery/sample-mobile.urdf.jpg" alt="sample-mobile.urdf" width="100%"></a><br><a href="sample-mobile.urdf"><code>sample-mobile.urdf</code></a> — 차동 구동 이동 로봇<br><sub>URDF · diff_drive_base · 링크 9 · 조인트 8 · 자유도 5 · 0.545 × 0.476 × 0.440 m · 4.7 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-gripper.urdf.jpg"><img src="gallery/sample-gripper.urdf.jpg" alt="sample-gripper.urdf" width="100%"></a><br><a href="sample-gripper.urdf"><code>sample-gripper.urdf</code></a> — mimic 조인트 그리퍼<br><sub>URDF · mimic_gripper · 링크 6 · 조인트 5 · 자유도 1 · ≈ 0.120 × 0.080 × 0.190 m · 3.4 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-large.urdf.jpg"><img src="gallery/sample-large.urdf.jpg" alt="sample-large.urdf" width="100%"></a><br><a href="sample-large.urdf"><code>sample-large.urdf</code></a> — 링크 141개 큰 모델<br><sub>URDF · large_test_robot · 링크 141 · 조인트 140 · 자유도 132 · 3.40 × 1.27 × 3.48 m · 62.5 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-problems.urdf.jpg"><img src="gallery/sample-problems.urdf.jpg" alt="sample-problems.urdf" width="100%"></a><br><a href="sample-problems.urdf"><code>sample-problems.urdf</code></a> — 오류가 있는 URDF — 진단 표시<br><sub>URDF · needs_fixing · 링크 5 · 조인트 7 · 자유도 2 · 0.600 × 0.340 × 0.520 m · 2.4 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-robot.urdf.xacro.jpg"><img src="gallery/sample-robot.urdf.xacro.jpg" alt="sample-robot.urdf.xacro" width="100%"></a><br><a href="sample-robot.urdf.xacro"><code>sample-robot.urdf.xacro</code></a> — xacro 로버 (매크로 전개)<br><sub>xacro · xacro_rover · 링크 12 · 조인트 11 · 자유도 9 · ≈ 0.677 × 0.498 × 0.380 m · 9.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-include.xacro.jpg"><img src="gallery/sample-include.xacro.jpg" alt="sample-include.xacro" width="100%"></a><br><a href="sample-include.xacro"><code>sample-include.xacro</code></a> — include를 쓰는 xacro<br><sub>xacro · sensor_tower · 링크 3 · 조인트 2 · 자유도 0 · 0.400 × 0.400 × 1.30 m · 2.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-macros.xacro.jpg"><img src="gallery/sample-macros.xacro.jpg" alt="sample-macros.xacro" width="100%"></a><br><a href="sample-macros.xacro"><code>sample-macros.xacro</code></a> — 매크로만 정의한 xacro<br><sub>xacro · 매크로 3 · include 0 · 링크 없음 · 1.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-model.sdf.jpg"><img src="gallery/sample-model.sdf.jpg" alt="sample-model.sdf" width="100%"></a><br><a href="sample-model.sdf"><code>sample-model.sdf</code></a> — Gazebo SDF 1.11 모델<br><sub>SDF 1.11 · feature_test · 링크 13 · 조인트 12 · 자유도 12 · ≈ 1.20 × 0.800 × 0.380 m · 9.6 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-sdf14.sdf.jpg"><img src="gallery/sample-sdf14.sdf.jpg" alt="sample-sdf14.sdf" width="100%"></a><br><a href="sample-sdf14.sdf"><code>sample-sdf14.sdf</code></a> — SDF 1.4 진자<br><sub>SDF 1.4 · pendulum_14 · 링크 2 · 조인트 2 · 자유도 1 · 0.400 × 0.400 × 1.00 m · 1.5 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-world.world.jpg"><img src="gallery/sample-world.world.jpg" alt="sample-world.world" width="100%"></a><br><a href="sample-world.world"><code>sample-world.world</code></a> — SDF 월드<br><sub>SDF 1.8 월드 · sample_world · 링크 5 · 조인트 0 · 자유도 0 · 0.300 × 0.840 × 0.800 m · 3.9 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-chemical.sdf.jpg"><img src="gallery/sample-chemical.sdf.jpg" alt="sample-chemical.sdf" width="100%"></a><br><a href="sample-chemical.sdf"><code>sample-chemical.sdf</code></a> — 같은 확장자의 화학 SDF (분자 구조 파일) — 자동 구분<br><sub>화학 SDF · 레코드 4 · 1.9 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-binary.sdf.jpg"><img src="gallery/sample-binary.sdf.jpg" alt="sample-binary.sdf" width="100%"></a><br><a href="sample-binary.sdf"><code>sample-binary.sdf</code></a> — 같은 확장자의 바이너리 .sdf — 자동 구분<br><sub>바이너리 .sdf · 8.0 KB</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+<a id="cad2d"></a>
+
+## 2D CAD · DXF · DWF
+
+모형·배치 보기, 레이어 켜고 끄기, 선 굵기(LW) 표시.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.dxf.jpg"><img src="gallery/sample.dxf.jpg" alt="sample.dxf" width="100%"></a><br><a href="sample.dxf"><code>sample.dxf</code></a> — DXF (AutoCAD 2018, 보기 3개)<br><sub>DXF · AutoCAD 2018 (AC1032) · 보기 3개 · 96.9 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-binary.dxf.jpg"><img src="gallery/sample-binary.dxf.jpg" alt="sample-binary.dxf" width="100%"></a><br><a href="sample-binary.dxf"><code>sample-binary.dxf</code></a> — 바이너리 DXF<br><sub>DXF · AutoCAD 2013 (AC1027) · 46.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-r12.dxf.jpg"><img src="gallery/sample-r12.dxf.jpg" alt="sample-r12.dxf" width="100%"></a><br><a href="sample-r12.dxf"><code>sample-r12.dxf</code></a> — R12 DXF, 한글 코드페이지 949 ¹<br><sub>DXF · R11/R12 (AC1009) · 보기 2개 · 20.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/cad2d__dimensions.dxf.jpg"><img src="gallery/cad2d__dimensions.dxf.jpg" alt="cad2d/dimensions.dxf" width="100%"></a><br><a href="cad2d/dimensions.dxf"><code>cad2d/dimensions.dxf</code></a> — 치수<br><sub>DXF · AutoCAD 2018 (AC1032) · 76.5 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/cad2d__hatches.dxf.jpg"><img src="gallery/cad2d__hatches.dxf.jpg" alt="cad2d/hatches.dxf" width="100%"></a><br><a href="cad2d/hatches.dxf"><code>cad2d/hatches.dxf</code></a> — 해치<br><sub>DXF · AutoCAD 2018 (AC1032) · 70.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.dwf.jpg"><img src="gallery/sample.dwf.jpg" alt="sample.dwf" width="100%"></a><br><a href="sample.dwf"><code>sample.dwf</code></a> — DWF 6 패키지<br><sub>DWF · DWF 06.00 package · 보기 2개 · 16.3 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.dwfx.jpg"><img src="gallery/sample.dwfx.jpg" alt="sample.dwfx" width="100%"></a><br><a href="sample.dwfx"><code>sample.dwfx</code></a> — DWFx (XPS)<br><sub>DWFx · DWFx (XPS) · 보기 2개 · 10.2 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-legacy.dwf.jpg"><img src="gallery/sample-legacy.dwf.jpg" alt="sample-legacy.dwf" width="100%"></a><br><a href="sample-legacy.dwf"><code>sample-legacy.dwf</code></a> — 예전 DWF 0.55<br><sub>DWF · DWF V00.55 · 272 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-thumbonly.dwf.jpg"><img src="gallery/sample-thumbonly.dwf.jpg" alt="sample-thumbonly.dwf" width="100%"></a><br><a href="sample-thumbonly.dwf"><code>sample-thumbonly.dwf</code></a> — 썸네일만 있는 DWF<br><sub>DWF · DWF 06.00 package · 8.3 KB</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+¹ EUC-KR 같은 한국어 레거시 인코딩 파일은 **File Preview 패널**에서 연 화면입니다. Orca 편집기 탭은 텍스트 파일 내용을 UTF-8로 디코딩해 플러그인에 넘기므로, 편집기 탭에서 열면 한글이 깨질 수 있습니다. 패널은 파일 바이트를 그대로 받아 인코딩을 감지합니다.
+
+<a id="ecad"></a>
+
+## KiCad · SolidWorks · EPLAN
+
+KiCad는 회로도·PCB를 직접 그리고, SolidWorks·EPLAN은 파일 안의 미리보기와 정보를 보여 줍니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.kicad_sch.jpg"><img src="gallery/sample.kicad_sch.jpg" alt="sample.kicad_sch" width="100%"></a><br><a href="sample.kicad_sch"><code>sample.kicad_sch</code></a> — KiCad 회로도<br><sub>회로도 · KiCad 8 · 심볼 19개 · A4 · KiCad Preview test · 41.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-power.kicad_sch.jpg"><img src="gallery/sample-power.kicad_sch.jpg" alt="sample-power.kicad_sch" width="100%"></a><br><a href="sample-power.kicad_sch"><code>sample-power.kicad_sch</code></a> — 전원 회로도<br><sub>회로도 · KiCad 8 · 심볼 2개 · A5 · Power supply · 5.5 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/kicad-project__demo.kicad_sch.jpg"><img src="gallery/kicad-project__demo.kicad_sch.jpg" alt="kicad-project/demo.kicad_sch" width="100%"></a><br><a href="kicad-project/demo.kicad_sch"><code>kicad-project/demo.kicad_sch</code></a> — 계층 시트가 있는 회로도<br><sub>회로도 · KiCad 8 · 심볼 0개 · A4 · Hierarchy demo · 3.9 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.kicad_pcb.jpg"><img src="gallery/sample.kicad_pcb.jpg" alt="sample.kicad_pcb" width="100%"></a><br><a href="sample.kicad_pcb"><code>sample.kicad_pcb</code></a> — KiCad PCB (구리 4층)<br><sub>PCB · KiCad 8 · 구리 4층 · 풋프린트 8개 · 트랙 14 · 비아 4 · 넷 5개 · 22.6 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.kicad_mod.jpg"><img src="gallery/sample.kicad_mod.jpg" alt="sample.kicad_mod" width="100%"></a><br><a href="sample.kicad_mod"><code>sample.kicad_mod</code></a> — 풋프린트<br><sub>풋프린트 QFN-16-1EP_3x3mm_P0.65mm · 패드 25개 · 7.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.kicad_sym.jpg"><img src="gallery/sample.kicad_sym.jpg" alt="sample.kicad_sym" width="100%"></a><br><a href="sample.kicad_sym"><code>sample.kicad_sym</code></a> — 심볼 라이브러리<br><sub>R · Resistor · 라이브러리 9개 심볼</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.kicad_pro.jpg"><img src="gallery/sample.kicad_pro.jpg" alt="sample.kicad_pro" width="100%"></a><br><a href="sample.kicad_pro"><code>sample.kicad_pro</code></a> — 프로젝트 파일<br><sub>sample.kicad_pro · 시트 2개 · 넷 클래스 2개 · 4.3 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.sldprt.jpg"><img src="gallery/sample.sldprt.jpg" alt="sample.sldprt" width="100%"></a><br><a href="sample.sldprt"><code>sample.sldprt</code></a> — SolidWorks 파트<br><sub>SolidWorks 파트 · SolidWorks 2024 · 4.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-2014.sldprt.jpg"><img src="gallery/sample-2014.sldprt.jpg" alt="sample-2014.sldprt" width="100%"></a><br><a href="sample-2014.sldprt"><code>sample-2014.sldprt</code></a> — SolidWorks 2014 파트<br><sub>SolidWorks 파트 · SolidWorks 2014 · 6.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.sldasm.jpg"><img src="gallery/sample.sldasm.jpg" alt="sample.sldasm" width="100%"></a><br><a href="sample.sldasm"><code>sample.sldasm</code></a> — SolidWorks 어셈블리<br><sub>SolidWorks 어셈블리 · SolidWorks 2025 · 3.9 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.slddrw.jpg"><img src="gallery/sample.slddrw.jpg" alt="sample.slddrw" width="100%"></a><br><a href="sample.slddrw"><code>sample.slddrw</code></a> — SolidWorks 도면<br><sub>SolidWorks 도면 · SolidWorks 2024 · 3.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.elk.jpg"><img src="gallery/sample.elk.jpg" alt="sample.elk" width="100%"></a><br><a href="sample.elk"><code>sample.elk</code></a> — EPLAN 프로젝트<br><sub>EPLAN 프로젝트 · DB 18.0 · 44 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.zw1.jpg"><img src="gallery/sample.zw1.jpg" alt="sample.zw1" width="100%"></a><br><a href="sample.zw1"><code>sample.zw1</code></a> — EPLAN 프로젝트 백업<br><sub>EPLAN 프로젝트 백업 · EPLAN 2026.0.3 · 1.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.edz.jpg"><img src="gallery/sample.edz.jpg" alt="sample.edz" width="100%"></a><br><a href="sample.edz"><code>sample.edz</code></a> — EPLAN Data Portal 부품 패키지<br><sub>EPLAN Data Portal 부품 패키지 · 부품 1개 · 2.6 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-zip.edz.jpg"><img src="gallery/sample-zip.edz.jpg" alt="sample-zip.edz" width="100%"></a><br><a href="sample-zip.edz"><code>sample-zip.edz</code></a> — ZIP으로 묶은 .edz<br><sub>EPLAN Data Portal 부품 패키지 · 부품 1개 · 2.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-terminal.ema.jpg"><img src="gallery/sample-terminal.ema.jpg" alt="sample-terminal.ema" width="100%"></a><br><a href="sample-terminal.ema"><code>sample-terminal.ema</code></a> — EPLAN 윈도우 매크로<br><sub>EPLAN WindowMacro · Orca-Terminal · EPLAN 2.9.0 · 표현 형식 1 · 변형 A · 선 8 · 호 3 · 곡선 1 · 문자 4 · 3.1 KB</sub></td>
+</tr>
+</table>
+
+<a id="spice"></a>
+
+## SPICE · PSpice 시뮬레이션
+
+ngspice(WebAssembly)로 회로를 실제로 시뮬레이션합니다. PSpice 문법(.STEP, .PROBE, .LIB nom.lib 등)은 실행 전에 ngspice 형식으로 바꿉니다. 그래프에 마우스를 올리면 값이 나옵니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.cir.jpg"><img src="gallery/sample.cir.jpg" alt="sample.cir" width="100%"></a><br><a href="sample.cir"><code>sample.cir</code></a> — PSpice 회로 — 과도·AC 해석<br><sub>SPICE 회로 · PSpice · 소자 8 · 노드 6 · 719 B</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-ngspice.sp.jpg"><img src="gallery/sample-ngspice.sp.jpg" alt="sample-ngspice.sp" width="100%"></a><br><a href="sample-ngspice.sp"><code>sample-ngspice.sp</code></a> — .control 스크립트가 있는 ngspice 회로<br><sub>SPICE 회로 · ngspice · 소자 11 · 노드 7 · 388 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-rectifier.cir.jpg"><img src="gallery/sample-rectifier.cir.jpg" alt="sample-rectifier.cir" width="100%"></a><br><a href="sample-rectifier.cir"><code>sample-rectifier.cir</code></a> — 외부 모델 라이브러리가 필요한 정류 회로 — 라이브러리를 고르기 전 화면<br><sub>SPICE 회로 · PSpice · 소자 10 · 노드 5 · 368 B</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-models.lib.jpg"><img src="gallery/sample-models.lib.jpg" alt="sample-models.lib" width="100%"></a><br><a href="sample-models.lib"><code>sample-models.lib</code></a> — PSpice 모델 라이브러리 (모델 4 · 서브회로 1)<br><sub>SPICE 모델 라이브러리 · PSpice · 모델 4 · 서브회로 1 · 501 B</sub></td>
+</tr>
+</table>
+
+**시뮬레이션 결과 · Simulation results**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/spice-ac-hover.jpg"><img src="gallery/spice-ac-hover.jpg" alt="spice-ac-hover.jpg" width="100%"></a><br><code>sample.cir</code> AC 해석 — <code>.STEP PARAM GAIN</code> 3회 스윕, 이득(dB)·위상 패널과 마우스 위치의 값</td>
+<td width="50%" valign="top"><a href="gallery/spice-rectifier-library.jpg"><img src="gallery/spice-rectifier-library.jpg" alt="spice-rectifier-library.jpg" width="100%"></a><br><code>sample-rectifier.cir</code>에 <code>sample-models.lib</code>를 지정해 시뮬레이션한 결과 (과도 해석)</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/spice-operating-point.jpg"><img src="gallery/spice-operating-point.jpg" alt="spice-operating-point.jpg" width="100%"></a><br><code>sample-ngspice.sp</code> 동작점(.OP) 결과 표</td>
+<td width="50%"></td>
+</tr>
+</table>
+
+<a id="orcad"></a>
+
+## OrCAD
+
+OrCAD Capture 프로젝트(.opj)는 프로젝트 트리와 연결된 파일 목록을 보여 줍니다. Capture 회로도(.dsn)와 Allegro 보드(.brd) 정보도 읽습니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.opj.jpg"><img src="gallery/sample.opj.jpg" alt="sample.opj" width="100%"></a><br><a href="sample.opj"><code>sample.opj</code></a> — OrCAD Capture 프로젝트<br><sub>OrCAD Capture · 프로젝트 · DEMO · 파일 10개</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+<a id="ai"></a>
+
+## AI 모델 · AI models
+
+모델 그래프와 텐서 목록(이름·모양·자료형·매개변수 수)을 보여 줍니다. 가중치는 실행하지 않고 읽기만 합니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ai-formats__onnx-transformer.onnx.jpg"><img src="gallery/ai-formats__onnx-transformer.onnx.jpg" alt="ai-formats/onnx-transformer.onnx" width="100%"></a><br><a href="ai-formats/onnx-transformer.onnx"><code>ai-formats/onnx-transformer.onnx</code></a> — ONNX 트랜스포머 블록<br><sub>ONNX · opset 17 · IR 8 · 11.7 K params · 56.4 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/ai-formats__gguf-tiny-llama.gguf.jpg"><img src="gallery/ai-formats__gguf-tiny-llama.gguf.jpg" alt="ai-formats/gguf-tiny-llama.gguf" width="100%"></a><br><a href="ai-formats/gguf-tiny-llama.gguf"><code>ai-formats/gguf-tiny-llama.gguf</code></a> — GGUF (llama, Q8_0)<br><sub>GGUF v3 · llama · Q8_0 · 96.4 K params · 64.9 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ai-formats__keras-functional.keras.jpg"><img src="gallery/ai-formats__keras-functional.keras.jpg" alt="ai-formats/keras-functional.keras" width="100%"></a><br><a href="ai-formats/keras-functional.keras"><code>ai-formats/keras-functional.keras</code></a> — Keras 3 함수형 모델<br><sub>Keras v3 (.keras) · Keras 3.15.1 · 106 params · 35.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/ai-formats__tflite-int8.tflite.jpg"><img src="gallery/ai-formats__tflite-int8.tflite.jpg" alt="ai-formats/tflite-int8.tflite" width="100%"></a><br><a href="ai-formats/tflite-int8.tflite"><code>ai-formats/tflite-int8.tflite</code></a> — TensorFlow Lite int8<br><sub>TensorFlow Lite · schema v3 · int8 · 90 params · 3.5 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ai-formats__np-struct.npy.jpg"><img src="gallery/ai-formats__np-struct.npy.jpg" alt="ai-formats/np-struct.npy" width="100%"></a><br><a href="ai-formats/np-struct.npy"><code>ai-formats/np-struct.npy</code></a> — NumPy 구조체 배열<br><sub>NumPy .npy · v1.0 · 2 params · 216 B</sub></td>
+<td width="50%" valign="top"><a href="gallery/aimodel__cnn.export.pt2.jpg"><img src="gallery/aimodel__cnn.export.pt2.jpg" alt="aimodel/cnn.export.pt2" width="100%"></a><br><a href="aimodel/cnn.export.pt2"><code>aimodel/cnn.export.pt2</code></a> — PyTorch torch.export (.pt2)<br><sub>torch.export ExportedProgram (torch 2.15.0) · 8,842 params · 101.9 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/aimodel__gpt.bf16.safetensors.jpg"><img src="gallery/aimodel__gpt.bf16.safetensors.jpg" alt="aimodel/gpt.bf16.safetensors" width="100%"></a><br><a href="aimodel/gpt.bf16.safetensors"><code>aimodel/gpt.bf16.safetensors</code></a> — safetensors (bf16)<br><sub>safetensors · 64.3 K params · 127.9 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/aimodel__mlp.torchscript.pt.jpg"><img src="gallery/aimodel__mlp.torchscript.pt.jpg" alt="aimodel/mlp.torchscript.pt" width="100%"></a><br><a href="aimodel/mlp.torchscript.pt"><code>aimodel/mlp.torchscript.pt</code></a> — TorchScript<br><sub>TorchScript archive · 5,018 params · 29.8 KB</sub></td>
+</tr>
+</table>
+
+<a id="errors"></a>
+
+## 오류 처리 샘플 · Error handling
+
+일부러 망가뜨린 파일과 악성 코드 흉내를 낸 파일입니다. 미리보기는 멈추거나 스크립트를 실행하지 않고 아래처럼 안내합니다. (`samples/fuzz/`의 변형 파일 수백 개는 `node tools/make-fuzz.mjs`로 만들며 저장소에 올리지 않습니다.)
+
+| 파일 | 결과 |
+| --- | --- |
+| [`broken.bomb.docx`](broken.bomb.docx) | 오류 화면: 압축 해제 크기가 비정상적으로 큰 파일이라 열지 않습니다. |
+| [`broken.clx-loop.doc`](broken.clx-loop.doc) | 오류 화면: Word 문서 구조를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다. |
+| [`broken.doc`](broken.doc) | 오류 화면: Word 문서가 아니라 Excel 통합 문서입니다. 확장자를 .xls로 바꿔 열어 보세요. |
+| [`broken.docx`](broken.docx) | 오류 화면: Word 문서를 읽을 수 없습니다. 파일이 손상되었거나 지원하지 않는 변형일 수 있습니다. |
+| [`broken.drawio`](broken.drawio) | 오류 화면: "Broken" 페이지의 압축을 풀 수 없습니다. |
+| [`broken.dwf`](broken.dwf) | 오류 화면: .dwf 도면을 읽을 수 없습니다. 파일이 손상되었거나 다른 형식입니다. (damaged package (invalid zip data)) |
+| [`broken.dwfx`](broken.dwfx) | 오류 화면: .dwfx 도면을 읽을 수 없습니다. 파일이 손상되었거나 다른 형식입니다. (damaged package (invalid zip data)) |
+| [`broken.dxf`](broken.dxf) | 오류 화면: .dxf 도면을 읽을 수 없습니다. 파일이 손상되었거나 다른 형식입니다. (bad group code "xyz" at tag 321) |
+| [`broken.encrypted.doc`](broken.encrypted.doc) | 오류 화면: 암호로 보호된 문서입니다. 미리보기를 지원하지 않습니다. |
+| [`broken.encrypted.ppt`](broken.encrypted.ppt) | 오류 화면: 암호로 보호된 프레젠테이션입니다. 미리보기를 지원하지 않습니다. |
+| [`broken.glb`](broken.glb) | 오류 화면: glTF (GLB) 파일을 읽을 수 없습니다. 파일이 손상되었거나 지원하지 않는 변형입니다. |
+| [`broken.kicad_mod`](broken.kicad_mod) | 오류 화면: KiCad 파일을 읽을 수 없습니다 (unbalanced parentheses (truncated file?)). |
+| [`broken.kicad_pcb`](broken.kicad_pcb) | 오류 화면: KiCad 파일을 읽을 수 없습니다 (atom outside a list). |
+| [`broken.kicad_pro`](broken.kicad_pro) | 오류 화면: 프로젝트 파일(JSON)을 읽을 수 없습니다: Expected double-quoted property name in JSON at position 44 (line 1 column 45) |
+| [`broken.kicad_sch`](broken.kicad_sch) | 오류 화면: KiCad 파일을 읽을 수 없습니다 (unbalanced parentheses (truncated file?)). |
+| [`broken.kicad_sym`](broken.kicad_sym) | 오류 화면: 라이브러리에 심볼이 없습니다. |
+| [`broken.pdf`](broken.pdf) | 오류 화면: 파일이 손상되었거나 PDF 형식이 아닙니다. |
+| [`broken.ppt`](broken.ppt) | 오류 화면: OLE 복합 문서 구조가 손상되었습니다. |
+| [`broken.pptx`](broken.pptx) | 오류 화면: 올바른 PowerPoint(.pptx) 파일이 아닙니다. 파일이 손상되었을 수 있습니다. |
+| [`broken.sdf`](broken.sdf) | 오류 화면: XML 형식이 올바르지 않습니다: closing tag &lt;/model&gt; does not match &lt;visual&gt; (line 6) (line 7, column 11) |
+| [`broken.step`](broken.step) | 오류 화면: STEP 파일을 읽을 수 없습니다. 손상되었거나 지원하지 않는 변형입니다 (도형이 없는 파일일 수도 있습니다). |
+| [`broken.stl`](broken.stl) | 오류 화면: .stl 파일의 내용이 3D 모델이 아니거나 잘려 있거나 손상되었습니다. |
+| [`broken.urdf`](broken.urdf) | 오류 화면: XML 형식이 올바르지 않습니다: closing tag &lt;/robot&gt; does not match &lt;link&gt; (line 7) (line 13, column 9) |
+| [`broken.vsdx`](broken.vsdx) | 오류 화면: Visio 문서 파트(visio/document.xml)가 없습니다. |
+| [`broken.xacro`](broken.xacro) | 오류 화면: xacro 매크로 호출이 100단계보다 깊어져 멈췄습니다 (7행): xacro:chain 매크로가 끝없이 자기 자신을 부르는 것 같습니다. |
+| [`damaged.edz`](damaged.edz) | 형식을 확인할 수 없어 파일 정보만 표시 (7z archive · 400 B) |
+| [`damaged.sldprt`](damaged.sldprt) | 형식을 확인할 수 없어 파일 정보만 표시 (OLE compound file (CFB) · 750 B) |
+| [`damaged.zx1`](damaged.zx1) | 형식을 확인할 수 없어 파일 정보만 표시 (Unknown binary data · 848 B) |
+| [`xss-cells.csv`](xss-cells.csv) | 스크립트·외부 요청 없이 내용만 표시 (보안 테스트) |
+| [`xss-css-escapes.html`](xss-css-escapes.html) | 스크립트·외부 요청 없이 내용만 표시 (보안 테스트) |
+| [`xss-fragments.html`](xss-fragments.html) | 스크립트·외부 요청 없이 내용만 표시 (보안 테스트) |
+| [`xss-html.doc`](xss-html.doc) | 스크립트·외부 요청 없이 내용만 표시 (보안 테스트) |
+| [`xss-rtf.doc`](xss-rtf.doc) | 스크립트·외부 요청 없이 내용만 표시 (보안 테스트) |
+| [`xss-vectors-utf16.xhtml`](xss-vectors-utf16.xhtml) | 스크립트·외부 요청 없이 내용만 표시 (보안 테스트) |
+| [`xss-vectors.html`](xss-vectors.html) | 스크립트·외부 요청 없이 내용만 표시 (보안 테스트) |
+| [`xss-vectors.svg`](xss-vectors.svg) | 스크립트·외부 요청 없이 내용만 표시 (보안 테스트) |
+
+<a id="folders"></a>
+
+## 하위 폴더 · Subfolders
+
+| 폴더 | 내용 |
+| --- | --- |
+| [`ai-formats/`](ai-formats/) | ONNX·GGUF·Keras·TFLite·NumPy 등 AI 모델 형식과 손상 파일 |
+| [`aimodel/`](aimodel/) | PyTorch(.pt·.pth·.pt2)·safetensors 모델과 손상 파일 |
+| [`cad2d/`](cad2d/) | DXF 개체 종류별 도면 (선·곡선, 폴리선, 블록, 치수, 해치 등) |
+| [`companions/`](companions/) | 참조 파일(텍스처·외부 버퍼·XREF·ROS 패키지)이 필요한 모델 — 📁 버튼이나 끌어 놓기로 폴더를 지정 |
+| [`diagram/`](diagram/) | draw.io·Visio 기능별 다이어그램 |
+| [`dwg/`](dwg/) | DWG R14–2018 도면 (별도 DWG 플러그인용) |
+| [`eplan-project/`](eplan-project/) | EPLAN 프로젝트 폴더 (.elk + .edb) |
+| [`fidelity/`](fidelity/) | Word·한글 문서 충실도 비교용 파일 |
+| [`gazebo/`](gazebo/) | Gazebo 모델·월드 (model:// 참조) |
+| [`hangul-gen/`](hangul-gen/) | 스크립트로 만든 HWPX 재현 문서 |
+| [`hangul-truth/`](hangul-truth/) | 쪽·줄 나눔 검증용 HWP/HWPX |
+| [`kicad-project/`](kicad-project/) | 계층 시트가 있는 KiCad 프로젝트 |
+| [`pptx-images/`](pptx-images/) | 이미지 형식·배치별 PowerPoint·Word 문서 |
+| [`sw-assembly/`](sw-assembly/) | 여러 부품을 참조하는 SolidWorks 어셈블리·도면 |

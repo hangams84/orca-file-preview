@@ -12,6 +12,8 @@ File Preview는 [Orca](https://github.com/stablyai/orca) 안에서 Office · 한
 
 ## 지원 형식
 
+각 형식을 연 화면은 [샘플 갤러리](samples/README.md)에서 볼 수 있습니다.
+
 | 형식 | 확장자 | 엔진 · 표시 내용 |
 | --- | --- | --- |
 | Word | `.docx` `.doc` | docx-preview · 자체 OLE/CFB 파서 (RTF·HTML·DOCX로 저장된 `.doc` 자동 감지) |

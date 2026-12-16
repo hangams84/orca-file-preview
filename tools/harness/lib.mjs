@@ -96,7 +96,7 @@ export async function launch(args) {
 export function fixtures(args, dir = 'samples') {
   const only = typeof args.only === 'string' ? args.only.split(',') : null
   return readdirSync(join(ROOT, dir))
-    .filter((f) => !f.startsWith('.') && statSync(join(ROOT, dir, f)).isFile())
+    .filter((f) => !f.startsWith('.') && !f.endsWith('.md') && statSync(join(ROOT, dir, f)).isFile())
     .filter((f) => !only || only.some((o) => f.includes(o)))
     .sort()
 }

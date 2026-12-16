@@ -14,6 +14,8 @@ ECAD-Dateien direkt in Orca **schreibgeschützt in einer Vorschau** anzeigt. Es 
 
 ## Unterstützte Formate
 
+Bildschirmfotos aller Formate zeigt die [Beispielgalerie](samples/README.md).
+
 | Format | Dateiendungen | Engine · Anzeige |
 | --- | --- | --- |
 | Word | `.docx` `.doc` | docx-preview · eigener OLE/CFB-Parser (erkennt `.doc`-Dateien, die als RTF, HTML oder DOCX gespeichert wurden) |

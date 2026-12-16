@@ -172,7 +172,7 @@ if (!args['skip-harness']) {
 const orca = []
 if (!args['skip-orca']) {
   mkdirSync(join(OUT, 'orca'), { recursive: true })
-  const files = readdirSync(join(ROOT, 'samples')).filter((f) => statSync(join(ROOT, 'samples', f)).isFile()).sort()
+  const files = readdirSync(join(ROOT, 'samples')).filter((f) => statSync(join(ROOT, 'samples', f)).isFile() && !f.endsWith('.md')).sort()
   const sizes = [
     ['desktop', []],
     ['narrow', ['--width', '390', '--height', '844']]

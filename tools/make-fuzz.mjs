@@ -31,7 +31,7 @@ const seen = new Set()
 let n = 0
 for (const f of readdirSync(SRC).sort()) {
   const p = join(SRC, f)
-  if (!statSync(p).isFile() || statSync(p).size > MAX_SRC) continue
+  if (!statSync(p).isFile() || statSync(p).size > MAX_SRC || f.endsWith('.md')) continue // README.md is the sample page
   const ext = extname(f).toLowerCase()
   const base = f.slice(0, -ext.length)
   const src = new Uint8Array(readFileSync(p))
