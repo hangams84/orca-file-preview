@@ -133,6 +133,33 @@ export function cadTimeLimitMs(bytes: number): number {
   return Math.min(1_800_000, 20_000 + Math.ceil(bytes / (1024 * 1024)) * 5_000)
 }
 
+/** A text BREP (OpenCascade `BRepTools::Write`) that ends before its root shape. OpenCascade's reader
+ *  does not stop at the end of such a file: it loops until the time limit (a file cut after its
+ *  geometry tables never settles), so the preview checks first. The shape table (`TShapes N`) holds
+ *  N entries, each ending with its sub-shape list (a line ending in `*`), and the root reference
+ *  (`+1 0`) follows. Returns false only when that structure is visibly cut short; binary BREP and
+ *  anything unrecognised pass, and OpenCascade decides. */
+export function brepTruncated(b: Uint8Array): boolean {
+  const head = new TextDecoder('latin1').decode(b.subarray(0, 256))
+  if (!/^CASCADE Topology V\d/m.test(head)) return false
+  const text = new TextDecoder('latin1').decode(b)
+  const m = /^TShapes\s+(\d+)\s*$/m.exec(text)
+  if (!m) return true
+  const want = Number(m[1])
+  let seen = 0
+  let i = m.index + m[0].length
+  while (i < text.length) {
+    let j = text.indexOf('\n', i)
+    if (j < 0) j = text.length
+    const line = text.slice(i, j).trim()
+    i = j + 1
+    if (seen < want) {
+      if (line.endsWith('*')) seen++
+    } else if (line) return !/^[+\-~]?\d+\s+\d+/.test(line)
+  }
+  return true
+}
+
 /** gzip (RFC 1952) magic: .stpz files and gzip-compressed models. */
 export function isGzip(b: Uint8Array): boolean {
   return b.length >= 18 && b[0] === 0x1f && b[1] === 0x8b && b[2] === 0x08

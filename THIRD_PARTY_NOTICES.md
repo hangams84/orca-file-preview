@@ -20,6 +20,9 @@ its own license; the license texts are included in the bundles' trailing comment
 | `vendor/meshopt.js` | [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder (copy shipped in three.js) | three 0.179.1 | MIT |
 | `vendor/occt/occt-import-js.js`, `vendor/occt/occt-import-js.csp.js` (modified copy), `vendor/occt/occt-import-js.wasm` | [occt-import-js](https://github.com/kovacsv/occt-import-js) (OpenCascade Technology compiled to WebAssembly) | 0.0.23 | LGPL-2.1 (occt-import-js); OCCT: LGPL-2.1 with the Open CASCADE exception. Shipped unchanged, plus `occt-import-js.csp.js`, a modified copy in which two `new Function` code-generation calls are swapped for closures (CSP, see `vendor/occt/README.md`); licence texts in `vendor/occt/license.*.txt`; see `vendor/occt/README.md` |
 | `vendor/draco/draco_decoder.js` | [Draco](https://github.com/google/draco) glTF decoder, asm.js build (copy shipped in three.js) | three 0.179.1 | Apache-2.0 |
+| `vendor/delaunator.js` | [Delaunator](https://github.com/mapbox/delaunator) (Delaunay triangulation, for the SolidCraft B-rep tessellation) | 5.1.0 | ISC (text below) |
+| `vendor/delaunator.js` (bundled dependency) | [robust-predicates](https://github.com/mourner/robust-predicates) | 3.0.3 | Unlicense (public domain) |
+| `vendor/ngspice/ngspice.js`, `vendor/ngspice/ngspice.wasm` | [ngspice](https://ngspice.sourceforge.io/) circuit simulator, release 46, compiled to WebAssembly by `tools/spice/build-ngspice.sh` (Emscripten 4.0.10) | 46 | Modified BSD (BSD-3-Clause); its parameter-expression code (`numparam`) and KLU solver are LGPL-2.1-or-later, the Sparse solver MIT-style, `ndev` public domain. Shipped as separate, replaceable files with `license.ngspice.txt`, `BUILD.txt` (source commit) and `README.md`; XSPICE (with its GPL code model) is not built |
 
 `vendor/pdf-assets/cmaps/` and `vendor/pdf-assets/standard_fonts/` come from `pdfjs-dist` and carry
 their own notices (Adobe CMap resources under the BSD-3-Clause license; Foxit/Liberation fonts under
@@ -31,6 +34,41 @@ container and display-mesh layouts follow the facts documented at
 [blussyya/sldprt-format-research](https://github.com/blussyya/sldprt-format-research) (CC BY-SA 4.0 notes;
 no text or code copied). EDZ and EPLAN project structure were read from public files (see
 `docs/evidence/prop/README.md`).
+The SolidCraft reader (`editor/renderers/solidcraft/`) bundles no SolidCraft code. The `.sc` package layout,
+the document JSON, the model-cache and native B-rep records (`SCBREP05`, `SCMESH01/02`, `SCCOPY01`) were read from
+SolidCraft's public format documentation and source ([tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft),
+MIT OR Apache-2.0) and checked against files written by its command-line tool; the B-rep is meshed here with
+Delaunator.
+
+The SPICE reader and waveform plot (`editor/renderers/spice/`) are written for this plugin; only the simulation
+engine (ngspice, above) is third-party. OrCAD PSpice syntax follows Cadence's public PSpice reference; no Cadence
+code or libraries are included.
+
+The OrCAD readers (`editor/renderers/orcad/`) bundle no third-party code. The Capture container layout follows
+[OpenOrCadParser](https://github.com/Werni2A/OpenOrCadParser) (MIT) documentation; the Allegro board layout follows the
+format notes of KiCad's Allegro importer (`pcbnew/pcb_io/allegro/FORMAT.md`). No KiCad (GPL) source code is included;
+public boards were used only for testing and are not distributed.
+
+### Delaunator licence (ISC)
+
+```
+ISC License
+
+Copyright (c) 2026, Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+```
+
 ## Data embedded in source files
 
 | File | Content | Source | License |

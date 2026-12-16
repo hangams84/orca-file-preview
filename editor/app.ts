@@ -82,6 +82,20 @@ export const RENDERERS: Record<string, Loader> = {
   xacro: () => import('./renderers/urdf.ts'),
   sdf: () => import('./renderers/sdf.ts'),
   world: () => import('./renderers/sdf.ts'),
+  sc: () => import('./renderers/solidcraft.ts'),
+  solidcraft: () => import('./renderers/solidcraft.ts'),
+  cir: () => import('./renderers/spice.ts'),
+  sp: () => import('./renderers/spice.ts'),
+  spi: () => import('./renderers/spice.ts'),
+  spice: () => import('./renderers/spice.ts'),
+  ckt: () => import('./renderers/spice.ts'),
+  net: () => import('./renderers/spice.ts'),
+  lib: () => import('./renderers/spice.ts'),
+  out: () => import('./renderers/spice.ts'),
+  opj: () => import('./renderers/orcad.ts'),
+  dsn: () => import('./renderers/orcad.ts'),
+  olb: () => import('./renderers/orcad.ts'),
+  brd: () => import('./renderers/orcad.ts'),
   pt: () => import('./renderers/aimodel.ts'),
   pth: () => import('./renderers/aimodel.ts'),
   ckpt: () => import('./renderers/aimodel.ts'),
@@ -269,18 +283,24 @@ export function textType(family: string, bytes: Uint8Array): string {
       return /xmlns:xacro\s*=|<xacro:/.test(head) ? 'xacro' : 'urdf'
     }
     case 'kicad':
+      // shared with OrCAD projects and SPICE netlists (the 16-editor limit): told apart by content
+      if (/^\(\s*ExpressProject\b/.test(start)) return 'opj'
       if (start.startsWith('{')) return 'kicad_pro'
       if (/^\(\s*kicad_sch\b/.test(start)) return 'kicad_sch'
       if (/^\(\s*kicad_pcb\b/.test(start)) return 'kicad_pcb'
       if (/^\(\s*kicad_symbol_lib\b/.test(start)) return 'kicad_sym'
       if (/^\(\s*(kicad_wks|page_layout)\b/.test(start)) return 'kicad_wks'
-      return 'kicad_mod' // (footprint …) or the older (module …)
+      // footprints, and anything else in KiCad's own syntax (also legacy EESchema/PCBNEW text), so KiCad explains it
+      if (/^(\(|EESchema|PCBNEW)/.test(start)) return 'kicad_mod'
+      // SPICE netlists, model libraries and simulator output (the spice renderer tells these apart)
+      return 'cir'
     case 'model3d':
       if (/^ISO-10303-21\s*;/.test(start)) return 'step'
       if (/^(DBRep_DrawableShape|CASCADE Topology V\d)/.test(start)) return 'brep'
       if (/^ply\r?\n/.test(start)) return 'ply'
       if (/^(ST)?C?N?OFF(\s|$)/.test(start)) return 'off'
       if (/<COLLADA[\s>]/.test(head)) return 'dae'
+      if (start.startsWith('{') && /"format"\s*:\s*"solidcraft\//.test(head)) return 'solidcraft'
       if (start.startsWith('{')) return 'gltf'
       if (/^;\s*FBX/.test(start) || /\bFBXHeaderExtension\s*:/.test(head)) return 'fbx'
       if (/^solid\b/i.test(start) && /\bfacet\b|\bendsolid\b/i.test(head)) return 'stl'
