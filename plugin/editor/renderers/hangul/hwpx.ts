@@ -749,7 +749,8 @@ export function readObject(o: XNode, ctx: Ctx, inGroup = false): Obj | null {
         borderFillId: num(o, 'borderFillIDRef', 0),
         cells,
         caption,
-        ...(o.attrs.repeatHeader === '1' ? { repeatHeader: true } : {})
+        ...(o.attrs.repeatHeader === '1' ? { repeatHeader: true } : {}),
+        ...(o.attrs.pageBreak === 'CELL' ? { pageBreak: 'cell' as const } : o.attrs.pageBreak === 'NONE' ? { pageBreak: 'none' as const } : {})
       }
     }
     case 'pic': {

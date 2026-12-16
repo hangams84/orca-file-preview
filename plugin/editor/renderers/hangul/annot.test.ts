@@ -94,7 +94,7 @@ test('measure: a space is half an em unless the char shape uses the font space; 
   assert.equal(m('가', cs), 970)
   assert.equal(m('A', cs), 706)
   assert.equal(m('가', { ...cs, ratio: 50 }), 485, '장평 50 %')
-  assert.equal(m('가', { ...cs, spacing: -10 }), 870, '자간 -10 %')
+  assert.equal(m('가', { ...cs, spacing: -10 }), 873, '자간 -10 % of the character’s own advance')
   assert.equal(hcrAdvance('a', '함초롬돋움'), 0.563)
   assert.equal(hcrAdvance('a', 'Arial'), null, 'other faces fall back to the font measure')
 })

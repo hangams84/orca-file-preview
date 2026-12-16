@@ -226,6 +226,10 @@ export interface Table {
   caption?: Caption
   /** Title rows repeat on each page the table runs onto (OWPML repeatHeader). */
   repeatHeader?: boolean
+  /** At a page boundary (쪽 경계에서): 'cell' splits a row between its lines (셀 단위로 나눔, Hangul's
+   *  default), 'table' keeps rows whole (나눔), 'none' moves the table whole (나누지 않음).
+   *  Unset reads as 'table'. */
+  pageBreak?: 'cell' | 'table' | 'none'
 }
 
 export interface Picture {

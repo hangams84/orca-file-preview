@@ -3,6 +3,22 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [0.7.1] - 2026-12-16
+
+### Fixed
+- **Hangul (HWP/HWPX) page view: tables over several pages, checked against Hangul's own output.**
+  - Tables keep Hangul's page-break setting. 셀 단위로 나눔 (Hangul's default) splits a row between its lines at the
+    page bottom. 나눔 keeps rows whole. 나누지 않음 moves the table to the next page. HWP files read the setting from the
+    table record, and the HWP5 table props also give the title-row repeat.
+  - A row split between pages keeps the lines that fit, with their spacing, and continues on the next page. Short,
+    centred cells in a split row (such as a row title) stay in the part where the row starts.
+  - Cells that Hangul saved split over two pages are joined back. Their text is no longer laid out again by the plugin
+    and squeezed.
+  - Cells spanning the same rows no longer make those rows taller than in Hangul.
+  - Page-high tables saved one after another start a new page each instead of being drawn over each other.
+- 자간 (letter spacing) is a share of each character's own width, as in Hangul. It used to be a share of the font size,
+  which made Latin text and digits too tight.
+
 ## [0.7.0] - 2026-12-11
 
 ### Added
