@@ -139,7 +139,7 @@ test('hwp5: a section: page definition, text, char shapes, line segments and a t
   // table: common object props (inline), TABLE record, one cell with one paragraph
   const objProps = cat(le([0x73656364 & 0, 'u32']), le([1, 'u32'], [0, 'i32'], [0, 'i32'], [20000, 'u32'], [1282, 'u32'], [0, 'i32']), le([0, 'i16'], [0, 'i16'], [0, 'i16'], [0, 'i16']))
   objProps.set(le([0x74626c20, 'u32']), 0) // 'tbl '
-  const table = le([0, 'u32'], [1, 'u16'], [1, 'u16'], [0, 'u16'], [510, 'i16'], [510, 'i16'], [141, 'i16'], [141, 'i16'], [282, 'u16'], [3, 'u16'])
+  const table = le([6, 'u32'], [1, 'u16'], [1, 'u16'], [0, 'u16'], [510, 'i16'], [510, 'i16'], [141, 'i16'], [141, 'i16'], [282, 'u16'], [3, 'u16'])
   const cell = le([1, 'i32'], [0x20, 'u32'], [0, 'u16'], [0, 'u16'], [1, 'u16'], [1, 'u16'], [20000, 'u32'], [282, 'u32'], [510, 'u16'], [510, 'u16'], [141, 'u16'], [141, 'u16'], [3, 'u16'])
   const stream = cat(
     rec(TAG.PARA_HEADER, 0, paraHeader(20, 1)),
@@ -174,6 +174,8 @@ test('hwp5: a section: page definition, text, char shapes, line segments and a t
   assert.equal(t.pos.inline, true)
   assert.equal(t.rows, 1)
   assert.equal(t.cells.length, 1)
+  assert.equal(t.pageBreak, 'cell', 'props 6 as Hangul saves 셀 단위로 나눔 (bits 0-1 = 2)')
+  assert.equal(t.repeatHeader, true, 'bit 2: repeat the title rows')
   assert.equal(t.cells[0].vAlign, 'center')
   assert.equal(t.cells[0].paras[0].text, '셀A')
   assert.equal(t.cells[0].borderFillId, 3)

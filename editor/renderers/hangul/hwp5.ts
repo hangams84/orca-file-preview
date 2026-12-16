@@ -900,14 +900,20 @@ function readTable(rec: HwpRecord, ctx: SectionCtx): Obj | null {
   }
   if (!tableRec) return null
   const tr = new Reader(tableRec.data)
-  tr.u32()
+  // Bits 0-1: at a page boundary 0 나누지 않음, 1 나눔 (rows whole), 2 셀 단위로 나눔; bit 2: title rows repeat.
+  const tprops = tr.u32()
   const rows = tr.u16()
   const cols = tr.u16()
   const cellSpacing = tr.u16()
   tr.skip(8)
   tr.skip(rows * 2)
   const borderFillId = tr.u16()
-  return { kind: 'table', pos, rows, cols, cellSpacing, borderFillId, cells, caption }
+  const split = tprops & 3
+  return {
+    kind: 'table', pos, rows, cols, cellSpacing, borderFillId, cells, caption,
+    ...(tprops & 4 ? { repeatHeader: true } : {}),
+    ...(split === 2 ? { pageBreak: 'cell' as const } : split === 0 ? { pageBreak: 'none' as const } : {})
+  }
 }
 
 /** A drawing object (SHAPE_COMPONENT and its type record). `top` components repeat their id. */

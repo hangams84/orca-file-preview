@@ -46,6 +46,8 @@ export interface PlacedObj {
   y: number
   /** For a table split over pages: the rows shown here [from, to). */
   rows?: [number, number]
+  /** Table offsets [a, b) shown when a row is split between its lines (셀 단위로 나눔). */
+  clip?: [number, number]
   /** Title rows [0, head) drawn above `rows` (a continued table with repeated title rows). */
   head?: number
   /** Paragraph the object belongs to, for its caption numbering. */
@@ -135,8 +137,10 @@ export function tableGeom(t: Table): TableGeom {
   const need = (c: Cell) => Math.max(c.height, listHeight(c.paras) + c.margin[2] + c.margin[3])
   const heights = new Array<number>(rows).fill(0)
   for (const c of t.cells) if (c.rowSpan === 1 && c.row < rows) heights[c.row] = Math.max(heights[c.row], need(c))
-  for (const c of t.cells) {
-    if (c.rowSpan <= 1) continue
+  // Spans ending higher up settle first, so a tall cell spanning further only adds what is still
+  // missing at its own last row (otherwise two spans over the same rows both add their excess).
+  const spanned = t.cells.filter((c) => c.rowSpan > 1).sort((a, b) => a.row + a.rowSpan - (b.row + b.rowSpan) || a.rowSpan - b.rowSpan)
+  for (const c of spanned) {
     let sum = 0
     for (let r = c.row; r < Math.min(rows, c.row + c.rowSpan); r++) sum += heights[r]
     const want = need(c)
@@ -215,30 +219,125 @@ export function objHeight(o: Obj): number {
 /** Rows of a table whose top is at `top` in a page body [bodyTop, bottom]: where each page's part
  *  goes and where the table ends. A row that does not fit starts the next page (whose part starts
  *  at bodyTop); a row taller than a page is shown anyway. `pages` is 0 when the table fits. */
-export function splitRows(rowY: number[], top: number, bodyTop: number, bottom: number, head = 0): { pages: number; endY: number; parts: { page: number; from: number; to: number; y: number; head: number }[] } {
-  const height = rowY[rowY.length - 1] - rowY[0]
-  if (top + height <= bottom + 200 || height <= 0) return { pages: 0, endY: top + height, parts: [{ page: 0, from: 0, to: rowY.length - 1, y: top, head: 0 }] }
-  const parts: { page: number; from: number; to: number; y: number; head: number }[] = []
+export interface RowPart {
+  page: number
+  /** Rows [from, to) the part touches. */
+  from: number
+  to: number
+  y: number
+  head: number
+  /** The table offsets [a, b) the part shows: row boundaries, or inside a row split between lines. */
+  a: number
+  b: number
+}
+
+/** Where row `row` may be cut, as a table offset in (lo, hi]: the lowest line end at or above `hi`
+ *  that no line of the row's cells crosses; null when not even one line fits. */
+export type RowCut = ((row: number, lo: number, hi: number) => number | null) & {
+  /** How far each row's last line, with its spacing, reaches below the row (0 when it does not). */
+  over: number[]
+}
+
+export function splitRows(rowY: number[], top: number, bodyTop: number, bottom: number, head = 0, cut?: RowCut, whole = false): { pages: number; endY: number; parts: RowPart[] } {
+  const n = rowY.length - 1
+  const height = rowY[n] - rowY[0]
+  if (top + height <= bottom + 200 || height <= 0) return { pages: 0, endY: top + height, parts: [{ page: 0, from: 0, to: n, y: top, head: 0, a: rowY[0], b: rowY[n] }] }
+  if (whole) {
+    // 나누지 않음: the table goes whole to the next page and what does not fit there is cut off.
+    const page = top > bodyTop + 1 ? 1 : 0
+    const y = page ? bodyTop : top
+    const b = Math.min(rowY[n], rowY[0] + Math.max(0, bottom - y))
+    const end = b >= rowY[n] ? n : Math.max(1, rowY.findIndex((v) => v >= b))
+    return { pages: page, endY: y + (b - rowY[0]), parts: [{ page, from: 0, to: end, y, head: 0, a: rowY[0], b }] }
+  }
+  const parts: RowPart[] = []
   // Repeated title rows take their height at the top of every continuation page.
-  const headH = head > 0 && head < rowY.length - 1 ? rowY[head] - rowY[0] : 0
+  const headH = head > 0 && head < n ? rowY[head] - rowY[0] : 0
   let from = 0
+  let a = rowY[0]
   let y = top
   let page = 0
   let guard = 0
   let h0 = 0
-  while (from < rowY.length - 1 && guard++ < 500) {
+  while (a < rowY[n] && guard++ < 2000) {
+    const room = bottom + 200 - y - h0
     let to = from
-    while (to < rowY.length - 1 && y + h0 + (rowY[to + 1] - rowY[from]) <= bottom + 200) to++
-    if (to === from && !(y > bodyTop + 1)) to = from + 1 // a row taller than the page: show it anyway
-    if (to > from) parts.push({ page, from, to, y, head: h0 ? head : 0 })
-    from = to
-    if (from >= rowY.length - 1) break
+    // Rows that split between lines fit only when their last line's spacing fits as well.
+    while (to < n && (cut ? rowY[to + 1] - a + (cut.over[to] ?? 0) <= room - 200 : rowY[to + 1] - a <= room)) to++
+    let b = rowY[to]
+    if (to < n && cut) {
+      // 셀 단위로 나눔: the row that does not fit splits between its lines.
+      const at = cut(to, Math.max(a, rowY[to]), a + room - 200)
+      if (at != null && at > Math.max(a, rowY[to])) b = at
+    }
+    if (b <= a && !(y > bodyTop + 1)) {
+      // Nothing fits on an empty page: show the row anyway, cut at the page bottom when it may be.
+      b = cut ? Math.min(rowY[to + 1], a + room) : rowY[to + 1]
+    }
+    if (b > a) {
+      const end = b >= rowY[n] ? n : rowY.findIndex((v) => v >= b)
+      parts.push({ page, from, to: Math.max(from + 1, end), y, head: h0 ? head : 0, a, b })
+      a = b
+      while (from < n && rowY[from + 1] <= a) from++
+    }
+    if (a >= rowY[n]) break
     page++
     y = bodyTop
     h0 = headH
   }
   const last = parts[parts.length - 1]
-  return { pages: page, endY: last ? last.y + (last.head ? headH : 0) + (rowY[last.to] - rowY[last.from]) : y, parts }
+  return { pages: page, endY: last ? last.y + (last.head ? headH : 0) + (last.b - last.a) : y, parts }
+}
+
+/** The cut points of a table that splits rows between lines (셀 단위로 나눔): the line ends of the
+ *  cells, where no other line of a cell crossing the row is cut through. */
+/** A cell whose saved lines leave room in its rows and that is centred or bottom-aligned: when its
+ *  rows split across pages Hangul does not cut it but sets it in the piece where it starts. */
+export function floatsInSplit(c: Cell, g: TableGeom): boolean {
+  if (c.vAlign === 'top' || !hasLineLayout(c.paras)) return false
+  const r1 = Math.min(g.rowY.length - 1, c.row + c.rowSpan)
+  return listHeight(c.paras) + c.margin[2] + c.margin[3] < g.rowY[r1] - g.rowY[c.row] - 1
+}
+
+export function rowCut(t: Table): RowCut | undefined {
+  if (t.pageBreak !== 'cell') return undefined
+  const g = tableGeom(t)
+  const spans = new Map<number, { top: number; bottom: number; need: number }[]>()
+  for (const c of t.cells) {
+    if (!hasLineLayout(c.paras) || floatsInSplit(c, g)) continue
+    const r1 = Math.min(g.rowY.length - 1, c.row + c.rowSpan)
+    const mt = c.margin[2]
+    const room = g.rowY[r1] - g.rowY[c.row] - mt - c.margin[3]
+    const contentH = listHeight(c.paras)
+    const off = c.vAlign === 'center' ? (room - contentH) / 2 : c.vAlign === 'bottom' ? room - contentH : 0
+    const base = g.rowY[c.row] + mt + Math.max(0, off)
+    // A line stays on the page when its spacing below fits too (measured on Hangul's output).
+    const lines = c.paras.flatMap((p) => p.lines.map((l) => ({ top: base + l.y, bottom: base + l.y + l.height, need: base + l.y + l.height + l.spacing })))
+    for (let r = c.row; r < r1; r++) {
+      const list = spans.get(r) ?? []
+      list.push(...lines)
+      spans.set(r, list)
+    }
+  }
+  // Lines of a cell spanning several rows lie further down: only a line ending in the row counts.
+  const over = g.rowY.slice(1).map((end, r) => {
+    let m = 0
+    for (const l of spans.get(r) ?? []) if (l.bottom <= end + 1 && l.need > end) m = Math.max(m, l.need - end)
+    return m
+  })
+  const fn = (row: number, lo: number, hi: number): number | null => {
+    const lines = spans.get(row)
+    if (!lines?.length) return null
+    let best: number | null = null
+    for (const l of lines) {
+      const at = l.bottom
+      if (at <= lo || l.need > hi || (best != null && at <= best)) continue
+      if (lines.some((o) => o.top < at - 1 && o.bottom > at + 1)) continue
+      best = at
+    }
+    return best
+  }
+  return Object.assign(fn, { over })
 }
 
 /** Title rows a table repeats on its continuation pages: the leading rows made of title cells. */
@@ -371,7 +470,10 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
       let paraPrevBottom = prevBottom
       const lineCol: number[] = []
       para.lines.forEach((line, li) => {
-        if (started && line.y < lastY - 10) advance(false)
+        // A line above the last one is on the next column or page. So is a paragraph starting at the
+        // same place as the one before when that one reaches far below it (a page-high table set as
+        // a character at the top of the page, then the next paragraph at the top of the next page).
+        if (started && (line.y < lastY - 10 || (li === 0 && line.y <= lastY + 10 && prevBottom - line.y > body.h * 0.5))) advance(false)
         started = true
         if (li === 0) paraPrevBottom = prevBottom
         lastY = line.y
@@ -446,14 +548,15 @@ export function layoutDoc(doc: HangulDoc, opts: LayoutOptions = {}): Layout {
     function placeTable(t: Table, para: Para, pi: number, x: number, y: number): { page: number; y: number } | null {
       const g = tableGeom(t)
       y += capTop(t)
-      const r = splitRows(g.rowY, y, body.y, body.y + body.h, headRows(t))
+      const r = splitRows(g.rowY, y, body.y, body.y + body.h, headRows(t), rowCut(t), t.pageBreak === 'none')
       if (!r.pages) {
         pages[pi].objs.push({ obj: t, x, y, para })
         return null
       }
       for (const part of r.parts) {
         while (pi + part.page >= pages.length) assign(newPage())
-        pages[pi + part.page].objs.push({ obj: t, x, y: part.y, rows: [part.from, part.to], para, ...(part.head ? { head: part.head } : {}) })
+        const clip: [number, number] | null = part.a !== g.rowY[part.from] || part.b !== g.rowY[part.to] ? [part.a, part.b] : null
+        pages[pi + part.page].objs.push({ obj: t, x, y: part.y, rows: [part.from, part.to], para, ...(part.head ? { head: part.head } : {}), ...(clip ? { clip } : {}) })
       }
       while (pi + r.pages >= pages.length) assign(newPage())
       return { page: pi + r.pages, y: r.endY }

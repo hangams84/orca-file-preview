@@ -1,8 +1,8 @@
 import { assert, test } from 'orca/testing'
 import { fixCellAddrs, readHeader, readObject, readP, readTabPr } from './hwpx.ts'
-import { headRows, layoutDoc, numberParas, splitRows, tableGeom } from './layout.ts'
+import { headRows, layoutDoc, numberParas, rowCut, splitRows, tableGeom } from './layout.ts'
 import { A4, DEFAULT_CHAR, DEFAULT_PARA, DEFAULT_POS, type Cell, type HangulDoc, type LineSeg, type Para, type ParaShape, type Table, type TabDef } from './model.ts'
-import { estimateMeasure, hangulMeasure, relayout, staleTab, tabReach, trustReport } from './reflow.ts'
+import { estimateMeasure, hangulMeasure, joinSplitCell, relayout, staleTab, tabReach, trustReport } from './reflow.ts'
 import { parseXml } from './xml.ts'
 
 const line = (y: number, start = 0, h = 1000, width = 42520): LineSeg => ({ start, y, height: h, textHeight: h, baseline: 850, spacing: 600, x: 0, width, flags: 0x60000 })
@@ -119,6 +119,65 @@ test('layout: splitRows keeps room for repeated title rows', () => {
   const r = splitRows(rowY, 0, 0, 2500, 1)
   assert.deepEqual(r.parts.map((p) => [p.from, p.to, p.head]), [[0, 2, 0], [2, 3, 1], [3, 4, 1], [4, 5, 1]])
   assert.equal(r.endY, 2000)
+})
+
+test('layout: 셀 단위로 나눔 splits a row between its lines; the cut line and its spacing must fit', () => {
+  // Two rows; the second holds five lines (1000 high, 600 spacing) and does not fit whole.
+  const lines = [0, 1600, 3200, 4800, 6400].map((y) => line(y))
+  const t = table([cell(0, 0, 'a'), cell(0, 1, 'b'), { ...cell(1, 0, 'c', lines), height: 8000, vAlign: 'top' }, cell(1, 1, 'd')], 2, { pageBreak: 'cell' })
+  const g = tableGeom(t)
+  const cut = rowCut(t)
+  assert.ok(cut)
+  assert.equal(rowCut({ ...t, pageBreak: undefined }), undefined, '나눔 (the default) keeps rows whole')
+  const r = splitRows(g.rowY, 0, 0, g.rowY[1] + 141 + 3200 + 1000 + 600 + 200, 0, cut)
+  assert.equal(r.parts.length, 2)
+  assert.equal(r.parts[0].b, g.rowY[1] + 141 + 3200 + 1000, 'cut below the third line of the second row')
+  assert.equal(r.parts[1].a, r.parts[0].b, 'the next page goes on from the cut')
+  assert.equal(r.parts[1].b, g.rowY[2])
+})
+
+test('layout: cells spanning the same rows grow them once (shorter spans settle first)', () => {
+  // Rows 0-2: a 2-row span needing 6082 and a 3-row span needing 9282 (six lines): Hangul's rows total 9282.
+  const tall = (n: number) => Array.from({ length: n }, (_, i) => line(i * 1600))
+  const cells: Cell[] = [
+    { ...cell(0, 0, 'a'), height: 1547 },
+    { ...cell(0, 1, 'b', tall(4)), rowSpan: 2, height: 4280 },
+    { ...cell(0, 2, 'c', tall(6)), rowSpan: 3, height: 6560 },
+    { ...cell(2, 0, 'd'), height: 2280 },
+    { ...cell(2, 1, 'e'), height: 2280 }
+  ]
+  const g = tableGeom(table(cells, 3, { cols: 3 }))
+  assert.equal(g.height, 9000 + 282, 'the tallest span sets the height, not the sum of both excesses')
+})
+
+test('layout: a short centred cell does not stop a row splitting between the lines beside it', () => {
+  const lines = [0, 1600, 3200, 4800, 6400].map((y) => line(y))
+  const t = table([{ ...cell(0, 0, 'label'), height: 8000 }, { ...cell(0, 1, 'text', lines), vAlign: 'top' }], 1, { pageBreak: 'cell' })
+  const cut = rowCut(t)!
+  // The label's line sits in the middle of the row, across the cut below the third line.
+  assert.equal(cut(0, 0, 141 + 4200 + 600), 141 + 4200)
+})
+
+test('layout: 나누지 않음 moves the table whole to the next page', () => {
+  const rowY = [0, 1000, 2000, 3000, 4000, 5000]
+  const r = splitRows(rowY, 1500, 0, 4500, 0, undefined, true)
+  assert.deepEqual(r.parts.map((p) => [p.page, p.from, p.to, p.y, p.a, p.b]), [[1, 0, 5, 0, 0, 4500]], 'not split; cut off at the page bottom')
+  assert.equal(r.pages, 1)
+})
+
+test('reflow: a cell split across pages is joined back into one column of lines', () => {
+  // Hangul restarts the line positions at 0 after the page break inside a cell.
+  const ps = [para('가', [line(0), line(1600)]), para('나', [line(0)]), para('다', [line(1600)])]
+  joinSplitCell(ps)
+  assert.deepEqual(ps.flatMap((p) => p.lines.map((l) => l.y)), [0, 1600, 3200, 4800])
+})
+
+test('layout: page-high tables saved at the same top each start a new page', () => {
+  const tall = (r: number) => table([{ ...cell(0, 0, `${r}`), height: 60000 }, cell(0, 1, '')], 1, { pos: { ...DEFAULT_POS, width: 40000, height: 60000 } })
+  const tl = (y: number) => ({ ...line(y), height: 60000, textHeight: 60000 })
+  const paras = [para('￼', [tl(0)], 0, [tall(0)]), para('￼', [tl(0)], 0, [tall(1)]), para('￼', [tl(0)], 0, [tall(2)])]
+  const { pages } = layoutDoc(doc(paras))
+  assert.equal(pages.length, 3, 'one table per page, not drawn over each other')
 })
 
 test('hwpx: cell addresses copied with a template row follow the rows as written', () => {

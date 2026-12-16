@@ -20,7 +20,7 @@
  *
  *  Lists Hangul saved are left exactly as they are. Pure computation: text widths come from a
  *  `Measure` (canvas in the page, an estimate in tests). */
-import { anchorAbove, capTop, columnBoxes, headRows, numberParas, splitRows, tableGeom } from './layout.ts'
+import { anchorAbove, capTop, columnBoxes, headRows, numberParas, rowCut, splitRows, tableGeom } from './layout.ts'
 import {
   DEFAULT_CHAR,
   DEFAULT_PARA,
@@ -60,7 +60,8 @@ export function estimateMeasure(): Measure {
       else if (c >= 0x30 && c <= 0x39) em = 0.55
       else if (c >= 0x41 && c <= 0x5a) em = 0.65
       else em = 0.52
-      w += em * size * ((cs.ratio || 100) / 100) + (cs.spacing / 100) * size
+      // 자간 is a share of each character's own advance (measured on Hangul's PDF output).
+      w += em * size * ((cs.ratio || 100) / 100) * (1 + cs.spacing / 100)
     }
     return w
   }
@@ -98,7 +99,7 @@ export function hangulMeasure(base: Measure): Measure {
   return (text, cs) => {
     const size = charSize(cs)
     const ratio = (cs.ratio || 100) / 100
-    const extra = (cs.spacing / 100) * size
+    const k = 1 + cs.spacing / 100
     let w = 0
     let rest = ''
     for (const ch of text) {
@@ -109,7 +110,7 @@ export function hangulMeasure(base: Measure): Measure {
         em = hcrAdvance(ch, c < 0x80 ? cs.latinFace : cs.hangulFace)
       }
       if (em == null) rest += ch
-      else w += em * size * ratio + extra
+      else w += em * size * ratio * k
     }
     return rest ? w + base(rest, cs) : w
   }
@@ -150,6 +151,7 @@ interface Ctx {
 export function relayout(doc: HangulDoc, fontMeasure: Measure = estimateMeasure()): void {
   if (relaid.has(doc)) return
   relaid.add(doc)
+  joinCells(doc)
   const measure = hangulMeasure(fontMeasure)
   const prefixes = numberParas(doc)
   for (const sec of doc.sections) {
@@ -174,6 +176,50 @@ function nested(para: Para, colW: number, bodyW: number, ctx: Ctx): void {
     else if (c.kind === 'section') for (const m of c.masters ?? []) relayBox(m, bodyW, ctx)
     else if (c.kind === 'table' || c.kind === 'picture' || c.kind === 'shape' || c.kind === 'placeholder') objLists(c, colW, ctx)
   }
+}
+
+/** A cell Hangul split over pages (셀 단위로 나눔) saves the lines after the page break from the
+ *  top again. Joins them into one column: each line that goes back up continues below the line
+ *  before it, as the cell's content runs on in one piece. */
+export function joinSplitCell(paras: Para[]): void {
+  let shift = 0
+  let prev: LineSeg | null = null
+  let prevTop = -Infinity
+  for (const p of paras) {
+    for (let li = 0; li < p.lines.length; li++) {
+      const l = p.lines[li]
+      const top = l.y + shift
+      if (prev && top < prevTop) {
+        // Equal starts beside a floating object stay; a line above the last one is the next page.
+        shift += prev.y + prev.height + prev.spacing - l.y
+      }
+      if (shift) p.lines[li] = { ...l, y: l.y + shift }
+      prev = p.lines[li]
+      prevTop = prev.y
+    }
+  }
+}
+
+/** Joins every split cell of the document (tables in cells, boxes and notes included) before any
+ *  table geometry is measured. */
+function joinCells(doc: HangulDoc): void {
+  const seen = new WeakSet<object>()
+  const list = (paras: Para[]) => {
+    for (const p of paras) for (const c of p.ctrls) if (c) ctrl(c)
+  }
+  const ctrl = (c: NonNullable<Para['ctrls'][number]>) => {
+    if (seen.has(c)) return
+    seen.add(c)
+    if (c.kind === 'table') for (const cell of c.cells) {
+      joinSplitCell(cell.paras)
+      list(cell.paras)
+    }
+    else if (c.kind === 'shape') {
+      if (c.text) list(c.text.paras)
+      for (const ch of c.children ?? []) ctrl(ch)
+    } else if ('paras' in c && Array.isArray(c.paras)) list(c.paras)
+  }
+  for (const sec of doc.sections) list(sec.paras)
 }
 
 function objLists(o: Obj, colW: number, ctx: Ctx): void {
@@ -262,7 +308,11 @@ export function untrustReason(paras: Para[], ctx: Ctx, area: { body: number; wid
       // paragraph together (문단 보호, 외톨이줄 보호, 다음 문단과 함께).
       const sh = ps(ctx, p)
       const ruled = !!(p.pageBreak || p.columnBreak || sh.pageBreakBefore || sh.keepLines || sh.widowOrphan || (pi > 0 && ps(ctx, paras[pi - 1]).keepWithNext))
-      const pageBack = area.body > 0 && top < prevTop && (area.cols || (ruled || li > 0 ? prevBottom > area.body * 0.5 || top < prevTop / 2 || (ruled && top <= 1) : prevBottom > area.body * 0.5))
+      // A paragraph at the same place as the previous one that reaches over half the body below it
+      // (a page-high table set as a character) starts the next page.
+      const sameTopPage =
+        area.body > 0 && li === 0 && top <= prevTop && (prevBottom - top > area.body * 0.5 || (top <= 1 && !!(p.pageBreak || p.columnBreak || sh.pageBreakBefore)))
+      const pageBack = sameTopPage || (area.body > 0 && top < prevTop && (area.cols || (ruled || li > 0 ? prevBottom > area.body * 0.5 || top < prevTop / 2 || (ruled && top <= 1) : prevBottom > area.body * 0.5)))
       if (li === 0) {
         if (top === lastFirst && !p.pageBreak && !p.columnBreak && !sh.pageBreakBefore) sameTop++
         lastFirst = top
@@ -321,7 +371,10 @@ export function untrustReason(paras: Para[], ctx: Ctx, area: { body: number; wid
       if (c.pos.inline || c.pos.vertRel !== 'para' || !(c.pos.wrap === 'topbottom' || c.pos.wrap === 'square')) continue
       // Hangul saves the anchor paragraph's first line under a top-and-bottom object that pushed it.
       const top0 = c.pos.wrap === 'topbottom' ? (anchorAbove(c, p.lines[0].y, Math.max(0, before)) ?? p.lines[0].y) : p.lines[0].y
-      const bottom = top0 + c.pos.y + c.pos.height
+      // A table's saved size is its first state; rows grown by their cells make it run further, so a
+      // table saved just under the body height can still run onto the next pages.
+      const height = c.kind === 'table' ? Math.max(c.pos.height, tableGeom(c).height) : c.pos.height
+      const bottom = top0 + c.pos.y + height
       if (area.body > 0 && bottom > area.body) {
         // It runs onto the next page: the text after it continues wherever the table ends there.
         prevTop = -Infinity
@@ -764,7 +817,7 @@ function relayBody(sec: Section, width: number, bodyH: number, ctx: Ctx): void {
     let spilled = false
     if (table) {
       const top = last.y + table.pos.margin[2] + capTop(table)
-      const r = splitRows(tableGeom(table).rowY, top, 0, bodyH, headRows(table))
+      const r = splitRows(tableGeom(table).rowY, top, 0, bodyH, headRows(table), rowCut(table), table.pageBreak === 'none')
       if (r.pages > 0) {
         next = r.endY + table.pos.margin[3] + last.spacing
         spilled = true
@@ -772,7 +825,7 @@ function relayBody(sec: Section, width: number, bodyH: number, ctx: Ctx): void {
     }
     for (const f of floatObjs(p)) {
       const top = out[0].y + f.pos.y + f.pos.margin[2]
-      const r = f.kind === 'table' ? splitRows(tableGeom(f).rowY, top + capTop(f), 0, bodyH, headRows(f)) : { pages: 0, endY: 0 }
+      const r = f.kind === 'table' ? splitRows(tableGeom(f).rowY, top + capTop(f), 0, bodyH, headRows(f), rowCut(f), f.pageBreak === 'none') : { pages: 0, endY: 0 }
       if (r.pages > 0) {
         next = r.endY + f.pos.margin[3]
         spilled = true
@@ -809,6 +862,7 @@ function floatObjs(p: Para): Obj[] {
 
 /** Every paragraph list the viewer would lay out again, with the reason (diagnostics and tests). */
 export function trustReport(doc: HangulDoc, fontMeasure: Measure = estimateMeasure()): string[] {
+  joinCells(doc)
   const measure = hangulMeasure(fontMeasure)
   const prefixes = numberParas(doc)
   const out: string[] = []

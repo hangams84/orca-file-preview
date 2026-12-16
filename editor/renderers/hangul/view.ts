@@ -11,6 +11,7 @@ import { charSize, estimateMeasure, indentShift, type Measure } from './reflow.t
 import {
   capTop,
   ctrlIndex,
+  floatsInSplit,
   hasLineLayout,
   layoutDoc,
   listHeight,
@@ -138,6 +139,8 @@ function charCss(shapes: CharShape[]): string {
     if (c.italic) d.push('font-style:italic')
     if (c.color && c.color !== '#000000') d.push(`color:${c.color}`)
     if (c.spacing) d.push(`letter-spacing:${c.spacing / 100}em`)
+    // Latin and other narrow characters (about half an em wide on average) lose half as much.
+    if (c.spacing) rules.push(`.fp-hwp .k${i}.ln{letter-spacing:${c.spacing / 200}em}`)
     if (c.spacing < 0) rules.push(`.fp-hwp.reading .k${i}{word-spacing:${-c.spacing / 100}em}`)
     d.push(...extraCss(c))
     rules.push(`.fp-hwp .k${i}{${d.join(';')}}`)
@@ -282,7 +285,11 @@ function appendRange(
   }
   const flush = () => {
     if (!buf) return
-    parent.append(span(`k${cls}`, buf))
+    // Hangul's letter spacing (자간) is a share of each character's own advance: narrow (Latin)
+    // characters lose less than full-width ones. CSS spacing is per em, so they get their own span.
+    if (env.doc.charShapes[cls]?.spacing && /[!-ɏ]/.test(buf) && /[^\u0000-ɏ]/.test(buf)) {
+      for (const m of buf.match(/[\u0000-ɏ]+|[^\u0000-ɏ]+/g) ?? []) parent.append(span(/^[\u0000-ɏ]/.test(m) ? `k${cls} ln` : `k${cls}`, m))
+    } else parent.append(span(/^[\u0000-ɏ]*$/.test(buf) && env.doc.charShapes[cls]?.spacing ? `k${cls} ln` : `k${cls}`, buf))
     buf = ''
   }
   /** Memos anchored on an empty range at i (a memo inserted without a selection). */
@@ -517,9 +524,47 @@ function fillCss(el: HTMLElement, bf: BorderFill, env: Env): void {
   else if (!img && bf.gradient?.colors.length === 1) el.style.backgroundColor = bf.gradient.colors[0]
 }
 
-function placeObj(parent: HTMLElement | DocumentFragment, o: Obj, x: number, y: number, env: Env, rows?: [number, number], head = 0): void {
+function placeObj(parent: HTMLElement | DocumentFragment, o: Obj, x: number, y: number, env: Env, rows?: [number, number], head = 0, clip?: [number, number]): void {
   let el: HTMLElement
-  if (o.kind === 'table' && rows && head > 0) {
+  if (o.kind === 'table' && rows && clip) {
+    // A row split between its lines (셀 단위로 나눔): this page shows table offsets [a, b) of the
+    // rows, closed by a rule where the row was cut.
+    const g = tableGeom(o)
+    const headH = head > 0 ? g.rowY[head] - g.rowY[0] : 0
+    const [a, b] = clip
+    el = h('div', 'ho')
+    el.style.width = em(g.width)
+    el.style.height = em(headH + b - a)
+    el.style.overflow = 'visible'
+    if (headH) {
+      const top = paintTable(o, env, [0, head])
+      top.style.left = '0'
+      top.style.top = '0'
+      el.append(top)
+    }
+    const win = h('div', 'ho')
+    win.style.left = '0'
+    win.style.top = em(headH)
+    win.style.width = em(g.width)
+    win.style.height = em(b - a)
+    win.style.overflow = 'hidden'
+    const rest = paintObj(o, env, rows, clip)
+    rest.style.left = '0'
+    rest.style.top = em(g.rowY[rows[0]] - a)
+    win.append(rest)
+    el.append(win)
+    const rule = (at: number) => {
+      const r = h('i', 'hd')
+      r.style.left = '0'
+      r.style.right = '0'
+      r.style.top = em(at)
+      r.style.height = '0'
+      r.style.borderTop = `${hairline(0.12)} solid currentColor`
+      el.append(r)
+    }
+    if (a > g.rowY[rows[0]] + 1) rule(headH)
+    if (b < g.rowY[rows[1]] - 1) rule(headH + b - a)
+  } else if (o.kind === 'table' && rows && head > 0) {
     // A continued table: its title rows again, then this page's rows.
     const g = tableGeom(o)
     const headH = g.rowY[head] - g.rowY[0]
@@ -542,11 +587,11 @@ function placeObj(parent: HTMLElement | DocumentFragment, o: Obj, x: number, y: 
   parent.append(el)
 }
 
-function paintObj(o: Obj, env: Env, rows?: [number, number]): HTMLElement {
+function paintObj(o: Obj, env: Env, rows?: [number, number], win?: [number, number]): HTMLElement {
   let el: HTMLElement
   let height = o.pos.height
   if (o.kind === 'table') {
-    el = paintTable(o, env, rows)
+    el = paintTable(o, env, rows, win)
     const g = tableGeom(o)
     height = rows ? g.rowY[rows[1]] - g.rowY[rows[0]] : g.height
   } else if (o.kind === 'picture') {
@@ -664,7 +709,8 @@ function paintCaption(objEl: HTMLElement, cap: Caption, w: number, hgt: number, 
   objEl.append(box)
 }
 
-function paintTable(t: Table, env: Env, rows?: [number, number]): HTMLElement {
+/** `win`: the table offsets shown on this page when a row is split between its lines. */
+function paintTable(t: Table, env: Env, rows?: [number, number], win?: [number, number]): HTMLElement {
   const g = tableGeom(t)
   const from = rows?.[0] ?? 0
   const to = rows?.[1] ?? g.rowY.length - 1
@@ -701,11 +747,13 @@ function paintTable(t: Table, env: Env, rows?: [number, number]): HTMLElement {
     borderCss(bd, 'Top', bf.top)
     if (lastCol) borderCss(bd, 'Right', bf.right)
     if (lastRow) borderCss(bd, 'Bottom', bf.bottom)
-    if (r0 >= from) {
+    // A short centred cell in a split row sits in the piece where its rows start (as Hangul sets it).
+    const split = !!win && (g.rowY[r0] < win[0] - 1 || g.rowY[r1] > win[1] + 1) && floatsInSplit(c, g)
+    if (r0 >= from && !(split && g.rowY[r0] < win![0] - 1)) {
       const [ml, mr, mt, mb] = c.margin
       const inner = h('div', 'ho')
       const contentH = listHeight(c.paras)
-      const room = g.rowY[r1] - g.rowY[r0] - mt - mb
+      const room = (split ? Math.min(g.rowY[r1], win![1]) : g.rowY[r1]) - g.rowY[r0] - mt - mb
       const off = c.vAlign === 'center' ? (room - contentH) / 2 : c.vAlign === 'bottom' ? room - contentH : 0
       inner.style.left = em(ml)
       inner.style.width = em(Math.max(0, x1 - x0 - ml - mr))
@@ -735,7 +783,7 @@ function paintPage(el: HTMLElement, page: Page, env: Env): void {
   const objs = [...page.objs].sort((a, b) => a.obj.pos.z - b.obj.pos.z)
   const behind = objs.filter((o) => o.obj.pos.wrap === 'behind')
   const rest = objs.filter((o) => o.obj.pos.wrap !== 'behind')
-  const place = (p: PlacedObj) => placeObj(frag, p.obj, p.x, p.y, env, p.rows, p.head)
+  const place = (p: PlacedObj) => placeObj(frag, p.obj, p.x, p.y, env, p.rows, p.head, p.clip)
   if (page.pageFill) {
     const bf = env.doc.borderFills[page.pageFill.id - 1]
     if (bf && (bf.fill || bf.image || bf.gradient)) {
@@ -1245,7 +1293,7 @@ export function canvasMeasure(): Measure {
         if (!(u >= 0) || u > 3) u = fallback(ch, { ...cs, height: 100, relSize: 100, ratio: 100, spacing: 0 }) / 100
         m.set(ch, u)
       }
-      w += u * size * ((cs.ratio || 100) / 100) + (cs.spacing / 100) * size
+      w += u * size * ((cs.ratio || 100) / 100) * (1 + cs.spacing / 100)
     }
     return w
   }
