@@ -30,6 +30,14 @@ body {
 .fp-toolbar .fp-zoom-label { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 .fp-badge { font-weight: 600; letter-spacing: .02em; text-transform: uppercase; font-size: 11px;
   padding: 1px 6px; border-radius: 4px; background: var(--orca-muted, #eee); color: var(--orca-foreground, #222); }
+.fp-notice { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px;
+  border-bottom: 1px solid var(--orca-border, #ddd); background: var(--orca-muted, #f4f4f5); color: var(--orca-foreground, inherit); font-size: 12px; }
+.fp-notice[hidden] { display: none; }
+.fp-notice .fp-notice-text { flex: 1 1 320px; }
+.fp-notice button { font: inherit; color: var(--orca-secondary-foreground, inherit); background: var(--orca-secondary, #eee);
+  border: 1px solid var(--orca-input, var(--orca-border, #ccc)); border-radius: var(--orca-radius, 6px); min-height: 26px; padding: 0 8px; cursor: pointer; }
+.fp-notice button:hover { background: var(--orca-accent, #e4e4e4); }
+.fp-notice button:focus-visible { outline: 2px solid var(--orca-ring, #48f); outline-offset: 1px; }
 .fp-content { flex: 1 1 auto; overflow: auto; position: relative; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; outline: none; }
 .fp-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   min-height: 100%; padding: 24px; box-sizing: border-box; text-align: center; color: var(--orca-muted-foreground, #666); }
@@ -72,6 +80,8 @@ export interface Shell {
   /** Removes renderer controls and content before a re-render. */
   reset(): void
   setBadge(text: string): void
+  /** A bar between the toolbar and the content that `reset` leaves alone; empty hides it. */
+  notice: HTMLElement
 }
 
 export function createShell(): Shell {
@@ -84,9 +94,12 @@ export function createShell(): Shell {
   const right = h('div', 'fp-group')
   bar.append(badge, left, info, spacer, right)
 
+  const notice = h('div', 'fp-notice')
+  notice.setAttribute('role', 'status')
+  notice.hidden = true
   const root = h('div', 'fp-content')
   root.tabIndex = 0
-  document.body.append(bar, root)
+  document.body.append(bar, notice, root)
 
   const toolbar: Toolbar = {
     button(spec: ToolbarButton) {
@@ -122,6 +135,7 @@ export function createShell(): Shell {
   return {
     toolbar,
     root,
+    notice,
     reset() {
       left.replaceChildren()
       right.replaceChildren()

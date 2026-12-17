@@ -3,6 +3,7 @@
 import { formatBytes, makeTr } from './core/i18n.ts'
 import { PreviewError, type PreviewContext, type RandomAccessSource, type Renderer, type ThemeName } from './core/types.ts'
 import { createShell, installStyles, showLoading, showMessage, type Shell } from './core/ui.ts'
+import { CONVERTIBLE, encodingLabel, lostBytes, sameSource, sourceEncoding, toUtf8, utf8Name } from './core/recode.ts'
 
 type Loader = () => Promise<{ render: Renderer }>
 
@@ -111,6 +112,40 @@ export const RENDERERS: Record<string, Loader> = {
   hdf5: () => import('./renderers/aimodel.ts'),
   npy: () => import('./renderers/aimodel.ts'),
   npz: () => import('./renderers/aimodel.ts'),
+  // Isaac Sim / OpenUSD stages
+  usd: () => import('./renderers/usd.ts'),
+  usda: () => import('./renderers/usd.ts'),
+  usdc: () => import('./renderers/usd.ts'),
+  usdz: () => import('./renderers/usd.ts'),
+  // Unity (YAML scenes, prefabs, materials, assets, .meta, .unitypackage) and Unreal (packages, descriptors)
+  unity: () => import('./renderers/unity.ts'),
+  prefab: () => import('./renderers/unity.ts'),
+  asset: () => import('./renderers/unity.ts'),
+  mat: () => import('./renderers/unity.ts'),
+  anim: () => import('./renderers/unity.ts'),
+  controller: () => import('./renderers/unity.ts'),
+  meta: () => import('./renderers/unity.ts'),
+  unitypackage: () => import('./renderers/unity.ts'),
+  uasset: () => import('./renderers/unreal.ts'),
+  umap: () => import('./renderers/unreal.ts'),
+  uproject: () => import('./renderers/unreal.ts'),
+  uplugin: () => import('./renderers/unreal.ts'),
+  // Point clouds and voxels (point-only PLY stays with the 3D preview, which shows points)
+  pcd: () => import('./renderers/pointcloud.ts'),
+  las: () => import('./renderers/pointcloud.ts'),
+  laz: () => import('./renderers/pointcloud.ts'),
+  vox: () => import('./renderers/voxel.ts'),
+  // Map data
+  geojson: () => import('./renderers/gis.ts'),
+  topojson: () => import('./renderers/gis.ts'),
+  kml: () => import('./renderers/gis.ts'),
+  kmz: () => import('./renderers/gis.ts'),
+  gpx: () => import('./renderers/gis.ts'),
+  shp: () => import('./renderers/gis.ts'),
+  dbf: () => import('./renderers/gis.ts'),
+  gpkg: () => import('./renderers/gis.ts'),
+  qgs: () => import('./renderers/gis.ts'),
+  qgz: () => import('./renderers/gis.ts'),
   // Generic suffixes: not registered as editors (orca-plugin.json), opened by the panel and told apart
   // by content (PyTorch zip/pickle, safetensors, GGUF).
   bin: () => import('./renderers/aimodel.ts'),
@@ -133,6 +168,10 @@ export function boot(textFamily?: string): void {
   const tr = makeTr(orca.locale)
   const shell = createShell()
   const { show } = createPreview(shell, tr)
+  const notice = shell.notice
+  // The document last rendered; re-render only when the bytes or the file type really changed.
+  let lastBytes: Uint8Array | null = null
+  let lastType = ''
 
   function toBytes(content: { kind: 'text'; text: string } | { kind: 'bytes'; bytes: ArrayBuffer }): Uint8Array {
     return content.kind === 'bytes' ? new Uint8Array(content.bytes) : new TextEncoder().encode(content.text)
@@ -142,10 +181,7 @@ export function boot(textFamily?: string): void {
   if (!api) {
     showMessage(shell.root, 'File Preview', tr('이 파일은 편집기 탭에서만 열 수 있습니다.', 'This page runs as a custom editor.'))
   } else {
-    // Orca can deliver the same document more than once (the replay on subscribe, a re-open, a
-    // capture): re-render only when the bytes or the file type really changed.
-    let lastBytes: Uint8Array | null = null
-    let lastType = ''
+    // Orca can deliver the same document more than once (the replay on subscribe, a re-open, a capture).
     api.onDidChange((doc) => {
       const bytes = toBytes(doc.content)
       // Text documents (contentKind "text") carry no fileType: their entry passes it (editor/text/<ext>.ts).
@@ -153,14 +189,84 @@ export function boot(textFamily?: string): void {
       if (type === lastType && lastBytes && sameBytes(lastBytes, bytes)) return
       lastBytes = bytes
       lastType = type
+      const lost = doc.content.kind === 'text' ? lostBytes(doc.content.text) : 0
+      if (lost > 0 && doc.content.kind === 'text') offerOriginal(doc.content.text, type, lost)
+      else setNotice(notice, null)
       void show(bytes, type)
     })
   }
+
+  /** The text came through Orca's UTF-8 decode with replacement characters: the file is in another
+   *  encoding (EUC-KR …) and its bytes are gone. The person can hand the same file over again. */
+  function offerOriginal(docText: string, type: string, lost: number): void {
+    const docBytes = lastBytes
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.hidden = true
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0]
+      input.value = ''
+      if (!file) return
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      if (lastBytes !== docBytes) return // Orca sent a newer document meanwhile
+      const label = encodingLabel(sourceEncoding(bytes, type))
+      const same = sameSource(bytes, docText)
+      const back = {
+        label: tr('탭 내용으로 돌아가기', 'Back to the tab content'),
+        onClick: () => {
+          offerOriginal(docText, type, lost)
+          if (docBytes) void show(docBytes, type)
+        }
+      }
+      setNotice(
+        notice,
+        same
+          ? tr(`원본 파일을 ${label} 인코딩으로 다시 읽었습니다.`, `Read the original file again as ${label}.`)
+          : tr(
+              `고른 파일(${file.name})은 이 탭의 파일과 내용이 다릅니다. 고른 파일을 ${label} 인코딩으로 보여 줍니다.`,
+              `The chosen file (${file.name}) differs from this tab's file. Showing the chosen file as ${label}.`
+            ),
+        same ? [] : [back]
+      )
+      void show(bytes, type, undefined, file.name)
+    })
+    setNotice(
+      notice,
+      tr(
+        `UTF-8이 아닌 글자 ${lost.toLocaleString()}곳이 깨진 문자(�)로 바뀌었습니다. EUC-KR(CP949) 같은 다른 인코딩으로 저장된 파일로 보입니다. ` +
+          'Orca 편집기 탭은 텍스트 파일을 UTF-8로만 넘기므로 여기서는 되살릴 수 없습니다. 같은 파일을 고르면 원래 인코딩으로 다시 엽니다.',
+        `${lost.toLocaleString()} characters that are not UTF-8 became replacement characters (�). The file looks saved in another ` +
+          "encoding such as EUC-KR (CP949). Orca's editor tab hands text files over as UTF-8 only, so they cannot be recovered here. " +
+          'Choose the same file to open it again in its own encoding.'
+      ),
+      [{ label: tr('원본 파일 열기…', 'Open the original file…'), onClick: () => input.click() }],
+      input
+    )
+  }
+}
+
+/** Fills the notice bar (null hides it). */
+function setNotice(bar: HTMLElement, text: string | null, buttons: { label: string; onClick: () => void }[] = [], extra?: HTMLElement): void {
+  bar.replaceChildren()
+  bar.hidden = text === null
+  if (text === null) return
+  const span = document.createElement('span')
+  span.className = 'fp-notice-text'
+  span.textContent = text
+  bar.append(span)
+  for (const spec of buttons) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = spec.label
+    b.addEventListener('click', () => spec.onClick())
+    bar.append(b)
+  }
+  if (extra) bar.append(extra)
 }
 
 /** The preview inside a shell: `show` renders bytes of a type (a RENDERERS key), replacing what was
  *  shown. Used by the custom editors (boot) and by the File Preview panel (panel/main.ts). */
-export function createPreview(shell: Shell, tr: (ko: string, en: string) => string): { show(bytes: Uint8Array, fileType: string, source?: RandomAccessSource): Promise<void> } {
+export function createPreview(shell: Shell, tr: (ko: string, en: string) => string): { show(bytes: Uint8Array, fileType: string, source?: RandomAccessSource, name?: string): Promise<void> } {
   const themeListeners = new Set<(t: ThemeName) => void>()
   const currentTheme = (): ThemeName => (document.documentElement.classList.contains('light') ? 'light' : 'dark')
   orca.on('theme', () => {
@@ -171,7 +277,9 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
   let abort: AbortController | null = null
   let cleanup: (() => void) | void = undefined
 
-  async function show(bytes: Uint8Array, fileType: string, source?: RandomAccessSource): Promise<void> {
+  /** `name`: the file's name when its bytes came from the person (the panel, a picked original): then a
+   *  legacy-encoded text file offers a UTF-8 copy. */
+  async function show(bytes: Uint8Array, fileType: string, source?: RandomAccessSource, name?: string): Promise<void> {
     const gen = ++generation
     document.body.dataset.state = 'loading'
     abort?.abort()
@@ -211,7 +319,7 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
       },
       compact: window.matchMedia('(max-width: 600px)').matches,
       rerender: () => {
-        if (gen === generation) void show(bytes, fileType, source)
+        if (gen === generation) void show(bytes, fileType, source, name)
       }
     }
     try {
@@ -229,6 +337,7 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
         return
       }
       cleanup = done
+      if (name && !source) offerUtf8Copy(bytes, fileType, name)
       document.body.dataset.state = 'ready'
     } catch (err) {
       if (gen !== generation) return
@@ -245,6 +354,28 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
         tr('자세히', 'Details')
       )
     }
+  }
+
+  /** A "Save as UTF-8" button for legacy-encoded text, through Orca's save dialog (desktop only). */
+  function offerUtf8Copy(bytes: Uint8Array, fileType: string, name: string): void {
+    const files = orca.files
+    if (!files?.saveAs || !CONVERTIBLE.has(fileType)) return
+    const from = sourceEncoding(bytes, fileType)
+    if (/^utf-(8|16le|16be)$/.test(from)) return
+    const label = encodingLabel(from)
+    shell.toolbar.separator()
+    shell.toolbar.button({
+      label: tr('UTF-8로 저장…', 'Save as UTF-8…'),
+      title: tr(`${label} 파일을 UTF-8로 바꾼 사본을 저장합니다 (원본은 그대로)`, `Saves a UTF-8 copy of this ${label} file (the original stays as it is)`),
+      onClick: () => {
+        const copy = toUtf8(bytes, fileType)
+        if (!copy) return
+        const data = copy.data.buffer.slice(copy.data.byteOffset, copy.data.byteOffset + copy.data.byteLength) as ArrayBuffer
+        void files.saveAs({ suggestedName: utf8Name(name), mimeType: fileType === 'csv' || fileType === 'tsv' ? 'text/csv' : fileType.startsWith('htm') || fileType === 'xhtml' ? 'text/html' : 'text/plain', data }).catch((e: unknown) => {
+          console.warn(`saveAs: ${(e as Error)?.message ?? e}`)
+        })
+      }
+    })
   }
 
   return { show }
@@ -265,6 +396,12 @@ export function textType(family: string, bytes: Uint8Array): string {
     case 'web':
       return 'html'
     case 'diagram':
+      // shared with map data in text form
+      if (/<kml[\s>]/.test(head)) return 'kml'
+      if (/<gpx[\s>]/.test(head)) return 'gpx'
+      if (/<qgis[\s>]/.test(head)) return 'qgs'
+      if (start.startsWith('{') && /"type"\s*:\s*"Topology"/.test(head)) return 'topojson'
+      if (start.startsWith('{') && /"type"\s*:\s*"(FeatureCollection|Feature|Point|MultiPoint|LineString|MultiLineString|Polygon|MultiPolygon|GeometryCollection)"/.test(head)) return 'geojson'
       return 'drawio'
     case 'dxf':
       return 'dxf'
@@ -275,6 +412,14 @@ export function textType(family: string, bytes: Uint8Array): string {
       // .doc saved as RTF/HTML by other word processors, .xls saved as SpreadsheetML or HTML by Excel.
       return /<\?mso-application\s+progid="Excel|<Workbook[\s>]|urn:schemas-microsoft-com:office:excel/i.test(head) ? 'xls' : 'doc'
     case 'robot': {
+      // shared with Unity YAML assets and Unreal descriptors
+      if (/^%YAML\b/.test(start) && /tag:unity3d\.com|--- !u!/.test(head)) return 'unity'
+      if (/^fileFormatVersion:\s*\d/.test(start) && /^guid:\s*[0-9a-f]{32}/m.test(head)) return 'meta'
+      if (start.startsWith('{') && /"FileVersion"\s*:/.test(head)) {
+        if (/"EngineAssociation"\s*:/.test(head) || /"TargetPlatforms"\s*:/.test(head)) return 'uproject'
+        if (/"(FriendlyName|VersionName|CanContainContent|CreatedBy)"\s*:/.test(head)) return 'uplugin'
+        return 'uproject'
+      }
       // .sdf/.world: SDFormat, or a chemical structure-data file (the sdf renderer tells them apart).
       const root = /^(?:<\?xml[\s\S]*?\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*<([\w:.-]+)/.exec(start)?.[1]
       if (root === 'sdf' || root === 'gazebo') return /<world[\s>]/.test(head) ? 'world' : 'sdf'
@@ -295,6 +440,9 @@ export function textType(family: string, bytes: Uint8Array): string {
       // SPICE netlists, model libraries and simulator output (the spice renderer tells these apart)
       return 'cir'
     case 'model3d':
+      if (/^#usda\b/.test(start)) return 'usda'
+      // PCD: an optional "# .PCD" comment, then VERSION/FIELDS/… header lines
+      if (/^(#[^\n]*\n\s*)*VERSION\s/.test(start) && /^FIELDS\s/m.test(head) && /^DATA\s/m.test(head)) return 'pcd'
       if (/^ISO-10303-21\s*;/.test(start)) return 'step'
       if (/^(DBRep_DrawableShape|CASCADE Topology V\d)/.test(start)) return 'brep'
       if (/^ply\r?\n/.test(start)) return 'ply'

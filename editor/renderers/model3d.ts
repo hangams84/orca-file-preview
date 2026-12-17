@@ -89,7 +89,71 @@ export async function render(ctx: PreviewContext): Promise<() => void> {
     )
   }
   if (CAD_KINDS.has(kind)) return renderCad(ctx, kind)
+  // Point-only PLY (scans): the point-cloud viewer, with colour modes and point size. Anything it cannot
+  // read falls back to the mesh path below.
+  if (kind === 'ply' && (await import('./pointcloud/parse.js')).plyPointsOnly(bytes)) {
+    try {
+      return await (await import('./pointcloud.ts')).render({ ...ctx, fileType: 'ply' })
+    } catch (e) {
+      if (ctx.signal.aborted || !(e instanceof PreviewError)) throw e
+    }
+  }
   return mount(ctx, kind, null)
+}
+
+/** Shows a ready three.js object built by another renderer (USD stages, Unity scenes, point clouds, voxels)
+ *  in this viewer, with its orbit controls, backdrop, parts list and notes. Coordinates are in `units`; `label`
+ *  names the source in the toolbar. The viewer disposes the object's geometries and materials on cleanup. */
+export async function renderObject(
+  ctx: PreviewContext,
+  object: THREE.Object3D,
+  opts: { label: string; units?: string; zUp?: boolean; notes?: string[]; parts?: { name: string; object: THREE.Object3D }[]; sideFiles?: boolean }
+): Promise<() => void> {
+  const { tr, signal } = ctx
+  const renderer = createRenderer(tr)
+  const disposers: (() => void)[] = [
+    () => {
+      renderer.dispose()
+      renderer.forceContextLoss()
+    },
+    () => disposeObject(object)
+  ]
+  let disposed = false
+  const dispose = () => {
+    if (disposed) return
+    disposed = true
+    for (const d of disposers.reverse()) {
+      try {
+        d()
+      } catch {
+        // keep releasing the rest
+      }
+    }
+  }
+  signal.addEventListener('abort', dispose, { once: true })
+  try {
+    const counts = countModel(object)
+    const limit = triangleLimit(ctx.compact)
+    if (counts.triangles > limit) {
+      throw new PreviewError(
+        'too-many-triangles',
+        tr(`삼각형이 너무 많습니다 (${formatCount(counts.triangles)}개).`, `This model has too many triangles (${formatCount(counts.triangles)}).`)
+      )
+    }
+    mountViewer(
+      ctx,
+      renderer,
+      'obj',
+      { object, notes: opts.notes ?? [], units: opts.units, parts: opts.parts, label: opts.label, zUp: opts.zUp ?? false, sideFiles: opts.sideFiles },
+      counts,
+      disposers
+    )
+    if (opts.sideFiles) watchSideFiles(ctx)
+    return dispose
+  } catch (err) {
+    dispose()
+    throw err
+  }
 }
 
 /** Shows meshes decoded by another renderer (SolidWorks display meshes) in this viewer. Positions
@@ -909,8 +973,11 @@ function mountViewer(
 
   const info = [
     loaded.label ?? KIND_LABEL[kind],
-    counts.triangles ? tr(`삼각형 ${formatCount(counts.triangles)}`, `${formatCount(counts.triangles)} triangles`) : tr('점·선만 있음', 'points/lines only'),
-    tr(`정점 ${formatCount(counts.vertices)}`, `${formatCount(counts.vertices)} vertices`),
+    ...(counts.triangles
+      ? [tr(`삼각형 ${formatCount(counts.triangles)}`, `${formatCount(counts.triangles)} triangles`), tr(`정점 ${formatCount(counts.vertices)}`, `${formatCount(counts.vertices)} vertices`)]
+      : onlyPoints(loaded.object)
+        ? [tr(`점 ${formatCount(counts.vertices)}개`, `${formatCount(counts.vertices)} points`)]
+        : [tr('점·선만 있음', 'points/lines only'), tr(`정점 ${formatCount(counts.vertices)}`, `${formatCount(counts.vertices)} vertices`)]),
     ...(loaded.parts && loaded.parts.length > 1 ? [tr(`부품 ${formatCount(loaded.parts.length)}`, `${formatCount(loaded.parts.length)} parts`)] : []),
     loaded.units
       ? `${formatBox(storedSize)} ${loaded.units}`
@@ -946,6 +1013,28 @@ function mountViewer(
   fit()
   // First frame now, without waiting for an animation frame (hidden windows never get one).
   draw()
+  // A renderer that handed over a ready object (renderObject) may add its own controls now.
+  const hook = model.userData[VIEWER_HOOK] as ((v: ViewerHook) => void | (() => void)) | undefined
+  if (typeof hook === 'function') {
+    delete model.userData[VIEWER_HOOK]
+    const undo = hook({ stage, redraw: requestDraw, fit: () => (fit(), draw()), relayout: () => (layout(), draw()) })
+    if (undo) disposers.push(undo)
+  }
+}
+
+/** Key in `object.userData` for a callback run once the viewer shows the object (renderObject): it gets the
+ *  stage (for overlays and side panels) and ways to draw again after changing materials or geometry.
+ *  It may return a cleanup. */
+export const VIEWER_HOOK = 'fpOnViewer'
+export interface ViewerHook {
+  /** The positioned element holding the canvas; overlays go here. */
+  stage: HTMLElement
+  /** Draws again on the next frame (after a material or attribute change). */
+  redraw(): void
+  /** Frames the object again and draws. */
+  fit(): void
+  /** Measures the object again (after its geometry changed size), then draws. */
+  relayout(): void
 }
 
 /** Frames points in a perspective view: the camera looks from `direction`, and the points' projected
@@ -1031,6 +1120,17 @@ export function samplePoints(root: THREE.Object3D, max: number): Float32Array {
     }
   }
   return Float32Array.from(out)
+}
+
+/** Whether every drawable in `root` is a point set (point clouds), so counts read as points. */
+function onlyPoints(root: THREE.Object3D): boolean {
+  let points = 0
+  let other = 0
+  root.traverse((o) => {
+    if ((o as THREE.Points).isPoints) points++
+    else if ((o as THREE.Mesh).isMesh || (o as { isLine?: boolean }).isLine) other++
+  })
+  return points > 0 && other === 0
 }
 
 export function niceStep(x: number): number {

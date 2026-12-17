@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "file-preview",
   "name": "File Preview",
-  "version": "0.8.0",
-  "description": "Read-only previews for Word (doc, docx), Hangul (hwp, hwpx), PowerPoint (ppt, pptx), Excel (xls, xlsx, xlsm, ods), PDF, text, CSV/TSV, HTML, SVG, GIF/BMP, 3D models and CAD (STL, OBJ, PLY, glTF, 3MF, OFF, FBX, DAE, STEP, IGES, BREP), 2D CAD drawings (DXF, DWF, DWFx), diagrams (draw.io, Visio), KiCad (schematic, board, footprint, symbol, project), SolidWorks (previews, properties, part meshes), EPLAN (part data, project archives), ROS robot descriptions (URDF, xacro), Gazebo worlds and models (SDFormat), SolidCraft designs (sc), SPICE / OrCAD PSpice circuits with simulation and waveforms (cir, net, lib, out), OrCAD Capture and Allegro PCB files (opj, dsn, olb, brd) and AI models (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy) inside Orca, on desktop and mobile.",
+  "version": "0.9.0",
+  "description": "Read-only previews for Word (doc, docx), Hangul (hwp, hwpx), PowerPoint (ppt, pptx), Excel (xls, xlsx, xlsm, ods), PDF, text, CSV/TSV, HTML, SVG, GIF/BMP, 3D models and CAD (STL, OBJ, PLY, glTF, 3MF, OFF, FBX, DAE, STEP, IGES, BREP), 2D CAD drawings (DXF, DWF, DWFx), diagrams (draw.io, Visio), KiCad (schematic, board, footprint, symbol, project), SolidWorks (previews, properties, part meshes), EPLAN (part data, project archives), ROS robot descriptions (URDF, xacro), Gazebo worlds and models (SDFormat), SolidCraft designs (sc), SPICE / OrCAD PSpice circuits with simulation and waveforms (cir, net, lib, out), OrCAD Capture and Allegro PCB files (opj, dsn, olb, brd), OpenUSD stages for Isaac Sim (usd, usda, usdc, usdz), Unity (scenes, prefabs, materials, packages) and Unreal Engine (uasset, umap, uproject) files, point clouds (pcd, las, laz), voxels (vox), map data (GeoJSON, KML/KMZ, GPX, shapefile, GeoPackage, QGIS projects) and AI models (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy with depth-map, voxel and point views) inside Orca, on desktop and mobile.",
   "engines": {
     "orca": ">=1.4.248"
   },
@@ -52,14 +52,26 @@
       },
       {
         "id": "diagram",
-        "title": "Diagram Preview",
+        "title": "Diagram · Map · Game Engine Preview",
         "extensions": [
           ".drawio",
           ".dio",
           ".vsdx",
           ".vsdm",
           ".vstx",
-          ".vssx"
+          ".vssx",
+          ".shp",
+          ".dbf",
+          ".gpkg",
+          ".kmz",
+          ".qgz",
+          ".unity",
+          ".prefab",
+          ".asset",
+          ".mat",
+          ".unitypackage",
+          ".uasset",
+          ".umap"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -67,7 +79,7 @@
       },
       {
         "id": "model3d",
-        "title": "3D · Robot Preview",
+        "title": "3D · Robot · Simulation Preview",
         "extensions": [
           ".stl",
           ".obj",
@@ -89,7 +101,15 @@
           ".sdf",
           ".world",
           ".sc",
-          ".solidcraft"
+          ".solidcraft",
+          ".usd",
+          ".usda",
+          ".usdc",
+          ".usdz",
+          ".pcd",
+          ".las",
+          ".laz",
+          ".vox"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -195,10 +215,15 @@
       },
       {
         "id": "diagram-text",
-        "title": "Diagram Preview",
+        "title": "Diagram · Map Preview",
         "extensions": [
           ".drawio",
-          ".dio"
+          ".dio",
+          ".geojson",
+          ".topojson",
+          ".kml",
+          ".gpx",
+          ".qgs"
         ],
         "entry": "editor/text/diagram.ts",
         "contentKind": "text",
@@ -206,7 +231,7 @@
       },
       {
         "id": "model3d-text",
-        "title": "3D Preview",
+        "title": "3D · Point Cloud · USD Preview",
         "extensions": [
           ".stl",
           ".obj",
@@ -221,7 +246,10 @@
           ".igs",
           ".brep",
           ".sc",
-          ".solidcraft"
+          ".solidcraft",
+          ".usd",
+          ".usda",
+          ".pcd"
         ],
         "entry": "editor/text/model3d.ts",
         "contentKind": "text",
@@ -263,12 +291,21 @@
       },
       {
         "id": "robot-text",
-        "title": "Robot Preview",
+        "title": "Robot · Simulation · Game Engine Preview",
         "extensions": [
           ".urdf",
           ".xacro",
           ".sdf",
-          ".world"
+          ".world",
+          ".unity",
+          ".prefab",
+          ".asset",
+          ".mat",
+          ".anim",
+          ".controller",
+          ".meta",
+          ".uproject",
+          ".uplugin"
         ],
         "entry": "editor/text/robot.ts",
         "contentKind": "text",
