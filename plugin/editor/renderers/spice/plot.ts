@@ -305,8 +305,16 @@ export function createPlot(host: HTMLElement, isDark: () => boolean): PlotHandle
     view = [...full]
     draw()
   })
+  // Re-layout outside the observer callback: resizing the canvas can change the wrapper's size,
+  // which inside the callback logs "ResizeObserver loop completed with undelivered notifications"
+  // as a frame error (seen on macOS Orca).
+  let roTimer = 0
   const ro = new ResizeObserver(() => {
-    if (Math.abs((wrap.clientWidth || 0) - cssW) > 1) layout()
+    if (roTimer) return
+    roTimer = window.setTimeout(() => {
+      roTimer = 0
+      if (wrap.isConnected && Math.abs((wrap.clientWidth || 0) - cssW) > 1) layout()
+    }, 0)
   })
   ro.observe(wrap)
 
