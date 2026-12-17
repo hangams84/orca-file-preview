@@ -44,7 +44,22 @@
           ".xhtml",
           ".svg",
           ".gif",
-          ".bmp"
+          ".bmp",
+          ".psd",
+          ".psb",
+          ".ai",
+          ".ora",
+          ".xcf",
+          ".xcf.gz",
+          ".xcf.bz2",
+          ".xcf.xz",
+          ".gbr",
+          ".gih",
+          ".pat",
+          ".dds",
+          ".heic",
+          ".heif",
+          ".dng"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -203,11 +218,15 @@
       },
       {
         "id": "web-text",
-        "title": "HTML Preview",
+        "title": "HTML · Graphics Preview",
         "extensions": [
           ".html",
           ".htm",
-          ".xhtml"
+          ".xhtml",
+          ".ai",
+          ".ggr",
+          ".gpl",
+          ".vbr"
         ],
         "entry": "editor/text/web.ts",
         "contentKind": "text",

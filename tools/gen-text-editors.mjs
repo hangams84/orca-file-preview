@@ -21,7 +21,9 @@ const DIR = join(ROOT, 'plugin', 'editor', 'text')
 /** Binary documents: one editor per group, all on editor/main.ts. */
 export const BYTES_GROUPS = [
   ['office', 'Office · PDF Preview', 'docx doc pptx ppt xlsx xlsm xls ods hwp hwpx pdf'],
-  ['media', 'Text · Web · Image Preview', 'txt log csv tsv html htm xhtml svg gif bmp'],
+  // Layered and raw images (Photoshop, Illustrator, GIMP and its resources, OpenRaster, DDS, HEIC, DNG) share the media
+  // editor. Orca matches the longest suffix, so .xcf.gz/.xcf.bz2/.xcf.xz arrive with that fileType.
+  ['media', 'Text · Web · Image Preview', 'txt log csv tsv html htm xhtml svg gif bmp psd psb ai ora xcf xcf.gz xcf.bz2 xcf.xz gbr gih pat dds heic heif dng'],
   // Orca allows at most 32 extensions per editor: binary map data (shapefiles, GeoPackage, KMZ, QGIS archives) and
   // binary Unity/Unreal files share the diagram editor, which had room.
   ['diagram', 'Diagram · Map · Game Engine Preview', 'drawio dio vsdx vsdm vstx vssx shp dbf gpkg kmz qgz unity prefab asset mat unitypackage uasset umap'],
@@ -37,7 +39,9 @@ export const BYTES_GROUPS = [
 export const TEXT_FAMILIES = [
   ['text', 'Text Preview', 'txt log'],
   ['csv', 'Table Preview', 'csv tsv'],
-  ['web', 'HTML Preview', 'html htm xhtml'],
+  // Text graphics resources share the web family: Illustrator files without a NUL byte in their first 8 KB (Orca then
+  // sends them as lossy UTF-8 text), GIMP gradients, palettes and parametric brushes. textType() sorts them.
+  ['web', 'HTML · Graphics Preview', 'html htm xhtml ai ggr gpl vbr'],
   // Map data in text form (GeoJSON, TopoJSON, KML, GPX, QGIS projects) shares the diagram family.
   ['diagram', 'Diagram · Map Preview', 'drawio dio geojson topojson kml gpx qgs'],
   ['model3d', '3D · Point Cloud · USD Preview', 'stl obj ply gltf off fbx dae step stp iges igs brep sc solidcraft usd usda pcd'],
