@@ -21,7 +21,7 @@ import { createServer } from 'node:http'
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, normalize, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { orcaRoute, routeQuery } from './route.mjs'
+import { hasSuffix, orcaRoute, routeQuery } from './route.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const args = Object.fromEntries(
@@ -450,7 +450,7 @@ async function run() {
   const files = readdirSync(join(ROOT, SAMPLE_DIR))
     .filter((f) => !f.startsWith('.') && statSync(join(ROOT, SAMPLE_DIR, f)).isFile())
     .filter((f) => !only || only.some((o) => f.includes(o)))
-    .filter((f) => !EXTENSIONS || EXTENSIONS.has(extname(f).toLowerCase()))
+    .filter((f) => !EXTENSIONS || hasSuffix(f, EXTENSIONS))
     .sort()
   let profiles = (typeof args.profiles === 'string' ? args.profiles.split(',') : ['desktop-dark', 'mobile-light']).map(
     (p) => [p, PROFILES[p]]

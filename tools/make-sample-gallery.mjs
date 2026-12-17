@@ -6,8 +6,9 @@
 //
 //   node tools/make-sample-gallery.mjs [--only sample.cir,sample.sc] [--out samples/gallery]
 import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { join } from 'node:path'
 import { fixtures, launch, openFixture, parseArgs, ROOT, serve } from './harness/lib.mjs'
+import { hasSuffix } from './harness/route.mjs'
 
 const args = parseArgs()
 const OUT = join(ROOT, typeof args.out === 'string' ? args.out : 'samples/gallery')
@@ -43,7 +44,7 @@ const EXTRA = [
   'diagram/masters.vsdx'
 ]
 const only = typeof args.only === 'string' ? args.only.split(',') : null
-const files = [...fixtures(args), ...EXTRA.filter((f) => !only || only.some((o) => f.includes(o)))].filter((f) => EXT.has(extname(f).toLowerCase()))
+const files = [...fixtures(args), ...EXTRA.filter((f) => !only || only.some((o) => f.includes(o)))].filter((f) => hasSuffix(f, EXT))
 const listPath = join(OUT, 'gallery.json')
 const previous = existsSync(listPath) && typeof args.only === 'string' ? JSON.parse(readFileSync(listPath, 'utf8')) : []
 const entries = new Map(previous.map((e) => [e.file, e]))

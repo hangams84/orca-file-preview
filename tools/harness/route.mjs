@@ -4,6 +4,7 @@
 //   document carries `fileType` (the matched suffix);
 // - otherwise only `text` editors are offered, and the document is the UTF-8 text without a fileType;
 // - a file no editor of the right kind matches stays in Orca's own Source view (no plugin at all).
+// - the bytes document's fileType is the manifest suffix that matched, the longest one (".xcf.gz", not ".gz").
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -26,7 +27,7 @@ function editorsOf(root, plugin) {
   return manifests.get(plugin)
 }
 
-/** { kind: 'bytes' | 'text', entry } for the editor Orca would open, or null when Orca keeps the file in Source. */
+/** { kind: 'bytes' | 'text', entry, suffix } for the editor Orca would open, or null when Orca keeps the file in Source. */
 export function orcaRoute(root, plugin, file) {
   const bytes = readFileSync(join(root, file))
   const name = file.toLowerCase().split(/[\\/]/).pop()
@@ -34,10 +35,24 @@ export function orcaRoute(root, plugin, file) {
   const editor = editorsOf(root, plugin).find(
     (e) => (e.contentKind ?? 'text') === kind && e.extensions.some((x) => name.endsWith(x.toLowerCase()))
   )
-  return editor ? { kind, entry: editor.entry } : null
+  if (!editor) return null
+  const suffix = editor.extensions
+    .map((x) => x.toLowerCase())
+    .filter((x) => name.endsWith(x))
+    .sort((a, b) => b.length - a.length)[0]
+  return { kind, entry: editor.entry, suffix }
+}
+
+/** True when `name` ends with one of `suffixes` (".xcf.gz" counts, unlike path.extname). */
+export function hasSuffix(name, suffixes) {
+  const n = name.toLowerCase()
+  for (const x of suffixes) if (n.endsWith(x)) return true
+  return false
 }
 
 /** Query string for the harness page: the editor entry and how the mock host sends the document. */
 export function routeQuery(route) {
-  return route ? `&kind=${route.kind}&entry=${encodeURIComponent(route.entry)}` : ''
+  if (!route) return ''
+  const ft = route.kind === 'bytes' && route.suffix ? `&ft=${encodeURIComponent(route.suffix.replace(/^\./, ''))}` : ''
+  return `&kind=${route.kind}&entry=${encodeURIComponent(route.entry)}${ft}`
 }
