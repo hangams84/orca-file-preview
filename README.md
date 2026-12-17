@@ -165,37 +165,100 @@ Windows 7/8은 Orca가 지원하지 않으므로 설치 프로그램이 안내 �
 플러그인, 설치 스크립트, 테스트 도구의 변경 사항이 `main`에 푸시되면 워크플로가 자동으로 실행되고 표도 함께 갱신됩니다.
 
 <!-- ci-matrix:start -->
-**Orca compatibility CI** — ✅ all passing · 2026-12-16 11:39 UTC · [run](https://github.com/hangams84/orca-file-preview/actions/runs/49781529482)
+**Orca compatibility CI** — ❌ 52 failing check(s) · 2026-12-17 02:20 UTC · [run](https://github.com/hangams84/orca-file-preview/actions/runs/49953330752)
 
 | Orca | Ubuntu 24.04 (Docker) | Ubuntu 26.04 (Docker) | macOS 15 arm64 | Windows 10 kernel (Server 2022) | Windows 11 kernel (Server 2025) |
 | --- | --- | --- | --- | --- | --- |
-| 1.4.311 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
-| 1.4.304 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
-| 1.4.300 | — | — | — | — | ✅ 10/10 |
-| 1.4.299 | — | — | — | — | ✅ 10/10 |
-| 1.4.291 | — | — | — | — | ✅ 10/10 |
-| 1.4.290 | — | — | — | — | ✅ 10/10 |
-| 1.4.287 | — | — | — | — | ✅ 10/10 |
-| 1.4.282 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
-| 1.4.281 | — | — | — | — | ✅ 10/10 |
-| 1.4.278 | — | — | — | — | ✅ 10/10 |
-| 1.4.277 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
-| 1.4.258 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
-| 1.4.257 | ✅ 9/9 | — | — | — | — |
-| 1.4.256 | ✅ 9/9 | — | — | — | — |
-| 1.4.255 | ✅ 9/9 | — | — | — | — |
-| 1.4.254 | ✅ 9/9 | — | — | — | — |
-| 1.4.253 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
-| 1.4.252 | ✅ 9/9 | — | — | — | — |
-| 1.4.251 | ✅ 9/9 | — | — | — | — |
-| 1.4.250 | ✅ 9/9 | — | — | — | — |
-| 1.4.249 | ✅ 9/9 | — | — | — | — |
-| 1.4.248 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
-| 1.4.247 (below min, informational) | ✅ 9/9 | — | — | — | — |
+| 1.4.311 | ❌ 8/9 | ❌ 8/9 | ❌ 11/12 | ❌ 9/10 | ❌ 9/10 |
+| 1.4.304 | ❌ 8/9 | ❌ 8/9 | ❌ 10/12 | ❌ 9/10 | ❌ 9/10 |
+| 1.4.300 | — | — | — | — | ❌ 9/10 |
+| 1.4.299 | — | — | — | — | ❌ 9/10 |
+| 1.4.291 | — | — | — | — | ❌ 9/10 |
+| 1.4.290 | — | — | — | — | ❌ 9/10 |
+| 1.4.287 | — | — | — | — | ❌ 9/10 |
+| 1.4.282 | ❌ 8/9 | ❌ 8/9 | ❌ 10/12 | ❌ 9/10 | ❌ 9/10 |
+| 1.4.281 | — | — | — | — | ❌ 9/10 |
+| 1.4.278 | — | — | — | — | ❌ 9/10 |
+| 1.4.277 | ❌ 8/9 | ❌ 8/9 | ❌ 11/12 | ❌ 9/10 | ❌ 9/10 |
+| 1.4.258 | ❌ 8/9 | ❌ 8/9 | ❌ 11/12 | ❌ 9/10 | ❌ 9/10 |
+| 1.4.257 | ❌ 8/9 | — | — | — | — |
+| 1.4.256 | ❌ 8/9 | — | — | — | — |
+| 1.4.255 | ❌ 8/9 | — | — | — | — |
+| 1.4.254 | ❌ 8/9 | — | — | — | — |
+| 1.4.253 | ❌ 8/9 | ❌ 8/9 | ❌ 11/12 | ❌ 9/10 | ❌ 9/10 |
+| 1.4.252 | ❌ 8/9 | — | — | — | — |
+| 1.4.251 | ❌ 8/9 | — | — | — | — |
+| 1.4.250 | ❌ 8/9 | — | — | — | — |
+| 1.4.249 | ❌ 8/9 | — | — | — | — |
+| 1.4.248 | ❌ 8/9 | ❌ 8/9 | ❌ 11/12 | ❌ 9/10 | ❌ 9/10 |
+| 1.4.247 (below min, informational) | ❌ 8/9 | — | — | — | — |
 
 Windows 7: ✅ the installer refuses with a clear message — Orca (Electron 23+) needs Windows 10 or later, and no Windows 7 CI runners exist. Windows 10/11 columns run on GitHub's Windows Server images, which share the Windows 10 (build 20348) and Windows 11 24H2 (build 26100) kernels; Windows 11 Pro 26200 was also tested on a real PC.
 
 Each cell: a fresh Orca install of that version → plugin install with approval → validate · unit tests · static check → every fixture opened in the plugin editor → finished renders captured → plugin log free of errors (Windows also installs and removes through `installer/windows`). 1.4.247 is below the declared minimum (`engines.orca` >=1.4.248): Orca does not enforce that for folder installs, so its row is informational.
+
+<details><summary>Failing checks</summary>
+
+- linux · Orca 1.4.248: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.249: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.250: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.251: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.252: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.253: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.254: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.255: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.256: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.257: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.258: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.277: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.282: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.304: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- linux · Orca 1.4.311: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- macos · Orca 1.4.248: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- macos · Orca 1.4.253: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- macos · Orca 1.4.258: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- macos · Orca 1.4.277: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- macos · Orca 1.4.282: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- macos · Orca 1.4.282: no error lines in the plugin log — 1 error lines
+- macos · Orca 1.4.304: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- macos · Orca 1.4.304: no error lines in the plugin log — 1 error lines
+- macos · Orca 1.4.311: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- ubuntu2604 · Orca 1.4.248: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- ubuntu2604 · Orca 1.4.253: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- ubuntu2604 · Orca 1.4.258: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- ubuntu2604 · Orca 1.4.277: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- ubuntu2604 · Orca 1.4.282: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- ubuntu2604 · Orca 1.4.304: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- ubuntu2604 · Orca 1.4.311: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2022 · Orca 1.4.248: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2022 · Orca 1.4.253: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2022 · Orca 1.4.258: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2022 · Orca 1.4.277: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2022 · Orca 1.4.282: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2022 · Orca 1.4.304: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2022 · Orca 1.4.311: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.248: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.253: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.258: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.277: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.278: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.281: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.282: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.287: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.290: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.291: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.299: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.300: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.304: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+- windows-2025 · Orca 1.4.311: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+
+</details>
+
+<details><summary>Informational (below the declared minimum)</summary>
+
+- linux · Orca 1.4.247: editors mount in Orca without errors — 123 / 124 mounted; 19 open in Orca's own view first
+
+</details>
 <!-- ci-matrix:end -->
 
 ### 운영체제별 테스트
