@@ -12,7 +12,7 @@ import { h, showLoading, showMessage } from '../core/ui.ts'
 import { companionControls, companionFiles } from '../core/companions.ts'
 import { CompanionUrls, locateSelf, resolveRef } from '../core/refs.ts'
 import * as THREE from '../../vendor/three.js'
-import { companionManager, objMaterialLibs, parseMeshFile, quietly } from './meshfiles.ts'
+import { companionManager, objMaterialLibs, parseMeshFile, quietly, WHITE_PIXEL } from './meshfiles.ts'
 import {
   CAD_KINDS,
   cadParams,
@@ -375,11 +375,11 @@ async function load(kind: ModelKind, ctx: PreviewContext, quality: CadQuality): 
         }
       }
     }
-    const { parts } = await parseOffThread(kind, ctx)
+    const { parts } = await parseOffThread(kind, ctx.bytes, ctx.signal)
     return { object: buildParts(parts, kind), notes: libs.length ? [noteText('mtl', tr, 0, missingList(libs))] : [], sideFiles: libs.length > 0 }
   }
   if (WORKER_KINDS.has(kind)) {
-    const { parts, notes } = await parseOffThread(kind, ctx)
+    const { parts, notes } = await parseOffThread(kind, ctx.bytes, ctx.signal)
     return { object: buildParts(parts, kind), notes: notes.map((n) => noteText(n, ctx.tr)) }
   }
   // Main-thread loaders: let the spinner paint first.
@@ -405,16 +405,58 @@ async function load(kind: ModelKind, ctx: PreviewContext, quality: CadQuality): 
       }
     }
   }
-  if (kind === 'glb' || kind === 'gltf') return finish(...(await loadGltf(kind, buffer, manager, ctx, self)))
-  if (kind === '3mf') return finish(new THREE.ThreeMFLoader(manager).parse(buffer))
-  if (kind === 'fbx-binary' || kind === 'fbx-ascii') return finish(new THREE.FBXLoader(manager).parse(buffer, ''))
+  return finish(...(await parseMainThread(kind, buffer, manager, tr, self, () => watchSideFiles(ctx))))
+}
+
+/** The loaders that run on the main thread (glTF, 3MF, FBX, COLLADA): the parsed object and notes. */
+async function parseMainThread(
+  kind: ModelKind,
+  buffer: ArrayBuffer,
+  manager: THREE.LoadingManager,
+  tr: PreviewContext['tr'],
+  self: string | undefined,
+  onSideFiles?: () => void
+): Promise<[THREE.Object3D, string[]]> {
+  if (kind === 'glb' || kind === 'gltf') return loadGltf(kind, buffer, manager, tr, self, onSideFiles)
+  if (kind === '3mf') return [new THREE.ThreeMFLoader(manager).parse(buffer), []]
+  if (kind === 'fbx-binary' || kind === 'fbx-ascii') return [new THREE.FBXLoader(manager).parse(buffer, ''), []]
   if (kind === 'dae') {
     const text = new TextDecoder().decode(buffer)
     const res = quietly(() => new THREE.ColladaLoader(manager).parse(text, ''))
     if (!res?.scene) throw new Error('COLLADA: no scene')
-    return finish(res.scene)
+    return [res.scene, []]
   }
   throw new Error(`unhandled kind ${kind}`)
+}
+
+/** Loads a mesh model (FBX, OBJ, COLLADA, glTF/GLB, and the other mesh formats) into a three.js object
+ *  without a viewer, for renderers that place models themselves (Unity scenes). Side files are not
+ *  looked up: external textures become white, materials keep their colours. Coordinates are the file's
+ *  own (FBX: `userData.unitScaleFactor` holds its unit in centimetres; COLLADA: already in metres and
+ *  turned Y-up by the loader). Throws for CAD files and anything that is not a mesh model. */
+export async function loadModelObject(bytes: Uint8Array, ext: string, signal?: AbortSignal): Promise<{ object: THREE.Object3D; kind: ModelKind }> {
+  const kind = detectModel(bytes, ext.toLowerCase())
+  if (!kind || CAD_KINDS.has(kind)) throw new Error(`not a mesh model (.${ext})`)
+  const aborted = () => new DOMException('aborted', 'AbortError')
+  if (signal?.aborted) throw aborted()
+  if (kind === 'obj' || WORKER_KINDS.has(kind)) {
+    const { parts } = await parseOffThread(kind, bytes, signal ?? new AbortController().signal)
+    return { object: buildParts(parts, kind), kind }
+  }
+  await new Promise((r) => setTimeout(r, 0))
+  if (signal?.aborted) throw aborted()
+  // No side files: external images become a white pixel, other references an empty buffer.
+  const manager = new THREE.LoadingManager()
+  manager.setURLModifier((url) =>
+    /^(data|blob):/i.test(url) ? url : /\.(png|jpe?g|gif|bmp|webp|tga|tiff?|dds)$/i.test(url.replace(/[?#].*$/, '')) ? WHITE_PIXEL : 'data:application/octet-stream;base64,'
+  )
+  const [object] = await parseMainThread(kind, copyBuffer(bytes), manager, (_ko, en) => en, undefined)
+  // files without normals would draw black
+  object.traverse((o) => {
+    const g = (o as THREE.Mesh).isMesh ? ((o as THREE.Mesh).geometry as THREE.BufferGeometry) : null
+    if (g && g.getAttribute('position') && !g.getAttribute('normal')) g.computeVertexNormals()
+  })
+  return { object, kind }
 }
 
 function copyBuffer(b: Uint8Array): ArrayBuffer {
@@ -433,9 +475,8 @@ function noteText(note: string, tr: PreviewContext['tr'], n = 0, names = ''): st
 }
 
 /** STL/OBJ/PLY/OFF in a module Worker; on the main thread only when no worker can start. */
-async function parseOffThread(kind: ModelKind, ctx: PreviewContext): Promise<{ parts: Part[]; notes: string[] }> {
-  const { signal } = ctx
-  const buffer = copyBuffer(ctx.bytes)
+async function parseOffThread(kind: ModelKind, bytes: Uint8Array, signal: AbortSignal): Promise<{ parts: Part[]; notes: string[] }> {
+  const buffer = copyBuffer(bytes)
   let worker: Worker
   try {
     worker = new Worker(new URL('./model3d/worker.js', import.meta.url), { type: 'module' })
@@ -522,10 +563,10 @@ async function loadGltf(
   kind: 'glb' | 'gltf',
   buffer: ArrayBuffer,
   manager: THREE.LoadingManager,
-  ctx: PreviewContext,
-  self: string | undefined
+  tr: PreviewContext['tr'],
+  self: string | undefined,
+  onSideFiles?: () => void
 ): Promise<[THREE.Object3D, string[]]> {
-  const { tr } = ctx
   let json: unknown
   if (kind === 'glb') json = glbJson(new Uint8Array(buffer))
   else {
@@ -541,7 +582,7 @@ async function loadGltf(
   // (a missing one becomes a white pixel and is listed).
   const noBuffer = facts.externalBuffers.filter((u) => !resolveRef(u, self))
   if (noBuffer.length) {
-    watchSideFiles(ctx)
+    onSideFiles?.()
     throw new PreviewError(
       'gltf-external',
       tr(

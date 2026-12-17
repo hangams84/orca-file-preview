@@ -19,6 +19,27 @@ export const RENDERERS: Record<string, Loader> = {
   svg: () => import('./renderers/svg.ts'),
   gif: () => import('./renderers/image.ts'),
   bmp: () => import('./renderers/image.ts'),
+  // Photoshop and Illustrator
+  psd: () => import('./renderers/photoshop.ts'),
+  psb: () => import('./renderers/photoshop.ts'),
+  ai: () => import('./renderers/illustrator.ts'),
+  // GIMP images and resources, OpenRaster
+  xcf: () => import('./renderers/gimp.ts'),
+  'xcf.gz': () => import('./renderers/gimp.ts'),
+  'xcf.bz2': () => import('./renderers/gimp.ts'),
+  'xcf.xz': () => import('./renderers/gimp.ts'),
+  ora: () => import('./renderers/gimp.ts'),
+  gbr: () => import('./renderers/gimp.ts'),
+  gih: () => import('./renderers/gimp.ts'),
+  pat: () => import('./renderers/gimp.ts'),
+  vbr: () => import('./renderers/gimp.ts'),
+  ggr: () => import('./renderers/gimp.ts'),
+  gpl: () => import('./renderers/gimp.ts'),
+  // Textures, HEIF photos and raw camera images
+  dds: () => import('./renderers/dds.ts'),
+  heic: () => import('./renderers/heic.ts'),
+  heif: () => import('./renderers/heic.ts'),
+  dng: () => import('./renderers/dng.ts'),
   pdf: () => import('./renderers/pdf.ts'),
   docx: () => import('./renderers/docx.ts'),
   doc: () => import('./renderers/doc.ts'),
@@ -185,12 +206,14 @@ export function boot(textFamily?: string): void {
     api.onDidChange((doc) => {
       const bytes = toBytes(doc.content)
       // Text documents (contentKind "text") carry no fileType: their entry passes it (editor/text/<ext>.ts).
-      const type = textFamily ? textType(textFamily, bytes) : (doc.fileType ?? '').replace(/^\./, '').toLowerCase()
+      // Bytes documents carry the manifest suffix (".xcf.gz" → "xcf.gz"); a bare compression suffix means the same.
+      const type = textFamily ? textType(textFamily, bytes) : (doc.fileType ?? '').replace(/^\./, '').toLowerCase().replace(/^(gz|bz2|xz)$/, 'xcf.$1')
       if (type === lastType && lastBytes && sameBytes(lastBytes, bytes)) return
       lastBytes = bytes
       lastType = type
       const lost = doc.content.kind === 'text' ? lostBytes(doc.content.text) : 0
-      if (lost > 0 && doc.content.kind === 'text') offerOriginal(doc.content.text, type, lost)
+      // Illustrator files that arrive as text are binary: their renderer explains the loss and offers the original itself.
+      if (lost > 0 && doc.content.kind === 'text' && type !== 'ai') offerOriginal(doc.content.text, type, lost)
       else setNotice(notice, null)
       void show(bytes, type)
     })
@@ -394,6 +417,11 @@ export function textType(family: string, bytes: Uint8Array): string {
       return line.includes('\t') && !line.includes(',') ? 'tsv' : 'csv'
     }
     case 'web':
+      // shared with Illustrator files Orca judged text, and GIMP's text resources
+      if (/^%PDF-/.test(start) || /^%!PS-Adobe/.test(start)) return 'ai'
+      if (/^GIMP Gradient\b/.test(start)) return 'ggr'
+      if (/^GIMP Palette\b/.test(start)) return 'gpl'
+      if (/^GIMP-VBR\b/.test(start)) return 'vbr'
       return 'html'
     case 'diagram':
       // shared with map data in text form

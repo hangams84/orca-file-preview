@@ -1,0 +1,2 @@
+# keep the libheif-js files byte-for-byte as published (libheif.js contains a few CR characters)
+* -text

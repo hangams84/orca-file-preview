@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "file-preview",
   "name": "File Preview",
-  "version": "0.9.0",
-  "description": "Read-only previews for Word (doc, docx), Hangul (hwp, hwpx), PowerPoint (ppt, pptx), Excel (xls, xlsx, xlsm, ods), PDF, text, CSV/TSV, HTML, SVG, GIF/BMP, 3D models and CAD (STL, OBJ, PLY, glTF, 3MF, OFF, FBX, DAE, STEP, IGES, BREP), 2D CAD drawings (DXF, DWF, DWFx), diagrams (draw.io, Visio), KiCad (schematic, board, footprint, symbol, project), SolidWorks (previews, properties, part meshes), EPLAN (part data, project archives), ROS robot descriptions (URDF, xacro), Gazebo worlds and models (SDFormat), SolidCraft designs (sc), SPICE / OrCAD PSpice circuits with simulation and waveforms (cir, net, lib, out), OrCAD Capture and Allegro PCB files (opj, dsn, olb, brd), OpenUSD stages for Isaac Sim (usd, usda, usdc, usdz), Unity (scenes, prefabs, materials, packages) and Unreal Engine (uasset, umap, uproject) files, point clouds (pcd, las, laz), voxels (vox), map data (GeoJSON, KML/KMZ, GPX, shapefile, GeoPackage, QGIS projects) and AI models (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy with depth-map, voxel and point views) inside Orca, on desktop and mobile.",
+  "version": "0.10.0",
+  "description": "Read-only previews for Word (doc, docx), Hangul (hwp, hwpx), PowerPoint (ppt, pptx), Excel (xls, xlsx, xlsm, ods), PDF, text, CSV/TSV, HTML, SVG, GIF/BMP, Photoshop (psd, psb) with layers, Illustrator (ai), GIMP images and resources (xcf incl. .gz/.bz2/.xz, brushes, patterns, gradients, palettes), OpenRaster (ora), DDS textures, HEIC/HEIF photos, DNG raw images, 3D models and CAD (STL, OBJ, PLY, glTF, 3MF, OFF, FBX, DAE, STEP, IGES, BREP), 2D CAD drawings (DXF, DWF, DWFx), diagrams (draw.io, Visio), KiCad (schematic, board, footprint, symbol, project), SolidWorks (previews, properties, part meshes), EPLAN (part data, project archives), ROS robot descriptions (URDF, xacro), Gazebo worlds and models (SDFormat), SolidCraft designs (sc), SPICE / OrCAD PSpice circuits with simulation and waveforms (cir, net, lib, out), OrCAD Capture and Allegro PCB files (opj, dsn, olb, brd), OpenUSD stages for Isaac Sim (usd, usda, usdc, usdz), Unity (scenes with FBX/OBJ/glTF meshes, prefabs, materials, packages) and Unreal Engine (uasset, umap, uproject) files, point clouds (pcd, las, laz), voxels (vox), map data (GeoJSON, KML/KMZ, GPX, shapefile, GeoPackage, QGIS projects) and AI models (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy with depth-map, voxel and point views) inside Orca, on desktop and mobile.",
   "engines": {
     "orca": ">=1.4.248"
   },
@@ -44,7 +44,22 @@
           ".xhtml",
           ".svg",
           ".gif",
-          ".bmp"
+          ".bmp",
+          ".psd",
+          ".psb",
+          ".ai",
+          ".ora",
+          ".xcf",
+          ".xcf.gz",
+          ".xcf.bz2",
+          ".xcf.xz",
+          ".gbr",
+          ".gih",
+          ".pat",
+          ".dds",
+          ".heic",
+          ".heif",
+          ".dng"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -203,11 +218,15 @@
       },
       {
         "id": "web-text",
-        "title": "HTML Preview",
+        "title": "HTML · Graphics Preview",
         "extensions": [
           ".html",
           ".htm",
-          ".xhtml"
+          ".xhtml",
+          ".ai",
+          ".ggr",
+          ".gpl",
+          ".vbr"
         ],
         "entry": "editor/text/web.ts",
         "contentKind": "text",
