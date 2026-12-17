@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>샘플 지도 Sample Map</name>
+    <Style id="poi-normal"><IconStyle><color>ff2e57e4</color><scale>1.1</scale></IconStyle></Style>
+    <Style id="poi-hi"><IconStyle><color>ff00d4ff</color><scale>1.4</scale></IconStyle></Style>
+    <StyleMap id="poi"><Pair><key>normal</key><styleUrl>#poi-normal</styleUrl></Pair><Pair><key>highlight</key><styleUrl>#poi-hi</styleUrl></Pair></StyleMap>
+    <Style id="route"><LineStyle><color>ffd65fb5</color><width>4</width></LineStyle></Style>
+    <Style id="zone"><LineStyle><color>ff6aa329</color><width>2</width></LineStyle><PolyStyle><color>6629a36a</color></PolyStyle></Style>
+    <Style id="outline"><LineStyle><color>ff17a2b8</color><width>2</width></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+    <Folder>
+      <name>시설 Facilities</name>
+      <Placemark>
+        <name>샘플 도서관</name>
+        <description><![CDATA[<b>Sample Library</b><br/>열람실 2곳 · 주차 가능<script>alert(1)</script><p>Open <i>09:00–18:00</i> &amp; weekends</p>]]></description>
+        <styleUrl>#poi</styleUrl>
+        <ExtendedData><Data name="floors"><value>3</value></Data><Data name="seats"><value>120</value></Data></ExtendedData>
+        <Point><coordinates>127.045,37.03,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Sample Café</name>
+        <description>Coffee &amp; tea, no HTML here.</descript
+<Placemark><name>unclosed</name>
+</Document>

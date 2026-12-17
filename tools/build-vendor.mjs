@@ -43,7 +43,9 @@ const copies = [
   ['node_modules/occt-import-js/dist/occt-import-js.js', 'occt/occt-import-js.js'],
   ['node_modules/occt-import-js/dist/occt-import-js.wasm', 'occt/occt-import-js.wasm'],
   ['node_modules/occt-import-js/dist/license.occt-import-js.txt', 'occt/license.occt-import-js.txt'],
-  ['node_modules/occt-import-js/dist/license.occt.txt', 'occt/license.occt.txt']
+  ['node_modules/occt-import-js/dist/license.occt.txt', 'occt/license.occt.txt'],
+  // sql.js (MIT) SQLite engine for GeoPackage files, loaded by vendor/sqljs.js in renderers/gis/gpkg-worker.js
+  ['node_modules/sql.js/dist/sql-wasm-browser.wasm', 'sqljs.wasm']
 ]
 for (const [from, to] of copies) {
   try {

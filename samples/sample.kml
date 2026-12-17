@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>샘플 지도 Sample Map</name>
+    <Style id="poi-normal"><IconStyle><color>ff2e57e4</color><scale>1.1</scale></IconStyle></Style>
+    <Style id="poi-hi"><IconStyle><color>ff00d4ff</color><scale>1.4</scale></IconStyle></Style>
+    <StyleMap id="poi"><Pair><key>normal</key><styleUrl>#poi-normal</styleUrl></Pair><Pair><key>highlight</key><styleUrl>#poi-hi</styleUrl></Pair></StyleMap>
+    <Style id="route"><LineStyle><color>ffd65fb5</color><width>4</width></LineStyle></Style>
+    <Style id="zone"><LineStyle><color>ff6aa329</color><width>2</width></LineStyle><PolyStyle><color>6629a36a</color></PolyStyle></Style>
+    <Style id="outline"><LineStyle><color>ff17a2b8</color><width>2</width></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+    <Folder>
+      <name>시설 Facilities</name>
+      <Placemark>
+        <name>샘플 도서관</name>
+        <description><![CDATA[<b>Sample Library</b><br/>열람실 2곳 · 주차 가능<script>alert(1)</script><p>Open <i>09:00–18:00</i> &amp; weekends</p>]]></description>
+        <styleUrl>#poi</styleUrl>
+        <ExtendedData><Data name="floors"><value>3</value></Data><Data name="seats"><value>120</value></Data></ExtendedData>
+        <Point><coordinates>127.045,37.03,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Sample Café</name>
+        <description>Coffee &amp; tea, no HTML here.</description>
+        <styleUrl>#poi</styleUrl>
+        <ExtendedData><Data name="floors"><value>1</value></Data><Data name="seats"><value>24</value></Data></ExtendedData>
+        <Point><coordinates>127.049,37.032000000000004,0</coordinates></Point>
+      </Placemark>
+      <Folder>
+        <name>숨긴 폴더 Hidden</name>
+        <visibility>0</visibility>
+        <Placemark><name>숨은 지점</name><Point><coordinates>127.042,37.034,0</coordinates></Point></Placemark>
+      </Folder>
+    </Folder>
+    <Folder>
+      <name>경로 Routes</name>
+      <Placemark>
+        <name>샘플 순환로</name>
+        <styleUrl>#route</styleUrl>
+        <LineString><tessellate>1</tessellate><coordinates>127.039,37.026,0 127.043,37.029,0 127.047,37.027,0 127.052,37.031,0</coordinates></LineString>
+      </Placemark>
+      <Placemark>
+        <name>Track (gx)</name>
+        <styleUrl>#route</styleUrl>
+        <gx:Track><when>2026-05-10T09:00:00Z</when><when>2026-05-10T09:05:00Z</when><when>2026-05-10T09:10:00Z</when>
+          <gx:coord>127.039 37.036 30</gx:coord><gx:coord>127.042 37.037 34</gx:coord><gx:coord>127.045 37.036500000000004 31</gx:coord></gx:Track>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>구역 Zones</name>
+      <Placemark>
+        <name>샘플 광장</name>
+        <styleUrl>#zone</styleUrl>
+        <ExtendedData><SchemaData schemaUrl="#zoneSchema"><SimpleData name="zone_code">Z-01</SimpleData><SimpleData name="use">광장</SimpleData></SchemaData></ExtendedData>
+        <Polygon>
+          <outerBoundaryIs><LinearRing><coordinates>127.037,37.021,0 127.044,37.021,0 127.044,37.025,0 127.037,37.025,0 127.037,37.021,0</coordinates></LinearRing></outerBoundaryIs>
+          <innerBoundaryIs><LinearRing><coordinates>127.039,37.022,0 127.041,37.022,0 127.041,37.024,0 127.039,37.024,0 127.039,37.022,0</coordinates></LinearRing></innerBoundaryIs>
+        </Polygon>
+      </Placemark>
+      <Placemark>
+        <name>Twin Blocks</name>
+        <styleUrl>#outline</styleUrl>
+        <MultiGeometry>
+          <Polygon><outerBoundaryIs><LinearRing><coordinates>127.046,37.021,0 127.048,37.021,0 127.048,37.024,0 127.046,37.024,0 127.046,37.021,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+          <Polygon><outerBoundaryIs><LinearRing><coordinates>127.049,37.021,0 127.051,37.021,0 127.051,37.024,0 127.049,37.024,0 127.049,37.021,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+          <Point><coordinates>127.0485,37.0255,0</coordinates></Point>
+        </MultiGeometry>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

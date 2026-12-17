@@ -1,0 +1,96 @@
+<!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
+<qgis projectname="샘플 지도 프로젝트 Sample Map Project" version="3.34.6-Prizren">
+  <homePath path=""/>
+  <title>샘플 지도 프로젝트 Sample Map Project</title>
+  <projectCrs><spatialrefsys><wkt></wkt><proj4>+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs</proj4><srsid>0</srsid><srid>5186</srid><authid>EPSG:5186</authid><description>Korea 2000 / Central Belt 2010</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>false</geographicflag></spatialrefsys></projectCrs>
+  <layer-tree-group>
+    <customproperties/>
+    <layer-tree-group name="관심 지점 Points" checked="Qt::Checked" expanded="1">
+      <layer-tree-layer id="poi_1" name="관심 지점 POI" source="./gis/sample.gpkg|layername=poi" providerKey="ogr" checked="Qt::Checked" expanded="1"/>
+      <layer-tree-layer id="walk_1" name="산책 기록 Walk" source="./gis/walk.gpx|layername=tracks" providerKey="ogr" checked="Qt::Unchecked" expanded="1"/>
+    </layer-tree-group>
+    <layer-tree-group name="기본 데이터 Base" checked="Qt::Checked" expanded="1">
+      <layer-tree-layer id="roads_1" name="도로 Roads" source="./gis/roads.shp" providerKey="ogr" checked="Qt::Checked" expanded="1"/>
+      <layer-tree-layer id="parcels_1" name="필지 Parcels" source="./gis/sample.shp" providerKey="ogr" checked="Qt::Checked" expanded="1"/>
+      <layer-tree-layer id="zones_1" name="구역 Zones" source="./gis/sample.gpkg|layername=zones" providerKey="ogr" checked="Qt::Checked" expanded="1"/>
+      <layer-tree-layer id="park_1" name="공원 Park (GeoJSON)" source="./gis/park.geojson" providerKey="ogr" checked="Qt::Checked" expanded="1"/>
+      <layer-tree-layer id="rivers_1" name="하천 Rivers (없음)" source="./gis/rivers.shp" providerKey="ogr" checked="Qt::Checked" expanded="1"/>
+    </layer-tree-group>
+      <layer-tree-layer id="dem_1" name="고도 DEM" source="./gis/dem.tif" providerKey="gdal" checked="Qt::Unchecked" expanded="1"/>
+      <layer-tree-layer id="wms_1" name="온라인 지도 WMS" source="contextualWMSLegend=0&amp;crs=EPSG:3857&amp;format=image/png&amp;layers=base&amp;url=https://example.invalid/wms" providerKey="wms" checked="Qt::Unchecked" expanded="1"/>
+  </layer-tree-group>
+  <projectlayers>
+    <maplayer type="vector" geometry="Polygon" autoRefreshEnabled="0">
+      <id>parcels_1</id>
+      <datasource>./gis/sample.shp</datasource>
+      <layername>필지 Parcels</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs</proj4><srsid>0</srsid><srid>5186</srid><authid>EPSG:5186</authid><description>Korea 2000 / Central Belt 2010</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>false</geographicflag></spatialrefsys></srs>
+      <provider encoding="CP949">ogr</provider>
+      <renderer-v2 type="categorizedSymbol" attr="CLASS" symbollevels="0" enableorderby="0"><categories><category value="공원" label="공원 Park" symbol="0" render="true"/><category value="주거" label="주거 Residential" symbol="1" render="true"/><category value="상업" label="상업 Commercial" symbol="2" render="true"/></categories><symbols><symbol name="0" type="fill" alpha="1"><layer class="SimpleFill" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="86,170,90,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol><symbol name="1" type="fill" alpha="1"><layer class="SimpleFill" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="232,163,23,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol><symbol name="2" type="fill" alpha="1"><layer class="SimpleFill" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="214,51,132,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol></symbols></renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Line" autoRefreshEnabled="0">
+      <id>roads_1</id>
+      <datasource>./gis/roads.shp</datasource>
+      <layername>도로 Roads</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs</proj4><srsid>0</srsid><srid>5186</srid><authid>EPSG:5186</authid><description>Korea 2000 / Central Belt 2010</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>false</geographicflag></spatialrefsys></srs>
+      <provider encoding="CP949">ogr</provider>
+      <renderer-v2 type="singleSymbol"><symbols><symbol name="0" type="line" alpha="1"><layer class="SimpleLine" enabled="1" locked="0"><Option type="Map"><Option name="line_color" type="QString" value="47,126,216,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol></symbols></renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Point" autoRefreshEnabled="0">
+      <id>poi_1</id>
+      <datasource>./gis/sample.gpkg|layername=poi</datasource>
+      <layername>관심 지점 POI</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=longlat +datum=WGS84 +no_defs</proj4><srsid>0</srsid><srid>4326</srid><authid>EPSG:4326</authid><description>WGS 84</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>true</geographicflag></spatialrefsys></srs>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="graduatedSymbol" attr="visitors" graduatedMethod="GraduatedColor"><ranges><range lower="0" upper="1000" label="0 – 1000" symbol="0" render="true"/><range lower="1000" upper="3000" label="1000 – 3000" symbol="1" render="true"/><range lower="3000" upper="10000" label="3000 – 10000" symbol="2" render="true"/></ranges><symbols><symbol name="0" type="marker" alpha="1"><layer class="SimpleMarker" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="255,224,130,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol><symbol name="1" type="marker" alpha="1"><layer class="SimpleMarker" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="245,124,0,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol><symbol name="2" type="marker" alpha="1"><layer class="SimpleMarker" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="183,28,28,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol></symbols></renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Polygon" autoRefreshEnabled="0">
+      <id>zones_1</id>
+      <datasource>./gis/sample.gpkg|layername=zones</datasource>
+      <layername>구역 Zones</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs</proj4><srsid>0</srsid><srid>5186</srid><authid>EPSG:5186</authid><description>Korea 2000 / Central Belt 2010</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>false</geographicflag></spatialrefsys></srs>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="categorizedSymbol" attr="zone_class"><categories><category value="보전" label="보전" symbol="0" render="true"/><category value="개발" label="개발" symbol="1" render="false"/></categories><symbols><symbol name="0" type="fill" alpha="1"><layer class="SimpleFill" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="41,163,106,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol><symbol name="1" type="fill" alpha="1"><layer class="SimpleFill" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="120,120,120,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol></symbols></renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Polygon" autoRefreshEnabled="0">
+      <id>park_1</id>
+      <datasource>./gis/park.geojson</datasource>
+      <layername>공원 Park (GeoJSON)</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=longlat +datum=WGS84 +no_defs</proj4><srsid>0</srsid><srid>4326</srid><authid>EPSG:4326</authid><description>WGS 84</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>true</geographicflag></spatialrefsys></srs>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="singleSymbol"><symbols><symbol name="0" type="fill" alpha="1"><layer class="SimpleFill" enabled="1" locked="0"><Option type="Map"><Option name="color" type="QString" value="23,162,184,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol></symbols></renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Line" autoRefreshEnabled="0">
+      <id>walk_1</id>
+      <datasource>./gis/walk.gpx|layername=tracks</datasource>
+      <layername>산책 기록 Walk</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=longlat +datum=WGS84 +no_defs</proj4><srsid>0</srsid><srid>4326</srid><authid>EPSG:4326</authid><description>WGS 84</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>true</geographicflag></spatialrefsys></srs>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="singleSymbol"><symbols><symbol name="0" type="line" alpha="1"><layer class="SimpleLine" enabled="1" locked="0"><Option type="Map"><Option name="line_color" type="QString" value="47,126,216,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol></symbols></renderer-v2>
+    </maplayer>
+    <maplayer type="vector" geometry="Line" autoRefreshEnabled="0">
+      <id>rivers_1</id>
+      <datasource>./gis/rivers.shp</datasource>
+      <layername>하천 Rivers (없음)</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs</proj4><srsid>0</srsid><srid>5186</srid><authid>EPSG:5186</authid><description>Korea 2000 / Central Belt 2010</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>false</geographicflag></spatialrefsys></srs>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="singleSymbol"><symbols><symbol name="0" type="line" alpha="1"><layer class="SimpleLine" enabled="1" locked="0"><Option type="Map"><Option name="line_color" type="QString" value="47,126,216,255,rgb:0,0,0,1"/><Option name="outline_color" type="QString" value="60,60,60,255"/></Option></layer></symbol></symbols></renderer-v2>
+    </maplayer>
+    <maplayer type="raster" autoRefreshEnabled="0">
+      <id>dem_1</id>
+      <datasource>./gis/dem.tif</datasource>
+      <layername>고도 DEM</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs</proj4><srsid>0</srsid><srid>5186</srid><authid>EPSG:5186</authid><description>Korea 2000 / Central Belt 2010</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>false</geographicflag></spatialrefsys></srs>
+      <provider encoding="UTF-8">gdal</provider>
+      
+    </maplayer>
+    <maplayer type="raster" autoRefreshEnabled="0">
+      <id>wms_1</id>
+      <datasource>contextualWMSLegend=0&amp;crs=EPSG:3857&amp;format=image/png&amp;layers=base&amp;url=https://example.invalid/wms</datasource>
+      <layername>온라인 지도 WMS</layername>
+      <srs><spatialrefsys><wkt></wkt><proj4>+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs</proj4><srsid>0</srsid><srid>3857</srid><authid>EPSG:3857</authid><description>WGS 84 / Pseudo-Mercator</description><projectionacronym></projectionacronym><ellipsoidacronym></ellipsoidacronym><geographicflag>false</geographicflag></spatialrefsys></srs>
+      <provider encoding="UTF-8">wms</provider>
+      
+    </maplayer>
+  </projectlayers>
+</qgis>
