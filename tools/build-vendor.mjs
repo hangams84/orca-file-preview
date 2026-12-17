@@ -58,7 +58,12 @@ const copies = [
   ['node_modules/sql.js/dist/sql-wasm-browser.wasm', 'sqljs.wasm'],
   // laz-perf (Apache-2.0): the LASzip decoder's WebAssembly for .laz point clouds; its glue is bundled from
   // tools/vendor/lazperf.entry.js into vendor/lazperf.js (licence and notes in vendor/lazperf/)
-  ['node_modules/laz-perf/lib/worker/laz-perf.wasm', 'lazperf/laz-perf.wasm']
+  ['node_modules/laz-perf/lib/worker/laz-perf.wasm', 'lazperf/laz-perf.wasm'],
+  // libheif-js (LGPL-3.0: libheif with libde265) for HEIC/HEIF where the browser cannot decode them: shipped
+  // unmodified as separate, replaceable files, loaded by renderers/raster/heif-worker.js (see vendor/libheif/README.md)
+  ['node_modules/libheif-js/libheif-wasm/libheif.js', 'libheif/libheif.js'],
+  ['node_modules/libheif-js/libheif-wasm/libheif.wasm', 'libheif/libheif.wasm'],
+  ['node_modules/libheif-js/libheif-wasm/LICENSE', 'libheif/LICENSE']
 ]
 for (const [from, to] of copies) {
   try {
