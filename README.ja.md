@@ -96,7 +96,7 @@ Orca **1.4.252** 以降が必要です。
 # GitHub から最新版をインストール（Orca 1.4.252+）。Orca が要求する権限と承認用フィンガープリントを表示します。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 特定のバージョン: https://github.com/hangams84/orca-file-preview#v0.8.0
+# 特定のバージョン: https://github.com/hangams84/orca-file-preview#v0.9.0
 
 # またはローカルフォルダーから
 orca plugin install ./plugin

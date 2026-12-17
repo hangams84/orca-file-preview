@@ -35,6 +35,7 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | [5](#round-5) | 2026-11-12 08:31 | `0c7fc8c` | 10/10 | 220/220 | 68/68 | 5/1 |
 | [6](#round-6) | 2026-11-13 08:49 | `2d02e1e` | 10/10 | 280/280 | 86/86 | 9/8 |
 | [7](#round-7) | 2026-12-16 11:00 | `7e00a2c` | 9/9 | 568/568 | 0/0 | 8/8 |
+| [8](#round-8) | 2026-12-17 03:42 | `d2879f0` | 9/9 | 772/772 | 0/0 | 9/9 |
 
 ### Round 1
 
@@ -272,6 +273,38 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | R7-8 | medium | kicad | broken.kicad_pcb (legacy EESchema text) rendered as plain text instead of the KiCad message | The shared KiCad/SPICE text editor sent unknown text to the SPICE viewer | Text in KiCad's syntax (also legacy EESchema/PCBNEW headers) stays with the KiCad viewer | fixed |
 
 증빙: [harness](evidence/round-7/harness/) · [orca](evidence/round-7/orca/) · [summary.json](evidence/round-7/summary.json)
+
+### Round 8
+
+커밋 `d2879f0` · 2026-12-17T03:42:01.303Z · Orca 1.4.311 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 454 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 772 / 772 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 193 / 193 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 386 / 386 passed |
+| Fuzz: damaged inputs settle without page errors | ✅ | 1248 / 1248 settled (771 as friendly errors) |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 193 / 193 passed |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R8-1 | medium | usd | Isaac Sim (OpenUSD) files requested (user request) | No renderer; the vendored three.js 0.179 has only a stub USDC (binary crate) parser | three.js r187 USD loader vendored as a separate bundle sharing vendor/three.js; own USDA parser and stage composition (sublayers, references, payloads, variants) in a worker; 3D, prim tree, physics (articulations, joints, drives, PhysX), stage and references tabs | fixed |
+| R8-2 | medium | engine | Unity and Unreal Engine files requested (user request) | No renderer | Own Unity YAML reader (hierarchy, inspector, 3D layout with built-in primitives, materials, animation curves, state machines, .meta, binary SerializedFile headers, .unitypackage trees) and Unreal package reader (UE4/UE5 summary, thumbnails, names/imports/exports, level actors; .uproject/.uplugin) | fixed |
+| R8-3 | medium | pointcloud | Point clouds (pcd, ply, las/laz), voxels (vox) and depth maps (npy/npz) requested (user request) | No renderer for PCD/LAS/LAZ/VOX; NumPy arrays were only listed as tensors | PCD (incl. binary_compressed LZF) and LAS 1.0-1.4 readers, LAZ through laz-perf (WebAssembly, worker), colour modes and point size; MagicaVoxel meshes; NumPy data view (depth image with hover readout, RGB, point clouds, voxels with slices) | fixed |
+| R8-4 | medium | gis | Map data (GIS, QGIS) requested (user request) | No renderer | GeoJSON, TopoJSON, KML/KMZ, GPX, shapefile + dBase (CP949), GeoPackage (sql.js worker) and QGIS .qgs/.qgz readers; proj4 with Korean EPSG codes; vector map, attribute popup and table, GPX elevation profile | fixed |
+| R8-5 | high | manifest | Manifest rejected after adding the new suffixes: two editors had more than 32 extensions | Orca's manifest schema allows at most 32 extensions per custom editor (and 16 editors); the 3D and engineering groups reached 36 | Binary Unity/Unreal and map files moved to the diagram editor; tools/gen-text-editors.mjs now fails when either limit is exceeded (caught by orca plugin check) | fixed |
+| R8-6 | medium | text | EUC-KR (and other non-UTF-8) text files show broken characters in the editor tab | Orca decodes a file without a NUL byte in its first 8 KB as UTF-8 (TextDecoder without fatal) before the plugin sees it, so the original bytes are lost | Notice bar with 'Open the original file…' (re-reads the same file through a file picker and decodes it in its own encoding) and 'Save as UTF-8…' (orca.files.saveAs); limitation and command-line conversions documented in the 11 READMEs | fixed |
+| R8-7 | low | model3d | Shared viewer entry for ready three.js objects: the 📁 side-file control was missing, and point clouds were labelled 'points/lines only' | renderObject() passed sideFiles to the viewer but never wired the control; the toolbar counted vertices for point sets | renderObject() wires the 📁 control when sideFiles is set; point-only objects read 'N points' | fixed |
+| R8-8 | low | gis | Map preview layout: a TopoJSON layer left off the map, polygon labels hiding points, cramped info table on phones | Found by looking at the harness screenshots | Layer bounds include all TopoJSON objects; labels placed after points with collision checks; info table wraps on narrow screens | fixed |
+| R8-9 | low | engine | Unity/Unreal preview layout: misaligned columns, mid-word breaks on phones, hidden state-machine arrowheads, squashed animation plot | Found by looking at the harness screenshots | Table columns and wrapping fixed; arrows stop at the state box edge; one small plot per animated attribute | fixed |
+
+증빙: [harness](evidence/round-8/harness/) · [orca](evidence/round-8/orca/) · [summary.json](evidence/round-8/summary.json)
 
 ## 운영체제별 Orca 설치 테스트 / Platform tests
 

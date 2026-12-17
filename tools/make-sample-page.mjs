@@ -192,6 +192,90 @@ const GROUPS = [
     ]
   },
   {
+    id: 'usd', title: 'Isaac Sim · OpenUSD',
+    intro: 'USDA·USDC(바이너리)·USDZ 스테이지를 합성해 3D로 보여 주고, 프림 트리, 물리(아티큘레이션·조인트·드라이브·콜라이더), 스테이지 정보, 참조 레이어를 탭으로 나눠 표시합니다.',
+    items: [
+      ['sample.usda', '관절 로봇 팔 (Z-up, 회전 조인트·드라이브, Isaac Sim 형식)'],
+      ['sample.usdc', '바이너리 크레이트(USDC) 스테이지'],
+      ['sample.usdz', 'USDZ 패키지'],
+      ['sample-scene.usd', '다른 레이어(`usd/`)를 참조하는 장면 — 📁로 폴더를 지정하면 함께 표시']
+    ],
+    extraTitle: '조작 화면 · Interaction',
+    extra: [
+      ['usd-scene-loaded.jpg', '`sample-scene.usd`에 📁로 `usd/` 폴더를 지정해 참조 레이어까지 합성한 화면'],
+      ['usd-physics.jpg', '`sample.usda` 물리 탭 — 아티큘레이션·조인트 한계·드라이브']
+    ]
+  },
+  {
+    id: 'engine', title: 'Unity · Unreal Engine',
+    intro: 'Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요약·썸네일·익스포트/임포트 표로 보여 줍니다.',
+    items: [
+      ['sample.unity', 'Unity 씬 (기본 도형·조명·카메라·프리팹 인스턴스)'],
+      ['sample.prefab', 'Unity 프리팹'],
+      ['sample.mat', 'Unity 머티리얼'],
+      ['sample.mat.meta', '.meta 파일 (GUID·임포터 설정)'],
+      ['sample.anim', '애니메이션 클립 (커브 그래프)'],
+      ['sample.controller', '애니메이터 컨트롤러 (상태 머신)'],
+      ['sample-binary.asset', '바이너리 직렬화 Unity 에셋'],
+      ['sample.unitypackage', 'Unity 패키지 (파일 트리·미리보기 그림)'],
+      ['sample.uasset', 'Unreal 에셋 (UE5 형식, 썸네일)'],
+      ['sample.umap', 'Unreal 레벨 (UE4 형식, 액터 목록)'],
+      ['sample.uproject', 'Unreal 프로젝트 파일'],
+      ['sample.uplugin', 'Unreal 플러그인 설명 파일']
+    ],
+    extraTitle: '조작 화면 · Interaction',
+    extra: [
+      ['unity-3d-folder.jpg', '`sample.unity`에 📁로 `unity/` 프로젝트 폴더를 지정해 머티리얼 색까지 푼 3D 배치'],
+      ['unity-package-previews.jpg', '`sample.unitypackage` 미리보기 그림 목록']
+    ]
+  },
+  {
+    id: 'pointcloud', title: '점군 · 복셀 · 깊이 맵 · Point clouds, voxels, depth maps',
+    intro: '점군은 RGB·높이·반사 강도·분류 등으로 색을 바꾸고 점 크기를 조절할 수 있습니다. NumPy 배열은 모양에 따라 깊이 맵 이미지·점군·복셀로 보여 줍니다.',
+    items: [
+      ['sample.pcd', 'PCD (ascii, RGB)'],
+      ['sample-binary.pcd', 'PCD (binary)'],
+      ['sample-compressed.pcd', 'PCD (binary_compressed)'],
+      ['sample.las', 'LAS 1.2 지형 (분류·강도·RGB)'],
+      ['sample.laz', 'LAZ (같은 점군을 압축)'],
+      ['sample-v14.las', 'LAS 1.4 형식 7 (좌표계 WKT·추가 필드)'],
+      ['sample-points.ply', '점만 있는 PLY'],
+      ['sample.vox', 'MagicaVoxel 복셀 모델'],
+      ['sample-depth.npy', '깊이 맵 (H×W float32)'],
+      ['sample-voxels.npy', '점유 격자 (D×H×W bool)'],
+      ['sample-points.npy', '점군 배열 (N×6)'],
+      ['sample-scene.npz', '깊이·RGB·점군을 묶은 .npz']
+    ],
+    extraTitle: '조작 화면 · Interaction',
+    extra: [
+      ['las-classification.jpg', '`sample.las`를 ASPRS 분류 색으로 (범례·점 수)'],
+      ['npy-voxels.jpg', '`sample-voxels.npy` 복셀 보기']
+    ]
+  },
+  {
+    id: 'gis', title: '지도 데이터 · Map / GIS data',
+    intro: '레이어별 벡터 지도(이동·확대, 경위선, 축척), 클릭하면 속성 팝업, 정렬·필터되는 속성 표. 배경 지도는 없습니다(미리보기에 네트워크가 없음). 모든 지형지물은 가상의 데이터입니다.',
+    items: [
+      ['sample.geojson', 'GeoJSON (점·선·면, 한글 속성)'],
+      ['sample.topojson', 'TopoJSON'],
+      ['sample.kml', 'KML (폴더·스타일)'],
+      ['sample.kmz', 'KMZ (아이콘·이미지 오버레이)'],
+      ['sample.gpx', 'GPX 트랙·경로·웨이포인트 (고도 프로파일)'],
+      ['sample.shp', '셰이프파일 (EPSG:5186, CP949 속성 — 부속 파일은 📁로)'],
+      ['sample.dbf', 'dBase 속성 표만 열기'],
+      ['sample.gpkg', 'GeoPackage (두 좌표계의 레이어)'],
+      ['sample.qgs', 'QGIS 프로젝트 (레이어 트리·분류 스타일, 데이터는 `gis/`)'],
+      ['sample.qgz', 'QGIS 압축 프로젝트']
+    ],
+    extraTitle: '조작 화면 · Interaction',
+    extra: [
+      ['gis-qgs-with-data.jpg', '`sample.qgs`에 📁로 `gis/` 폴더를 지정 — 레이어·분류 스타일·속성 팝업'],
+      ['gis-shp-with-sidecars.jpg', '`sample.shp`에 .dbf·.prj·.cpg를 함께 지정 — EPSG:5186 → 경위도, CP949 속성'],
+      ['gis-gpx-profile.jpg', '`sample.gpx` 트랙과 고도 프로파일'],
+      ['gis-geojson-table.jpg', '`sample.geojson` 속성 표']
+    ]
+  },
+  {
     id: 'ai', title: 'AI 모델 · AI models',
     intro: '모델 그래프와 텐서 목록(이름·모양·자료형·매개변수 수)을 보여 줍니다. 가중치는 실행하지 않고 읽기만 합니다.',
     items: [
@@ -217,11 +301,14 @@ const FOLDERS = [
   ['eplan-project', 'EPLAN 프로젝트 폴더 (.elk + .edb)'],
   ['fidelity', 'Word·한글 문서 충실도 비교용 파일'],
   ['gazebo', 'Gazebo 모델·월드 (model:// 참조)'],
+  ['gis', 'QGIS 프로젝트가 참조하는 지도 데이터 (셰이프파일·GeoJSON·GeoPackage)'],
   ['hangul-gen', '스크립트로 만든 HWPX 재현 문서'],
   ['hangul-truth', '쪽·줄 나눔 검증용 HWP/HWPX'],
   ['kicad-project', '계층 시트가 있는 KiCad 프로젝트'],
   ['pptx-images', '이미지 형식·배치별 PowerPoint·Word 문서'],
-  ['sw-assembly', '여러 부품을 참조하는 SolidWorks 어셈블리·도면']
+  ['sw-assembly', '여러 부품을 참조하는 SolidWorks 어셈블리·도면'],
+  ['unity', 'Unity 프로젝트 폴더 (Assets: 머티리얼·프리팹과 .meta — 씬의 색을 풀 때 사용)'],
+  ['usd', '`sample-scene.usd`가 참조하는 USD 레이어']
 ]
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -265,7 +352,7 @@ for (const g of GROUPS) {
   out.push(`<a id="${g.id}"></a>`, '', `## ${g.title}`, '', g.intro, '')
   out.push(grid(g.items.map(([f, d]) => cell(f, d))), '')
   if (g.extra) {
-    out.push('**시뮬레이션 결과 · Simulation results**', '')
+    out.push(`**${g.extraTitle ?? '시뮬레이션 결과 · Simulation results'}**`, '')
     out.push(grid(g.extra.map(([f, d]) => extraCell(f, d))), '')
   }
   if (g.id === 'text' || g.id === 'cad2d') {

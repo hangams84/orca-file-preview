@@ -106,7 +106,7 @@ For `.dwg` and `.dwt`, install `https://github.com/hangams84/orca-file-preview-d
 # Install the latest version from GitHub (Orca 1.4.252+). Orca prints the requested access and an approval fingerprint.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# A specific version: https://github.com/hangams84/orca-file-preview#v0.8.0
+# A specific version: https://github.com/hangams84/orca-file-preview#v0.9.0
 
 # Or from a local folder
 orca plugin install ./plugin

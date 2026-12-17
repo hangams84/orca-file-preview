@@ -19,6 +19,10 @@
 - [KiCad · SolidWorks · EPLAN](#ecad)
 - [SPICE · PSpice 시뮬레이션](#spice)
 - [OrCAD](#orcad)
+- [Isaac Sim · OpenUSD](#usd)
+- [Unity · Unreal Engine](#engine)
+- [점군 · 복셀 · 깊이 맵 · Point clouds, voxels, depth maps](#pointcloud)
+- [지도 데이터 · Map / GIS data](#gis)
 - [AI 모델 · AI models](#ai)
 - [오류 처리 샘플 · Error handling](#errors)
 - [하위 폴더 · Subfolders](#folders)
@@ -39,7 +43,7 @@ Word, PowerPoint, Excel, PDF, 한글 문서. 쪽 넘김·확대·검색은 미�
 <td width="50%" valign="top"><a href="gallery/sample-word97.doc.jpg"><img src="gallery/sample-word97.doc.jpg" alt="sample-word97.doc" width="100%"></a><br><a href="sample-word97.doc"><code>sample-word97.doc</code></a> — Word 97 형식 문서<br><sub>Word 97-2003 · 3 쪽 · 216×279 mm</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/sample-large.doc.jpg"><img src="gallery/sample-large.doc.jpg" alt="sample-large.doc" width="100%"></a><br><a href="sample-large.doc"><code>sample-large.doc</code></a> — 100쪽이 넘는 큰 .doc<br><sub>Word 97-2003 · 126+ 쪽 · 210×297 mm</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-large.doc.jpg"><img src="gallery/sample-large.doc.jpg" alt="sample-large.doc" width="100%"></a><br><a href="sample-large.doc"><code>sample-large.doc</code></a> — 100쪽이 넘는 큰 .doc<br><sub>Word 97-2003 · 161+ 쪽 · 210×297 mm</sub></td>
 <td width="50%" valign="top"><a href="gallery/sample-docx.doc.jpg"><img src="gallery/sample-docx.doc.jpg" alt="sample-docx.doc" width="100%"></a><br><a href="sample-docx.doc"><code>sample-docx.doc</code></a> — 확장자는 .doc이지만 실제로는 DOCX인 파일 (자동 감지)<br><sub>2 쪽</sub></td>
 </tr>
 <tr>
@@ -365,6 +369,158 @@ OrCAD Capture 프로젝트(.opj)는 프로젝트 트리와 연결된 파일 목�
 </tr>
 </table>
 
+<a id="usd"></a>
+
+## Isaac Sim · OpenUSD
+
+USDA·USDC(바이너리)·USDZ 스테이지를 합성해 3D로 보여 주고, 프림 트리, 물리(아티큘레이션·조인트·드라이브·콜라이더), 스테이지 정보, 참조 레이어를 탭으로 나눠 표시합니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.usda.jpg"><img src="gallery/sample.usda.jpg" alt="sample.usda" width="100%"></a><br><a href="sample.usda"><code>sample.usda</code></a> — 관절 로봇 팔 (Z-up, 회전 조인트·드라이브, Isaac Sim 형식)<br><sub>USD · usda 1.0 · Z-up · m · 프림 25개 · Isaac Sim · 8.2 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.usdc.jpg"><img src="gallery/sample.usdc.jpg" alt="sample.usdc" width="100%"></a><br><a href="sample.usdc"><code>sample.usdc</code></a> — 바이너리 크레이트(USDC) 스테이지<br><sub>USD · crate 0.8.0 · Z-up · cm · 프림 26개 · 관절 4개 · 4.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.usdz.jpg"><img src="gallery/sample.usdz.jpg" alt="sample.usdz" width="100%"></a><br><a href="sample.usdz"><code>sample.usdz</code></a> — USDZ 패키지<br><sub>USD · USDZ (crate 0.8.0) · Y-up · m · 프림 7개 · 3.7 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-scene.usd.jpg"><img src="gallery/sample-scene.usd.jpg" alt="sample-scene.usd" width="100%"></a><br><a href="sample-scene.usd"><code>sample-scene.usd</code></a> — 다른 레이어(<code>usd/</code>)를 참조하는 장면 — 📁로 폴더를 지정하면 함께 표시<br><sub>USD · crate 0.8.0 · Z-up · m · 프림 6개 · 관절 1개 · 1.8 KB</sub></td>
+</tr>
+</table>
+
+**조작 화면 · Interaction**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/usd-scene-loaded.jpg"><img src="gallery/usd-scene-loaded.jpg" alt="usd-scene-loaded.jpg" width="100%"></a><br><code>sample-scene.usd</code>에 📁로 <code>usd/</code> 폴더를 지정해 참조 레이어까지 합성한 화면</td>
+<td width="50%" valign="top"><a href="gallery/usd-physics.jpg"><img src="gallery/usd-physics.jpg" alt="usd-physics.jpg" width="100%"></a><br><code>sample.usda</code> 물리 탭 — 아티큘레이션·조인트 한계·드라이브</td>
+</tr>
+</table>
+
+<a id="engine"></a>
+
+## Unity · Unreal Engine
+
+Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요약·썸네일·익스포트/임포트 표로 보여 줍니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.unity.jpg"><img src="gallery/sample.unity.jpg" alt="sample.unity" width="100%"></a><br><a href="sample.unity"><code>sample.unity</code></a> — Unity 씬 (기본 도형·조명·카메라·프리팹 인스턴스)<br><sub>Unity · 씬 · 객체 53개</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.prefab.jpg"><img src="gallery/sample.prefab.jpg" alt="sample.prefab" width="100%"></a><br><a href="sample.prefab"><code>sample.prefab</code></a> — Unity 프리팹<br><sub>Unity · 프리팹 · 객체 11개</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.mat.jpg"><img src="gallery/sample.mat.jpg" alt="sample.mat" width="100%"></a><br><a href="sample.mat"><code>sample.mat</code></a> — Unity 머티리얼<br><sub>Unity · 머티리얼 · 객체 1개</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.mat.meta.jpg"><img src="gallery/sample.mat.meta.jpg" alt="sample.mat.meta" width="100%"></a><br><a href="sample.mat.meta"><code>sample.mat.meta</code></a> — .meta 파일 (GUID·임포터 설정)<br><sub>Unity .meta · NativeFormatImporter · 44ad1de41e91ae1b5ff18983a6e29c29</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.anim.jpg"><img src="gallery/sample.anim.jpg" alt="sample.anim" width="100%"></a><br><a href="sample.anim"><code>sample.anim</code></a> — 애니메이션 클립 (커브 그래프)<br><sub>Unity · 애니메이션 클립 · 객체 1개</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.controller.jpg"><img src="gallery/sample.controller.jpg" alt="sample.controller" width="100%"></a><br><a href="sample.controller"><code>sample.controller</code></a> — 애니메이터 컨트롤러 (상태 머신)<br><sub>Unity · 애니메이터 컨트롤러 · 객체 16개</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-binary.asset.jpg"><img src="gallery/sample-binary.asset.jpg" alt="sample-binary.asset" width="100%"></a><br><a href="sample-binary.asset"><code>sample-binary.asset</code></a> — 바이너리 직렬화 Unity 에셋<br><sub>Unity · 바이너리 직렬화 파일 · 2022.3.1f1 · 객체 4개</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.unitypackage.jpg"><img src="gallery/sample.unitypackage.jpg" alt="sample.unitypackage" width="100%"></a><br><a href="sample.unitypackage"><code>sample.unitypackage</code></a> — Unity 패키지 (파일 트리·미리보기 그림)<br><sub>Unity package · 에셋 15개 · 54.6 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.uasset.jpg"><img src="gallery/sample.uasset.jpg" alt="sample.uasset" width="100%"></a><br><a href="sample.uasset"><code>sample.uasset</code></a> — Unreal 에셋 (UE5 형식, 썸네일)<br><sub>Unreal 에셋 · SM_DemoCrate (StaticMesh) · UE 5.4.4</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.umap.jpg"><img src="gallery/sample.umap.jpg" alt="sample.umap" width="100%"></a><br><a href="sample.umap"><code>sample.umap</code></a> — Unreal 레벨 (UE4 형식, 액터 목록)<br><sub>Unreal 맵 · Courtyard (World) · UE 4.27.2</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.uproject.jpg"><img src="gallery/sample.uproject.jpg" alt="sample.uproject" width="100%"></a><br><a href="sample.uproject"><code>sample.uproject</code></a> — Unreal 프로젝트 파일<br><sub>Unreal 프로젝트 · UE 5.4</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.uplugin.jpg"><img src="gallery/sample.uplugin.jpg" alt="sample.uplugin" width="100%"></a><br><a href="sample.uplugin"><code>sample.uplugin</code></a> — Unreal 플러그인 설명 파일<br><sub>Unreal 플러그인 · Demo Tools · 1.3.0 · UE 5.4.0</sub></td>
+</tr>
+</table>
+
+**조작 화면 · Interaction**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/unity-3d-folder.jpg"><img src="gallery/unity-3d-folder.jpg" alt="unity-3d-folder.jpg" width="100%"></a><br><code>sample.unity</code>에 📁로 <code>unity/</code> 프로젝트 폴더를 지정해 머티리얼 색까지 푼 3D 배치</td>
+<td width="50%" valign="top"><a href="gallery/unity-package-previews.jpg"><img src="gallery/unity-package-previews.jpg" alt="unity-package-previews.jpg" width="100%"></a><br><code>sample.unitypackage</code> 미리보기 그림 목록</td>
+</tr>
+</table>
+
+<a id="pointcloud"></a>
+
+## 점군 · 복셀 · 깊이 맵 · Point clouds, voxels, depth maps
+
+점군은 RGB·높이·반사 강도·분류 등으로 색을 바꾸고 점 크기를 조절할 수 있습니다. NumPy 배열은 모양에 따라 깊이 맵 이미지·점군·복셀로 보여 줍니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.pcd.jpg"><img src="gallery/sample.pcd.jpg" alt="sample.pcd" width="100%"></a><br><a href="sample.pcd"><code>sample.pcd</code></a> — PCD (ascii, RGB)<br><sub>PCD v0.7 · ascii · 점 5,777개 · 119.9 × 120 × 43.66 (저장된 단위) · 215.6 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-binary.pcd.jpg"><img src="gallery/sample-binary.pcd.jpg" alt="sample-binary.pcd" width="100%"></a><br><a href="sample-binary.pcd"><code>sample-binary.pcd</code></a> — PCD (binary)<br><sub>PCD v0.7 · binary · 점 11,996개 · 8.467 × 4.6 × 3.5 (저장된 단위) · 192.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-compressed.pcd.jpg"><img src="gallery/sample-compressed.pcd.jpg" alt="sample-compressed.pcd" width="100%"></a><br><a href="sample-compressed.pcd"><code>sample-compressed.pcd</code></a> — PCD (binary_compressed)<br><sub>PCD v0.7 · binary_compressed · 점 5,777개 · 119.9 × 120 × 43.66 (저장된 단위) · 162.7 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.las.jpg"><img src="gallery/sample.las.jpg" alt="sample.las" width="100%"></a><br><a href="sample.las"><code>sample.las</code></a> — LAS 1.2 지형 (분류·강도·RGB)<br><sub>LAS 1.2 · format 3 · 점 11,554개 · 120 × 120 × 46.99 m · 384.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.laz.jpg"><img src="gallery/sample.laz.jpg" alt="sample.laz" width="100%"></a><br><a href="sample.laz"><code>sample.laz</code></a> — LAZ (같은 점군을 압축)<br><sub>LAZ 1.2 · format 3 · 점 11,554개 · 120 × 120 × 46.99 m · 128.7 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-v14.las.jpg"><img src="gallery/sample-v14.las.jpg" alt="sample-v14.las" width="100%"></a><br><a href="sample-v14.las"><code>sample-v14.las</code></a> — LAS 1.4 형식 7 (좌표계 WKT·추가 필드)<br><sub>LAS 1.4 · format 7 · 점 2,889개 · 119.9 × 119.9 × 43.67 m · 108.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-points.ply.jpg"><img src="gallery/sample-points.ply.jpg" alt="sample-points.ply" width="100%"></a><br><a href="sample-points.ply"><code>sample-points.ply</code></a> — 점만 있는 PLY<br><sub>PLY · binary LE · 점 6,000개 · 29.6 × 32.69 × 1.632 (저장된 단위) · 111.6 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.vox.jpg"><img src="gallery/sample.vox.jpg" alt="sample.vox" width="100%"></a><br><a href="sample.vox"><code>sample.vox</code></a> — MagicaVoxel 복셀 모델<br><sub>MagicaVoxel v200 · 모델 2 · 복셀 1,666 · 삼각형 2,784 · 정점 5,568 · 부품 2 · 25 × 11 × 24 복셀 · 8.1 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-depth.npy.jpg"><img src="gallery/sample-depth.npy.jpg" alt="sample-depth.npy" width="100%"></a><br><a href="sample-depth.npy"><code>sample-depth.npy</code></a> — 깊이 맵 (H×W float32)<br><sub>NumPy .npy · v1.0 · 76.8 K params · 300.1 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-voxels.npy.jpg"><img src="gallery/sample-voxels.npy.jpg" alt="sample-voxels.npy" width="100%"></a><br><a href="sample-voxels.npy"><code>sample-voxels.npy</code></a> — 점유 격자 (D×H×W bool)<br><sub>NumPy .npy · v1.0 · 32.8 K params · 32.1 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-points.npy.jpg"><img src="gallery/sample-points.npy.jpg" alt="sample-points.npy" width="100%"></a><br><a href="sample-points.npy"><code>sample-points.npy</code></a> — 점군 배열 (N×6)<br><sub>NumPy .npy · v1.0 · 15.3 K params · 59.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-scene.npz.jpg"><img src="gallery/sample-scene.npz.jpg" alt="sample-scene.npz" width="100%"></a><br><a href="sample-scene.npz"><code>sample-scene.npz</code></a> — 깊이·RGB·점군을 묶은 .npz<br><sub>NumPy .npz · 3 arrays · compressed · 85.3 K params · 70.5 KB</sub></td>
+</tr>
+</table>
+
+**조작 화면 · Interaction**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/las-classification.jpg"><img src="gallery/las-classification.jpg" alt="las-classification.jpg" width="100%"></a><br><code>sample.las</code>를 ASPRS 분류 색으로 (범례·점 수)</td>
+<td width="50%" valign="top"><a href="gallery/npy-voxels.jpg"><img src="gallery/npy-voxels.jpg" alt="npy-voxels.jpg" width="100%"></a><br><code>sample-voxels.npy</code> 복셀 보기</td>
+</tr>
+</table>
+
+<a id="gis"></a>
+
+## 지도 데이터 · Map / GIS data
+
+레이어별 벡터 지도(이동·확대, 경위선, 축척), 클릭하면 속성 팝업, 정렬·필터되는 속성 표. 배경 지도는 없습니다(미리보기에 네트워크가 없음). 모든 지형지물은 가상의 데이터입니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.geojson.jpg"><img src="gallery/sample.geojson.jpg" alt="sample.geojson" width="100%"></a><br><a href="sample.geojson"><code>sample.geojson</code></a> — GeoJSON (점·선·면, 한글 속성)<br><sub>GeoJSON · 7.1 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.topojson.jpg"><img src="gallery/sample.topojson.jpg" alt="sample.topojson" width="100%"></a><br><a href="sample.topojson"><code>sample.topojson</code></a> — TopoJSON<br><sub>TopoJSON · 799 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.kml.jpg"><img src="gallery/sample.kml.jpg" alt="sample.kml" width="100%"></a><br><a href="sample.kml"><code>sample.kml</code></a> — KML (폴더·스타일)<br><sub>KML · 샘플 지도 Sample Map · 4.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.kmz.jpg"><img src="gallery/sample.kmz.jpg" alt="sample.kmz" width="100%"></a><br><a href="sample.kmz"><code>sample.kmz</code></a> — KMZ (아이콘·이미지 오버레이)<br><sub>KMZ · 샘플 지도 Sample Map · 3.8 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.gpx.jpg"><img src="gallery/sample.gpx.jpg" alt="sample.gpx" width="100%"></a><br><a href="sample.gpx"><code>sample.gpx</code></a> — GPX 트랙·경로·웨이포인트 (고도 프로파일)<br><sub>GPX · 샘플 산행 Sample Hike · 15.2 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.shp.jpg"><img src="gallery/sample.shp.jpg" alt="sample.shp" width="100%"></a><br><a href="sample.shp"><code>sample.shp</code></a> — 셰이프파일 (EPSG:5186, CP949 속성 — 부속 파일은 📁로)<br><sub>Shapefile · 1000 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.dbf.jpg"><img src="gallery/sample.dbf.jpg" alt="sample.dbf" width="100%"></a><br><a href="sample.dbf"><code>sample.dbf</code></a> — dBase 속성 표만 열기<br><sub>dBase · 706 B</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.gpkg.jpg"><img src="gallery/sample.gpkg.jpg" alt="sample.gpkg" width="100%"></a><br><a href="sample.gpkg"><code>sample.gpkg</code></a> — GeoPackage (두 좌표계의 레이어)<br><sub>GeoPackage · 24.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.qgs.jpg"><img src="gallery/sample.qgs.jpg" alt="sample.qgs" width="100%"></a><br><a href="sample.qgs"><code>sample.qgs</code></a> — QGIS 프로젝트 (레이어 트리·분류 스타일, 데이터는 <code>gis/</code>)<br><sub>QGIS · 샘플 지도 프로젝트 Sample Map Project · 12.4 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.qgz.jpg"><img src="gallery/sample.qgz.jpg" alt="sample.qgz" width="100%"></a><br><a href="sample.qgz"><code>sample.qgz</code></a> — QGIS 압축 프로젝트<br><sub>QGIS (.qgz) · 샘플 지도 프로젝트 (qgz) · 2.3 KB</sub></td>
+</tr>
+</table>
+
+**조작 화면 · Interaction**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/gis-qgs-with-data.jpg"><img src="gallery/gis-qgs-with-data.jpg" alt="gis-qgs-with-data.jpg" width="100%"></a><br><code>sample.qgs</code>에 📁로 <code>gis/</code> 폴더를 지정 — 레이어·분류 스타일·속성 팝업</td>
+<td width="50%" valign="top"><a href="gallery/gis-shp-with-sidecars.jpg"><img src="gallery/gis-shp-with-sidecars.jpg" alt="gis-shp-with-sidecars.jpg" width="100%"></a><br><code>sample.shp</code>에 .dbf·.prj·.cpg를 함께 지정 — EPSG:5186 → 경위도, CP949 속성</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/gis-gpx-profile.jpg"><img src="gallery/gis-gpx-profile.jpg" alt="gis-gpx-profile.jpg" width="100%"></a><br><code>sample.gpx</code> 트랙과 고도 프로파일</td>
+<td width="50%" valign="top"><a href="gallery/gis-geojson-table.jpg"><img src="gallery/gis-geojson-table.jpg" alt="gis-geojson-table.jpg" width="100%"></a><br><code>sample.geojson</code> 속성 표</td>
+</tr>
+</table>
+
 <a id="ai"></a>
 
 ## AI 모델 · AI models
@@ -408,19 +564,32 @@ OrCAD Capture 프로젝트(.opj)는 프로젝트 트리와 연결된 파일 목�
 | [`broken.dxf`](broken.dxf) | 오류 화면: .dxf 도면을 읽을 수 없습니다. 파일이 손상되었거나 다른 형식입니다. (bad group code "xyz" at tag 321) |
 | [`broken.encrypted.doc`](broken.encrypted.doc) | 오류 화면: 암호로 보호된 문서입니다. 미리보기를 지원하지 않습니다. |
 | [`broken.encrypted.ppt`](broken.encrypted.ppt) | 오류 화면: 암호로 보호된 프레젠테이션입니다. 미리보기를 지원하지 않습니다. |
+| [`broken.geojson`](broken.geojson) | 오류 화면: JSON 구문 오류: Expected ',' or ']' after array element in JSON at position 900 (line 1 column 901) |
 | [`broken.glb`](broken.glb) | 오류 화면: glTF (GLB) 파일을 읽을 수 없습니다. 파일이 손상되었거나 지원하지 않는 변형입니다. |
+| [`broken.gpkg`](broken.gpkg) | 오류 화면: GeoPackage를 열 수 없습니다: database disk image is malformed |
 | [`broken.kicad_mod`](broken.kicad_mod) | 오류 화면: KiCad 파일을 읽을 수 없습니다 (unbalanced parentheses (truncated file?)). |
 | [`broken.kicad_pcb`](broken.kicad_pcb) | 오류 화면: KiCad 파일을 읽을 수 없습니다 (atom outside a list). |
 | [`broken.kicad_pro`](broken.kicad_pro) | 오류 화면: 프로젝트 파일(JSON)을 읽을 수 없습니다: Expected double-quoted property name in JSON at position 44 (line 1 column 45) |
 | [`broken.kicad_sch`](broken.kicad_sch) | 오류 화면: KiCad 파일을 읽을 수 없습니다 (unbalanced parentheses (truncated file?)). |
 | [`broken.kicad_sym`](broken.kicad_sym) | 오류 화면: 라이브러리에 심볼이 없습니다. |
+| [`broken.kml`](broken.kml) | 오류 화면: XML 구문 오류: expected "&gt;" (line 23, column 1) |
+| [`broken.las`](broken.las) | 오류 화면: LAS 파일이 점 데이터 앞에서 끝납니다. |
+| [`broken.laz`](broken.laz) | 오류 화면: LAZ 파일이 잘렸습니다 (청크 표가 없음). |
+| [`broken.pcd`](broken.pcd) | 오류 화면: PCD 데이터가 잘렸습니다 (196608바이트 중 49016바이트). |
 | [`broken.pdf`](broken.pdf) | 오류 화면: 파일이 손상되었거나 PDF 형식이 아닙니다. |
 | [`broken.ppt`](broken.ppt) | 오류 화면: OLE 복합 문서 구조가 손상되었습니다. |
 | [`broken.pptx`](broken.pptx) | 오류 화면: 올바른 PowerPoint(.pptx) 파일이 아닙니다. 파일이 손상되었을 수 있습니다. |
 | [`broken.sdf`](broken.sdf) | 오류 화면: XML 형식이 올바르지 않습니다: closing tag &lt;/model&gt; does not match &lt;visual&gt; (line 6) (line 7, column 11) |
+| [`broken.shp`](broken.shp) | 오류 화면: .shp 레코드를 읽을 수 없습니다 (손상됨). |
 | [`broken.step`](broken.step) | 오류 화면: STEP 파일을 읽을 수 없습니다. 손상되었거나 지원하지 않는 변형입니다 (도형이 없는 파일일 수도 있습니다). |
 | [`broken.stl`](broken.stl) | 오류 화면: .stl 파일의 내용이 3D 모델이 아니거나 잘려 있거나 손상되었습니다. |
+| [`broken.uasset`](broken.uasset) | 오류 화면: 패키지 머리말이 잘렸거나 손상되었습니다: the file ends early (at byte 136, 25 more needed) |
+| [`broken.unity`](broken.unity) | 오류 화면: Unity YAML 파일이 아닙니다: `%TAG !u! tag:unity3d.com,2011:` 머리말이나 `--- !u!&lt;클래스 ID&gt;` 문서가 없습니다. |
+| [`broken.unitypackage`](broken.unitypackage) | 오류 화면: Unity 패키지의 압축(gzip)이 손상되었습니다. |
 | [`broken.urdf`](broken.urdf) | 오류 화면: XML 형식이 올바르지 않습니다: closing tag &lt;/robot&gt; does not match &lt;link&gt; (line 7) (line 13, column 9) |
+| [`broken.usda`](broken.usda) | 오류 화면: USD 파일을 읽을 수 없습니다. 손상되었거나 지원하지 않는 변형입니다 (unexpected end of file (line 125)). |
+| [`broken.usdc`](broken.usdc) | 오류 화면: USD 파일을 읽을 수 없습니다. 손상되었거나 지원하지 않는 변형입니다 (crate: the table of contents lies outside the file (truncated?)). |
+| [`broken.vox`](broken.vox) | 오류 화면: .vox 청크 "MAIN"가 파일 끝을 넘어갑니다. |
 | [`broken.vsdx`](broken.vsdx) | 오류 화면: Visio 문서 파트(visio/document.xml)가 없습니다. |
 | [`broken.xacro`](broken.xacro) | 오류 화면: xacro 매크로 호출이 100단계보다 깊어져 멈췄습니다 (7행): xacro:chain 매크로가 끝없이 자기 자신을 부르는 것 같습니다. |
 | [`damaged.edz`](damaged.edz) | 형식을 확인할 수 없어 파일 정보만 표시 (7z archive · 400 B) |
@@ -450,8 +619,11 @@ OrCAD Capture 프로젝트(.opj)는 프로젝트 트리와 연결된 파일 목�
 | [`eplan-project/`](eplan-project/) | EPLAN 프로젝트 폴더 (.elk + .edb) |
 | [`fidelity/`](fidelity/) | Word·한글 문서 충실도 비교용 파일 |
 | [`gazebo/`](gazebo/) | Gazebo 모델·월드 (model:// 참조) |
+| [`gis/`](gis/) | QGIS 프로젝트가 참조하는 지도 데이터 (셰이프파일·GeoJSON·GeoPackage) |
 | [`hangul-gen/`](hangul-gen/) | 스크립트로 만든 HWPX 재현 문서 |
 | [`hangul-truth/`](hangul-truth/) | 쪽·줄 나눔 검증용 HWP/HWPX |
 | [`kicad-project/`](kicad-project/) | 계층 시트가 있는 KiCad 프로젝트 |
 | [`pptx-images/`](pptx-images/) | 이미지 형식·배치별 PowerPoint·Word 문서 |
 | [`sw-assembly/`](sw-assembly/) | 여러 부품을 참조하는 SolidWorks 어셈블리·도면 |
+| [`unity/`](unity/) | Unity 프로젝트 폴더 (Assets: 머티리얼·프리팹과 .meta — 씬의 색을 풀 때 사용) |
+| [`usd/`](usd/) | `sample-scene.usd`가 참조하는 USD 레이어 |

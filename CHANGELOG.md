@@ -3,7 +3,7 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-17
 
 ### Added
 - **OpenUSD stages for NVIDIA Isaac Sim (`.usd` `.usda` `.usdc` `.usdz`).**
