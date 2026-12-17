@@ -27,6 +27,8 @@ its own license; the license texts are included in the bundles' trailing comment
 | `vendor/lazperf.js`, `vendor/lazperf/laz-perf.wasm` | [laz-perf](https://github.com/hobuinc/laz-perf) LASzip decoder (WebAssembly build, unchanged), for `.laz` point clouds | 0.0.7 | Apache-2.0 (text in `vendor/lazperf/LICENSE.txt`) |
 | `vendor/sqljs.js`, `vendor/sqljs.wasm` | [sql.js](https://github.com/sql-js/sql.js) (SQLite compiled to WebAssembly), for GeoPackage files | 1.17.0 | MIT; SQLite itself is public domain |
 | `vendor/proj4.js` | [proj4js](https://github.com/proj4js/proj4js) coordinate transformations, with its bundled [wkt-parser](https://github.com/proj4js/wkt-parser) 1.9.0 and [mgrs](https://github.com/proj4js/mgrs) 1.0.0, for map data | 2.23.0 | MIT (© 2014 Mike Adair, Richard Greenwood, Didier Richard, Stephen Irons, Olivier Terral, Calvin Metcalf, and contributors) |
+| `vendor/agpsd.js` | [ag-psd](https://github.com/Agamnentzar/ag-psd) Photoshop .psd/.psb reader (reading only; used by `editor/renderers/adobe/psd-worker.js`) | 34.2.6 | MIT (© 2016 Agamnentzar) |
+| `vendor/agpsd.js` (bundled dependencies) | [pako](https://github.com/nodeca/pako) 2.1.0, [base64-js](https://github.com/beatgammit/base64-js) 1.5.1 | — | MIT (pako dual MIT / Zlib) |
 
 `vendor/pdf-assets/cmaps/` and `vendor/pdf-assets/standard_fonts/` come from `pdfjs-dist` and carry
 their own notices (Adobe CMap resources under the BSD-3-Clause license; Foxit/Liberation fonts under

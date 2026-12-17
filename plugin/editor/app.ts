@@ -212,7 +212,8 @@ export function boot(textFamily?: string): void {
       lastBytes = bytes
       lastType = type
       const lost = doc.content.kind === 'text' ? lostBytes(doc.content.text) : 0
-      if (lost > 0 && doc.content.kind === 'text') offerOriginal(doc.content.text, type, lost)
+      // Illustrator files that arrive as text are binary: their renderer explains the loss and offers the original itself.
+      if (lost > 0 && doc.content.kind === 'text' && type !== 'ai') offerOriginal(doc.content.text, type, lost)
       else setNotice(notice, null)
       void show(bytes, type)
     })
