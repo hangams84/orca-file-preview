@@ -19,6 +19,7 @@
   "devDependencies": {
     "@mlightcad/libredwg-web": "0.9.4",
     "@types/three": "0.179.0",
+    "ag-psd": "34.2.6",
     "cfb": "^1.2.2",
     "delaunator": "5.1.0",
     "docx-preview": "^0.4.1",
