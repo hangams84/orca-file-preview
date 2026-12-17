@@ -112,6 +112,40 @@ export const RENDERERS: Record<string, Loader> = {
   hdf5: () => import('./renderers/aimodel.ts'),
   npy: () => import('./renderers/aimodel.ts'),
   npz: () => import('./renderers/aimodel.ts'),
+  // Isaac Sim / OpenUSD stages
+  usd: () => import('./renderers/usd.ts'),
+  usda: () => import('./renderers/usd.ts'),
+  usdc: () => import('./renderers/usd.ts'),
+  usdz: () => import('./renderers/usd.ts'),
+  // Unity (YAML scenes, prefabs, materials, assets, .meta, .unitypackage) and Unreal (packages, descriptors)
+  unity: () => import('./renderers/unity.ts'),
+  prefab: () => import('./renderers/unity.ts'),
+  asset: () => import('./renderers/unity.ts'),
+  mat: () => import('./renderers/unity.ts'),
+  anim: () => import('./renderers/unity.ts'),
+  controller: () => import('./renderers/unity.ts'),
+  meta: () => import('./renderers/unity.ts'),
+  unitypackage: () => import('./renderers/unity.ts'),
+  uasset: () => import('./renderers/unreal.ts'),
+  umap: () => import('./renderers/unreal.ts'),
+  uproject: () => import('./renderers/unreal.ts'),
+  uplugin: () => import('./renderers/unreal.ts'),
+  // Point clouds and voxels (point-only PLY stays with the 3D preview, which shows points)
+  pcd: () => import('./renderers/pointcloud.ts'),
+  las: () => import('./renderers/pointcloud.ts'),
+  laz: () => import('./renderers/pointcloud.ts'),
+  vox: () => import('./renderers/voxel.ts'),
+  // Map data
+  geojson: () => import('./renderers/gis.ts'),
+  topojson: () => import('./renderers/gis.ts'),
+  kml: () => import('./renderers/gis.ts'),
+  kmz: () => import('./renderers/gis.ts'),
+  gpx: () => import('./renderers/gis.ts'),
+  shp: () => import('./renderers/gis.ts'),
+  dbf: () => import('./renderers/gis.ts'),
+  gpkg: () => import('./renderers/gis.ts'),
+  qgs: () => import('./renderers/gis.ts'),
+  qgz: () => import('./renderers/gis.ts'),
   // Generic suffixes: not registered as editors (orca-plugin.json), opened by the panel and told apart
   // by content (PyTorch zip/pickle, safetensors, GGUF).
   bin: () => import('./renderers/aimodel.ts'),
@@ -362,6 +396,12 @@ export function textType(family: string, bytes: Uint8Array): string {
     case 'web':
       return 'html'
     case 'diagram':
+      // shared with map data in text form
+      if (/<kml[\s>]/.test(head)) return 'kml'
+      if (/<gpx[\s>]/.test(head)) return 'gpx'
+      if (/<qgis[\s>]/.test(head)) return 'qgs'
+      if (start.startsWith('{') && /"type"\s*:\s*"Topology"/.test(head)) return 'topojson'
+      if (start.startsWith('{') && /"type"\s*:\s*"(FeatureCollection|Feature|Point|MultiPoint|LineString|MultiLineString|Polygon|MultiPolygon|GeometryCollection)"/.test(head)) return 'geojson'
       return 'drawio'
     case 'dxf':
       return 'dxf'
@@ -372,6 +412,14 @@ export function textType(family: string, bytes: Uint8Array): string {
       // .doc saved as RTF/HTML by other word processors, .xls saved as SpreadsheetML or HTML by Excel.
       return /<\?mso-application\s+progid="Excel|<Workbook[\s>]|urn:schemas-microsoft-com:office:excel/i.test(head) ? 'xls' : 'doc'
     case 'robot': {
+      // shared with Unity YAML assets and Unreal descriptors
+      if (/^%YAML\b/.test(start) && /tag:unity3d\.com|--- !u!/.test(head)) return 'unity'
+      if (/^fileFormatVersion:\s*\d/.test(start) && /^guid:\s*[0-9a-f]{32}/m.test(head)) return 'meta'
+      if (start.startsWith('{') && /"FileVersion"\s*:/.test(head)) {
+        if (/"EngineAssociation"\s*:/.test(head) || /"TargetPlatforms"\s*:/.test(head)) return 'uproject'
+        if (/"(FriendlyName|VersionName|CanContainContent|CreatedBy)"\s*:/.test(head)) return 'uplugin'
+        return 'uproject'
+      }
       // .sdf/.world: SDFormat, or a chemical structure-data file (the sdf renderer tells them apart).
       const root = /^(?:<\?xml[\s\S]*?\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*<([\w:.-]+)/.exec(start)?.[1]
       if (root === 'sdf' || root === 'gazebo') return /<world[\s>]/.test(head) ? 'world' : 'sdf'
@@ -392,6 +440,9 @@ export function textType(family: string, bytes: Uint8Array): string {
       // SPICE netlists, model libraries and simulator output (the spice renderer tells these apart)
       return 'cir'
     case 'model3d':
+      if (/^#usda\b/.test(start)) return 'usda'
+      // PCD: an optional "# .PCD" comment, then VERSION/FIELDS/… header lines
+      if (/^(#[^\n]*\n\s*)*VERSION\s/.test(start) && /^FIELDS\s/m.test(head) && /^DATA\s/m.test(head)) return 'pcd'
       if (/^ISO-10303-21\s*;/.test(start)) return 'step'
       if (/^(DBRep_DrawableShape|CASCADE Topology V\d)/.test(start)) return 'brep'
       if (/^ply\r?\n/.test(start)) return 'ply'

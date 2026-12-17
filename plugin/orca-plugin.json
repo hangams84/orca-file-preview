@@ -67,7 +67,7 @@
       },
       {
         "id": "model3d",
-        "title": "3D · Robot Preview",
+        "title": "3D · Robot · Simulation Preview",
         "extensions": [
           ".stl",
           ".obj",
@@ -89,7 +89,22 @@
           ".sdf",
           ".world",
           ".sc",
-          ".solidcraft"
+          ".solidcraft",
+          ".usd",
+          ".usda",
+          ".usdc",
+          ".usdz",
+          ".pcd",
+          ".las",
+          ".laz",
+          ".vox",
+          ".unity",
+          ".prefab",
+          ".asset",
+          ".mat",
+          ".unitypackage",
+          ".uasset",
+          ".umap"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -97,7 +112,7 @@
       },
       {
         "id": "engineering",
-        "title": "CAD · Engineering Preview",
+        "title": "CAD · Engineering · Map Preview",
         "extensions": [
           ".dxf",
           ".dwf",
@@ -129,7 +144,12 @@
           ".emp",
           ".brd",
           ".dsn",
-          ".olb"
+          ".olb",
+          ".shp",
+          ".dbf",
+          ".gpkg",
+          ".kmz",
+          ".qgz"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -195,10 +215,15 @@
       },
       {
         "id": "diagram-text",
-        "title": "Diagram Preview",
+        "title": "Diagram · Map Preview",
         "extensions": [
           ".drawio",
-          ".dio"
+          ".dio",
+          ".geojson",
+          ".topojson",
+          ".kml",
+          ".gpx",
+          ".qgs"
         ],
         "entry": "editor/text/diagram.ts",
         "contentKind": "text",
@@ -206,7 +231,7 @@
       },
       {
         "id": "model3d-text",
-        "title": "3D Preview",
+        "title": "3D · Point Cloud · USD Preview",
         "extensions": [
           ".stl",
           ".obj",
@@ -221,7 +246,10 @@
           ".igs",
           ".brep",
           ".sc",
-          ".solidcraft"
+          ".solidcraft",
+          ".usd",
+          ".usda",
+          ".pcd"
         ],
         "entry": "editor/text/model3d.ts",
         "contentKind": "text",
@@ -263,12 +291,21 @@
       },
       {
         "id": "robot-text",
-        "title": "Robot Preview",
+        "title": "Robot · Simulation · Game Engine Preview",
         "extensions": [
           ".urdf",
           ".xacro",
           ".sdf",
-          ".world"
+          ".world",
+          ".unity",
+          ".prefab",
+          ".asset",
+          ".mat",
+          ".anim",
+          ".controller",
+          ".meta",
+          ".uproject",
+          ".uplugin"
         ],
         "entry": "editor/text/robot.ts",
         "contentKind": "text",

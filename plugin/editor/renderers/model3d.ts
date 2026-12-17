@@ -92,6 +92,60 @@ export async function render(ctx: PreviewContext): Promise<() => void> {
   return mount(ctx, kind, null)
 }
 
+/** Shows a ready three.js object built by another renderer (USD stages, Unity scenes, point clouds, voxels)
+ *  in this viewer, with its orbit controls, backdrop, parts list and notes. Coordinates are in `units`; `label`
+ *  names the source in the toolbar. The viewer disposes the object's geometries and materials on cleanup. */
+export async function renderObject(
+  ctx: PreviewContext,
+  object: THREE.Object3D,
+  opts: { label: string; units?: string; zUp?: boolean; notes?: string[]; parts?: { name: string; object: THREE.Object3D }[]; sideFiles?: boolean }
+): Promise<() => void> {
+  const { tr, signal } = ctx
+  const renderer = createRenderer(tr)
+  const disposers: (() => void)[] = [
+    () => {
+      renderer.dispose()
+      renderer.forceContextLoss()
+    },
+    () => disposeObject(object)
+  ]
+  let disposed = false
+  const dispose = () => {
+    if (disposed) return
+    disposed = true
+    for (const d of disposers.reverse()) {
+      try {
+        d()
+      } catch {
+        // keep releasing the rest
+      }
+    }
+  }
+  signal.addEventListener('abort', dispose, { once: true })
+  try {
+    const counts = countModel(object)
+    const limit = triangleLimit(ctx.compact)
+    if (counts.triangles > limit) {
+      throw new PreviewError(
+        'too-many-triangles',
+        tr(`삼각형이 너무 많습니다 (${formatCount(counts.triangles)}개).`, `This model has too many triangles (${formatCount(counts.triangles)}).`)
+      )
+    }
+    mountViewer(
+      ctx,
+      renderer,
+      'obj',
+      { object, notes: opts.notes ?? [], units: opts.units, parts: opts.parts, label: opts.label, zUp: opts.zUp ?? false, sideFiles: opts.sideFiles },
+      counts,
+      disposers
+    )
+    return dispose
+  } catch (err) {
+    dispose()
+    throw err
+  }
+}
+
 /** Shows meshes decoded by another renderer (SolidWorks display meshes) in this viewer. Positions
  *  are in `units`; `label` names the source in the toolbar. */
 export async function renderMeshes(
