@@ -60,3 +60,26 @@ export { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js'
 export { ColladaLoader } from 'three/examples/jsm/loaders/ColladaLoader.js'
 export { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 export { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+// OpenUSD stages (vendor/usd.js, three.js's USDComposer, resolves `three` to this bundle): the classes it
+// builds scenes, lights, cameras, skins, animations and textures with.
+export {
+  AnimationClip,
+  Bone,
+  ClampToEdgeWrapping,
+  ImageLoader,
+  LinearSRGBColorSpace,
+  LoaderUtils,
+  MeshPhysicalMaterial,
+  MirroredRepeatWrapping,
+  NoColorSpace,
+  OrthographicCamera,
+  PointLight,
+  QuaternionKeyframeTrack,
+  RectAreaLight,
+  RepeatWrapping,
+  Skeleton,
+  SkinnedMesh,
+  SpotLight,
+  Texture,
+  VectorKeyframeTrack
+} from 'three'

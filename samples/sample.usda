@@ -1,0 +1,242 @@
+#usda 1.0
+(
+    customLayerData = {
+        string generator = "File Preview sample generator"
+        int revision = 3
+        string sampleKind = "articulated arm"
+    }
+    defaultPrim = "Arm"
+    doc = "Synthetic sample written by tools/usd/make-usd-samples.py for the File Preview plugin."
+    endTimeCode = 120
+    metersPerUnit = 1
+    startTimeCode = 0
+    timeCodesPerSecond = 60
+    upAxis = "Z"
+)
+
+def Xform "Arm" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+    kind = "component"
+)
+{
+    custom bool physxArticulation:enabledSelfCollisions = 0
+    custom int physxArticulation:solverPositionIterationCount = 32
+
+    def "Looks"
+    {
+        def Material "Orange"
+        {
+            token outputs:surface.connect = </Arm/Looks/Orange/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.45, 0.1)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+
+        def Material "Grey"
+        {
+            token outputs:surface.connect = </Arm/Looks/Grey/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.35, 0.37, 0.4)
+                float inputs:metallic = 0.6
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+
+        def Material "Blue"
+        {
+            token outputs:surface.connect = </Arm/Looks/Blue/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.15, 0.35, 0.85)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+
+        def Material "Rubber" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.8
+            float physics:restitution = 0.1
+            float physics:staticFriction = 0.9
+        }
+    }
+
+    def Xform "base_link" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 4
+
+        def Cylinder "visual" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double height = 0.1
+            rel material:binding = </Arm/Looks/Grey>
+            double radius = 0.1
+            double3 xformOp:translate = (0, 0, 0.05)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "link1" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 1.2
+        double3 xformOp:translate = (0, 0, 0.1)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Cube "visual" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+        )
+        {
+            rel material:binding = </Arm/Looks/Orange>
+            rel material:binding:physics = </Arm/Looks/Rubber> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            double size = 1
+            float3 xformOp:scale = (0.06, 0.06, 0.4)
+            double3 xformOp:translate = (0, 0, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Xform "link2" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 0.8
+        float3 xformOp:rotateXYZ = (0, 30, 0)
+        double3 xformOp:translate = (0, 0, 0.5)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+
+        def Mesh "visual" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.035, -0.035, 0), (0.035, 0.035, 0.3)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 6, 6]
+            int[] faceVertexIndices = [0, 1, 7, 6, 1, 2, 8, 7, 2, 3, 9, 8, 3, 4, 10, 9, 4, 5, 11, 10, 5, 0, 6, 11, 5, 4, 3, 2, 1, 0, 6, 7, 8, 9, 10, 11]
+            rel material:binding = </Arm/Looks/Blue>
+            uniform token physics:approximation = "convexHull"
+            point3f[] points = [(0.035, 0, 0), (0.0175, 0.03031089, 0), (-0.0175, 0.03031089, 0), (-0.035, 4.286264e-18, 0), (-0.0175, -0.03031089, 0), (0.0175, -0.03031089, 0), (0.035, 0, 0.3), (0.0175, 0.03031089, 0.3), (-0.0175, 0.03031089, 0.3), (-0.035, 4.286264e-18, 0.3), (-0.0175, -0.03031089, 0.3), (0.0175, -0.03031089, 0.3)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "gripper" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 0.2
+        double3 xformOp:translate = (0.15, 0, 0.76)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Sphere "visual" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI"]
+        )
+        {
+            rel material:binding = </Arm/Looks/Grey>
+            double radius = 0.045
+        }
+    }
+
+    def Scope "joints"
+    {
+        def PhysicsFixedJoint "root_joint"
+        {
+            rel physics:body1 = </Arm/base_link>
+        }
+
+        def PhysicsRevoluteJoint "shoulder" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 50
+            float drive:angular:physics:maxForce = 200
+            float drive:angular:physics:stiffness = 1000
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </Arm/base_link>
+            rel physics:body1 = </Arm/link1>
+            point3f physics:localPos0 = (0, 0, 0.1)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -170
+            float physics:upperLimit = 170
+        }
+
+        def PhysicsRevoluteJoint "elbow" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular", "PhysxJointAPI"]
+        )
+        {
+            float drive:angular:physics:damping = 40
+            float drive:angular:physics:maxForce = 120
+            float drive:angular:physics:stiffness = 800
+            float drive:angular:physics:targetPosition = 45
+            uniform token drive:angular:physics:type = "force"
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </Arm/link1>
+            rel physics:body1 = </Arm/link2>
+            point3f physics:localPos0 = (0, 0, 0.4)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -90
+            float physics:upperLimit = 120
+            custom float physxJoint:maxJointVelocity = 180
+        }
+
+        def PhysicsPrismaticJoint "gripper_slide" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 100
+            float drive:linear:physics:maxForce = 40
+            float drive:linear:physics:stiffness = 5000
+            uniform token physics:axis = "X"
+            rel physics:body0 = </Arm/link2>
+            rel physics:body1 = </Arm/gripper>
+            float physics:lowerLimit = 0
+            float physics:upperLimit = 0.05
+        }
+    }
+}
+
+def PhysicsScene "physicsScene"
+{
+    vector3f physics:gravityDirection = (0, 0, -1)
+    float physics:gravityMagnitude = 9.81
+}
+
+def Xform "Environment"
+{
+    def Mesh "ground" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        point3f[] points = [(-0.6, -0.6, 0), (0.6, -0.6, 0), (0.6, 0.6, 0), (-0.6, 0.6, 0)]
+        color3f[] primvars:displayColor = [(0.55, 0.6, 0.55)]
+    }
+}
+
