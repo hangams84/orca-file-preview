@@ -3,10 +3,11 @@
  *  bundle headers and .unitypackage archives.
  *
  *  Scenes and prefabs show the GameObject hierarchy with an inspector of each object's components, a 3D
- *  layout (Unity's built-in primitives with their material colours, lights and cameras as small
- *  helpers, other meshes as placeholder boxes) and their PrefabInstances. Text documents arrive without
+ *  layout (Unity's built-in primitives with their material colours, meshes of model files such as FBX
+ *  when the file is in the package or the given folder, lights and cameras as small helpers, other
+ *  meshes as placeholder boxes) and their PrefabInstances. Text documents arrive without
  *  their suffix, so the kind comes from the classes the file holds. Materials and prefabs that live in
- *  other files resolve through the .unitypackage being browsed, or through a project folder handed over
+ *  other files (and model files) resolve through the .unitypackage being browsed, or through a project folder handed over
  *  with 📁 (by the GUIDs in its .meta files). */
 import { companionControls } from '../core/companions.ts'
 import { decodeText, looksBinary } from '../core/encoding.ts'
@@ -101,7 +102,7 @@ export async function renderText(ctx: PreviewContext, text: string, source: Asse
   let offCompanions: (() => void) | null = null
   if (opts.companions && ctx.rerender && hasExternalRefs(file)) {
     offCompanions = companionControls(ctx, () => ctx.rerender?.(), {
-      what: { ko: 'Unity 프로젝트의 Assets 폴더(머티리얼·프리팹과 .meta 파일)', en: 'Unity project Assets folder (materials, prefabs and their .meta files)' }
+      what: { ko: 'Unity 프로젝트의 Assets 폴더(머티리얼·프리팹·모델 파일과 .meta 파일)', en: 'Unity project Assets folder (materials, prefabs, model files and their .meta files)' }
     })
   }
   const tabs: Tab[] = []
@@ -392,7 +393,41 @@ async function sceneTab(panel: HTMLElement, ctx: PreviewContext, file: UnityFile
   const built = buildScene(file, hier, res)
   const s = built.stats
   const notes: string[] = []
-  if (s.placeholders) notes.push(tr(`모델 파일(FBX 등)의 메시 ${s.placeholders}개는 1 m 상자로 대신 표시합니다.`, `${s.placeholders} meshes from model files (FBX …) are shown as 1 m placeholder boxes.`))
+  if (s.modelMeshes || s.modelInstances) {
+    const what = [
+      s.modelMeshes ? tr(`메시 ${s.modelMeshes}개`, `${s.modelMeshes} mesh${s.modelMeshes === 1 ? '' : 'es'}`) : '',
+      s.modelInstances ? tr(`모델 인스턴스 ${s.modelInstances}개`, `${s.modelInstances} model instance${s.modelInstances === 1 ? '' : 's'}`) : ''
+    ]
+      .filter(Boolean)
+      .join(tr('와 ', ' and '))
+    notes.push(
+      tr(
+        `모델 파일 ${s.modelFiles}개에서 ${what}를 실제 모양으로 그렸습니다 (Unity처럼 X축을 뒤집고 파일 단위로 크기를 맞춤, 텍스처는 불러오지 않음).`,
+        `${what} drawn from ${s.modelFiles} model file${s.modelFiles === 1 ? '' : 's'} (X mirrored and scaled to the file's unit as Unity imports them; textures are not loaded).`
+      )
+    )
+  }
+  if (s.wholeModels)
+    notes.push(
+      tr(
+        `메시 ${s.wholeModels}개는 모델 파일 안의 어느 메시인지 알 수 없어 (.meta에 fileID 표가 없음) 모델 전체를 그렸습니다.`,
+        `${s.wholeModels} mesh${s.wholeModels === 1 ? '' : 'es'} could not be matched to one mesh of the model file (no fileID table in its .meta): the whole model is drawn there.`
+      )
+    )
+  if (s.placeholders) {
+    const w = s.placeholderWhy
+    const why = [
+      w.missing ? tr(`모델 파일이 없음 ${w.missing}개${source?.size() ? '' : ' (📁로 Assets 폴더를 주면 불러옵니다)'}`, `${w.missing} in model files not given${source?.size() ? '' : ' (give the Assets folder with 📁 to load them)'}`) : '',
+      w.unsupported ? tr(`읽을 수 없는 형식 ${w.unsupported}개 (.blend·.max, Unity 메시 에셋 등)`, `${w.unsupported} in formats not read here (.blend, .max, Unity mesh assets …)`) : '',
+      w['too-large'] ? tr(`너무 큰 모델 ${w['too-large']}개`, `${w['too-large']} in models too large to show`) : '',
+      w.failed ? tr(`손상되었거나 읽지 못한 모델 ${w.failed}개`, `${w.failed} in damaged or unreadable models`) : '',
+      w.limit ? tr(`모델 수·삼각형 한도를 넘음 ${w.limit}개`, `${w.limit} over the limit of model files or triangles`) : '',
+      w.local ? tr(`씬 안에 저장된 메시 ${w.local}개`, `${w.local} stored in the scene itself`) : ''
+    ]
+      .filter(Boolean)
+      .join(', ')
+    notes.push(tr(`메시 ${s.placeholders}개는 1 m 상자로 대신 표시합니다: ${why}.`, `${s.placeholders === 1 ? '1 mesh is shown as a 1 m placeholder box' : `${s.placeholders} meshes are shown as 1 m placeholder boxes`}: ${why}.`))
+  }
   if (s.prefabsMissing) notes.push(tr(`원본을 찾지 못한 프리팹 인스턴스 ${s.prefabsMissing}개는 파란 테두리 상자로 표시합니다.`, `${s.prefabsMissing} prefab instances whose source is not available are shown as blue outline boxes.`))
   if (s.materialsMissing) notes.push(tr(`다른 파일에 있는 머티리얼 ${s.materialsMissing}개는 회색으로 칠합니다.`, `${s.materialsMissing} materials in other files are drawn grey.`))
   if (s.inactive) notes.push(tr(`비활성 객체 ${s.inactive}개는 숨겼습니다.`, `${s.inactive} inactive objects are hidden.`))
@@ -401,6 +436,8 @@ async function sceneTab(panel: HTMLElement, ctx: PreviewContext, file: UnityFile
     tr(`기본 도형 ${s.primitives}`, `${s.primitives} primitives`),
     s.lights ? tr(`조명 ${s.lights}`, `${s.lights} lights`) : '',
     s.cameras ? tr(`카메라 ${s.cameras}`, `${s.cameras} cameras`) : '',
+    s.modelMeshes ? tr(`모델 메시 ${s.modelMeshes}`, `${s.modelMeshes} model meshes`) : '',
+    s.modelInstances ? tr(`모델 ${s.modelInstances}`, `${s.modelInstances} models`) : '',
     s.prefabsDrawn ? tr(`프리팹 ${s.prefabsDrawn}`, `${s.prefabsDrawn} prefabs`) : ''
   ]
     .filter(Boolean)
@@ -412,7 +449,7 @@ async function sceneTab(panel: HTMLElement, ctx: PreviewContext, file: UnityFile
     )
   )
   panel.replaceChildren(head, box)
-  if (!built.object.children.length || (!s.primitives && !s.placeholders && !s.lights && !s.cameras && !s.prefabsDrawn && !s.prefabsMissing)) {
+  if (!built.object.children.length || (!s.primitives && !s.placeholders && !s.modelMeshes && !s.modelInstances && !s.lights && !s.cameras && !s.prefabsDrawn && !s.prefabsMissing)) {
     box.replaceWith(note(tr('그릴 객체가 없습니다 (메시·조명·카메라가 없음).', 'Nothing to draw (no meshes, lights or cameras).'), 'warn'))
     return
   }
@@ -1122,6 +1159,7 @@ async function renderPackage(ctx: PreviewContext): Promise<void> {
   const source: AssetSource = {
     kind: 'package',
     asset: async (guid) => pkg.byGuid.get(guid)?.asset ?? null,
+    meta: async (guid) => pkg.byGuid.get(guid)?.meta ?? null,
     path: (guid) => {
       const a = pkg.byGuid.get(guid)
       return a && a.path !== guid ? a.path : undefined

@@ -1,22 +1,59 @@
 /** A three.js layout of a Unity scene or prefab: one group per Transform (converted from Unity's
- *  left-handed Y-up frame), Unity's built-in primitive meshes where MeshFilter refers to them, material
- *  colours when the material can be read (same file, the package, or a .mat found by its .meta GUID),
- *  small helpers for lights and cameras, and placeholder boxes for meshes stored in model files. */
+ *  left-handed Y-up frame), Unity's built-in primitive meshes where MeshFilter refers to them, the real
+ *  meshes of model files (FBX, OBJ, COLLADA, glTF) when the file can be read, material colours when the
+ *  material can be read (same file, the package, or a .mat found by its .meta GUID), small helpers for
+ *  lights and cameras, and placeholder boxes for meshes that cannot be shown.
+ *
+ *  Model files: Unity imports a right-handed model by negating X (vertex (x, y, z) → (−x, y, z)) and scales
+ *  it by its unit (see importScale). This viewer shows Unity's frame with Z negated (toRightHanded), so a
+ *  model's own coordinates reach the viewer as (−x, y, −z): a turn of 180° about Y, which keeps the
+ *  winding. Each model mesh therefore sits under a wrapper turned 180° about Y and scaled by the import
+ *  scale; a whole model (PrefabInstance of the file) is the loaded node tree under the same wrapper. */
 import * as THREE from '../../../vendor/three.js'
 import { BUILTIN_EXTRA_GUID, BUILTIN_MESHES, DEFAULT_RESOURCES_GUID, type Primitive } from './classes.ts'
 import { buildHierarchy, fieldOfView, instanceTrs, materialInfo, toRightHanded, transformTrs, type Hierarchy, type MaterialInfo, type SceneNode, type Trs } from './scene.ts'
 import { isList, num, ref, type Ref, type UnityDoc, type UnityFile } from './yaml.ts'
+import { isRootTarget, pickSubMesh, sameName, targetName, type ModelMeta } from './models.ts'
+
+/** A model file a scene refers to, loaded (object) or not (error). */
+export interface ModelAsset {
+  /** Project path, when known (for notes). */
+  path?: string
+  /** The loaded node tree, in the file's own coordinates (shared: only its geometry and materials are reused). */
+  object: THREE.Object3D | null
+  kind: string
+  meta: ModelMeta | null
+  /** Unity's import scale (unit × Scale Factor). */
+  scale: number
+  vertices: number
+  error?: 'unsupported' | 'too-large' | 'failed' | 'limit'
+}
+
+/** Why a mesh is still a placeholder box. */
+export type PlaceholderWhy = 'missing' | 'unsupported' | 'too-large' | 'failed' | 'limit' | 'local'
 
 export interface Resolved {
   /** Materials by GUID (a .mat holds one). */
   materials: Map<string, MaterialInfo>
   /** Parsed prefab assets by GUID. */
   prefabs: Map<string, UnityFile>
+  /** Model files by GUID (MeshFilter meshes and PrefabInstances of a model). Absent: not given. */
+  models: Map<string, ModelAsset>
 }
 
 export interface SceneStats {
   primitives: number
   placeholders: number
+  /** Placeholder count by reason. */
+  placeholderWhy: Partial<Record<PlaceholderWhy, number>>
+  /** Meshes drawn from model files (MeshFilter / SkinnedMeshRenderer). */
+  modelMeshes: number
+  /** Of those, how many drew the whole model because the sub-mesh could not be told. */
+  wholeModels: number
+  /** PrefabInstances of model files drawn as the model's node tree. */
+  modelInstances: number
+  /** Distinct model files drawn from. */
+  modelFiles: number
   lights: number
   cameras: number
   prefabsDrawn: number
@@ -32,12 +69,19 @@ export interface Built {
 }
 
 const MAX_NODES = 20000
+/** Triangles drawn from model files (each instance counts): beyond this, meshes stay placeholders. */
+const MAX_MODEL_TRIANGLES = 3_000_000
 
-/** Every material GUID and prefab GUID a file refers to (to fetch before building). */
-export function referencedGuids(file: UnityFile): { materials: Set<string>; prefabs: Set<string> } {
+/** Every material, prefab and mesh GUID a file refers to (to fetch before building). */
+export function referencedGuids(file: UnityFile): { materials: Set<string>; prefabs: Set<string>; meshes: Set<string> } {
   const materials = new Set<string>()
   const prefabs = new Set<string>()
+  const meshes = new Set<string>()
   for (const d of file.docs) {
+    if (d.classId === 33 || d.classId === 137 || d.type === 'MeshFilter' || d.type === 'SkinnedMeshRenderer') {
+      const r = ref(d.body.m_Mesh)
+      if (r?.guid && r.guid !== DEFAULT_RESOURCES_GUID && r.guid !== BUILTIN_EXTRA_GUID) meshes.add(r.guid)
+    }
     const list = d.body.m_Materials
     if (isList(list)) for (const m of list) {
       const r = ref(m)
@@ -48,11 +92,27 @@ export function referencedGuids(file: UnityFile): { materials: Set<string>; pref
       if (r?.guid) prefabs.add(r.guid)
     }
   }
-  return { materials, prefabs }
+  return { materials, prefabs, meshes }
 }
 
 export function buildScene(file: UnityFile, hierarchy: Hierarchy, res: Resolved): Built {
-  const stats: SceneStats = { primitives: 0, placeholders: 0, lights: 0, cameras: 0, prefabsDrawn: 0, prefabsMissing: 0, inactive: 0, materialsMissing: 0 }
+  const stats: SceneStats = {
+    primitives: 0,
+    placeholders: 0,
+    placeholderWhy: {},
+    modelMeshes: 0,
+    wholeModels: 0,
+    modelInstances: 0,
+    modelFiles: 0,
+    lights: 0,
+    cameras: 0,
+    prefabsDrawn: 0,
+    prefabsMissing: 0,
+    inactive: 0,
+    materialsMissing: 0
+  }
+  const usedModels = new Set<string>()
+  let triangles = 0
   const geometries = new Map<string, THREE.BufferGeometry>()
   const materials = new Map<string, THREE.Material>()
   let budget = MAX_NODES
@@ -111,6 +171,14 @@ export function buildScene(file: UnityFile, hierarchy: Hierarchy, res: Resolved)
           return
         }
       }
+      const model = guid ? res.models.get(guid) : undefined
+      if (model?.object && depth < 6 && fitsBudget(model.object)) {
+        drawModelInstance(group, info, model)
+        usedModels.add(guid!)
+        stats.modelInstances++
+        for (const c of n.children) build(src, h, c, group, depth + 1)
+        return
+      }
       stats.prefabsMissing++
       applyTrs(group, toRightHanded(instanceTrs(info)))
       group.add(marker())
@@ -133,8 +201,20 @@ export function buildScene(file: UnityFile, hierarchy: Hierarchy, res: Resolved)
       if (!mesh || (mesh.fileID === '0' && !mesh.guid)) return
       const renderer = c.classId === 137 ? c : n.components.find((x) => x.classId === 23 || x.type === 'MeshRenderer')
       const prim = mesh.guid === DEFAULT_RESOURCES_GUID ? BUILTIN_MESHES[mesh.fileID] : undefined
-      const mat = renderer ? rendererMaterial(src, renderer) : null
       if (renderer && renderer.body.m_Enabled === '0') return
+      const model = !prim && mesh.guid ? res.models.get(mesh.guid) : undefined
+      let modelWhy: PlaceholderWhy | undefined
+      if (model?.object) {
+        const obj = modelMesh(model, mesh.fileID, n.name, renderer ? rendererMaterials(src, renderer, mesh.guid!) : [])
+        if (typeof obj !== 'string') {
+          group.add(obj)
+          usedModels.add(mesh.guid!)
+          stats.modelMeshes++
+          return
+        }
+        modelWhy = obj
+      }
+      const mat = renderer ? rendererMaterial(src, renderer) : null
       if (prim) {
         const m = new THREE.Mesh(geometry(prim), material(mat?.key ?? 'default', mat?.info ?? null, prim === 'Plane' || prim === 'Quad'))
         m.name = `${n.name} (${prim})`
@@ -145,6 +225,8 @@ export function buildScene(file: UnityFile, hierarchy: Hierarchy, res: Resolved)
         box.name = `${n.name} (mesh)`
         group.add(box)
         stats.placeholders++
+        const why: PlaceholderWhy = !mesh.guid ? 'local' : modelWhy ?? model?.error ?? 'missing'
+        stats.placeholderWhy[why] = (stats.placeholderWhy[why] ?? 0) + 1
       }
     } else if (c.classId === 108 || t === 'Light') {
       group.add(lightHelper(c))
@@ -170,13 +252,152 @@ export function buildScene(file: UnityFile, hierarchy: Hierarchy, res: Resolved)
     return d ? { key: `local:${m.fileID}`, info: materialInfo(d) } : null
   }
 
+  /** A renderer's materials, one per submesh: a readable material, or null to keep the model file's own
+   *  (a material embedded in the model, Unity's default material, or one that cannot be read). */
+  const rendererMaterials = (src: UnityFile, r: UnityDoc, modelGuid: string): (THREE.Material | null)[] => {
+    const list = r.body.m_Materials
+    if (!isList(list)) return []
+    return list.slice(0, 64).map((item) => {
+      const m = ref(item)
+      if (!m || (m.fileID === '0' && !m.guid) || m.guid === BUILTIN_EXTRA_GUID || m.guid === modelGuid) return null
+      if (m.guid) {
+        const info = res.materials.get(m.guid)
+        return info ? material(m.guid, info, false) : null
+      }
+      const d = src.byId.get(m.fileID)
+      return d ? material(`local:${m.fileID}`, materialInfo(d), false) : null
+    })
+  }
+
+  const fitsBudget = (o: THREE.Object3D): boolean => {
+    const t = countTriangles(o)
+    if (triangles + t > MAX_MODEL_TRIANGLES) return false
+    triangles += t
+    return true
+  }
+
+  /** One mesh of a model file for a MeshFilter (the sub-mesh its fileID names), or why not. */
+  const modelMesh = (model: ModelAsset, fileID: string, objectName: string, mats: (THREE.Material | null)[]): THREE.Object3D | PlaceholderWhy => {
+    const meshes: THREE.Mesh[] = []
+    model.object!.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh)
+    })
+    if (!meshes.length) return 'unsupported'
+    const pick = pickSubMesh(
+      meshes.map((m) => m.name),
+      fileID,
+      model.meta,
+      objectName
+    )
+    const wrap = unityFrame(model.scale)
+    if (pick.index >= 0) {
+      const src = meshes[pick.index]
+      if (!fitsBudget(src)) return 'limit'
+      const m = new THREE.Mesh(src.geometry, withMaterials(src.material, mats))
+      m.name = src.name || objectName
+      wrap.add(m)
+    } else {
+      // the sub-mesh could not be told: the whole model, in its own node layout
+      if (!fitsBudget(model.object!)) return 'limit'
+      wrap.add(cloneStatic(model.object!))
+      stats.wholeModels++
+    }
+    wrap.name = `${objectName} (${pick.index >= 0 ? meshes[pick.index].name : baseName(model.path) || 'model'})`
+    return wrap
+  }
+
+  /** A PrefabInstance of a model file: the model's node tree, with the instance's root transform
+   *  modifications on the group and child Transform modifications on the named nodes. */
+  const drawModelInstance = (group: THREE.Group, info: NonNullable<SceneNode['prefab']>, model: ModelAsset): void => {
+    const root = info.modifications.filter((m) => m.target && isRootTarget(m.target.fileID, model.meta))
+    // no root known (no table, unknown IDs): the modifications of the only Transform modified
+    const targets = new Set(info.modifications.filter((m) => /^m_Local(Position|Rotation|Scale)\./.test(m.propertyPath) && m.target).map((m) => m.target!.fileID))
+    const own = root.length || targets.size !== 1 ? root : info.modifications
+    applyTrs(group, toRightHanded(instanceTrs({ ...info, modifications: own })))
+    group.name = info.name || baseName(model.path) || 'Model'
+    const wrap = unityFrame(model.scale)
+    const tree = cloneStatic(model.object!)
+    wrap.add(tree)
+    group.add(wrap)
+    // child Transforms changed in the instance (Unity frame → the file's frame: X negated, unit removed)
+    const s = model.scale || 1
+    for (const fid of targets) {
+      const name = targetName(fid, model.meta)
+      if (!name) continue
+      let node: THREE.Object3D | undefined
+      tree.traverse((o) => {
+        if (!node && o !== tree && sameName(o.name, name)) node = o
+      })
+      if (!node) continue
+      const mods = info.modifications.filter((m) => m.target?.fileID === fid)
+      const p = node.position
+      const q = node.quaternion
+      const base: Trs = { position: [-p.x * s, p.y * s, p.z * s], rotation: [q.x, -q.y, -q.z, q.w], scale: [node.scale.x, node.scale.y, node.scale.z] }
+      const t = instanceTrs({ ...info, modifications: mods }, base)
+      node.position.set(-t.position[0] / s, t.position[1] / s, t.position[2] / s)
+      node.quaternion.set(t.rotation[0], -t.rotation[1], -t.rotation[2], t.rotation[3]).normalize()
+      node.scale.set(...t.scale)
+    }
+  }
+
   for (const r of hierarchy.roots) {
     const before = root.children.length
     build(file, hierarchy, r, root, 0)
     const obj = root.children[before]
     if (obj) parts.push({ name: r.name, object: obj })
   }
+  stats.modelFiles = usedModels.size
   return { object: root, parts, stats }
+}
+
+/** The wrapper that takes a model's own coordinates into this viewer: 180° about Y, import scale. */
+function unityFrame(scale: number): THREE.Group {
+  const g = new THREE.Group()
+  g.rotation.y = Math.PI
+  const s = Number.isFinite(scale) && scale > 0 ? scale : 1
+  g.scale.setScalar(s)
+  return g
+}
+
+/** The model's own material(s) with the renderer's readable ones put in per submesh (slot i ↔ group i). */
+function withMaterials(own: THREE.Material | THREE.Material[], mats: (THREE.Material | null)[]): THREE.Material | THREE.Material[] {
+  if (Array.isArray(own)) return own.map((m, i) => mats[i] ?? m)
+  return mats[0] ?? own
+}
+
+function countTriangles(root: THREE.Object3D): number {
+  let n = 0
+  root.traverse((o) => {
+    const g = (o as THREE.Mesh).isMesh ? ((o as THREE.Mesh).geometry as THREE.BufferGeometry) : null
+    const pos = g?.getAttribute('position')
+    if (pos) n += Math.floor((g!.index ? g!.index.count : pos.count) / 3)
+  })
+  return n
+}
+
+/** A copy of a model's node tree that shares geometry and materials; skinned meshes become plain
+ *  meshes in their bind pose (a cloned SkinnedMesh would still follow the original's bones). */
+function cloneStatic(root: THREE.Object3D): THREE.Object3D {
+  const copy = root.clone(true)
+  const skinned: THREE.Mesh[] = []
+  copy.traverse((o) => {
+    if ((o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) skinned.push(o as THREE.Mesh)
+  })
+  for (const sk of skinned) {
+    const m = new THREE.Mesh(sk.geometry, sk.material)
+    m.name = sk.name
+    m.position.copy(sk.position)
+    m.quaternion.copy(sk.quaternion)
+    m.scale.copy(sk.scale)
+    for (const c of [...sk.children]) m.add(c)
+    sk.parent?.add(m)
+    sk.removeFromParent()
+  }
+  return copy
+}
+
+function baseName(path: string | undefined): string {
+  return (path ?? '').replace(/^.*\//, '').replace(/\.[^.]*$/, '')
 }
 
 function clamp01(x: number): number {
