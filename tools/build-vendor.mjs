@@ -43,7 +43,10 @@ const copies = [
   ['node_modules/occt-import-js/dist/occt-import-js.js', 'occt/occt-import-js.js'],
   ['node_modules/occt-import-js/dist/occt-import-js.wasm', 'occt/occt-import-js.wasm'],
   ['node_modules/occt-import-js/dist/license.occt-import-js.txt', 'occt/license.occt-import-js.txt'],
-  ['node_modules/occt-import-js/dist/license.occt.txt', 'occt/license.occt.txt']
+  ['node_modules/occt-import-js/dist/license.occt.txt', 'occt/license.occt.txt'],
+  // laz-perf (Apache-2.0): the LASzip decoder's WebAssembly for .laz point clouds; its glue is bundled from
+  // tools/vendor/lazperf.entry.js into vendor/lazperf.js (licence and notes in vendor/lazperf/)
+  ['node_modules/laz-perf/lib/worker/laz-perf.wasm', 'lazperf/laz-perf.wasm']
 ]
 for (const [from, to] of copies) {
   try {
