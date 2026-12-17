@@ -1,0 +1,30 @@
+GIMP Palette
+Name: Demo Palette
+Columns: 8
+#
+# Demo colours for the File Preview plugin
+#
+ 20  24  46	Ink
+240 236 220	Paper
+230  70  60	Tomato
+250 190  40	Sun
+ 70 170  90	Leaf
+ 60 120 220	Sky
+160  80 200	Plum
+255 255 255	White
+150  70  40	Rust
+220 200 150	Sand
+110 130  60	Moss
+ 30 140 140	Teal
+ 30  45 100	Navy
+230 120 150	Rose
+100 110 125	Slate
+250 240 210	Cream
+250 125  95	Coral
+125 125  40	Olive
+160 230 190	Mint
+ 20  90 160	Ocean
+200 170 230	Lilac
+180 180 175	Ash
+210 165  30	Mustard
+ 55  55  60	Charcoal
