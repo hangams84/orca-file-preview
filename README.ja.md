@@ -119,6 +119,11 @@ orca plugin install ./plugin
 - **50 MB の読み込み上限**: Orca がプラグインのエディターに渡すファイルは最大 50 MB までです（画像と PDF は除く。プラグイン側では変更できません。[stablyai/orca#46775](https://github.com/stablyai/orca/issues/46775)）。プラグイン自体の上限は 1 GB です。これより大きいファイルは [File Preview パネル](#file-preview-パネル) で開いてください。STEP ファイルは gzip で圧縮して `.stpz` として開くこともできます（STEP は通常 5～8 分の 1 になります）: `gzip -c model.step > model.stpz`
 - **CAD エンジンで扱えるサイズ**: OpenCascade（32 ビット WebAssembly、最大 4 GB のメモリ）の実用上の上限は、STEP の元ファイルで約 200 MB です。実測（部品数の多い合成アセンブリ）: 61 MB で 1.5 分、189 MB で 14 分、343 MB は 30 分以内に完了せず、412 MB はメモリ不足。
 - **「ソース」ビューで先に開く形式**: `.txt` `.csv` `.tsv` `.html` `.htm` は Orca 自身が開く形式のため、「ソース」ビューが先に表示されます。「プレビュー」は表示切り替えボタンで選んでください。
+- **UTF-8 以外のテキストファイル（EUC-KR など）**：Orca のエディタータブは、先頭 8 KB に NUL バイトがないファイルをテキストとみなし、UTF-8 でデコードして渡します。
+  EUC-KR（CP949）や Shift_JIS などで保存された `.txt` `.csv` `.html` `.dxf`（R12）は、この時点で文字が � に置き換わり、プラグインでは復元できません。
+  プレビュー上部の案内バーの **Open the original file…** で同じファイルを選ぶか、[File Preview パネル](#file-preview-パネル)で開くと元のエンコーディングで表示され、**Save as UTF-8…**（デスクトップ）で
+  UTF-8 のコピーを作れます（CSV は Excel 用の BOM 付き、HTML は charset 宣言も変更、DXF はコードページを保つ必要があるため対象外）。
+  コマンドライン：`iconv -f CP949 -t UTF-8 in.csv > out.csv` · PowerShell 7：`Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`。
 - **描画しない内容**:
   - EPLAN: 回路図ページ（EPLAN 独自のバイナリオブジェクトストア `.eod`/`.eox`）とシンボルライブラリの図形。
   - SolidWorks: 正確な B-rep 形状と図面ビューは再描画せず、保存された画像を表示します。非表示・抑制された構成部品は一覧にのみ表示します。

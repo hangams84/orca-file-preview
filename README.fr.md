@@ -151,6 +151,12 @@ Windows 7/8 sont refusés avec un message clair, car Orca nécessite Windows 10 
   343 Mo non terminé en 30 min · 412 Mo : mémoire insuffisante.
 - **Formats ouverts d’abord dans la vue Source** : Orca ouvre lui-même `.txt` `.csv` `.tsv` `.html` `.htm` ; sa vue Source s’affiche donc
   en premier. Choisissez l’aperçu avec le sélecteur de vue.
+- **Fichiers texte qui ne sont pas en UTF-8 (EUC-KR …)** : l’onglet d’éditeur d’Orca traite un fichier sans octet NUL dans ses 8 premiers Ko comme
+  du texte et le transmet décodé en UTF-8. Dans les `.txt` `.csv` `.html` `.dxf` (R12) enregistrés en EUC-KR (CP949), Shift_JIS, etc., les caractères
+  deviennent alors � et l’extension ne peut pas les récupérer. Choisissez le même fichier avec **Open the original file…** dans la barre d’avis
+  au-dessus de l’aperçu, ou ouvrez-le dans le [panneau File Preview](#panneau-file-preview), pour le voir dans son propre encodage ; **Save as UTF-8…** (bureau) écrit une copie
+  UTF-8 (CSV avec le BOM dont Excel a besoin, HTML avec sa déclaration charset modifiée ; pas le DXF, qui doit garder sa page de code). En ligne de
+  commande : `iconv -f CP949 -t UTF-8 in.csv > out.csv` · PowerShell 7 : `Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`.
 - **Ce qui n’est pas dessiné** :
   - EPLAN : les pages de schéma (stockage d’objets binaire propre à EPLAN, `.eod`/`.eox`) et les graphismes des bibliothèques de symboles.
   - SolidWorks : la géométrie B-rep exacte et les vues de mise en plan ne sont pas redessinées ; les images enregistrées sont affichées

@@ -151,6 +151,12 @@ Optionen: [installer/README.md](installer/README.md)
   30 Min. fertig · 412 MB: Arbeitsspeicher reicht nicht aus.
 - **Formate, die zuerst in der Quelltextansicht geöffnet werden**: `.txt` `.csv` `.tsv` `.html` `.htm` öffnet Orca selbst, daher erscheint
   zuerst die Quelltextansicht. Die Vorschau wählen Sie über den Ansichtsumschalter.
+- **Textdateien, die nicht UTF-8 sind (EUC-KR …)**: Der Editor-Tab von Orca behandelt eine Datei ohne NUL-Byte in den ersten 8 KB als Text und
+  übergibt sie als UTF-8 dekodiert. In `.txt` `.csv` `.html` `.dxf` (R12), die als EUC-KR (CP949), Shift_JIS usw. gespeichert sind, werden die Zeichen
+  dabei zu �, und das Plugin kann sie nicht wiederherstellen. Wählen Sie dieselbe Datei mit **Open the original file…** in der Hinweisleiste über der Vorschau
+  oder öffnen Sie sie im [File-Preview-Panel](#file-preview-panel), dann erscheint sie in ihrer eigenen Kodierung; **Save as UTF-8…** (Desktop) schreibt eine UTF-8-Kopie (CSV mit
+  dem BOM, den Excel braucht, HTML mit geänderter charset-Angabe; nicht DXF, das seine Codepage behalten muss). Auf der Kommandozeile:
+  `iconv -f CP949 -t UTF-8 in.csv > out.csv` · PowerShell 7: `Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`.
 - **Was nicht gezeichnet wird**:
   - EPLAN: Schaltplanseiten (proprietärer binärer Objektspeicher von EPLAN, `.eod`/`.eox`) und Grafiken aus Symbolbibliotheken.
   - SolidWorks: Exakte B-Rep-Geometrie und Zeichnungsansichten werden nicht neu gezeichnet; stattdessen erscheinen die gespeicherten

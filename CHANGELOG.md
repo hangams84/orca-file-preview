@@ -3,6 +3,21 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [Unreleased]
+
+### Added
+- **Text files in legacy encodings (EUC-KR/CP949, Shift_JIS, GB18030 …) in the editor tab.** Orca hands a file without a
+  NUL byte in its first 8 KB to the editor as UTF-8 text, so the bytes of such a file arrive as � and cannot be recovered.
+  - The preview now notices this and shows a notice bar: **Open the original file…** reads the same file through a file
+    picker (inside the sandboxed frame) and shows it in its own encoding, with the browser's own decoders. A different
+    file is reported, with a way back.
+  - **Save as UTF-8…** (desktop, through Orca's save dialog) writes a UTF-8 copy of a legacy-encoded `.txt` `.log` `.csv`
+    `.tsv` `.html` `.xhtml`: CSV/TSV with the BOM Excel needs, HTML with its charset declaration changed. DXF is left as it
+    is (it must keep its code page). The File Preview panel offers the same copy.
+  - README: the limitation and command-line conversions (iconv, PowerShell 7) in all 11 languages.
+- **Sample gallery** (`samples/README.md`): a screenshot of every sample with a description, the error-handling samples
+  and the subfolders; made by `tools/make-sample-gallery.mjs` and `tools/make-sample-page.mjs`.
+
 ## [0.8.0] - 2026-12-16
 
 ### Added

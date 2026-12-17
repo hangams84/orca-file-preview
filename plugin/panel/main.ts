@@ -131,7 +131,7 @@ async function open(c: CompanionFile): Promise<void> {
     return
   }
   if (shown !== c) return
-  await show(bytes, type)
+  await show(bytes, type, undefined, c.file.name)
 }
 
 /** Files arrived (picked or dropped): they all become companions; one previewable file opens, several

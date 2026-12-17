@@ -147,6 +147,12 @@ instaladores recusam a instalação com uma mensagem clara, pois o Orca exige o 
   412 MB fica sem memória.
 - **Formatos que abrem primeiro na visualização “Origem”**: o próprio Orca abre `.txt` `.csv` `.tsv` `.html` `.htm`, então a visualização
   “Origem” aparece primeiro. Escolha a visualização com o alternador de modo de exibição.
+- **Arquivos de texto que não são UTF-8 (EUC-KR …)**: a aba de editor do Orca trata um arquivo sem byte NUL nos primeiros 8 KB como texto e o
+  entrega decodificado como UTF-8. Em `.txt` `.csv` `.html` `.dxf` (R12) salvos em EUC-KR (CP949), Shift_JIS etc., os caracteres viram � nesse
+  ponto e o plugin não consegue recuperá-los. Escolha o mesmo arquivo com **Open the original file…** na barra de aviso acima da prévia, ou abra-o
+  no [painel File Preview](#painel-file-preview), para vê-lo na própria codificação; **Save as UTF-8…** (desktop) grava uma cópia UTF-8 (CSV com o BOM de que o Excel precisa, HTML
+  com a declaração charset alterada; não DXF, que precisa manter a página de código). Na linha de comando: `iconv -f CP949 -t UTF-8 in.csv > out.csv` ·
+  PowerShell 7: `Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`.
 - **O que não é desenhado**:
   - EPLAN: páginas de esquema (armazenamento binário de objetos próprio do EPLAN, `.eod`/`.eox`) e gráficos das bibliotecas de símbolos.
   - SolidWorks: a geometria B-rep exata e as vistas de desenho não são redesenhadas; em seu lugar aparecem as imagens salvas. Componentes

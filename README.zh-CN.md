@@ -138,6 +138,11 @@ orca plugin install ./plugin
 - **CAD 引擎规模**：OpenCascade（32 位 WebAssembly，最多 4 GB 内存）的实用上限约为 200 MB 的 STEP 原文件。实测（包含大量零件的
   合成装配体）：61 MB 用时 1.5 分钟 · 189 MB 用时 14 分钟 · 343 MB 在 30 分钟内未完成 · 412 MB 内存不足。
 - **先在“源码”视图中打开的格式**：`.txt` `.csv` `.tsv` `.html` `.htm` 由 Orca 自行打开，因此先显示“源码”视图。请通过视图切换按钮选择“预览”。
+- **非 UTF-8 文本文件（EUC-KR 等）**：Orca 编辑器标签页把前 8 KB 中没有 NUL 字节的文件当作文本，按 UTF-8 解码后再交给插件。
+  以 EUC-KR（CP949）、Shift_JIS 等编码保存的 `.txt` `.csv` `.html` `.dxf`（R12）文件，字符在这一步变成 �，插件无法恢复。
+  在预览上方提示栏点 **Open the original file…** 选择同一文件，或在[File Preview 面板](#file-preview-面板)中打开，即可按原编码显示；**Save as UTF-8…**（桌面版）可生成 UTF-8 副本
+  （CSV 带 Excel 需要的 BOM，HTML 同时改写 charset 声明；DXF 须保留代码页，不提供）。命令行：`iconv -f CP949 -t UTF-8 in.csv > out.csv` ·
+  PowerShell 7：`Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`。
 - **不绘制的内容**：
   - EPLAN：原理图页（EPLAN 专有的二进制对象存储 `.eod`/`.eox`）和符号库图形。
   - SolidWorks：不重新绘制精确的 B-rep 几何和工程图视图，而是显示文件中保存的图片。隐藏和压缩的零部件只列出，不绘制。

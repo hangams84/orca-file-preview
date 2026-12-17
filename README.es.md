@@ -148,6 +148,12 @@ un mensaje claro, ya que Orca requiere Windows 10 o posterior. Todas las opcione
   queda sin memoria.
 - **Formatos que se abren primero en la vista Código fuente**: Orca abre por sí mismo `.txt` `.csv` `.tsv` `.html` `.htm`, así que
   primero aparece la vista **Código fuente**. Elija la vista previa con el selector de vista.
+- **Archivos de texto que no son UTF-8 (EUC-KR …)**: la pestaña de editor de Orca trata un archivo sin byte NUL en sus primeros 8 KB como texto y lo
+  entrega decodificado como UTF-8. En los `.txt` `.csv` `.html` `.dxf` (R12) guardados como EUC-KR (CP949), Shift_JIS, etc., los caracteres se
+  convierten en � en ese paso y el complemento no puede recuperarlos. Elija el mismo archivo con **Open the original file…** en la barra de aviso
+  sobre la vista previa, o ábralo en el [panel File Preview](#panel-file-preview), para verlo en su propia codificación; **Save as UTF-8…** (escritorio) escribe una copia UTF-8
+  (CSV con el BOM que Excel necesita, HTML con su declaración charset cambiada; no DXF, que debe conservar su página de códigos). En la línea de
+  comandos: `iconv -f CP949 -t UTF-8 in.csv > out.csv` · PowerShell 7: `Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`.
 - **Lo que no se dibuja**:
   - EPLAN: las páginas de esquema (almacén de objetos binario propio de EPLAN, `.eod`/`.eox`) y los gráficos de las bibliotecas de símbolos.
   - SolidWorks: la geometría B-rep exacta y las vistas de dibujo no se vuelven a dibujar; en su lugar se muestran las imágenes guardadas.

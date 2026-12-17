@@ -44,6 +44,15 @@ const docPromise = (panel ? new Promise<never>(() => {}) : fetch(`/${file}`)).th
     ;(listeners[event] ??= []).push(handler)
     return { dispose() {} }
   },
+  // Orca's save dialog (desktop): the harness records what would be saved in window.__saved.
+  files: {
+    saveAs: async (o: { suggestedName?: string; mimeType?: string; data: string | ArrayBuffer | ArrayBufferView }) => {
+      const d = o.data
+      const bytes = typeof d === 'string' ? new TextEncoder().encode(d) : d instanceof ArrayBuffer ? new Uint8Array(d) : new Uint8Array(d.buffer, d.byteOffset, d.byteLength)
+      ;((globalThis as any).__saved ??= []).push({ name: o.suggestedName, mimeType: o.mimeType, bytes: Array.from(bytes) })
+      return { status: 'saved' as const }
+    }
+  },
   document: panel ? undefined : {
     get: () => docPromise,
     onDidChange(handler: (d: unknown) => void) {

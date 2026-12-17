@@ -141,6 +141,11 @@ Windows 7/8은 Orca가 지원하지 않으므로 설치 프로그램이 안내 �
   실측(부품이 많은 합성 어셈블리): 61 MB 1.5분 · 189 MB 14분 · 343 MB는 30분 안에 끝나지 않음 · 412 MB는 메모리 부족.
 - **‘소스’ 보기로 먼저 열리는 형식**: `.txt` `.csv` `.tsv` `.html` `.htm`은 Orca가 직접 여는 형식이라 ‘소스’ 보기가 먼저 열립니다.
   미리보기는 보기 전환 버튼에서 선택합니다.
+- **EUC-KR 등 UTF-8이 아닌 텍스트 파일**: Orca 편집기 탭은 첫 8 KB에 NUL 바이트가 없는 파일을 텍스트로 보고 UTF-8로 디코딩해 넘깁니다.
+  EUC-KR(CP949)·Shift_JIS 등으로 저장된 `.txt` `.csv` `.html` `.dxf`(R12) 같은 파일은 이때 글자가 �로 바뀌어 플러그인이 되살릴 수 없습니다.
+  미리보기 위 안내 막대의 **원본 파일 열기…**로 같은 파일을 고르거나 [File Preview 패널](#file-preview-패널)로 열면 원래 인코딩으로 보이고, **UTF-8로 저장…**(데스크톱)으로
+  UTF-8 사본을 만들 수 있습니다(CSV는 Excel용 BOM 포함, HTML은 charset 선언도 바꿈, DXF는 코드 페이지를 유지해야 해서 제외).
+  명령줄 변환: `iconv -f CP949 -t UTF-8 in.csv > out.csv` · PowerShell 7: `Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`.
 - **표시하지 않는 내용**:
   - EPLAN: 회로도 페이지(EPLAN 고유 바이너리 객체 저장소 `.eod`/`.eox`)와 심볼 라이브러리 그래픽.
   - SolidWorks: 정확한 B-rep 형상과 도면 뷰는 다시 그리지 않고 저장된 그림을 보여 줍니다. 숨김·억제된 구성 요소는 목록에만 표시됩니다.

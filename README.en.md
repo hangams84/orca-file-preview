@@ -145,6 +145,12 @@ a clear message, since Orca needs Windows 10 or later. All options: [installer/R
   30 min · 412 MB runs out of memory.
 - **Formats that open in Source first**: Orca opens `.txt` `.csv` `.tsv` `.html` `.htm` itself, so its Source view comes
   first. Pick the preview with the view toggle.
+- **Text files that are not UTF-8 (EUC-KR …)**: Orca's editor tab treats a file without a NUL byte in its first 8 KB as text and hands it
+  over decoded as UTF-8. In `.txt` `.csv` `.html` `.dxf` (R12) files saved as EUC-KR (CP949), Shift_JIS and the like, the characters become �
+  at that point and the plugin cannot recover them. Choose the same file with **Open the original file…** in the notice above the preview, or open
+  it in the [File Preview panel](#file-preview-panel), to see it in its own encoding; **Save as UTF-8…** (desktop) writes a UTF-8 copy (CSV with the BOM Excel needs, HTML with its
+  charset declaration changed; not DXF, which must keep its code page). On the command line: `iconv -f CP949 -t UTF-8 in.csv > out.csv` ·
+  PowerShell 7: `Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`.
 - **What is not drawn**:
   - EPLAN: schematic pages (EPLAN's own binary object store, `.eod`/`.eox`) and symbol library graphics.
   - SolidWorks: exact B-rep geometry and drawing views are not redrawn; the stored pictures are shown instead. Hidden and

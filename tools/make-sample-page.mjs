@@ -225,7 +225,7 @@ const FOLDERS = [
 ]
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>')
+const md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
 const href = (f) => f.split('/').map(encodeURIComponent).join('/')
 
 const used = new Set()
@@ -270,7 +270,15 @@ for (const g of GROUPS) {
   }
   if (g.id === 'text' || g.id === 'cad2d') {
     out.push('¹ EUC-KR 같은 한국어 레거시 인코딩 파일은 **File Preview 패널**에서 연 화면입니다. Orca 편집기 탭은 텍스트 파일 내용을 UTF-8로 ' +
-      '디코딩해 플러그인에 넘기므로, 편집기 탭에서 열면 한글이 깨질 수 있습니다. 패널은 파일 바이트를 그대로 받아 인코딩을 감지합니다.', '')
+      '디코딩해 플러그인에 넘기므로 편집기 탭에서는 글자가 �로 바뀝니다. 이때 미리보기 위에 안내 막대가 나타나며, **원본 파일 열기…**로 같은 ' +
+      '파일을 고르면 원래 인코딩으로 다시 열고 **UTF-8로 저장…**으로 UTF-8 사본을 만들 수 있습니다 (아래 그림). ' +
+      '패널은 파일 바이트를 그대로 받아 인코딩을 감지합니다.', '')
+    if (g.id === 'text') {
+      out.push(grid([
+        extraCell('encoding-notice.jpg', '편집기 탭: EUC-KR CSV가 UTF-8로 넘어와 깨진 상태와 안내 막대'),
+        extraCell('encoding-recovered.jpg', '**원본 파일 열기…**로 같은 파일을 고른 뒤 — EUC-KR로 다시 읽고 **UTF-8로 저장…** 버튼 표시')
+      ]), '')
+    }
   }
 }
 

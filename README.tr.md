@@ -148,6 +148,12 @@ Windows 10 veya üzerini gerektirdiğinden Windows 7/8'de yükleyici kurulumu a�
   bitmez · 412 MB'ta bellek yetmez.
 - **Önce Kaynak görünümünde açılan biçimler**: `.txt` `.csv` `.tsv` `.html` `.htm` dosyalarını Orca kendisi açtığı için önce **Kaynak**
   görünümü gelir. **Önizleme**'yi görünüm değiştiriciden seçin.
+- **UTF-8 olmayan metin dosyaları (EUC-KR …)**: Orca'nın düzenleyici sekmesi ilk 8 KB'ında NUL baytı olmayan bir dosyayı metin sayar ve UTF-8
+  olarak çözüp iletir. EUC-KR (CP949), Shift_JIS vb. ile kaydedilmiş `.txt` `.csv` `.html` `.dxf` (R12) dosyalarında karakterler bu adımda � olur
+  ve eklenti onları geri getiremez. Önizlemenin üstündeki bildirim çubuğunda **Open the original file…** ile aynı dosyayı seçin ya da [File Preview paneli](#file-preview-paneli) içinde
+  açın; dosya kendi kodlamasıyla görünür. **Save as UTF-8…** (masaüstü) bir UTF-8 kopyası yazar (CSV, Excel'in istediği BOM ile; HTML,
+  charset bildirimi değiştirilerek; kod sayfasını koruması gereken DXF hariç). Komut satırında: `iconv -f CP949 -t UTF-8 in.csv > out.csv` ·
+  PowerShell 7: `Get-Content in.csv -Encoding 949 | Set-Content out.csv -Encoding utf8BOM`.
 - **Çizilmeyenler**:
   - EPLAN: şema sayfaları (EPLAN'a özgü ikili nesne deposu, `.eod`/`.eox`) ve sembol kütüphanesi grafikleri.
   - SolidWorks: kesin B-rep geometrisi ve çizim görünüşleri yeniden çizilmez, bunların yerine kayıtlı resimler gösterilir. Gizli ve
