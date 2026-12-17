@@ -14,6 +14,15 @@ const outDir = join(root, 'plugin', 'vendor')
 mkdirSync(outDir, { recursive: true })
 
 const entries = readdirSync(entriesDir).filter((f) => f.endsWith('.entry.js'))
+// Bundles that build on three.js import the plugin's own vendor/three.js instead of a second copy of three's
+// core: one set of classes, so `instanceof` (Mesh, Material …) holds between them and the 3D viewer.
+const SHARES_THREE = new Set(['usd'])
+const threeExternal = {
+  name: 'three-external',
+  setup(b) {
+    b.onResolve({ filter: /^three$/ }, () => ({ path: './three.js', external: true }))
+  }
+}
 const report = []
 for (const file of entries) {
   const name = file.replace(/\.entry\.js$/, '')
@@ -28,7 +37,8 @@ for (const file of entries) {
     minify: true,
     legalComments: 'eof',
     define: { 'process.env.NODE_ENV': '"production"', global: 'globalThis' },
-    logLevel: 'warning'
+    logLevel: 'warning',
+    plugins: SHARES_THREE.has(name) ? [threeExternal] : []
   })
   report.push([`${name}.js`, statSync(outfile).size])
 }
