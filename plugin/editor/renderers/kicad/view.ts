@@ -277,10 +277,19 @@ export function createView(ctx: PreviewContext, spec: ViewSpec, host: HTMLElemen
   )
 
   let fitted = false
+  let roTimer = 0
+  // Refit outside the observer callback: fitting can change the stage's size (scrollbars, toolbar
+  // label width), and doing it inside the callback logs "ResizeObserver loop completed with
+  // undelivered notifications" as a frame error (seen on macOS Orca).
   const ro = new ResizeObserver(() => {
-    if (!fitted || zoom.get() === 1) fitNow()
-    else apply()
-    fitted = true
+    if (roTimer) return
+    roTimer = window.setTimeout(() => {
+      roTimer = 0
+      if (signal.aborted) return
+      if (!fitted || zoom.get() === 1) fitNow()
+      else apply()
+      fitted = true
+    }, 0)
   })
   ro.observe(stage)
   signal.addEventListener('abort', () => ro.disconnect(), { once: true })

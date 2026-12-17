@@ -26,9 +26,12 @@ row "approved install is listed and idle" "$(printf '%s' "$line" | grep -q 'idle
 KEY=${key:-hangams84.file-preview}
 
 # 2. Every fixture mounts in the installed plugin's editor
+# Only files with an extension the plugin registers (not README.md or .shx/.prj/.cpg sidecars)
+EXTS=" $(grep -o '"\.[a-z0-9_]*"' "$ROOT/plugin/orca-plugin.json" | tr -d '"' | tr '\n' ' ') "
 mounted=0; total=0; native=0
 for f in $(ls "$ROOT/samples" | sort); do
   [ -f "$ROOT/samples/$f" ] || continue
+  case "$EXTS" in *" .$(printf %s "${f##*.}" | tr A-Z a-z) "*) ;; *) continue ;; esac
   r=$($ORCA plugin shot "$KEY" --editor "samples/$f" --out "$OUT/mount/$f.png" --json 2>&1)
   if printf '%s' "$r" | grep -qi 'not on screen'; then native=$((native + 1)); continue; fi
   total=$((total + 1))

@@ -101,8 +101,10 @@ Check 'plugin check (static)' ($c.Code -eq 0) ((Json $c.Text).error.message)
 
 # --- Every fixture in the installed plugin's editor ----------------------------------------------------
 $samples = Join-Path $Src 'samples'
+# Only files with an extension the plugin registers (not README.md or .shx/.prj/.cpg sidecars)
+$exts = @((Get-Content -Raw -Encoding utf8 (Join-Path $Src 'plugin\orca-plugin.json') | ConvertFrom-Json).contributes.customEditors | ForEach-Object { $_.extensions })
 $mounted = 0; $total = 0; $native = 0
-foreach ($f in (Get-ChildItem -File $samples | Sort-Object Name)) {
+foreach ($f in (Get-ChildItem -File $samples | Where-Object { $exts -contains $_.Extension.ToLower() } | Sort-Object Name)) {
   $r = Run @('plugin', 'shot', $Key, '--editor', $f.FullName, '--out', (Join-Path $Out "orca\$($f.Name).png"), '--json')
   $j = Json $r.Text
   $msg = "$($j.error.message)"

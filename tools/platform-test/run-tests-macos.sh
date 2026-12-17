@@ -127,10 +127,13 @@ CHECK_RC=$?
 check "plugin check (static)" "$([ $CHECK_RC = 0 ] && echo true || echo false)" "$(jq -c '.error.message // .result.issues // empty' "$OUT/logs/check.json" 2>/dev/null | head -c 300)"
 
 # --- Every fixture in the installed plugin's editor (mount check at first paint) ----------------
+# Only files with an extension the plugin registers (not README.md or .shx/.prj/.cpg sidecars)
+EXTS=" $(jq -r '.contributes.customEditors[].extensions[]' "$WORK/file-preview/orca-plugin.json" | tr '\n' ' ') "
 SHOTS=()
 mounted=0; total=0; native=0
 for f in $(ls "$WORK/samples" | sort); do
   [ -f "$WORK/samples/$f" ] || continue
+  case "$EXTS" in *" .$(printf %s "${f##*.}" | tr A-Z a-z) "*) ;; *) continue ;; esac  # README.md, GIS sidecars: not ours
   r=$($ORCA plugin shot "$KEY" --editor "$WORK/samples/$f" --out "$OUT/orca/$f.png" --json 2>&1)
   msg=$(echo "$r" | jq -r '.error.message // empty' 2>/dev/null)
   errs=$(echo "$r" | jq -c '.result.errors // []' 2>/dev/null)
