@@ -139,6 +139,7 @@ export async function renderObject(
       counts,
       disposers
     )
+    if (opts.sideFiles) watchSideFiles(ctx)
     return dispose
   } catch (err) {
     dispose()
