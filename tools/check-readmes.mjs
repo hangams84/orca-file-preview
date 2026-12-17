@@ -109,7 +109,7 @@ export function tables(md) {
   return out
 }
 
-const extsOf = (cell) => [...cell.matchAll(/`(\.[a-z0-9_]+)`/g)].map((m) => m[1])
+const extsOf = (cell) => [...cell.matchAll(/`(\.[a-z0-9_]+(?:\.[a-z0-9_]+)*)`/g)].map((m) => m[1])
 
 export function check({ root = ROOT, only = null } = {}) {
   const errors = []

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "R9-1",
+    "severity": "medium",
+    "area": "unity",
+    "title": "Unity meshes from FBX model files shown as placeholder boxes (user request)",
+    "cause": "The Unity 3D layout drew only built-in primitives; meshes and PrefabInstances that refer to model files by GUID had no loader path",
+    "fix": "model3d.ts exports loadModelObject(); the Unity resolver loads FBX/OBJ/DAE/glTF by GUID from the 📁 folder or the .unitypackage, picks the sub-mesh through the .meta fileID table, reproduces Unity's import (X mirrored, file unit scale) and applies renderer materials; model PrefabInstances draw the whole model",
+    "status": "fixed"
+  },
+  {
+    "id": "R9-2",
+    "severity": "medium",
+    "area": "adobe",
+    "title": "Photoshop .psd/.psb and Illustrator .ai requested (user request)",
+    "cause": "No renderer",
+    "fix": "ag-psd in a worker: stored composite or own compositing, layer tree with toggles, colour modes and bit depths converted to sRGB; .ai: PDF-compatible artboards through pdf.js, PostScript thumbnail, XMP info",
+    "status": "fixed"
+  },
+  {
+    "id": "R9-3",
+    "severity": "medium",
+    "area": "adobe",
+    "title": "Illustrator files without a NUL byte in the first 8 KB reach the plugin as lossy UTF-8 text",
+    "cause": "Orca offers a bytes editor only to files it judges binary; other files are decoded with a replacing UTF-8 decoder, which destroys the binary streams",
+    "fix": ".ai also joins the web text family; the renderer detects the loss, shows the XMP and thumbnail that survived, and offers 'Open the original file…' to draw from the real bytes",
+    "status": "fixed"
+  },
+  {
+    "id": "R9-4",
+    "severity": "medium",
+    "area": "gimp",
+    "title": "GIMP .xcf (plain, .gz, .bz2, .xz), OpenRaster and GIMP resources requested (user request)",
+    "cause": "No renderer; XCF stores no composite image, and bzip2/xz have no browser decoder",
+    "fix": "Own XCF reader for all versions and precisions composited with GIMP's layer modes, masks and groups; own bzip2 and xz decoders with a 1 GiB output cap; ORA stacks; GBR, GIH, VBR, PAT, GGR and GPL drawn with tables",
+    "status": "fixed"
+  },
+  {
+    "id": "R9-5",
+    "severity": "low",
+    "area": "harness",
+    "title": "Compound suffixes (.xcf.gz) were skipped by the harness and rejected by the README check",
+    "cause": "Fixture filters, the mock host and check-readmes took only the last extension",
+    "fix": "The harness passes Orca's longest matching manifest suffix as fileType; the gallery and README check match compound suffixes",
+    "status": "fixed"
+  },
+  {
+    "id": "R9-6",
+    "severity": "medium",
+    "area": "raster",
+    "title": "DDS textures, HEIC/HEIF photos and DNG raw images requested (user request)",
+    "cause": "No renderer; Chromium (Orca desktop) cannot decode HEIC, DDS block compression or DNG raw data",
+    "fix": "Own DDS decoders (BC1–BC7, uncompressed and float formats, mips, cubes, arrays, volumes); HEIC through the browser decoder or libheif (LGPL, separate replaceable worker file); DNG embedded preview and raw development (LJ92, deflate, linearization, white balance, colour matrix, demosaic) in a worker",
+    "status": "fixed"
+  },
+  {
+    "id": "R9-7",
+    "severity": "low",
+    "area": "ci",
+    "title": "Orca CI counted samples/README.md and shapefile side files as mount failures",
+    "cause": "The platform scripts opened every file in samples/, including files no editor registers",
+    "fix": "Only files with an extension in the manifest's custom editors are opened (Linux, macOS, Windows and the local Git install test)",
+    "status": "fixed"
+  },
+  {
+    "id": "R9-8",
+    "severity": "low",
+    "area": "kicad",
+    "title": "macOS Orca logged 'ResizeObserver loop completed with undelivered notifications' from the KiCad/SPICE family",
+    "cause": "The KiCad view refit and the SPICE plot re-layout ran inside their ResizeObserver callbacks and changed the observed size",
+    "fix": "Both now defer the work to a coalesced timer outside the callback",
+    "status": "fixed"
+  }
+]

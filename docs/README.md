@@ -36,6 +36,7 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | [6](#round-6) | 2026-11-13 08:49 | `2d02e1e` | 10/10 | 280/280 | 86/86 | 9/8 |
 | [7](#round-7) | 2026-12-16 11:00 | `7e00a2c` | 9/9 | 568/568 | 0/0 | 8/8 |
 | [8](#round-8) | 2026-12-17 03:42 | `d2879f0` | 9/9 | 772/772 | 0/0 | 9/9 |
+| [9](#round-9) | 2026-12-17 10:21 | `98c60c0` | 9/9 | 936/936 | 0/0 | 8/8 |
 
 ### Round 1
 
@@ -305,6 +306,37 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | R8-9 | low | engine | Unity/Unreal preview layout: misaligned columns, mid-word breaks on phones, hidden state-machine arrowheads, squashed animation plot | Found by looking at the harness screenshots | Table columns and wrapping fixed; arrows stop at the state box edge; one small plot per animated attribute | fixed |
 
 증빙: [harness](evidence/round-8/harness/) · [orca](evidence/round-8/orca/) · [summary.json](evidence/round-8/summary.json)
+
+### Round 9
+
+커밋 `98c60c0` · 2026-12-17T10:21:36.530Z · Orca 1.4.312 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 529 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 936 / 936 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 234 / 234 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 468 / 468 passed |
+| Fuzz: damaged inputs settle without page errors | ✅ | 1475 / 1475 settled (901 as friendly errors) |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 234 / 234 passed |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R9-1 | medium | unity | Unity meshes from FBX model files shown as placeholder boxes (user request) | The Unity 3D layout drew only built-in primitives; meshes and PrefabInstances that refer to model files by GUID had no loader path | model3d.ts exports loadModelObject(); the Unity resolver loads FBX/OBJ/DAE/glTF by GUID from the 📁 folder or the .unitypackage, picks the sub-mesh through the .meta fileID table, reproduces Unity's import (X mirrored, file unit scale) and applies renderer materials; model PrefabInstances draw the whole model | fixed |
+| R9-2 | medium | adobe | Photoshop .psd/.psb and Illustrator .ai requested (user request) | No renderer | ag-psd in a worker: stored composite or own compositing, layer tree with toggles, colour modes and bit depths converted to sRGB; .ai: PDF-compatible artboards through pdf.js, PostScript thumbnail, XMP info | fixed |
+| R9-3 | medium | adobe | Illustrator files without a NUL byte in the first 8 KB reach the plugin as lossy UTF-8 text | Orca offers a bytes editor only to files it judges binary; other files are decoded with a replacing UTF-8 decoder, which destroys the binary streams | .ai also joins the web text family; the renderer detects the loss, shows the XMP and thumbnail that survived, and offers 'Open the original file…' to draw from the real bytes | fixed |
+| R9-4 | medium | gimp | GIMP .xcf (plain, .gz, .bz2, .xz), OpenRaster and GIMP resources requested (user request) | No renderer; XCF stores no composite image, and bzip2/xz have no browser decoder | Own XCF reader for all versions and precisions composited with GIMP's layer modes, masks and groups; own bzip2 and xz decoders with a 1 GiB output cap; ORA stacks; GBR, GIH, VBR, PAT, GGR and GPL drawn with tables | fixed |
+| R9-5 | low | harness | Compound suffixes (.xcf.gz) were skipped by the harness and rejected by the README check | Fixture filters, the mock host and check-readmes took only the last extension | The harness passes Orca's longest matching manifest suffix as fileType; the gallery and README check match compound suffixes | fixed |
+| R9-6 | medium | raster | DDS textures, HEIC/HEIF photos and DNG raw images requested (user request) | No renderer; Chromium (Orca desktop) cannot decode HEIC, DDS block compression or DNG raw data | Own DDS decoders (BC1–BC7, uncompressed and float formats, mips, cubes, arrays, volumes); HEIC through the browser decoder or libheif (LGPL, separate replaceable worker file); DNG embedded preview and raw development (LJ92, deflate, linearization, white balance, colour matrix, demosaic) in a worker | fixed |
+| R9-7 | low | ci | Orca CI counted samples/README.md and shapefile side files as mount failures | The platform scripts opened every file in samples/, including files no editor registers | Only files with an extension in the manifest's custom editors are opened (Linux, macOS, Windows and the local Git install test) | fixed |
+| R9-8 | low | kicad | macOS Orca logged 'ResizeObserver loop completed with undelivered notifications' from the KiCad/SPICE family | The KiCad view refit and the SPICE plot re-layout ran inside their ResizeObserver callbacks and changed the observed size | Both now defer the work to a coalesced timer outside the callback | fixed |
+
+증빙: [harness](evidence/round-9/harness/) · [orca](evidence/round-9/orca/) · [summary.json](evidence/round-9/summary.json)
 
 ## 운영체제별 Orca 설치 테스트 / Platform tests
 

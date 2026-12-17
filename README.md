@@ -22,6 +22,9 @@ File Preview는 [Orca](https://github.com/stablyai/orca) 안에서 Office · 한
 | 한글 문서 | `.hwp` `.hwpx` | HWP 5 · HWPX(OWPML)를 한글이 저장한 줄 배치대로 표시. 배포용·암호 문서와 HWP 3은 안내 메시지 표시 |
 | PDF | `.pdf` | pdf.js (지연 렌더링, 한글 CMap, 암호 입력) |
 | 이미지 | `.gif` `.bmp` `.svg` | 브라우저 디코더 (SVG 스크립트 차단, 배경 선택) |
+| Photoshop · Illustrator | `.psd` `.psb` `.ai` | ag-psd + 자체 합성: 합성 이미지, 레이어 트리(그룹·마스크·클리핑·블렌드 모드, 보이기 전환 시 다시 합성), 텍스트 레이어 내용, 색상 모드(RGB·CMYK·Lab·회색조·인덱스)·비트 깊이·해상도·ICC 이름. AI: PDF 호환 파일은 아트보드를 pdf.js로, PostScript AI는 내장 미리보기, XMP(글꼴·견본). Orca가 텍스트로 넘긴 AI는 남은 정보를 보여 주고 원본 파일 다시 열기 제공 |
+| GIMP · OpenRaster | `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` | 자체 XCF 리더(모든 버전, RLE·zlib, 8–32비트·부동소수, 인덱스·회색조): 레이어 합성(GIMP 레이어 모드, 마스크, 그룹), 레이어 트리 보이기 전환, 정보. 압축된 XCF(gzip·bzip2·xz 자체 해제), ORA 레이어 스택. 브러시(GBR·GIH·VBR), 패턴(PAT), 그라디언트(GGR), 팔레트(GPL) 그림과 표 |
+| 텍스처 · 사진 · RAW | `.dds` `.heic` `.heif` `.dng` | DDS: BC1–BC7(BC6H HDR 톤 매핑), 비압축·부동소수 형식, 밉맵·큐브맵·배열·볼륨, 채널 보기. HEIC/HEIF: 브라우저 디코더 또는 libheif(WebAssembly, LGPL, 교체 가능한 별도 파일): 그리드·회전·알파·보조 이미지·깊이 맵, EXIF. DNG: 내장 미리보기와 RAW 현상(비압축·무손실 JPEG·deflate, 선형화·화이트 밸런스·색 행렬·디모자이크), EXIF |
 | 웹 | `.html` `.htm` `.xhtml` | DOMPurify + 샌드박스 iframe (스크립트 미실행) |
 | 표 | `.csv` `.tsv` | 자체 RFC 4180 파서 (인코딩·구분자 감지, 정렬, 필터) |
 | 텍스트 | `.txt` `.log` | 인코딩 감지 (UTF-8/16, EUC-KR 등), 줄 번호, 자동 줄바꿈 |
@@ -41,7 +44,7 @@ File Preview는 [Orca](https://github.com/stablyai/orca) 안에서 Office · 한
 | AI 모델 (PyTorch) | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` | 코드를 **실행하지 않는** 자체 pickle 해석기: state_dict·통째 저장한 모듈·TorchScript·torch.export·Lightning 체크포인트·레거시 pickle, safetensors. 보기 7종(**연산 그래프**·모듈 트리·레이어 표·파라미터 맵·아키텍처 도식(추론)·**텐서 검사기**·체크포인트 정보)과 SVG/PNG/JSON/Markdown 내보내기. File Preview 패널은 범위 읽기로 GB 단위 파일도 열고, 내용으로 판별한 bin·pkl 파일도 엽니다 |
 | AI 모델 (ONNX·TFLite·GGUF·Keras·NumPy) | `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` | 같은 보기로 표시: ONNX·TFLite·Keras 연산 그래프, GGUF 메타데이터와 양자화 텐서(Q4_K 등) 값, HDF5·NumPy 배열. ONNX 외부 데이터는 📁 폴더로 연결 |
 | OpenUSD (Isaac Sim) | `.usd` `.usda` `.usdc` `.usdz` | three.js USD 로더(USDC 바이너리 포함) + 자체 USDA 파서·스테이지 합성(서브레이어·참조·페이로드·변형): 3D 보기(upAxis·metersPerUnit), 프림 트리와 검색, 물리(아티큘레이션·강체·콜라이더·조인트 한계·드라이브, PhysX), 스테이지 메타데이터, 외부 레이어·텍스처는 📁로 |
-| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 자체 Unity YAML 리더: 계층 구조와 인스펙터, 트랜스폼 3D 배치(기본 도형, 머티리얼 색, 프리팹 인스턴스), 머티리얼, 애니메이션 커브 그래프, 상태 머신 다이어그램, `.meta` 임포터 설정, 바이너리 SerializedFile 헤더·타입·오브젝트, 패키지 파일 트리와 미리보기 그림 및 포함된 에셋 열기 |
+| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 자체 Unity YAML 리더: 계층 구조와 인스펙터, 트랜스폼 3D 배치(기본 도형, 머티리얼 색, 프리팹 인스턴스), 머티리얼, 애니메이션 커브 그래프, 상태 머신 다이어그램, `.meta` 임포터 설정, 바이너리 SerializedFile 헤더·타입·오브젝트, 패키지 파일 트리와 미리보기 그림 및 포함된 에셋 열기, FBX·OBJ·DAE·glTF 모델 파일의 실제 메시(📁 또는 패키지 안, `.meta`의 fileID로 하위 메시 선택) |
 | Unreal Engine | `.uasset` `.umap` `.uproject` `.uplugin` | 자체 패키지 리더(UE4·UE5 에디터 저장 파일): 패키지 요약, 썸네일, 이름·임포트·익스포트 표, 레벨의 액터, 소프트 참조, 에셋 레지스트리; 프로젝트·플러그인 설명(모듈, 플러그인). 쿠킹된 패키지·IoStore는 안내만 |
 | 점군 | `.pcd` `.las` `.laz` (점만 있는 `.ply` 포함) | 자체 PCD(ascii·binary·binary_compressed)·LAS 1.0–1.4 리더 + laz-perf(WebAssembly): 색 기준(RGB·높이·반사 강도·ASPRS 분류·반사 순번·GPS 시각·추가 필드), 점 크기, 헤더·VLR·좌표계·필드 통계, 큰 점군은 고르게 골라 표시 |
 | 복셀 | `.vox` | MagicaVoxel: 보이는 면만 그린 복셀 메시, 팔레트·장면 배치·재질·레이어 |
@@ -104,7 +107,7 @@ Orca **1.4.252** 이상에서 사용할 수 있습니다.
 # GitHub에서 최신 버전 설치 (Orca 1.4.252+). Orca가 요청 권한과 승인 지문을 출력합니다.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 특정 버전: https://github.com/hangams84/orca-file-preview#v0.9.0
+# 특정 버전: https://github.com/hangams84/orca-file-preview#v0.10.0
 
 # 또는 로컬 폴더
 orca plugin install ./plugin

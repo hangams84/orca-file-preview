@@ -22,6 +22,9 @@ File Preview 是一款 [Orca](https://github.com/stablyai/orca) 插件，可在 
 | 韩文文档（Hangul） | `.hwp` `.hwpx` | HWP 5 和 HWPX（OWPML），按 Hangul 保存时的分行排版显示。分发用文档、加密文档和 HWP 3 会显示提示信息 |
 | PDF | `.pdf` | pdf.js（延迟渲染、韩文 CMap、密码输入） |
 | 图片 | `.gif` `.bmp` `.svg` | 浏览器解码器（阻止 SVG 脚本、可选择背景） |
+| Photoshop · Illustrator | `.psd` `.psb` `.ai` | ag-psd + 自有合成：合成图像、图层树（组、蒙版、剪贴、混合模式，切换可见性时重新合成）、文字图层内容、颜色模式（RGB、CMYK、Lab、灰度、索引）、位深、分辨率、ICC 名称。AI：PDF 兼容文件用 pdf.js 绘制画板，PostScript AI 显示内嵌预览，XMP（字体、色板）。Orca 以文本形式传入的 AI 文件显示保留下来的信息，并可重新打开原始文件 |
+| GIMP · OpenRaster | `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` | 自有 XCF 读取器（所有版本，RLE/zlib，8–32 位与浮点，索引、灰度）：图层合成（GIMP 图层模式、蒙版、组）、可切换可见性的图层树、信息。压缩 XCF（自有 gzip/bzip2/xz 解压），ORA 图层栈。画笔（GBR、GIH、VBR）、图案（PAT）、渐变（GGR）与调色板（GPL）的绘制和表格 |
+| 纹理 · 照片 · RAW | `.dds` `.heic` `.heif` `.dng` | DDS：BC1–BC7（BC6H HDR 色调映射）、未压缩与浮点格式、Mipmap、立方体贴图、数组、体积、通道视图。HEIC/HEIF：浏览器解码器或 libheif（WebAssembly，LGPL，可替换的独立文件）：网格、旋转、Alpha、辅助图像、深度图、EXIF。DNG：内嵌预览与 RAW 显影（未压缩、无损 JPEG、deflate；线性化、白平衡、颜色矩阵、去马赛克）、EXIF |
 | 网页 | `.html` `.htm` `.xhtml` | DOMPurify + 沙盒 iframe（不执行脚本） |
 | 表格 | `.csv` `.tsv` | 自研 RFC 4180 解析器（编码与分隔符检测、排序、筛选） |
 | 文本 | `.txt` `.log` | 编码检测（UTF-8/16、EUC-KR 等）、行号、自动换行 |
@@ -41,7 +44,7 @@ File Preview 是一款 [Orca](https://github.com/stablyai/orca) 插件，可在 
 | AI 模型（PyTorch） | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` | 自研 pickle 解释器，**绝不执行代码**：state_dict、完整保存的模块、TorchScript、torch.export、Lightning 检查点、旧版 pickle 以及 safetensors。七种视图（**算子图**、模块树、层表、参数图、推断的架构图、**张量检查器**、检查点信息），可导出 SVG/PNG/JSON/Markdown。File Preview 面板按字节范围分段读取，可打开数 GB 的文件，也能打开根据内容识别出的 bin、pkl 文件 |
 | AI 模型（ONNX、TFLite、GGUF、Keras、NumPy） | `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` | 以相同的视图显示：ONNX、TFLite、Keras 的算子图，GGUF 元数据与量化张量（Q4_K 等）的数值，HDF5 与 NumPy 数组。ONNX 外部数据通过 📁 文件夹关联 |
 | OpenUSD（Isaac Sim） | `.usd` `.usda` `.usdc` `.usdz` | three.js USD 加载器（含二进制 USDC）+ 自有 USDA 解析器与舞台合成（子层、引用、载荷、变体）：3D 视图（upAxis、metersPerUnit）、可搜索的 prim 树、物理（关节体、刚体、碰撞体、关节限位、驱动、PhysX）、舞台元数据；外部层和纹理通过 📁 提供 |
-| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 自有 Unity YAML 读取器：层级与检查器、变换的 3D 布局（内置基本体、材质颜色、预制件实例）、材质、动画曲线图、状态机图、`.meta` 导入设置、二进制 SerializedFile 头/类型/对象、包文件树及预览图，包内资源可直接打开 |
+| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 自有 Unity YAML 读取器：层级与检查器、变换的 3D 布局（内置基本体、材质颜色、预制件实例）、材质、动画曲线图、状态机图、`.meta` 导入设置、二进制 SerializedFile 头/类型/对象、包文件树及预览图，包内资源可直接打开；FBX、OBJ、DAE、glTF 模型文件中的真实网格（📁 或包内；按 `.meta` 的 fileID 选择子网格） |
 | Unreal Engine | `.uasset` `.umap` `.uproject` `.uplugin` | 自有包读取器（UE4、UE5 编辑器保存的文件）：包摘要、缩略图、名称/导入/导出表、关卡中的 Actor、软引用、资产注册表；项目/插件描述（模块、插件）。已烘焙的包和 IoStore 仅给出提示 |
 | 点云 | `.pcd` `.las` `.laz`（含仅有点的 `.ply`） | 自有 PCD（ascii、binary、binary_compressed）与 LAS 1.0–1.4 读取器 + laz-perf（WebAssembly）：按 RGB、高程、强度、ASPRS 分类、回波序号、GPS 时间或附加字段着色；点大小；文件头、VLR、坐标系与字段统计；大点云均匀抽样显示 |
 | 体素 | `.vox` | MagicaVoxel：只绘制可见面的体素网格；调色板、场景放置、材质与图层 |
@@ -103,7 +106,7 @@ Orca 只把您打开的那一个文件交给编辑器。点击工具栏中的 �
 # 从 GitHub 安装最新版本（Orca 1.4.252+）。Orca 会输出所请求的权限和批准指纹。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 指定版本：https://github.com/hangams84/orca-file-preview#v0.9.0
+# 指定版本：https://github.com/hangams84/orca-file-preview#v0.10.0
 
 # 或从本地文件夹安装
 orca plugin install ./plugin

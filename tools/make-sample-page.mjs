@@ -68,6 +68,71 @@ const GROUPS = [
     ]
   },
   {
+    id: 'adobe', title: 'Photoshop · Illustrator',
+    intro: 'PSD/PSB는 저장된 합성 이미지와 레이어 트리(보이기 전환 시 다시 합성)를, AI는 아트보드와 XMP 정보를 보여 줍니다. 모든 그림은 가상의 데모입니다.',
+    items: [
+      ['sample.psd', 'PSD (RGB 8비트, 그룹·숨긴 레이어·텍스트·곱하기 레이어)'],
+      ['sample-no-composite.psd', '합성 이미지 없이 저장된 PSD (레이어로 직접 합성)'],
+      ['sample-16bit.psd', '16비트 PSD'],
+      ['sample-cmyk.psd', 'CMYK PSD (sRGB로 근사 변환)'],
+      ['sample-lab.psd', 'Lab PSD'],
+      ['sample.psb', '큰 문서 형식 PSB'],
+      ['sample.ai', 'PDF 호환 Illustrator 파일 (아트보드 2개)'],
+      ['sample-textroute.ai', '처음 8 KB에 NUL이 없어 Orca가 텍스트로 넘기는 AI ²'],
+      ['sample-ps.ai', 'PostScript 방식 Illustrator 8 파일 (내장 미리보기)']
+    ],
+    extraTitle: '조작 화면 · Interaction',
+    extra: [
+      ['psd-toggled.jpg', '`sample.psd` 레이어 패널에서 숨긴 레이어를 켜서 다시 합성'],
+      ['ai-textroute-recovered.jpg', '`sample-textroute.ai`에서 "원본 파일 열기…"로 아트보드를 되살린 화면']
+    ]
+  },
+  {
+    id: 'gimp', title: 'GIMP · OpenRaster',
+    intro: 'XCF에는 합성 이미지가 없어 레이어를 GIMP 레이어 모드로 직접 합성합니다. 브러시·패턴·그라디언트·팔레트도 그림과 표로 보여 줍니다.',
+    items: [
+      ['sample.xcf', 'XCF (v11, RLE, 그룹·마스크·곱하기·숨긴 레이어)'],
+      ['sample-16bit.xcf', '16비트 half float, 선형 XCF (zlib)'],
+      ['sample-indexed.xcf', '인덱스 색 XCF (v3)'],
+      ['sample-gray.xcf', '회색조 XCF (v0, 비압축)'],
+      ['sample.xcf.gz', 'gzip 압축 XCF'],
+      ['sample.xcf.bz2', 'bzip2 압축 XCF'],
+      ['sample.xcf.xz', 'xz 압축 XCF'],
+      ['sample.ora', 'OpenRaster (중첩 스택)'],
+      ['sample.gbr', 'GIMP 브러시'],
+      ['sample.gih', 'GIMP 이미지 파이프 브러시 (셀 시트)'],
+      ['sample.vbr', 'GIMP 매개변수 브러시'],
+      ['sample.pat', 'GIMP 패턴 (바둑판 배열)'],
+      ['sample.ggr', 'GIMP 그라디언트 (구간 표)'],
+      ['sample.gpl', 'GIMP 팔레트']
+    ],
+    extraTitle: '조작 화면 · Interaction',
+    extra: [
+      ['xcf-hidden-shown.jpg', '`sample.xcf` 숨긴 레이어를 켜서 다시 합성']
+    ]
+  },
+  {
+    id: 'raster', title: '텍스처 · 사진 · RAW · DDS, HEIC, DNG',
+    intro: 'DDS는 밉맵·큐브맵·채널을, HEIC는 보조 이미지와 EXIF를, DNG는 내장 미리보기와 RAW 현상을 고를 수 있습니다. 모든 그림은 합성한 테스트 카드입니다.',
+    items: [
+      ['sample.dds', 'DDS BC1 (밉맵)'],
+      ['sample-bc7.dds', 'DDS BC7'],
+      ['sample-cube.dds', 'DDS 큐브맵 (펼친 십자)'],
+      ['sample-rgba.dds', 'DDS 비압축 RGBA (DX10 헤더)'],
+      ['sample-hdr.dds', 'DDS BC6H HDR (톤 매핑)'],
+      ['sample.heic', 'HEIC (깊이 맵·썸네일 포함)'],
+      ['sample-grid.heic', '타일 그리드 HEIC'],
+      ['sample.dng', 'DNG (비압축 베이어 + JPEG 미리보기)'],
+      ['sample-ljpeg.dng', 'DNG (무손실 JPEG)']
+    ],
+    extraTitle: '조작 화면 · Interaction',
+    extra: [
+      ['dng-raw.jpg', '`sample.dng` RAW 현상 보기'],
+      ['heic-depth.jpg', '`sample.heic` 깊이 맵 보조 이미지'],
+      ['dds-mip3.jpg', '`sample.dds` 밉맵 3단계']
+    ]
+  },
+  {
     id: 'diagram', title: '다이어그램 · Diagrams',
     intro: 'draw.io와 Visio 파일. 여러 페이지는 페이지 선택으로 바꿉니다.',
     items: [
@@ -210,7 +275,7 @@ const GROUPS = [
     id: 'engine', title: 'Unity · Unreal Engine',
     intro: 'Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요약·썸네일·익스포트/임포트 표로 보여 줍니다.',
     items: [
-      ['sample.unity', 'Unity 씬 (기본 도형·조명·카메라·프리팹 인스턴스)'],
+      ['sample.unity', 'Unity 씬 (기본 도형·조명·카메라·프리팹 인스턴스·FBX 메시)'],
       ['sample.prefab', 'Unity 프리팹'],
       ['sample.mat', 'Unity 머티리얼'],
       ['sample.mat.meta', '.meta 파일 (GUID·임포터 설정)'],
@@ -225,7 +290,7 @@ const GROUPS = [
     ],
     extraTitle: '조작 화면 · Interaction',
     extra: [
-      ['unity-3d-folder.jpg', '`sample.unity`에 📁로 `unity/` 프로젝트 폴더를 지정해 머티리얼 색까지 푼 3D 배치'],
+      ['unity-3d-folder.jpg', '`sample.unity`에 📁로 `unity/` 프로젝트 폴더를 지정 — 머티리얼 색과 FBX 모델(`Demo.fbx`)의 실제 메시까지 푼 3D 배치'],
       ['unity-package-previews.jpg', '`sample.unitypackage` 미리보기 그림 목록']
     ]
   },
@@ -307,7 +372,7 @@ const FOLDERS = [
   ['kicad-project', '계층 시트가 있는 KiCad 프로젝트'],
   ['pptx-images', '이미지 형식·배치별 PowerPoint·Word 문서'],
   ['sw-assembly', '여러 부품을 참조하는 SolidWorks 어셈블리·도면'],
-  ['unity', 'Unity 프로젝트 폴더 (Assets: 머티리얼·프리팹과 .meta — 씬의 색을 풀 때 사용)'],
+  ['unity', 'Unity 프로젝트 폴더 (Assets: 머티리얼·프리팹·FBX 모델과 .meta — 씬의 색과 실제 메시를 풀 때 사용)'],
   ['usd', '`sample-scene.usd`가 참조하는 USD 레이어']
 ]
 
@@ -354,6 +419,10 @@ for (const g of GROUPS) {
   if (g.extra) {
     out.push(`**${g.extraTitle ?? '시뮬레이션 결과 · Simulation results'}**`, '')
     out.push(grid(g.extra.map(([f, d]) => extraCell(f, d))), '')
+  }
+  if (g.id === 'adobe') {
+    out.push('² Orca는 처음 8 KB에 NUL 바이트가 없는 파일을 텍스트(UTF-8)로 디코딩해 넘기므로, 이런 AI 파일은 편집기 탭에서 바이너리 부분이 �로 ' +
+      '바뀐 채 도착합니다. 미리보기는 살아남은 XMP 정보와 썸네일을 보여 주고, **원본 파일 열기…**로 같은 파일을 고르면 실제 바이트로 아트보드를 그립니다.', '')
   }
   if (g.id === 'text' || g.id === 'cad2d') {
     out.push('¹ EUC-KR 같은 한국어 레거시 인코딩 파일은 **File Preview 패널**에서 연 화면입니다. Orca 편집기 탭은 텍스트 파일 내용을 UTF-8로 ' +

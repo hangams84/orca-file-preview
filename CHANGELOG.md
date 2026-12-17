@@ -3,6 +3,48 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [0.10.0] - 2026-12-17
+
+### Added
+- **Photoshop (`.psd` `.psb`).** ag-psd (MIT) parses in a worker; the stored composite is shown as saved, and files
+  without one ("Maximize Compatibility" off) are composited here (opacity, fill, masks, clipping, groups, pass-through;
+  blend modes without an exact canvas match are approximated and named). Layer tree with thumbnails, kinds, blend
+  modes, text-layer contents and visibility toggles that recomposite; info on colour mode (RGB, CMYK, Lab, greyscale,
+  indexed, approximate conversion without ICC), bit depth (16/32-bit reduced), resolution, ICC name and XMP.
+- **Illustrator (`.ai`).** PDF-compatible files draw their artboards through the PDF renderer; PostScript-only files
+  (Illustrator ≤ 8) show their embedded `%AI7_Thumbnail`; XMP info (creator, artboards, plates, fonts, swatches). Orca
+  sends a file without a NUL byte in its first 8 KB as lossy UTF-8 text: the preview then shows the XMP and thumbnail
+  that survived and offers "Open the original file…" to draw it from its real bytes.
+- **GIMP (`.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz`) and OpenRaster (`.ora`).** Own XCF reader for all versions (RLE/zlib
+  tiles, 8–32-bit integer, half/float/double, linear or perceptual, RGB/grey/indexed), composited with GIMP's legacy and
+  2.10+ layer modes, masks and groups; layer tree with toggles; own bzip2 and xz decoders, output capped at 1 GiB. ORA
+  shows `mergedimage.png` and recomposites its layer stack when a layer is toggled.
+- **GIMP resources**: brushes (`.gbr`, image pipes `.gih`, parametric `.vbr`), patterns (`.pat`), gradients (`.ggr`,
+  every blending and colouring type, with a segment table) and palettes (`.gpl`, swatches and a table).
+- **DDS textures (`.dds`).** DX9/DX10 headers, BC1–BC7 (BC6H HDR tone-mapped), uncompressed, 16/32-bit float and
+  10:10:10:2 formats, sRGB variants, mipmaps, cube maps (cross or per face), arrays, volume slices, channel views and
+  reconstructed normal-map Z.
+- **HEIC/HEIF photos (`.heic` `.heif`).** The browser's decoder first (WebKit), else libheif (LGPL-3.0, an unmodified,
+  replaceable `vendor/libheif/` worker file): grids, rotation/mirroring, alpha, extra images, thumbnails, depth and
+  gain maps, EXIF.
+- **DNG raw images (`.dng`).** Embedded preview and a raw development in a worker: uncompressed, lossless JPEG and
+  deflate/float data, CFA and LinearRaw, linearization, black/white levels, crop, white balance, colour/forward
+  matrices, baseline exposure, bilinear demosaic, orientation; EXIF/DNG info.
+
+### Changed
+- **Unity 3D layouts draw real meshes from model files** (FBX, OBJ, COLLADA, glTF/GLB) found in the 📁 folder or the
+  `.unitypackage`: the sub-mesh is chosen through the model's `.meta` fileID table, Unity's import (X mirrored, file
+  unit scale) is reproduced, renderer materials are applied, and a PrefabInstance of a model file draws the whole
+  model. Meshes that still can't be drawn stay boxes with the reason in the note. `model3d.ts` exports
+  `loadModelObject()`.
+- The new binary suffixes join the media editor (25 of 32 extensions); text forms (`.ai` sent as text, `.ggr` `.gpl`
+  `.vbr`) join the web text family and are told apart by content. Orca matches the longest suffix, so `.xcf.gz` keeps
+  its full file type; the harness and the README check understand compound suffixes.
+
+### Fixed
+- Orca CI no longer opens files no editor registers (`samples/README.md`, shapefile side files), and the KiCad view and
+  SPICE plot resize outside their ResizeObserver callbacks (macOS logged "ResizeObserver loop" errors).
+
 ## [0.9.0] - 2026-12-17
 
 ### Added

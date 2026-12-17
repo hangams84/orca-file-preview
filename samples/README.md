@@ -11,6 +11,9 @@
 
 - [문서 · Office documents](#office)
 - [텍스트 · 웹 · 이미지 · Text, web and images](#text)
+- [Photoshop · Illustrator](#adobe)
+- [GIMP · OpenRaster](#gimp)
+- [텍스처 · 사진 · RAW · DDS, HEIC, DNG](#raster)
 - [다이어그램 · Diagrams](#diagram)
 - [3D 모델 · CAD · 3D models and CAD](#cad3d)
 - [SolidCraft](#solidcraft)
@@ -43,7 +46,7 @@ Word, PowerPoint, Excel, PDF, 한글 문서. 쪽 넘김·확대·검색은 미�
 <td width="50%" valign="top"><a href="gallery/sample-word97.doc.jpg"><img src="gallery/sample-word97.doc.jpg" alt="sample-word97.doc" width="100%"></a><br><a href="sample-word97.doc"><code>sample-word97.doc</code></a> — Word 97 형식 문서<br><sub>Word 97-2003 · 3 쪽 · 216×279 mm</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/sample-large.doc.jpg"><img src="gallery/sample-large.doc.jpg" alt="sample-large.doc" width="100%"></a><br><a href="sample-large.doc"><code>sample-large.doc</code></a> — 100쪽이 넘는 큰 .doc<br><sub>Word 97-2003 · 161+ 쪽 · 210×297 mm</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-large.doc.jpg"><img src="gallery/sample-large.doc.jpg" alt="sample-large.doc" width="100%"></a><br><a href="sample-large.doc"><code>sample-large.doc</code></a> — 100쪽이 넘는 큰 .doc<br><sub>Word 97-2003 · 126+ 쪽 · 210×297 mm</sub></td>
 <td width="50%" valign="top"><a href="gallery/sample-docx.doc.jpg"><img src="gallery/sample-docx.doc.jpg" alt="sample-docx.doc" width="100%"></a><br><a href="sample-docx.doc"><code>sample-docx.doc</code></a> — 확장자는 .doc이지만 실제로는 DOCX인 파일 (자동 감지)<br><sub>2 쪽</sub></td>
 </tr>
 <tr>
@@ -131,6 +134,134 @@ Word, PowerPoint, Excel, PDF, 한글 문서. 쪽 넘김·확대·검색은 미�
 <tr>
 <td width="50%" valign="top"><a href="gallery/encoding-notice.jpg"><img src="gallery/encoding-notice.jpg" alt="encoding-notice.jpg" width="100%"></a><br>편집기 탭: EUC-KR CSV가 UTF-8로 넘어와 깨진 상태와 안내 막대</td>
 <td width="50%" valign="top"><a href="gallery/encoding-recovered.jpg"><img src="gallery/encoding-recovered.jpg" alt="encoding-recovered.jpg" width="100%"></a><br><b>원본 파일 열기…</b>로 같은 파일을 고른 뒤 — EUC-KR로 다시 읽고 <b>UTF-8로 저장…</b> 버튼 표시</td>
+</tr>
+</table>
+
+<a id="adobe"></a>
+
+## Photoshop · Illustrator
+
+PSD/PSB는 저장된 합성 이미지와 레이어 트리(보이기 전환 시 다시 합성)를, AI는 아트보드와 XMP 정보를 보여 줍니다. 모든 그림은 가상의 데모입니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.psd.jpg"><img src="gallery/sample.psd.jpg" alt="sample.psd" width="100%"></a><br><a href="sample.psd"><code>sample.psd</code></a> — PSD (RGB 8비트, 그룹·숨긴 레이어·텍스트·곱하기 레이어)<br><sub>480 × 320 · RGB 8-bit · 레이어 8개 · 122.4 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-no-composite.psd.jpg"><img src="gallery/sample-no-composite.psd.jpg" alt="sample-no-composite.psd" width="100%"></a><br><a href="sample-no-composite.psd"><code>sample-no-composite.psd</code></a> — 합성 이미지 없이 저장된 PSD (레이어로 직접 합성)<br><sub>480 × 320 · RGB 8-bit · 레이어 8개 · 92.7 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-16bit.psd.jpg"><img src="gallery/sample-16bit.psd.jpg" alt="sample-16bit.psd" width="100%"></a><br><a href="sample-16bit.psd"><code>sample-16bit.psd</code></a> — 16비트 PSD<br><sub>240 × 150 · RGB 16-bit · 레이어 8개 · 230.7 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-cmyk.psd.jpg"><img src="gallery/sample-cmyk.psd.jpg" alt="sample-cmyk.psd" width="100%"></a><br><a href="sample-cmyk.psd"><code>sample-cmyk.psd</code></a> — CMYK PSD (sRGB로 근사 변환)<br><sub>320 × 200 · CMYK 8-bit · 레이어 8개 · 81.3 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-lab.psd.jpg"><img src="gallery/sample-lab.psd.jpg" alt="sample-lab.psd" width="100%"></a><br><a href="sample-lab.psd"><code>sample-lab.psd</code></a> — Lab PSD<br><sub>256 × 160 · Lab 8-bit · 레이어 2개 · 87.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.psb.jpg"><img src="gallery/sample.psb.jpg" alt="sample.psb" width="100%"></a><br><a href="sample.psb"><code>sample.psb</code></a> — 큰 문서 형식 PSB<br><sub>640 × 400 · RGB 8-bit · PSB · 레이어 8개 · 192.3 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.ai.jpg"><img src="gallery/sample.ai.jpg" alt="sample.ai" width="100%"></a><br><a href="sample.ai"><code>sample.ai</code></a> — PDF 호환 Illustrator 파일 (아트보드 2개)<br><sub>대지 2개 · PDF 1.6 · 18.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-textroute.ai.jpg"><img src="gallery/sample-textroute.ai.jpg" alt="sample-textroute.ai" width="100%"></a><br><a href="sample-textroute.ai"><code>sample-textroute.ai</code></a> — 처음 8 KB에 NUL이 없어 Orca가 텍스트로 넘기는 AI ²<br><sub>Illustrator (PDF 호환) · 텍스트로 받음 · 18.8 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-ps.ai.jpg"><img src="gallery/sample-ps.ai.jpg" alt="sample-ps.ai" width="100%"></a><br><a href="sample-ps.ai"><code>sample-ps.ai</code></a> — PostScript 방식 Illustrator 8 파일 (내장 미리보기)<br><sub>Illustrator (PostScript) · v8 · 4.7 KB</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+**조작 화면 · Interaction**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/psd-toggled.jpg"><img src="gallery/psd-toggled.jpg" alt="psd-toggled.jpg" width="100%"></a><br><code>sample.psd</code> 레이어 패널에서 숨긴 레이어를 켜서 다시 합성</td>
+<td width="50%" valign="top"><a href="gallery/ai-textroute-recovered.jpg"><img src="gallery/ai-textroute-recovered.jpg" alt="ai-textroute-recovered.jpg" width="100%"></a><br><code>sample-textroute.ai</code>에서 "원본 파일 열기…"로 아트보드를 되살린 화면</td>
+</tr>
+</table>
+
+² Orca는 처음 8 KB에 NUL 바이트가 없는 파일을 텍스트(UTF-8)로 디코딩해 넘기므로, 이런 AI 파일은 편집기 탭에서 바이너리 부분이 �로 바뀐 채 도착합니다. 미리보기는 살아남은 XMP 정보와 썸네일을 보여 주고, **원본 파일 열기…**로 같은 파일을 고르면 실제 바이트로 아트보드를 그립니다.
+
+<a id="gimp"></a>
+
+## GIMP · OpenRaster
+
+XCF에는 합성 이미지가 없어 레이어를 GIMP 레이어 모드로 직접 합성합니다. 브러시·패턴·그라디언트·팔레트도 그림과 표로 보여 줍니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.xcf.jpg"><img src="gallery/sample.xcf.jpg" alt="sample.xcf" width="100%"></a><br><a href="sample.xcf"><code>sample.xcf</code></a> — XCF (v11, RLE, 그룹·마스크·곱하기·숨긴 레이어)<br><sub>320 × 240 · RGB · 8-bit · 레이어 6개 · XCF v11 · 256.4 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-16bit.xcf.jpg"><img src="gallery/sample-16bit.xcf.jpg" alt="sample-16bit.xcf" width="100%"></a><br><a href="sample-16bit.xcf"><code>sample-16bit.xcf</code></a> — 16비트 half float, 선형 XCF (zlib)<br><sub>256 × 160 · RGB · 16-bit float linear · 레이어 2개 · XCF v12 · 5.7 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-indexed.xcf.jpg"><img src="gallery/sample-indexed.xcf.jpg" alt="sample-indexed.xcf" width="100%"></a><br><a href="sample-indexed.xcf"><code>sample-indexed.xcf</code></a> — 인덱스 색 XCF (v3)<br><sub>160 × 120 · Indexed · 8-bit · 레이어 2개 · XCF v3 · 3.3 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-gray.xcf.jpg"><img src="gallery/sample-gray.xcf.jpg" alt="sample-gray.xcf" width="100%"></a><br><a href="sample-gray.xcf"><code>sample-gray.xcf</code></a> — 회색조 XCF (v0, 비압축)<br><sub>128 × 96 · Grayscale · 8-bit · 레이어 2개 · XCF v0 · 21.7 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.xcf.gz.jpg"><img src="gallery/sample.xcf.gz.jpg" alt="sample.xcf.gz" width="100%"></a><br><a href="sample.xcf.gz"><code>sample.xcf.gz</code></a> — gzip 압축 XCF<br><sub>320 × 240 · RGB · 8-bit · 레이어 6개 · XCF v11 (gzip) · 21.3 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.xcf.bz2.jpg"><img src="gallery/sample.xcf.bz2.jpg" alt="sample.xcf.bz2" width="100%"></a><br><a href="sample.xcf.bz2"><code>sample.xcf.bz2</code></a> — bzip2 압축 XCF<br><sub>320 × 240 · RGB · 8-bit · 레이어 6개 · XCF v11 (bzip2) · 17.8 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.xcf.xz.jpg"><img src="gallery/sample.xcf.xz.jpg" alt="sample.xcf.xz" width="100%"></a><br><a href="sample.xcf.xz"><code>sample.xcf.xz</code></a> — xz 압축 XCF<br><sub>320 × 240 · RGB · 8-bit · 레이어 6개 · XCF v11 (xz) · 14.4 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.ora.jpg"><img src="gallery/sample.ora.jpg" alt="sample.ora" width="100%"></a><br><a href="sample.ora"><code>sample.ora</code></a> — OpenRaster (중첩 스택)<br><sub>320 × 240 · 레이어 6개 · OpenRaster · 14.7 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.gbr.jpg"><img src="gallery/sample.gbr.jpg" alt="sample.gbr" width="100%"></a><br><a href="sample.gbr"><code>sample.gbr</code></a> — GIMP 브러시<br><sub>Demo Star · 64 × 64 · 회색조 (마스크) · 간격 25%</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.gih.jpg"><img src="gallery/sample.gih.jpg" alt="sample.gih" width="100%"></a><br><a href="sample.gih"><code>sample.gih</code></a> — GIMP 이미지 파이프 브러시 (셀 시트)<br><sub>Demo Pipe · 셀 4개 · 32 × 32 · 4 incremental</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.vbr.jpg"><img src="gallery/sample.vbr.jpg" alt="sample.vbr" width="100%"></a><br><a href="sample.vbr"><code>sample.vbr</code></a> — GIMP 매개변수 브러시<br><sub>Demo Star 5 · 원 · 반지름 40 · 경도 0.75 · 가시 5 · 종횡비 1.5 · 20°</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.pat.jpg"><img src="gallery/sample.pat.jpg" alt="sample.pat" width="100%"></a><br><a href="sample.pat"><code>sample.pat</code></a> — GIMP 패턴 (바둑판 배열)<br><sub>Demo Bricks · 48 × 48 · RGB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.ggr.jpg"><img src="gallery/sample.ggr.jpg" alt="sample.ggr" width="100%"></a><br><a href="sample.ggr"><code>sample.ggr</code></a> — GIMP 그라디언트 (구간 표)<br><sub>Demo Sunset · 구간 4개 · 462 B</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.gpl.jpg"><img src="gallery/sample.gpl.jpg" alt="sample.gpl" width="100%"></a><br><a href="sample.gpl"><code>sample.gpl</code></a> — GIMP 팔레트<br><sub>Demo Palette · 색 24개 · 511 B</sub></td>
+</tr>
+</table>
+
+**조작 화면 · Interaction**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/xcf-hidden-shown.jpg"><img src="gallery/xcf-hidden-shown.jpg" alt="xcf-hidden-shown.jpg" width="100%"></a><br><code>sample.xcf</code> 숨긴 레이어를 켜서 다시 합성</td>
+<td width="50%"></td>
+</tr>
+</table>
+
+<a id="raster"></a>
+
+## 텍스처 · 사진 · RAW · DDS, HEIC, DNG
+
+DDS는 밉맵·큐브맵·채널을, HEIC는 보조 이미지와 EXIF를, DNG는 내장 미리보기와 RAW 현상을 고를 수 있습니다. 모든 그림은 합성한 테스트 카드입니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample.dds.jpg"><img src="gallery/sample.dds.jpg" alt="sample.dds" width="100%"></a><br><a href="sample.dds"><code>sample.dds</code></a> — DDS BC1 (밉맵)<br><sub>256 × 256 · DXT1 (BC1) · 42.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-bc7.dds.jpg"><img src="gallery/sample-bc7.dds.jpg" alt="sample-bc7.dds" width="100%"></a><br><a href="sample-bc7.dds"><code>sample-bc7.dds</code></a> — DDS BC7<br><sub>256 × 256 · BC7_UNORM_SRGB · 84.1 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-cube.dds.jpg"><img src="gallery/sample-cube.dds.jpg" alt="sample-cube.dds" width="100%"></a><br><a href="sample-cube.dds"><code>sample-cube.dds</code></a> — DDS 큐브맵 (펼친 십자)<br><sub>128 × 128 · DXT1 (BC1) · 64.2 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample-rgba.dds.jpg"><img src="gallery/sample-rgba.dds.jpg" alt="sample-rgba.dds" width="100%"></a><br><a href="sample-rgba.dds"><code>sample-rgba.dds</code></a> — DDS 비압축 RGBA (DX10 헤더)<br><sub>128 × 128 · R8G8B8A8_UNORM · 64.1 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-hdr.dds.jpg"><img src="gallery/sample-hdr.dds.jpg" alt="sample-hdr.dds" width="100%"></a><br><a href="sample-hdr.dds"><code>sample-hdr.dds</code></a> — DDS BC6H HDR (톤 매핑)<br><sub>64 × 64 · R16G16B16A16_FLOAT · 값 0.00…16.0 · 32.1 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.heic.jpg"><img src="gallery/sample.heic.jpg" alt="sample.heic" width="100%"></a><br><a href="sample.heic"><code>sample.heic</code></a> — HEIC (깊이 맵·썸네일 포함)<br><sub>640 × 480 · 기본 이미지 · HEIF · 이미지 2개 · 22.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-grid.heic.jpg"><img src="gallery/sample-grid.heic.jpg" alt="sample-grid.heic" width="100%"></a><br><a href="sample-grid.heic"><code>sample-grid.heic</code></a> — 타일 그리드 HEIC<br><sub>480 × 400 · 기본 이미지 · HEIF · 이미지 1개 · 13.1 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.dng.jpg"><img src="gallery/sample.dng.jpg" alt="sample.dng" width="100%"></a><br><a href="sample.dng"><code>sample.dng</code></a> — DNG (비압축 베이어 + JPEG 미리보기)<br><sub>미리보기 320 × 213 · JPEG · Demo Camera · 323.9 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/sample-ljpeg.dng.jpg"><img src="gallery/sample-ljpeg.dng.jpg" alt="sample-ljpeg.dng" width="100%"></a><br><a href="sample-ljpeg.dng"><code>sample-ljpeg.dng</code></a> — DNG (무손실 JPEG)<br><sub>raw 현상 476 × 316 · Demo Camera · 140.2 KB</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+**조작 화면 · Interaction**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/dng-raw.jpg"><img src="gallery/dng-raw.jpg" alt="dng-raw.jpg" width="100%"></a><br><code>sample.dng</code> RAW 현상 보기</td>
+<td width="50%" valign="top"><a href="gallery/heic-depth.jpg"><img src="gallery/heic-depth.jpg" alt="heic-depth.jpg" width="100%"></a><br><code>sample.heic</code> 깊이 맵 보조 이미지</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/dds-mip3.jpg"><img src="gallery/dds-mip3.jpg" alt="dds-mip3.jpg" width="100%"></a><br><code>sample.dds</code> 밉맵 3단계</td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -403,7 +534,7 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="gallery/sample.unity.jpg"><img src="gallery/sample.unity.jpg" alt="sample.unity" width="100%"></a><br><a href="sample.unity"><code>sample.unity</code></a> — Unity 씬 (기본 도형·조명·카메라·프리팹 인스턴스)<br><sub>Unity · 씬 · 객체 53개</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.unity.jpg"><img src="gallery/sample.unity.jpg" alt="sample.unity" width="100%"></a><br><a href="sample.unity"><code>sample.unity</code></a> — Unity 씬 (기본 도형·조명·카메라·프리팹 인스턴스·FBX 메시)<br><sub>Unity · 씬 · 객체 63개</sub></td>
 <td width="50%" valign="top"><a href="gallery/sample.prefab.jpg"><img src="gallery/sample.prefab.jpg" alt="sample.prefab" width="100%"></a><br><a href="sample.prefab"><code>sample.prefab</code></a> — Unity 프리팹<br><sub>Unity · 프리팹 · 객체 11개</sub></td>
 </tr>
 <tr>
@@ -416,7 +547,7 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="gallery/sample-binary.asset.jpg"><img src="gallery/sample-binary.asset.jpg" alt="sample-binary.asset" width="100%"></a><br><a href="sample-binary.asset"><code>sample-binary.asset</code></a> — 바이너리 직렬화 Unity 에셋<br><sub>Unity · 바이너리 직렬화 파일 · 2022.3.1f1 · 객체 4개</sub></td>
-<td width="50%" valign="top"><a href="gallery/sample.unitypackage.jpg"><img src="gallery/sample.unitypackage.jpg" alt="sample.unitypackage" width="100%"></a><br><a href="sample.unitypackage"><code>sample.unitypackage</code></a> — Unity 패키지 (파일 트리·미리보기 그림)<br><sub>Unity package · 에셋 15개 · 54.6 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/sample.unitypackage.jpg"><img src="gallery/sample.unitypackage.jpg" alt="sample.unitypackage" width="100%"></a><br><a href="sample.unitypackage"><code>sample.unitypackage</code></a> — Unity 패키지 (파일 트리·미리보기 그림)<br><sub>Unity package · 에셋 16개 · 65.4 KB</sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="gallery/sample.uasset.jpg"><img src="gallery/sample.uasset.jpg" alt="sample.uasset" width="100%"></a><br><a href="sample.uasset"><code>sample.uasset</code></a> — Unreal 에셋 (UE5 형식, 썸네일)<br><sub>Unreal 에셋 · SM_DemoCrate (StaticMesh) · UE 5.4.4</sub></td>
@@ -432,7 +563,7 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="gallery/unity-3d-folder.jpg"><img src="gallery/unity-3d-folder.jpg" alt="unity-3d-folder.jpg" width="100%"></a><br><code>sample.unity</code>에 📁로 <code>unity/</code> 프로젝트 폴더를 지정해 머티리얼 색까지 푼 3D 배치</td>
+<td width="50%" valign="top"><a href="gallery/unity-3d-folder.jpg"><img src="gallery/unity-3d-folder.jpg" alt="unity-3d-folder.jpg" width="100%"></a><br><code>sample.unity</code>에 📁로 <code>unity/</code> 프로젝트 폴더를 지정 — 머티리얼 색과 FBX 모델(<code>Demo.fbx</code>)의 실제 메시까지 푼 3D 배치</td>
 <td width="50%" valign="top"><a href="gallery/unity-package-previews.jpg"><img src="gallery/unity-package-previews.jpg" alt="unity-package-previews.jpg" width="100%"></a><br><code>sample.unitypackage</code> 미리보기 그림 목록</td>
 </tr>
 </table>
@@ -554,8 +685,11 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 
 | 파일 | 결과 |
 | --- | --- |
+| [`broken.ai`](broken.ai) | 오류 화면: Illustrator 파일의 PDF 부분이 손상되어 대지를 그릴 수 없습니다. |
 | [`broken.bomb.docx`](broken.bomb.docx) | 오류 화면: 압축 해제 크기가 비정상적으로 큰 파일이라 열지 않습니다. |
 | [`broken.clx-loop.doc`](broken.clx-loop.doc) | 오류 화면: Word 문서 구조를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다. |
+| [`broken.dds`](broken.dds) | 오류 화면: DDS 헤더 크기가 99입니다 (124여야 함). 파일이 손상되었습니다. |
+| [`broken.dng`](broken.dng) | 오류 화면: 첫 TIFF 디렉터리를 읽을 수 없습니다. 파일이 손상되었습니다. |
 | [`broken.doc`](broken.doc) | 오류 화면: Word 문서가 아니라 Excel 통합 문서입니다. 확장자를 .xls로 바꿔 열어 보세요. |
 | [`broken.docx`](broken.docx) | 오류 화면: Word 문서를 읽을 수 없습니다. 파일이 손상되었거나 지원하지 않는 변형일 수 있습니다. |
 | [`broken.drawio`](broken.drawio) | 오류 화면: "Broken" 페이지의 압축을 풀 수 없습니다. |
@@ -564,9 +698,11 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | [`broken.dxf`](broken.dxf) | 오류 화면: .dxf 도면을 읽을 수 없습니다. 파일이 손상되었거나 다른 형식입니다. (bad group code "xyz" at tag 321) |
 | [`broken.encrypted.doc`](broken.encrypted.doc) | 오류 화면: 암호로 보호된 문서입니다. 미리보기를 지원하지 않습니다. |
 | [`broken.encrypted.ppt`](broken.encrypted.ppt) | 오류 화면: 암호로 보호된 프레젠테이션입니다. 미리보기를 지원하지 않습니다. |
+| [`broken.gbr`](broken.gbr) | 오류 화면: 파일이 손상되었거나 지원하지 않는 변형입니다: the brush file ends early (truncated or damaged). |
 | [`broken.geojson`](broken.geojson) | 오류 화면: JSON 구문 오류: Expected ',' or ']' after array element in JSON at position 900 (line 1 column 901) |
 | [`broken.glb`](broken.glb) | 오류 화면: glTF (GLB) 파일을 읽을 수 없습니다. 파일이 손상되었거나 지원하지 않는 변형입니다. |
 | [`broken.gpkg`](broken.gpkg) | 오류 화면: GeoPackage를 열 수 없습니다: database disk image is malformed |
+| [`broken.heic`](broken.heic) | 오류 화면: "meta" 상자(항목 표)가 없습니다. 파일이 손상되었거나 정지 이미지가 아닙니다. |
 | [`broken.kicad_mod`](broken.kicad_mod) | 오류 화면: KiCad 파일을 읽을 수 없습니다 (unbalanced parentheses (truncated file?)). |
 | [`broken.kicad_pcb`](broken.kicad_pcb) | 오류 화면: KiCad 파일을 읽을 수 없습니다 (atom outside a list). |
 | [`broken.kicad_pro`](broken.kicad_pro) | 오류 화면: 프로젝트 파일(JSON)을 읽을 수 없습니다: Expected double-quoted property name in JSON at position 44 (line 1 column 45) |
@@ -575,10 +711,12 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | [`broken.kml`](broken.kml) | 오류 화면: XML 구문 오류: expected "&gt;" (line 23, column 1) |
 | [`broken.las`](broken.las) | 오류 화면: LAS 파일이 점 데이터 앞에서 끝납니다. |
 | [`broken.laz`](broken.laz) | 오류 화면: LAZ 파일이 잘렸습니다 (청크 표가 없음). |
+| [`broken.ora`](broken.ora) | 오류 화면: 파일이 손상되었거나 지원하지 않는 변형입니다: the zip archive is damaged (invalid zip data). |
 | [`broken.pcd`](broken.pcd) | 오류 화면: PCD 데이터가 잘렸습니다 (196608바이트 중 49016바이트). |
 | [`broken.pdf`](broken.pdf) | 오류 화면: 파일이 손상되었거나 PDF 형식이 아닙니다. |
 | [`broken.ppt`](broken.ppt) | 오류 화면: OLE 복합 문서 구조가 손상되었습니다. |
 | [`broken.pptx`](broken.pptx) | 오류 화면: 올바른 PowerPoint(.pptx) 파일이 아닙니다. 파일이 손상되었을 수 있습니다. |
+| [`broken.psd`](broken.psd) | 오류 화면: Photoshop 파일을 읽을 수 없습니다. 파일이 손상되었거나 지원하지 않는 변형입니다. (Section exceeds file size) |
 | [`broken.sdf`](broken.sdf) | 오류 화면: XML 형식이 올바르지 않습니다: closing tag &lt;/model&gt; does not match &lt;visual&gt; (line 6) (line 7, column 11) |
 | [`broken.shp`](broken.shp) | 오류 화면: .shp 레코드를 읽을 수 없습니다 (손상됨). |
 | [`broken.step`](broken.step) | 오류 화면: STEP 파일을 읽을 수 없습니다. 손상되었거나 지원하지 않는 변형입니다 (도형이 없는 파일일 수도 있습니다). |
@@ -592,6 +730,8 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | [`broken.vox`](broken.vox) | 오류 화면: .vox 청크 "MAIN"가 파일 끝을 넘어갑니다. |
 | [`broken.vsdx`](broken.vsdx) | 오류 화면: Visio 문서 파트(visio/document.xml)가 없습니다. |
 | [`broken.xacro`](broken.xacro) | 오류 화면: xacro 매크로 호출이 100단계보다 깊어져 멈췄습니다 (7행): xacro:chain 매크로가 끝없이 자기 자신을 부르는 것 같습니다. |
+| [`broken.xcf`](broken.xcf) | 오류 화면: 파일이 손상되었거나 지원하지 않는 변형입니다: damaged file (pointer outside the file). |
+| [`broken.xcf.gz`](broken.xcf.gz) | 오류 화면: 압축된 데이터가 손상되었습니다: damaged gzip data (Compressed input was truncated). |
 | [`damaged.edz`](damaged.edz) | 형식을 확인할 수 없어 파일 정보만 표시 (7z archive · 400 B) |
 | [`damaged.sldprt`](damaged.sldprt) | 형식을 확인할 수 없어 파일 정보만 표시 (OLE compound file (CFB) · 750 B) |
 | [`damaged.zx1`](damaged.zx1) | 형식을 확인할 수 없어 파일 정보만 표시 (Unknown binary data · 848 B) |
@@ -625,5 +765,5 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | [`kicad-project/`](kicad-project/) | 계층 시트가 있는 KiCad 프로젝트 |
 | [`pptx-images/`](pptx-images/) | 이미지 형식·배치별 PowerPoint·Word 문서 |
 | [`sw-assembly/`](sw-assembly/) | 여러 부품을 참조하는 SolidWorks 어셈블리·도면 |
-| [`unity/`](unity/) | Unity 프로젝트 폴더 (Assets: 머티리얼·프리팹과 .meta — 씬의 색을 풀 때 사용) |
+| [`unity/`](unity/) | Unity 프로젝트 폴더 (Assets: 머티리얼·프리팹·FBX 모델과 .meta — 씬의 색과 실제 메시를 풀 때 사용) |
 | [`usd/`](usd/) | `sample-scene.usd`가 참조하는 USD 레이어 |

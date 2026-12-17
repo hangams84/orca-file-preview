@@ -21,6 +21,9 @@ File Preview は、Office・ハングル（Hangul）・PDF・テキスト・画�
 | ハングル文書 | `.hwp` `.hwpx` | HWP 5 と HWPX（OWPML）を、ハングルが保存した行レイアウトどおりに表示。配布用文書・パスワード付き文書・HWP 3 では案内メッセージを表示 |
 | PDF | `.pdf` | pdf.js（遅延レンダリング、韓国語 CMap、パスワード入力） |
 | 画像 | `.gif` `.bmp` `.svg` | ブラウザーのデコーダー（SVG のスクリプトをブロック、背景を選択可能） |
+| Photoshop · Illustrator | `.psd` `.psb` `.ai` | ag-psd + 独自の合成：合成画像、レイヤーツリー（グループ、マスク、クリッピング、描画モード。表示の切り替えで再合成）、テキストレイヤーの内容、カラーモード（RGB・CMYK・Lab・グレースケール・インデックス）、ビット深度、解像度、ICC 名。AI：PDF 互換ファイルはアートボードを pdf.js で描画、PostScript AI は埋め込みプレビュー、XMP（フォント・スウォッチ）。Orca がテキストとして渡した AI は残った情報を表示し、元のファイルを開き直せます |
+| GIMP · OpenRaster | `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` | 独自の XCF リーダー（全バージョン、RLE/zlib、8–32 ビットと浮動小数点、インデックス・グレースケール）：レイヤー合成（GIMP のレイヤーモード、マスク、グループ）、表示を切り替えられるレイヤーツリー、情報。圧縮 XCF（gzip・bzip2・xz を独自に展開）、ORA のレイヤースタック。ブラシ（GBR・GIH・VBR）、パターン（PAT）、グラデーション（GGR）、パレット（GPL）の描画と表 |
+| テクスチャ · 写真 · RAW | `.dds` `.heic` `.heif` `.dng` | DDS：BC1–BC7（BC6H は HDR トーンマッピング）、非圧縮・浮動小数点形式、ミップマップ、キューブマップ、配列、ボリューム、チャンネル表示。HEIC/HEIF：ブラウザーのデコーダーまたは libheif（WebAssembly、LGPL、差し替え可能な別ファイル）：グリッド、回転、アルファ、補助画像、深度マップ、EXIF。DNG：埋め込みプレビューと RAW 現像（非圧縮・ロスレス JPEG・deflate、リニアライズ、ホワイトバランス、カラーマトリクス、デモザイク）、EXIF |
 | Web | `.html` `.htm` `.xhtml` | DOMPurify + サンドボックス化された iframe（スクリプトは実行しません） |
 | 表 | `.csv` `.tsv` | 独自の RFC 4180 パーサー（文字コード・区切り文字の判別、並べ替え、フィルター） |
 | テキスト | `.txt` `.log` | 文字コード判別（UTF-8/16、EUC-KR など）、行番号、折り返し |
@@ -40,7 +43,7 @@ File Preview は、Office・ハングル（Hangul）・PDF・テキスト・画�
 | AI モデル（PyTorch） | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` | **コードを一切実行しない**独自の pickle インタープリター: state_dict、丸ごと保存したモジュール、TorchScript、torch.export、Lightning チェックポイント、旧形式の pickle、safetensors。7 種類のビュー（**計算グラフ**・モジュールツリー・レイヤー表・パラメーターマップ・推定アーキテクチャ図・**テンソルインスペクター**・チェックポイント情報）と SVG/PNG/JSON/Markdown への書き出し。File Preview パネルは範囲を指定して読み込むため、数 GB のファイルも開けます。内容から判別した bin・pkl ファイルも開けます |
 | AI モデル（ONNX・TFLite・GGUF・Keras・NumPy） | `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` | 同じビューで表示: ONNX・TFLite・Keras の計算グラフ、GGUF のメタデータと量子化テンソル（Q4_K など）の値、HDF5・NumPy の配列。ONNX の外部データは 📁 フォルダーから読み込みます |
 | OpenUSD（Isaac Sim） | `.usd` `.usda` `.usdc` `.usdz` | three.js USD ローダー（バイナリ USDC を含む）+ 独自の USDA パーサーとステージ合成（サブレイヤー、リファレンス、ペイロード、バリアント）：3D 表示（upAxis、metersPerUnit）、検索できるプリムツリー、物理（アーティキュレーション、剛体、コライダー、ジョイント制限、ドライブ、PhysX）、ステージのメタデータ。外部レイヤーとテクスチャは 📁 で |
-| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 独自の Unity YAML リーダー：ヒエラルキーとインスペクター、トランスフォームの 3D 配置（組み込みプリミティブ、マテリアルの色、プレハブインスタンス）、マテリアル、アニメーションカーブのグラフ、ステートマシン図、`.meta` のインポート設定、バイナリ SerializedFile のヘッダー・型・オブジェクト、パッケージのファイルツリーとプレビュー画像、含まれるアセットをその場で開く |
+| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 独自の Unity YAML リーダー：ヒエラルキーとインスペクター、トランスフォームの 3D 配置（組み込みプリミティブ、マテリアルの色、プレハブインスタンス）、マテリアル、アニメーションカーブのグラフ、ステートマシン図、`.meta` のインポート設定、バイナリ SerializedFile のヘッダー・型・オブジェクト、パッケージのファイルツリーとプレビュー画像、含まれるアセットをその場で開く、FBX・OBJ・DAE・glTF モデルファイルの実際のメッシュ（📁 またはパッケージ内。`.meta` の fileID でサブメッシュを選択） |
 | Unreal Engine | `.uasset` `.umap` `.uproject` `.uplugin` | 独自のパッケージリーダー（UE4・UE5 のエディター保存ファイル）：パッケージ概要、サムネイル、名前・インポート・エクスポート表、レベル内のアクター、ソフト参照、アセットレジストリ。プロジェクト・プラグイン記述（モジュール、プラグイン）。クック済みパッケージと IoStore は案内のみ |
 | 点群 | `.pcd` `.las` `.laz`（点だけの `.ply` を含む） | 独自の PCD（ascii・binary・binary_compressed）と LAS 1.0–1.4 リーダー + laz-perf（WebAssembly）：RGB・標高・反射強度・ASPRS 分類・リターン番号・GPS 時刻・追加フィールドで色分け、点サイズ、ヘッダー・VLR・座標系・フィールド統計、大きな点群は均等に間引いて表示 |
 | ボクセル | `.vox` | MagicaVoxel：見える面だけを描くボクセルメッシュ、パレット・シーン配置・マテリアル・レイヤー |
@@ -96,7 +99,7 @@ Orca **1.4.252** 以降が必要です。
 # GitHub から最新版をインストール（Orca 1.4.252+）。Orca が要求する権限と承認用フィンガープリントを表示します。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 特定のバージョン: https://github.com/hangams84/orca-file-preview#v0.9.0
+# 特定のバージョン: https://github.com/hangams84/orca-file-preview#v0.10.0
 
 # またはローカルフォルダーから
 orca plugin install ./plugin
