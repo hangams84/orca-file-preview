@@ -1,6 +1,8 @@
 // Writes the Unity samples: synthetic content made here, not Unity output or Unity templates.
 //   samples/sample.unity          a scene: ground plane, primitives with material colours, a nested stack,
-//                                 a light, a camera, a script, a model-file mesh (placeholder), a PrefabInstance
+//                                 a light, a camera, a script, the two meshes of Models/Demo.fbx (MeshFilter),
+//                                 a PrefabInstance of Demo.fbx, a mesh of a model that is not supplied
+//                                 (placeholder), a PrefabInstance of the lamp post
 //   samples/sample.prefab         the lamp post prefab the scene instantiates
 //   samples/sample.mat (+ .meta)  a material with colours, floats and a texture slot
 //   samples/sample.anim           an animation clip (position, rotation and float curves, an event)
@@ -8,8 +10,13 @@
 //   samples/sample-binary.asset   a binary SerializedFile (format 22) with a few objects
 //   samples/sample.unitypackage   all of the above as a package (GUID folders, pathnames, previews)
 //   samples/broken.unity, samples/broken.unitypackage   damaged copies
-//   samples/unity/Assets/…        the project files the scene refers to (materials, prefab, .meta files),
-//                                 for the 📁 companion test
+//   samples/unity/Assets/…        the project files the scene refers to (materials, prefab, the Demo.fbx
+//                                 model, .meta files), for the 📁 companion test
+//
+// Models/Demo.fbx is an ASCII FBX 7.4 written here, in centimetres (UnitScaleFactor 1, so Unity imports it
+// at 0.01): "Arrow" (2 m long, pointing along the file's +X) and "Ell" (an L whose foot points along +X,
+// with a nub towards +Z at the top), each with its own material. Asymmetric on purpose: Unity negates X on
+// import, so in Unity the arrow points along −X; a viewer that mirrors wrongly shows it the other way.
 //
 //   node tools/unity/make-samples.mjs
 import { createHash } from 'node:crypto'
@@ -131,7 +138,7 @@ class SceneWriter {
     this.docs.push({ classId, id, text: `--- !u!${classId} &${id}${stripped ? ' stripped' : ''}\n${text}` })
   }
   /** A GameObject with a Transform and the given components; returns { go, tr }. */
-  object(name, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], parent = null, mesh = null, mat = null, extra = [], active = true, tag = 'Untagged' } = {}) {
+  object(name, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], parent = null, mesh = null, mat = null, matRef = null, extra = [], active = true, tag = 'Untagged' } = {}) {
     const go = this.id()
     const tr = this.id()
     const comps = [tr]
@@ -143,11 +150,11 @@ class SceneWriter {
       const meshRef = typeof mesh === 'string' ? `{fileID: ${MESH[mesh]}, guid: ${BUILTIN_MESH}, type: 0}` : mesh.ref
       later.push(() => {
         this.doc(33, mf, `MeshFilter:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {fileID: 0}\n  m_PrefabInstance: {fileID: 0}\n  m_PrefabAsset: {fileID: 0}\n  m_GameObject: {fileID: ${go}}\n  m_Mesh: ${meshRef}\n`)
-        const matRef = mat ? `{fileID: 2100000, guid: ${guidOf(`Materials/${mat}.mat`)}, type: 2}` : `{fileID: 10303, guid: ${BUILTIN_EXTRA}, type: 0}`
+        const mref = matRef ?? (mat ? `{fileID: 2100000, guid: ${guidOf(`Materials/${mat}.mat`)}, type: 2}` : `{fileID: 10303, guid: ${BUILTIN_EXTRA}, type: 0}`)
         this.doc(
           23,
           mr,
-          `MeshRenderer:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {fileID: 0}\n  m_PrefabInstance: {fileID: 0}\n  m_PrefabAsset: {fileID: 0}\n  m_GameObject: {fileID: ${go}}\n  m_Enabled: 1\n  m_CastShadows: 1\n  m_ReceiveShadows: 1\n  m_DynamicOccludee: 1\n  m_MotionVectors: 1\n  m_LightProbeUsage: 1\n  m_ReflectionProbeUsage: 1\n  m_RenderingLayerMask: 1\n  m_RendererPriority: 0\n  m_Materials:\n  - ${matRef}\n  m_StaticBatchInfo:\n    firstSubMesh: 0\n    subMeshCount: 0\n  m_StaticBatchRoot: {fileID: 0}\n  m_ProbeAnchor: {fileID: 0}\n  m_LightProbeVolumeOverride: {fileID: 0}\n  m_ScaleInLightmap: 1\n  m_SortingLayerID: 0\n  m_SortingOrder: 0\n`
+          `MeshRenderer:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {fileID: 0}\n  m_PrefabInstance: {fileID: 0}\n  m_PrefabAsset: {fileID: 0}\n  m_GameObject: {fileID: ${go}}\n  m_Enabled: 1\n  m_CastShadows: 1\n  m_ReceiveShadows: 1\n  m_DynamicOccludee: 1\n  m_MotionVectors: 1\n  m_LightProbeUsage: 1\n  m_ReflectionProbeUsage: 1\n  m_RenderingLayerMask: 1\n  m_RendererPriority: 0\n  m_Materials:\n  - ${mref}\n  m_StaticBatchInfo:\n    firstSubMesh: 0\n    subMeshCount: 0\n  m_StaticBatchRoot: {fileID: 0}\n  m_ProbeAnchor: {fileID: 0}\n  m_LightProbeVolumeOverride: {fileID: 0}\n  m_ScaleInLightmap: 1\n  m_SortingLayerID: 0\n  m_SortingOrder: 0\n`
         )
       })
     }
@@ -199,6 +206,209 @@ function lampPrefab() {
   return { text: w.text(), rootTransform: root.tr, root }
 }
 
+// -------------------------------------------------------------------------------------------- model
+
+const DEMO_FBX = guidOf('Models/Demo.fbx')
+// fileIDs as Unity 2019.3+ writes them (hashes), listed in the .meta's internalIDToNameTable
+const DEMO_IDS = {
+  rootGo: '919132149155446097',
+  rootTr: '-8679921383154817045',
+  arrowTr: '3086914730417129866',
+  ellTr: '-2104472183937548114',
+  arrowMesh: '-3271456108729154925',
+  ellMesh: '5103562385461871342',
+  arrowMat: '-6542184023569887011',
+  ellMat: '7781226113454320998'
+}
+
+/** Faces of a convex solid made of boxes and prisms, each wound counter-clockwise seen from outside. */
+function solid(polys) {
+  const c = [0, 0, 0]
+  let n = 0
+  for (const p of polys) for (const v of p) (c[0] += v[0]), (c[1] += v[1]), (c[2] += v[2]), n++
+  c[0] /= n
+  c[1] /= n
+  c[2] /= n
+  return polys.map((p) => {
+    // Newell normal; flip the loop when it points inwards
+    const nn = [0, 0, 0]
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i]
+      const b = p[(i + 1) % p.length]
+      nn[0] += (a[1] - b[1]) * (a[2] + b[2])
+      nn[1] += (a[2] - b[2]) * (a[0] + b[0])
+      nn[2] += (a[0] - b[0]) * (a[1] + b[1])
+    }
+    const mid = p.reduce((m, v) => [m[0] + v[0] / p.length, m[1] + v[1] / p.length, m[2] + v[2] / p.length], [0, 0, 0])
+    const out = nn[0] * (mid[0] - c[0]) + nn[1] * (mid[1] - c[1]) + nn[2] * (mid[2] - c[2])
+    const loop = out < 0 ? [...p].reverse() : p
+    const len = Math.hypot(...nn) || 1
+    return { loop, normal: nn.map((x) => (out < 0 ? -x : x) / len) }
+  })
+}
+const box = (x0, x1, y0, y1, z0, z1) =>
+  solid([
+    [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]],
+    [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]],
+    [[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]],
+    [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]],
+    [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]],
+    [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]
+  ])
+/** A prism over a convex outline in the XZ plane, from y0 to y1. */
+const prismY = (pts, y0, y1) =>
+  solid([pts.map(([x, z]) => [x, y0, z]), pts.map(([x, z]) => [x, y1, z]), ...pts.map(([x, z], i) => { const [x2, z2] = pts[(i + 1) % pts.length]; return [[x, y0, z], [x2, y0, z2], [x2, y1, z2], [x, y1, z]] })])
+
+function fbxGeometry(id, name, faces) {
+  const verts = []
+  const index = []
+  const normals = []
+  for (const f of faces) {
+    f.loop.forEach((v, i) => {
+      const k = verts.length / 3
+      verts.push(...v)
+      normals.push(...f.normal)
+      index.push(i === f.loop.length - 1 ? -(k + 1) : k)
+    })
+  }
+  const arr = (a, depth = 2) => `*${a.length} {\n${"\t".repeat(depth + 1)}a: ${a.map((x) => f(x)).join(",")}\n${"\t".repeat(depth)}} `
+  return `\tGeometry: ${id}, "Geometry::${name}", "Mesh" {
+\t\tVertices: ${arr(verts)}
+\t\tPolygonVertexIndex: ${arr(index)}
+\t\tGeometryVersion: 124
+\t\tLayerElementNormal: 0 {
+\t\t\tVersion: 101
+\t\t\tName: ""
+\t\t\tMappingInformationType: "ByPolygonVertex"
+\t\t\tReferenceInformationType: "Direct"
+\t\t\tNormals: ${arr(normals, 3)}
+\t\t}
+\t\tLayerElementMaterial: 0 {
+\t\t\tVersion: 101
+\t\t\tName: ""
+\t\t\tMappingInformationType: "AllSame"
+\t\t\tReferenceInformationType: "IndexToDirect"
+\t\t\tMaterials: *1 {
+\t\t\t\ta: 0
+\t\t\t} 
+\t\t}
+\t\tLayer: 0 {
+\t\t\tVersion: 100
+\t\t\tLayerElement:  {
+\t\t\t\tType: "LayerElementNormal"
+\t\t\t\tTypedIndex: 0
+\t\t\t}
+\t\t\tLayerElement:  {
+\t\t\t\tType: "LayerElementMaterial"
+\t\t\t\tTypedIndex: 0
+\t\t\t}
+\t\t}
+\t}
+`
+}
+
+const fbxModel = (id, name, t) => `\tModel: ${id}, "Model::${name}", "Mesh" {
+\t\tVersion: 232
+\t\tProperties70:  {
+\t\t\tP: "Lcl Translation", "Lcl Translation", "", "A",${t.map(f).join(',')}
+\t\t}
+\t\tShading: T
+\t\tCulling: "CullingOff"
+\t}
+`
+const fbxMaterial = (id, name, rgb) => `\tMaterial: ${id}, "Material::${name}", "" {
+\t\tVersion: 102
+\t\tShadingModel: "phong"
+\t\tMultiLayer: 0
+\t\tProperties70:  {
+\t\t\tP: "DiffuseColor", "Color", "", "A",${rgb.join(',')}
+\t\t\tP: "Shininess", "double", "Number", "",20
+\t\t}
+\t}
+`
+
+/** Demo.fbx: two meshes in centimetres. Arrow: shaft 140 cm + head 60 cm along +X, 20 cm thick.
+ *  Ell: a 150 cm post with a foot towards +X and a nub towards +Z at the top. */
+function demoFbx() {
+  const arrow = [...box(0, 140, 0, 20, -15, 15), ...prismY([[140, -40], [200, 0], [140, 40]], 0, 20)]
+  const ell = [...box(0, 30, 0, 150, -15, 15), ...box(30, 100, 0, 30, -15, 15), ...box(0, 30, 120, 150, 15, 45)]
+  const gp = (name, type, sub, v) => `\t\tP: "${name}", "${type}", "${sub}", "",${v}\n`
+  return `; FBX 7.4.0 project file
+; Synthetic sample for the File Preview plugin (generated by tools/unity/make-samples.mjs)
+; ----------------------------------------------------
+
+FBXHeaderExtension:  {
+\tFBXHeaderVersion: 1003
+\tFBXVersion: 7400
+\tCreator: "make-samples"
+}
+GlobalSettings:  {
+\tVersion: 1000
+\tProperties70:  {
+${gp('UpAxis', 'int', 'Integer', 1)}${gp('UpAxisSign', 'int', 'Integer', 1)}${gp('FrontAxis', 'int', 'Integer', 2)}${gp('FrontAxisSign', 'int', 'Integer', 1)}${gp('CoordAxis', 'int', 'Integer', 0)}${gp('CoordAxisSign', 'int', 'Integer', 1)}${gp('UnitScaleFactor', 'double', 'Number', 1)}${gp('OriginalUnitScaleFactor', 'double', 'Number', 1)}\t}
+}
+
+Objects:  {
+${fbxGeometry(1001, 'Arrow', arrow)}${fbxGeometry(1002, 'Ell', ell)}${fbxModel(2001, 'Arrow', [0, 0, 120])}${fbxModel(2002, 'Ell', [-150, 0, 0])}${fbxMaterial(3001, 'ArrowPaint', [1, 0.5, 0.1])}${fbxMaterial(3002, 'EllPaint', [0.1, 0.7, 0.65])}}
+
+Connections:  {
+\tC: "OO",2001,0
+\tC: "OO",2002,0
+\tC: "OO",1001,2001
+\tC: "OO",1002,2002
+\tC: "OO",3001,2001
+\tC: "OO",3002,2002
+}
+`
+}
+
+function demoFbxMeta() {
+  const row = (cls, id, name) => `  - first:\n      ${cls}: ${id}\n    second: ${name}\n`
+  const i = DEMO_IDS
+  return `fileFormatVersion: 2
+guid: ${DEMO_FBX}
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable:
+${row(1, i.rootGo, '//RootNode')}${row(4, i.rootTr, '//RootNode')}${row(4, i.arrowTr, 'Arrow')}${row(4, i.ellTr, 'Ell')}${row(21, i.arrowMat, 'ArrowPaint')}${row(21, i.ellMat, 'EllPaint')}${row(43, i.arrowMesh, 'Arrow')}${row(43, i.ellMesh, 'Ell')}  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    importAnimation: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+  animationType: 2
+  userData:
+  assetBundleName:
+  assetBundleVariant:
+`
+}
+
 // -------------------------------------------------------------------------------------------- scene
 
 function scene(lamp) {
@@ -242,6 +452,9 @@ function scene(lamp) {
   w.object('Window', { pos: [0.8, 1.2, -1.5], rot: [0, 180, 0], scale: [1.4, 1, 1], mesh: 'Quad', mat: 'Glass' })
   w.object('Bench', { pos: [1.5, 0.25, -3], scale: [2, 0.5, 0.6], mesh: { ref: `{fileID: -2432090755550338912, guid: ${guidOf('Models/Bench.fbx')}, type: 3}` } })
   w.object('Hidden Marker', { pos: [0, 3, 3], active: false, mesh: 'Cube' })
+  // the two meshes of Demo.fbx through MeshFilter: a .mat material, and the model's own (embedded) material
+  w.object('Arrow Sign', { pos: [-5.5, 0, 3.5], mesh: { ref: `{fileID: ${DEMO_IDS.arrowMesh}, guid: ${DEMO_FBX}, type: 3}` }, mat: 'Purple' })
+  w.object('Ell Block', { pos: [5.5, 0, 3], mesh: { ref: `{fileID: ${DEMO_IDS.ellMesh}, guid: ${DEMO_FBX}, type: 3}` }, matRef: `{fileID: ${DEMO_IDS.ellMat}, guid: ${DEMO_FBX}, type: 3}` })
   // PrefabInstance of the lamp post, its stripped root transform
   const inst = String(w.next + 500)
   const stripped = String(w.next + 502)
@@ -264,8 +477,28 @@ function scene(lamp) {
     },
     { text: `--- !u!4 &${stripped} stripped\nTransform:\n  m_CorrespondingSourceObject: {fileID: ${lamp.rootTransform}, guid: ${pg}, type: 3}\n  m_PrefabInstance: {fileID: ${inst}}\n  m_PrefabAsset: {fileID: 0}\n` }
   ]
+  // PrefabInstance of the model file itself (what dragging Demo.fbx into a scene makes)
+  const minst = String(w.next + 504)
+  const mstripped = String(w.next + 506)
+  const mmod = (target, prop, value) => `    - target: {fileID: ${target}, guid: ${DEMO_FBX}, type: 3}\n      propertyPath: ${prop}\n      value: ${value}\n      objectReference: {fileID: 0}\n`
+  prefabDocs.push(
+    {
+      text:
+        `--- !u!1001 &${minst}\nPrefabInstance:\n  m_ObjectHideFlags: 0\n  serializedVersion: 2\n  m_Modification:\n    serializedVersion: 3\n    m_TransformParent: {fileID: 0}\n    m_Modifications:\n` +
+        mmod(DEMO_IDS.rootGo, 'm_Name', 'Demo') +
+        mmod(DEMO_IDS.rootTr, 'm_LocalPosition.x', -4.5) +
+        mmod(DEMO_IDS.rootTr, 'm_LocalPosition.y', 0) +
+        mmod(DEMO_IDS.rootTr, 'm_LocalPosition.z', -3.5) +
+        mmod(DEMO_IDS.rootTr, 'm_LocalRotation.w', 1) +
+        mmod(DEMO_IDS.rootTr, 'm_LocalRotation.x', 0) +
+        mmod(DEMO_IDS.rootTr, 'm_LocalRotation.y', 0) +
+        mmod(DEMO_IDS.rootTr, 'm_LocalRotation.z', 0) +
+        `    m_RemovedComponents: []\n    m_RemovedGameObjects: []\n    m_AddedGameObjects: []\n    m_AddedComponents: []\n  m_SourcePrefab: {fileID: 100100000, guid: ${DEMO_FBX}, type: 3}\n`
+    },
+    { text: `--- !u!4 &${mstripped} stripped\nTransform:\n  m_CorrespondingSourceObject: {fileID: ${DEMO_IDS.rootTr}, guid: ${DEMO_FBX}, type: 3}\n  m_PrefabInstance: {fileID: ${minst}}\n  m_PrefabAsset: {fileID: 0}\n` }
+  )
   const roots = (w.nodes ?? []).filter((n) => !n.parent).map((n) => n.tr)
-  roots.push(stripped)
+  roots.push(stripped, mstripped)
   prefabDocs.push({ text: `--- !u!1660057539 &9223372036854775807\nSceneRoots:\n  m_ObjectHideFlags: 0\n  m_Roots:\n${roots.map((r) => `  - {fileID: ${r}}`).join('\n')}\n` })
   return w.text(prefabDocs)
 }
@@ -580,6 +813,10 @@ projectFiles.push(['Assets/Prefabs/LampPost.prefab', lamp.text])
 projectFiles.push(['Assets/Prefabs/LampPost.prefab.meta', meta(guidOf('Prefabs/LampPost.prefab'), 'PrefabImporter')])
 projectFiles.push(['Assets/Scripts/Rotator.cs.meta', `fileFormatVersion: 2\nguid: ${guidOf('Scripts/Rotator.cs')}\nMonoImporter:\n  externalObjects: {}\n  serializedVersion: 2\n  defaultReferences: []\n  executionOrder: 0\n  icon: {instanceID: 0}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n`])
 projectFiles.push(['Assets/Scripts/Rotator.cs', rotator])
+const fbxText = demoFbx()
+const fbxMeta = demoFbxMeta()
+projectFiles.push(['Assets/Models/Demo.fbx', fbxText])
+projectFiles.push(['Assets/Models/Demo.fbx.meta', fbxMeta])
 for (const [rel, data] of projectFiles) {
   const p = join(PROJECT, rel)
   mkdirSync(dirname(p), { recursive: true })
@@ -597,6 +834,7 @@ const assets = [
   { path: 'Assets/Demo/Animations/Bob.anim', key: 'Animations/Bob.anim', data: animText, meta: nativeMeta(guidOf('Animations/Bob.anim')).replace('2100000', '7400000') },
   { path: 'Assets/Demo/Animations/Door.controller', key: 'Animations/Door.controller', data: ctrlText, meta: nativeMeta(guidOf('Animations/Door.controller')).replace('2100000', '9100000') },
   { path: 'Assets/Demo/Scripts/Rotator.cs', key: 'Scripts/Rotator.cs', data: rotator, meta: projectFiles.find(([p]) => p.endsWith('Rotator.cs.meta'))[1] },
+  { path: 'Assets/Demo/Models/Demo.fbx', key: 'Models/Demo.fbx', data: fbxText, meta: fbxMeta },
   { path: 'Assets/Demo/Textures/Checker.png', key: 'Textures/Checker.png', data: checker(), meta: texMeta, preview: checker() },
   { path: 'Assets/Demo/Data/Bronze.asset', key: 'Data/Bronze.asset', data: serialized(), meta: nativeMeta(guidOf('Data/Bronze.asset')) }
 ]

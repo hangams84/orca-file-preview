@@ -1,0 +1,65 @@
+fileFormatVersion: 2
+guid: 735f04666655fcd6a27e703bf001c38e
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable:
+  - first:
+      1: 919132149155446097
+    second: //RootNode
+  - first:
+      4: -8679921383154817045
+    second: //RootNode
+  - first:
+      4: 3086914730417129866
+    second: Arrow
+  - first:
+      4: -2104472183937548114
+    second: Ell
+  - first:
+      21: -6542184023569887011
+    second: ArrowPaint
+  - first:
+      21: 7781226113454320998
+    second: EllPaint
+  - first:
+      43: -3271456108729154925
+    second: Arrow
+  - first:
+      43: 5103562385461871342
+    second: Ell
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    importAnimation: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+  animationType: 2
+  userData:
+  assetBundleName:
+  assetBundleVariant:
