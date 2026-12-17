@@ -27,6 +27,7 @@ its own license; the license texts are included in the bundles' trailing comment
 | `vendor/lazperf.js`, `vendor/lazperf/laz-perf.wasm` | [laz-perf](https://github.com/hobuinc/laz-perf) LASzip decoder (WebAssembly build, unchanged), for `.laz` point clouds | 0.0.7 | Apache-2.0 (text in `vendor/lazperf/LICENSE.txt`) |
 | `vendor/sqljs.js`, `vendor/sqljs.wasm` | [sql.js](https://github.com/sql-js/sql.js) (SQLite compiled to WebAssembly), for GeoPackage files | 1.17.0 | MIT; SQLite itself is public domain |
 | `vendor/proj4.js` | [proj4js](https://github.com/proj4js/proj4js) coordinate transformations, with its bundled [wkt-parser](https://github.com/proj4js/wkt-parser) 1.9.0 and [mgrs](https://github.com/proj4js/mgrs) 1.0.0, for map data | 2.23.0 | MIT (© 2014 Mike Adair, Richard Greenwood, Didier Richard, Stephen Irons, Olivier Terral, Calvin Metcalf, and contributors) |
+| `vendor/libheif/libheif.js`, `vendor/libheif/libheif.wasm` | [libheif-js](https://github.com/catdad-experiments/libheif-js) (Emscripten build of [libheif](https://github.com/strukturag/libheif) with the [libde265](https://github.com/strukturag/libde265) HEVC decoder), HEIC/HEIF fallback decoder when the browser has none | 1.23.7 | LGPL-3.0 (libheif, libde265). Shipped unchanged as separate, replaceable files loaded at run time in a Web Worker (not bundled or linked into the plugin code); licence text in `vendor/libheif/LICENSE`; how to replace it in `vendor/libheif/README.md` |
 
 `vendor/pdf-assets/cmaps/` and `vendor/pdf-assets/standard_fonts/` come from `pdfjs-dist` and carry
 their own notices (Adobe CMap resources under the BSD-3-Clause license; Foxit/Liberation fonts under
@@ -69,6 +70,11 @@ written with laspy 2.7.0 (BSD-2-Clause) and lazrs 0.9.0 (MIT), which are not shi
 The map readers (`editor/renderers/gis/`: GeoJSON, TopoJSON, KML/KMZ, GPX, shapefile/dBase, GeoPackage geometry, QGIS
 projects) are written for this plugin; only SQLite (sql.js) and proj4js above are third-party. The map has no basemap
 (the preview has no network); all sample features are fictional.
+
+The DDS, HEIC/HEIF and DNG readers (`editor/renderers/raster/`) are written for this plugin; only libheif (above) is
+third-party. The BC7/BC6H partition and interpolation tables in `raster/bc.ts` follow Pillow's `BcnDecode.c`, which is
+public domain (CC0 1.0). Pillow and pillow-heif are used only by `tools/raster/` to write the samples and test vectors;
+they are not shipped.
 
 ### Delaunator licence (ISC)
 
