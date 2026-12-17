@@ -55,7 +55,10 @@ const copies = [
   ['node_modules/occt-import-js/dist/license.occt-import-js.txt', 'occt/license.occt-import-js.txt'],
   ['node_modules/occt-import-js/dist/license.occt.txt', 'occt/license.occt.txt'],
   // sql.js (MIT) SQLite engine for GeoPackage files, loaded by vendor/sqljs.js in renderers/gis/gpkg-worker.js
-  ['node_modules/sql.js/dist/sql-wasm-browser.wasm', 'sqljs.wasm']
+  ['node_modules/sql.js/dist/sql-wasm-browser.wasm', 'sqljs.wasm'],
+  // laz-perf (Apache-2.0): the LASzip decoder's WebAssembly for .laz point clouds; its glue is bundled from
+  // tools/vendor/lazperf.entry.js into vendor/lazperf.js (licence and notes in vendor/lazperf/)
+  ['node_modules/laz-perf/lib/worker/laz-perf.wasm', 'lazperf/laz-perf.wasm']
 ]
 for (const [from, to] of copies) {
   try {

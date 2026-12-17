@@ -3,7 +3,7 @@ import type { ThemeName } from '../../../core/types.ts'
 import type { ModelIR, ModuleNode, TensorInfo, Value } from '../ir.ts'
 import type { ModuleStat } from '../tree.ts'
 
-export type ViewName = 'graph' | 'tree' | 'table' | 'map' | 'arch' | 'tensor' | 'info'
+export type ViewName = 'graph' | 'tree' | 'table' | 'map' | 'arch' | 'tensor' | 'info' | 'data'
 
 export type Selection = { kind: 'module'; path: string } | { kind: 'tensor'; name: string } | { kind: 'node'; id: string } | null
 

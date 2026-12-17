@@ -89,6 +89,15 @@ export async function render(ctx: PreviewContext): Promise<() => void> {
     )
   }
   if (CAD_KINDS.has(kind)) return renderCad(ctx, kind)
+  // Point-only PLY (scans): the point-cloud viewer, with colour modes and point size. Anything it cannot
+  // read falls back to the mesh path below.
+  if (kind === 'ply' && (await import('./pointcloud/parse.js')).plyPointsOnly(bytes)) {
+    try {
+      return await (await import('./pointcloud.ts')).render({ ...ctx, fileType: 'ply' })
+    } catch (e) {
+      if (ctx.signal.aborted || !(e instanceof PreviewError)) throw e
+    }
+  }
   return mount(ctx, kind, null)
 }
 
@@ -1001,6 +1010,28 @@ function mountViewer(
   fit()
   // First frame now, without waiting for an animation frame (hidden windows never get one).
   draw()
+  // A renderer that handed over a ready object (renderObject) may add its own controls now.
+  const hook = model.userData[VIEWER_HOOK] as ((v: ViewerHook) => void | (() => void)) | undefined
+  if (typeof hook === 'function') {
+    delete model.userData[VIEWER_HOOK]
+    const undo = hook({ stage, redraw: requestDraw, fit: () => (fit(), draw()), relayout: () => (layout(), draw()) })
+    if (undo) disposers.push(undo)
+  }
+}
+
+/** Key in `object.userData` for a callback run once the viewer shows the object (renderObject): it gets the
+ *  stage (for overlays and side panels) and ways to draw again after changing materials or geometry.
+ *  It may return a cleanup. */
+export const VIEWER_HOOK = 'fpOnViewer'
+export interface ViewerHook {
+  /** The positioned element holding the canvas; overlays go here. */
+  stage: HTMLElement
+  /** Draws again on the next frame (after a material or attribute change). */
+  redraw(): void
+  /** Frames the object again and draws. */
+  fit(): void
+  /** Measures the object again (after its geometry changed size), then draws. */
+  relayout(): void
 }
 
 /** Frames points in a perspective view: the camera looks from `direction`, and the points' projected

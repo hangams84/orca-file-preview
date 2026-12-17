@@ -8,6 +8,7 @@ import { bytesSource } from './aimodel/bytes.ts'
 import type { ByteSource, ModelIR, ModuleNode } from './aimodel/ir.ts'
 import { moduleStats, moduleTree, totals, walk } from './aimodel/tree.ts'
 import { CSS, dtypeColor, el, fmtBytes, fmtCount, fmtInt, type App, type View, type ViewName } from './aimodel/views/common.ts'
+import { hasDataView } from './aimodel/views/data-kinds.ts'
 import { isZip, openZip } from './aimodel/zip.ts'
 
 type Reader = (src: ByteSource) => Promise<ModelIR>
@@ -130,6 +131,8 @@ async function loadView(name: ViewName): Promise<View> {
       return (await import('./aimodel/views/tensor.ts')).view
     case 'info':
       return (await import('./aimodel/views/info.ts')).view
+    case 'data':
+      return (await import('./aimodel/views/data.ts')).view
   }
 }
 
@@ -286,8 +289,12 @@ export async function render(ctx: PreviewContext): Promise<() => void> {
     document.body.dataset.amView = name
   }
 
+  // NumPy arrays that hold images, depth maps, points or voxels get a Data view (and open in it).
+  const dataView = (ir.format === 'npy' || ir.format === 'npz') && hasDataView(ir.tensors)
+  const views = dataView ? [{ name: 'data' as ViewName, ko: '데이터', en: 'Data', tipKo: '데이터 보기 (이미지·깊이 지도·점군·복셀)', tipEn: 'Data view (image, depth map, points, voxels)' }, ...VIEWS] : VIEWS
+
   // Toolbar: view buttons, export.
-  for (const v of VIEWS) {
+  for (const v of views) {
     const b = ctx.toolbar.button({ label: tr(v.ko, v.en), title: tr(v.tipKo, v.tipEn), onClick: () => void switchTo(v.name) })
     b.dataset.amView = v.name
     if (v.name === 'graph' && !ir.graph) {
@@ -312,7 +319,7 @@ export async function render(ctx: PreviewContext): Promise<() => void> {
   exp.dataset.amExport = '1'
   ctx.toolbar.info(`${ir.formatLabel} · ${fmtCount(total.params)} params · ${fmtBytes(src.size)}`)
 
-  await switchTo(ir.graph ? 'graph' : 'tree')
+  await switchTo(dataView ? 'data' : ir.graph ? 'graph' : 'tree')
   return () => {
     undoCompanions?.()
     viewAbort?.abort()
