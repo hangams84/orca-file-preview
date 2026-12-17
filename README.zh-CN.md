@@ -40,6 +40,13 @@ File Preview 是一款 [Orca](https://github.com/stablyai/orca) 插件，可在 
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 自研 7z（LZMA/LZMA2）与 ZIP 读取器：EDZ 部件数据、图片与 PDF 文档，**宏图形**（PXF：直线、圆弧、曲线、文字，按宏变量分别显示），项目备份中的属性、页描述、**部件列表**、图片与目录树，链接文件 + 📁 项目文件夹（`.edb`） |
 | AI 模型（PyTorch） | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` | 自研 pickle 解释器，**绝不执行代码**：state_dict、完整保存的模块、TorchScript、torch.export、Lightning 检查点、旧版 pickle 以及 safetensors。七种视图（**算子图**、模块树、层表、参数图、推断的架构图、**张量检查器**、检查点信息），可导出 SVG/PNG/JSON/Markdown。File Preview 面板按字节范围分段读取，可打开数 GB 的文件，也能打开根据内容识别出的 bin、pkl 文件 |
 | AI 模型（ONNX、TFLite、GGUF、Keras、NumPy） | `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` | 以相同的视图显示：ONNX、TFLite、Keras 的算子图，GGUF 元数据与量化张量（Q4_K 等）的数值，HDF5 与 NumPy 数组。ONNX 外部数据通过 📁 文件夹关联 |
+| OpenUSD（Isaac Sim） | `.usd` `.usda` `.usdc` `.usdz` | three.js USD 加载器（含二进制 USDC）+ 自有 USDA 解析器与舞台合成（子层、引用、载荷、变体）：3D 视图（upAxis、metersPerUnit）、可搜索的 prim 树、物理（关节体、刚体、碰撞体、关节限位、驱动、PhysX）、舞台元数据；外部层和纹理通过 📁 提供 |
+| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 自有 Unity YAML 读取器：层级与检查器、变换的 3D 布局（内置基本体、材质颜色、预制件实例）、材质、动画曲线图、状态机图、`.meta` 导入设置、二进制 SerializedFile 头/类型/对象、包文件树及预览图，包内资源可直接打开 |
+| Unreal Engine | `.uasset` `.umap` `.uproject` `.uplugin` | 自有包读取器（UE4、UE5 编辑器保存的文件）：包摘要、缩略图、名称/导入/导出表、关卡中的 Actor、软引用、资产注册表；项目/插件描述（模块、插件）。已烘焙的包和 IoStore 仅给出提示 |
+| 点云 | `.pcd` `.las` `.laz`（含仅有点的 `.ply`） | 自有 PCD（ascii、binary、binary_compressed）与 LAS 1.0–1.4 读取器 + laz-perf（WebAssembly）：按 RGB、高程、强度、ASPRS 分类、回波序号、GPS 时间或附加字段着色；点大小；文件头、VLR、坐标系与字段统计；大点云均匀抽样显示 |
+| 体素 | `.vox` | MagicaVoxel：只绘制可见面的体素网格；调色板、场景放置、材质与图层 |
+| NumPy 数据视图 | `.npy` `.npz` | 深度图和二维数组显示为色图图像（数值范围、0/NaN 视为无效、悬停读数）；RGB(A) 图像；N×3+ 点云；D×H×W 体素及剖切滑块和切片（与张量视图并列） |
+| 地图 · GIS 数据 | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 自有读取器 + proj4（坐标系）+ sql.js（GeoPackage）：分图层矢量地图（平移/缩放、经纬网、比例尺）、点击显示属性弹窗、可排序筛选的属性表、GPX 高程剖面、韩国坐标系（EPSG:5186 等）、CP949 属性、QGIS 工程的图层与样式。Shapefile 附属文件和 QGIS 数据通过 📁 提供。无底图（无网络） |
 | （无法读取的文件） | 以上全部格式 | 通用检查器：格式识别、大小、熵、十六进制转储、字符串 |
 | **File Preview 面板** | 以上全部格式 | 右侧边栏中的面板，详见下文 [File Preview 面板](#file-preview-面板) |
 

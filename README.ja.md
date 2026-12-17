@@ -39,6 +39,13 @@ File Preview は、Office・ハングル（Hangul）・PDF・テキスト・画�
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 独自の 7z（LZMA/LZMA2）・ZIP リーダー: EDZ の部品データ・画像・PDF 文書、**マクロ図形**（PXF: 線・円弧・曲線・文字、バリアント別）、プロジェクトバックアップのプロパティ・ページ説明・**部品リスト**・画像・内容ツリー、リンクファイル + 📁 プロジェクトフォルダー（`.edb`） |
 | AI モデル（PyTorch） | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` | **コードを一切実行しない**独自の pickle インタープリター: state_dict、丸ごと保存したモジュール、TorchScript、torch.export、Lightning チェックポイント、旧形式の pickle、safetensors。7 種類のビュー（**計算グラフ**・モジュールツリー・レイヤー表・パラメーターマップ・推定アーキテクチャ図・**テンソルインスペクター**・チェックポイント情報）と SVG/PNG/JSON/Markdown への書き出し。File Preview パネルは範囲を指定して読み込むため、数 GB のファイルも開けます。内容から判別した bin・pkl ファイルも開けます |
 | AI モデル（ONNX・TFLite・GGUF・Keras・NumPy） | `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` | 同じビューで表示: ONNX・TFLite・Keras の計算グラフ、GGUF のメタデータと量子化テンソル（Q4_K など）の値、HDF5・NumPy の配列。ONNX の外部データは 📁 フォルダーから読み込みます |
+| OpenUSD（Isaac Sim） | `.usd` `.usda` `.usdc` `.usdz` | three.js USD ローダー（バイナリ USDC を含む）+ 独自の USDA パーサーとステージ合成（サブレイヤー、リファレンス、ペイロード、バリアント）：3D 表示（upAxis、metersPerUnit）、検索できるプリムツリー、物理（アーティキュレーション、剛体、コライダー、ジョイント制限、ドライブ、PhysX）、ステージのメタデータ。外部レイヤーとテクスチャは 📁 で |
+| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 独自の Unity YAML リーダー：ヒエラルキーとインスペクター、トランスフォームの 3D 配置（組み込みプリミティブ、マテリアルの色、プレハブインスタンス）、マテリアル、アニメーションカーブのグラフ、ステートマシン図、`.meta` のインポート設定、バイナリ SerializedFile のヘッダー・型・オブジェクト、パッケージのファイルツリーとプレビュー画像、含まれるアセットをその場で開く |
+| Unreal Engine | `.uasset` `.umap` `.uproject` `.uplugin` | 独自のパッケージリーダー（UE4・UE5 のエディター保存ファイル）：パッケージ概要、サムネイル、名前・インポート・エクスポート表、レベル内のアクター、ソフト参照、アセットレジストリ。プロジェクト・プラグイン記述（モジュール、プラグイン）。クック済みパッケージと IoStore は案内のみ |
+| 点群 | `.pcd` `.las` `.laz`（点だけの `.ply` を含む） | 独自の PCD（ascii・binary・binary_compressed）と LAS 1.0–1.4 リーダー + laz-perf（WebAssembly）：RGB・標高・反射強度・ASPRS 分類・リターン番号・GPS 時刻・追加フィールドで色分け、点サイズ、ヘッダー・VLR・座標系・フィールド統計、大きな点群は均等に間引いて表示 |
+| ボクセル | `.vox` | MagicaVoxel：見える面だけを描くボクセルメッシュ、パレット・シーン配置・マテリアル・レイヤー |
+| NumPy データ表示 | `.npy` `.npz` | 深度マップや 2 次元配列をカラーマップ画像で（値の範囲、0/NaN を無効、カーソル位置の値）、RGB(A) 画像、N×3+ の点群、D×H×W のボクセルと断面（テンソル表示と並んで） |
+| 地図・GIS データ | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 独自リーダー + proj4（座標系）+ sql.js（GeoPackage）：レイヤー別のベクター地図（移動・拡大、経緯線、縮尺）、クリックで属性ポップアップ、並べ替え・絞り込みできる属性表、GPX 標高断面、韓国の座標系（EPSG:5186 など）、CP949 の属性、QGIS プロジェクトのレイヤーとスタイル。シェープファイルの付属ファイルと QGIS のデータは 📁 で。背景地図なし（ネットワークなし） |
 | （読み取れないファイル） | 上記すべての形式 | 汎用インスペクター: 形式の識別、サイズ、エントロピー、16 進ダンプ、文字列 |
 | **File Preview パネル** | 上記すべての形式 | 右サイドバーのパネル。詳しくは下記の [File Preview パネル](#file-preview-パネル) を参照してください |
 

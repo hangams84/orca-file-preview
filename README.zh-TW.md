@@ -40,6 +40,13 @@ File Preview 是 [Orca](https://github.com/stablyai/orca) 的外掛程式，可�
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 自行開發的 7z（LZMA/LZMA2）與 ZIP 讀取器：EDZ 零件資料、圖片與 PDF 文件，**巨集圖形**（PXF：線、弧、曲線、文字，依變體顯示），專案備份中的屬性、頁面描述、**零件清單**、圖片與內容樹，連結檔案 + 📁 專案資料夾（`.edb`） |
 | AI 模型（PyTorch） | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` | 自行開發的 pickle 直譯器，**絕不執行程式碼**：state_dict、完整儲存的模組、TorchScript、torch.export、Lightning 檢查點、舊版 pickle 與 safetensors。七種檢視（**運算子圖**、模組樹、層表、參數圖、推斷的架構圖、**張量檢查器**、檢查點資訊），可匯出 SVG/PNG/JSON/Markdown。File Preview 面板依位元組範圍分段讀取，可開啟數 GB 的檔案，也能開啟依內容辨識出的 bin、pkl 檔案 |
 | AI 模型（ONNX、TFLite、GGUF、Keras、NumPy） | `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` | 以相同的檢視顯示：ONNX、TFLite、Keras 的運算子圖，GGUF 中繼資料與量化張量（Q4_K 等）的數值，HDF5 與 NumPy 陣列。ONNX 外部資料透過 📁 資料夾連結 |
+| OpenUSD（Isaac Sim） | `.usd` `.usda` `.usdc` `.usdz` | three.js USD 載入器（含二進位 USDC）+ 自有 USDA 解析器與舞台合成（子圖層、參考、酬載、變體）：3D 檢視（upAxis、metersPerUnit）、可搜尋的 prim 樹、物理（關節體、剛體、碰撞體、關節限制、驅動、PhysX）、舞台中繼資料；外部圖層與材質貼圖透過 📁 提供 |
+| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 自有 Unity YAML 讀取器：階層與檢閱器、變換的 3D 配置（內建基本體、材質顏色、預製物件實例）、材質、動畫曲線圖、狀態機圖、`.meta` 匯入設定、二進位 SerializedFile 標頭/類型/物件、套件檔案樹與預覽圖，套件內資產可直接開啟 |
+| Unreal Engine | `.uasset` `.umap` `.uproject` `.uplugin` | 自有套件讀取器（UE4、UE5 編輯器儲存的檔案）：套件摘要、縮圖、名稱/匯入/匯出表、關卡中的 Actor、軟參考、資產登錄；專案/外掛描述（模組、外掛）。已烘焙的套件與 IoStore 僅顯示提示 |
+| 點雲 | `.pcd` `.las` `.laz`（含只有點的 `.ply`） | 自有 PCD（ascii、binary、binary_compressed）與 LAS 1.0–1.4 讀取器 + laz-perf（WebAssembly）：依 RGB、高程、強度、ASPRS 分類、回波序號、GPS 時間或附加欄位著色；點大小；標頭、VLR、座標系與欄位統計；大型點雲均勻抽樣顯示 |
+| 體素 | `.vox` | MagicaVoxel：只繪製可見面的體素網格；調色盤、場景配置、材質與圖層 |
+| NumPy 資料檢視 | `.npy` `.npz` | 深度圖與二維陣列顯示為色圖影像（數值範圍、0/NaN 視為無效、滑鼠讀值）；RGB(A) 影像；N×3+ 點雲；D×H×W 體素與剖切滑桿及切片（與張量檢視並列） |
+| 地圖 · GIS 資料 | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 自有讀取器 + proj4（座標系）+ sql.js（GeoPackage）：分圖層向量地圖（平移/縮放、經緯網、比例尺）、點選顯示屬性彈窗、可排序篩選的屬性表、GPX 高程剖面、韓國座標系（EPSG:5186 等）、CP949 屬性、QGIS 專案的圖層與樣式。Shapefile 附屬檔與 QGIS 資料透過 📁 提供。無底圖（無網路） |
 | （無法讀取的檔案） | 以上所有格式 | 通用檢查器：格式辨識、大小、熵、十六進位傾印、字串 |
 | **File Preview 面板** | 以上所有格式 | 右側邊欄中的面板，詳見下方 [File Preview 面板](#file-preview-面板) |
 

@@ -23,6 +23,10 @@ its own license; the license texts are included in the bundles' trailing comment
 | `vendor/delaunator.js` | [Delaunator](https://github.com/mapbox/delaunator) (Delaunay triangulation, for the SolidCraft B-rep tessellation) | 5.1.0 | ISC (text below) |
 | `vendor/delaunator.js` (bundled dependency) | [robust-predicates](https://github.com/mourner/robust-predicates) | 3.0.3 | Unlicense (public domain) |
 | `vendor/ngspice/ngspice.js`, `vendor/ngspice/ngspice.wasm` | [ngspice](https://ngspice.sourceforge.io/) circuit simulator, release 46, compiled to WebAssembly by `tools/spice/build-ngspice.sh` (Emscripten 4.0.10) | 46 | Modified BSD (BSD-3-Clause); its parameter-expression code (`numparam`) and KLU solver are LGPL-2.1-or-later, the Sparse solver MIT-style, `ndev` public domain. Shipped as separate, replaceable files with `license.ngspice.txt`, `BUILD.txt` (source commit) and `README.md`; XSPICE (with its GPL code model) is not built |
+| `vendor/usd.js`, `vendor/usd-crate.js` | [three.js](https://github.com/mrdoob/three.js) USD loader: `USDComposer.js` and `USDCParser.js` from r187 (built from `tools/vendor/three-usd/`, sharing `vendor/three.js`) | 0.187.0 | MIT (© 2010–2025 three.js authors) |
+| `vendor/lazperf.js`, `vendor/lazperf/laz-perf.wasm` | [laz-perf](https://github.com/hobuinc/laz-perf) LASzip decoder (WebAssembly build, unchanged), for `.laz` point clouds | 0.0.7 | Apache-2.0 (text in `vendor/lazperf/LICENSE.txt`) |
+| `vendor/sqljs.js`, `vendor/sqljs.wasm` | [sql.js](https://github.com/sql-js/sql.js) (SQLite compiled to WebAssembly), for GeoPackage files | 1.17.0 | MIT; SQLite itself is public domain |
+| `vendor/proj4.js` | [proj4js](https://github.com/proj4js/proj4js) coordinate transformations, with its bundled [wkt-parser](https://github.com/proj4js/wkt-parser) 1.9.0 and [mgrs](https://github.com/proj4js/mgrs) 1.0.0, for map data | 2.23.0 | MIT (© 2014 Mike Adair, Richard Greenwood, Didier Richard, Stephen Irons, Olivier Terral, Calvin Metcalf, and contributors) |
 
 `vendor/pdf-assets/cmaps/` and `vendor/pdf-assets/standard_fonts/` come from `pdfjs-dist` and carry
 their own notices (Adobe CMap resources under the BSD-3-Clause license; Foxit/Liberation fonts under
@@ -48,6 +52,23 @@ The OrCAD readers (`editor/renderers/orcad/`) bundle no third-party code. The Ca
 [OpenOrCadParser](https://github.com/Werni2A/OpenOrCadParser) (MIT) documentation; the Allegro board layout follows the
 format notes of KiCad's Allegro importer (`pcbnew/pcb_io/allegro/FORMAT.md`). No KiCad (GPL) source code is included;
 public boards were used only for testing and are not distributed.
+
+The OpenUSD stage composition, prim tree and physics summary (`editor/renderers/usd/`) are written for this plugin around
+the three.js USD loader above; the USDA parser is our own. Sample stages are written by Pixar's `usd-core` (Modified
+Apache 2.0) in `tools/usd/make-usd-samples.py`; it is not shipped.
+
+The Unity and Unreal Engine readers (`editor/renderers/unity/`, `editor/renderers/unreal/`) bundle no third-party code.
+The Unreal package layout follows the public format notes of open-source readers such as UAssetAPI and CUE4Parse (MIT);
+no code from them is included. No Unity or Epic Games assets are included; all samples are synthetic.
+
+The point-cloud and voxel readers (`editor/renderers/pointcloud/`, `editor/renderers/voxel/`) are written for this plugin.
+`editor/renderers/pointcloud/colormap.ts` holds 33 sampled stops of the Turbo colour map (© Google LLC, Apache-2.0) and of
+Viridis (matplotlib, CC0); the MagicaVoxel default palette values come from three.js `VOXLoader` (MIT). `sample.laz` was
+written with laspy 2.7.0 (BSD-2-Clause) and lazrs 0.9.0 (MIT), which are not shipped.
+
+The map readers (`editor/renderers/gis/`: GeoJSON, TopoJSON, KML/KMZ, GPX, shapefile/dBase, GeoPackage geometry, QGIS
+projects) are written for this plugin; only SQLite (sql.js) and proj4js above are third-party. The map has no basemap
+(the preview has no network); all sample features are fictional.
 
 ### Delaunator licence (ISC)
 

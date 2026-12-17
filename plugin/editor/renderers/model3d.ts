@@ -973,8 +973,11 @@ function mountViewer(
 
   const info = [
     loaded.label ?? KIND_LABEL[kind],
-    counts.triangles ? tr(`삼각형 ${formatCount(counts.triangles)}`, `${formatCount(counts.triangles)} triangles`) : tr('점·선만 있음', 'points/lines only'),
-    tr(`정점 ${formatCount(counts.vertices)}`, `${formatCount(counts.vertices)} vertices`),
+    ...(counts.triangles
+      ? [tr(`삼각형 ${formatCount(counts.triangles)}`, `${formatCount(counts.triangles)} triangles`), tr(`정점 ${formatCount(counts.vertices)}`, `${formatCount(counts.vertices)} vertices`)]
+      : onlyPoints(loaded.object)
+        ? [tr(`점 ${formatCount(counts.vertices)}개`, `${formatCount(counts.vertices)} points`)]
+        : [tr('점·선만 있음', 'points/lines only'), tr(`정점 ${formatCount(counts.vertices)}`, `${formatCount(counts.vertices)} vertices`)]),
     ...(loaded.parts && loaded.parts.length > 1 ? [tr(`부품 ${formatCount(loaded.parts.length)}`, `${formatCount(loaded.parts.length)} parts`)] : []),
     loaded.units
       ? `${formatBox(storedSize)} ${loaded.units}`
@@ -1117,6 +1120,17 @@ export function samplePoints(root: THREE.Object3D, max: number): Float32Array {
     }
   }
   return Float32Array.from(out)
+}
+
+/** Whether every drawable in `root` is a point set (point clouds), so counts read as points. */
+function onlyPoints(root: THREE.Object3D): boolean {
+  let points = 0
+  let other = 0
+  root.traverse((o) => {
+    if ((o as THREE.Points).isPoints) points++
+    else if ((o as THREE.Mesh).isMesh || (o as { isLine?: boolean }).isLine) other++
+  })
+  return points > 0 && other === 0
 }
 
 export function niceStep(x: number): number {

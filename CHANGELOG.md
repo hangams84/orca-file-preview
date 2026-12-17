@@ -6,6 +6,37 @@ All notable changes per release. Each release on GitHub carries its verification
 ## [Unreleased]
 
 ### Added
+- **OpenUSD stages for NVIDIA Isaac Sim (`.usd` `.usda` `.usdc` `.usdz`).**
+  - USDA, binary USDC (crate, LZ4) and USDZ, told apart by content. three.js r187's USD loader is vendored as a separate
+    bundle that shares `vendor/three.js`; the USDA parser and the stage composition are our own (sublayers, references,
+    payloads, variants, inherits; cycle and size limits), parsed in a worker.
+  - Tabs: 3D (upAxis, metersPerUnit, displayColor, OmniPBR colours and textures), Prims (tree, types, API schemas,
+    search), Physics (articulation roots, rigid bodies, colliders, joints with limits and drives, PhysX schemas, and
+    whether the stage looks like an Isaac Sim asset), Stage (metadata, layers, variants, USDZ entries) and References.
+  - Referenced layers and textures come from the 📁 folder; missing ones are listed.
+- **Unity (`.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage`).** Own Unity YAML reader:
+  hierarchy and inspector, a 3D layout of transforms with built-in primitives, material colours and prefab instances,
+  materials, animation curve plots, state machine diagrams, `.meta` importer settings, binary SerializedFile headers, and
+  `.unitypackage` file trees with preview images whose assets open in place.
+- **Unreal Engine (`.uasset` `.umap` `.uproject` `.uplugin`).** Own package reader for UE4 and UE5 editor-saved packages:
+  summary, thumbnails, names, imports, exports, level actors, soft references and asset registry; project and plugin
+  descriptors. Cooked/unversioned packages and IoStore are reported, not read.
+- **Point clouds (`.pcd` `.las` `.laz`, and point-only `.ply`).** PCD ascii/binary/binary_compressed (own LZF), LAS
+  1.0–1.4 formats 0–10, LAZ through laz-perf (WebAssembly, in a worker). Colour by RGB, elevation, intensity, ASPRS class,
+  return number, GPS time or extra fields; point size; header, VLRs, CRS and field statistics; large clouds subsampled.
+- **Voxels (`.vox`, MagicaVoxel)**: meshes with hidden faces culled, palette, scene graph, materials and layers.
+- **NumPy data views (`.npy` `.npz`)**: depth maps and 2-D arrays as colour-mapped images with hover readout, RGB(A)
+  images, N×3+ point clouds and D×H×W voxels with a cut slider and slices, next to the existing tensor views.
+- **Map / GIS data (`.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz`).** Own readers with
+  proj4 (coordinate systems, incl. the Korean EPSG:5179/5186 …) and sql.js (GeoPackage, in a worker): a vector map by
+  layer with pan/zoom, graticule and scale bar, attribute popups, a sortable/filterable attribute table, GPX elevation
+  profiles, CP949 dBase attributes, KML styles, and QGIS project layers and styles; shapefile side files and QGIS data
+  come from the 📁 folder. No basemap (the preview has no network).
+
+### Changed
+- Orca allows 16 custom editors with at most 32 extensions each: the new suffixes share the existing editors
+  (`tools/gen-text-editors.mjs` now fails when a limit is exceeded), and text forms are told apart by content.
+- `model3d.ts` exports `renderObject()` for ready three.js objects (USD, Unity, point clouds, voxels).
 - **Text files in legacy encodings (EUC-KR/CP949, Shift_JIS, GB18030 …) in the editor tab.** Orca hands a file without a
   NUL byte in its first 8 KB to the editor as UTF-8 text, so the bytes of such a file arrive as � and cannot be recovered.
   - The preview now notices this and shows a notice bar: **Open the original file…** reads the same file through a file

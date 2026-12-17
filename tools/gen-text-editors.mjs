@@ -22,12 +22,13 @@ const DIR = join(ROOT, 'plugin', 'editor', 'text')
 export const BYTES_GROUPS = [
   ['office', 'Office · PDF Preview', 'docx doc pptx ppt xlsx xlsm xls ods hwp hwpx pdf'],
   ['media', 'Text · Web · Image Preview', 'txt log csv tsv html htm xhtml svg gif bmp'],
-  ['diagram', 'Diagram Preview', 'drawio dio vsdx vsdm vstx vssx'],
-  // Simulation and game engines (Isaac Sim USD, Unity, Unreal), point clouds and voxels share the 3D editor.
-  ['model3d', '3D · Robot · Simulation Preview', 'stl obj ply glb gltf 3mf off fbx dae step stp stpz iges igs brep urdf xacro sdf world sc solidcraft usd usda usdc usdz pcd las laz vox unity prefab asset mat unitypackage uasset umap'],
+  // Orca allows at most 32 extensions per editor: binary map data (shapefiles, GeoPackage, KMZ, QGIS archives) and
+  // binary Unity/Unreal files share the diagram editor, which had room.
+  ['diagram', 'Diagram · Map · Game Engine Preview', 'drawio dio vsdx vsdm vstx vssx shp dbf gpkg kmz qgz unity prefab asset mat unitypackage uasset umap'],
+  // Isaac Sim (OpenUSD) stages, point clouds and voxels share the 3D editor.
+  ['model3d', '3D · Robot · Simulation Preview', 'stl obj ply glb gltf 3mf off fbx dae step stp stpz iges igs brep urdf xacro sdf world sc solidcraft usd usda usdc usdz pcd las laz vox'],
   // 2D CAD (dxf dwf dwfx) shares the engineering editor since 2026-11 to free a slot for AI models.
-  // Map data (shapefiles, GeoPackage, KMZ, QGIS archives) shares the engineering editor.
-  ['engineering', 'CAD · Engineering · Map Preview', 'dxf dwf dwfx kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks sldprt sldasm slddrw slddrt prtdot asmdot drwdot elk ell elr els elp elx ela zw1 zx1 edz ema emp brd dsn olb shp dbf gpkg kmz qgz'],
+  ['engineering', 'CAD · Engineering Preview', 'dxf dwf dwfx kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks sldprt sldasm slddrw slddrt prtdot asmdot drwdot elk ell elr els elp elx ela zw1 zx1 edz ema emp brd dsn olb'],
   // .bin and .pkl are generic: not registered; the File Preview panel opens them by content.
   ['aimodel', 'AI Model Preview', 'pt pth ckpt chkpt pt2 ptl safetensors onnx tflite gguf keras h5 hdf5 npy npz']
 ]
@@ -54,6 +55,9 @@ const editors = [
   ...BYTES_GROUPS.map(([id, title, list]) => ({ id, title, extensions: exts(list), entry: 'editor/main.ts', contentKind: 'bytes', frame: 'any' })),
   ...TEXT_FAMILIES.map(([id, title, list]) => ({ id: `${id}-text`, title, extensions: exts(list), entry: `editor/text/${id}.ts`, contentKind: 'text', frame: 'any' }))
 ]
+// Orca's manifest schema: at most 16 custom editors, each with at most 32 extensions.
+if (editors.length > 16) throw new Error(`${editors.length} custom editors: Orca allows 16`)
+for (const e of editors) if (e.extensions.length > 32) throw new Error(`editor ${e.id}: ${e.extensions.length} extensions, Orca allows 32`)
 const entries = new Map(
   TEXT_FAMILIES.map(([id, title, list]) => [
     `${id}.ts`,

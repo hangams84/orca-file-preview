@@ -40,6 +40,13 @@ File Preview는 [Orca](https://github.com/stablyai/orca) 안에서 Office · 한
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 자체 7z(LZMA/LZMA2)·ZIP 리더: EDZ 부품 데이터·그림·PDF 문서, **매크로 그래픽**(PXF: 선·호·곡선·문자, 변형별), 프로젝트 백업의 속성·페이지 설명·**부품 목록**·그림·내용 트리, 링크 파일 + 📁 프로젝트 폴더(`.edb`) |
 | AI 모델 (PyTorch) | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` | 코드를 **실행하지 않는** 자체 pickle 해석기: state_dict·통째 저장한 모듈·TorchScript·torch.export·Lightning 체크포인트·레거시 pickle, safetensors. 보기 7종(**연산 그래프**·모듈 트리·레이어 표·파라미터 맵·아키텍처 도식(추론)·**텐서 검사기**·체크포인트 정보)과 SVG/PNG/JSON/Markdown 내보내기. File Preview 패널은 범위 읽기로 GB 단위 파일도 열고, 내용으로 판별한 bin·pkl 파일도 엽니다 |
 | AI 모델 (ONNX·TFLite·GGUF·Keras·NumPy) | `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` | 같은 보기로 표시: ONNX·TFLite·Keras 연산 그래프, GGUF 메타데이터와 양자화 텐서(Q4_K 등) 값, HDF5·NumPy 배열. ONNX 외부 데이터는 📁 폴더로 연결 |
+| OpenUSD (Isaac Sim) | `.usd` `.usda` `.usdc` `.usdz` | three.js USD 로더(USDC 바이너리 포함) + 자체 USDA 파서·스테이지 합성(서브레이어·참조·페이로드·변형): 3D 보기(upAxis·metersPerUnit), 프림 트리와 검색, 물리(아티큘레이션·강체·콜라이더·조인트 한계·드라이브, PhysX), 스테이지 메타데이터, 외부 레이어·텍스처는 📁로 |
+| Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | 자체 Unity YAML 리더: 계층 구조와 인스펙터, 트랜스폼 3D 배치(기본 도형, 머티리얼 색, 프리팹 인스턴스), 머티리얼, 애니메이션 커브 그래프, 상태 머신 다이어그램, `.meta` 임포터 설정, 바이너리 SerializedFile 헤더·타입·오브젝트, 패키지 파일 트리와 미리보기 그림 및 포함된 에셋 열기 |
+| Unreal Engine | `.uasset` `.umap` `.uproject` `.uplugin` | 자체 패키지 리더(UE4·UE5 에디터 저장 파일): 패키지 요약, 썸네일, 이름·임포트·익스포트 표, 레벨의 액터, 소프트 참조, 에셋 레지스트리; 프로젝트·플러그인 설명(모듈, 플러그인). 쿠킹된 패키지·IoStore는 안내만 |
+| 점군 | `.pcd` `.las` `.laz` (점만 있는 `.ply` 포함) | 자체 PCD(ascii·binary·binary_compressed)·LAS 1.0–1.4 리더 + laz-perf(WebAssembly): 색 기준(RGB·높이·반사 강도·ASPRS 분류·반사 순번·GPS 시각·추가 필드), 점 크기, 헤더·VLR·좌표계·필드 통계, 큰 점군은 고르게 골라 표시 |
+| 복셀 | `.vox` | MagicaVoxel: 보이는 면만 그린 복셀 메시, 팔레트·장면 배치·재질·레이어 |
+| NumPy 데이터 보기 | `.npy` `.npz` | 깊이 지도·2D 배열을 색 지도 이미지로(값 범위, 0/NaN 무효, 값 읽기), RGB(A) 이미지, N×3+ 점군, D×H×W 복셀과 단면 (텐서 보기와 함께) |
+| 지도 · GIS 데이터 | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 자체 리더 + proj4(좌표계) + sql.js(GeoPackage): 레이어별 벡터 지도(이동·확대, 경위선, 축척), 클릭하면 속성 팝업, 정렬·필터되는 속성 표, GPX 고도 프로파일, 한국 좌표계(EPSG:5186 등) 변환, CP949 속성, QGIS 프로젝트 레이어·스타일. 셰이프파일 부속 파일·QGIS 데이터는 📁로. 배경 지도는 없음(네트워크 없음) |
 | (읽을 수 없는 파일) | 위 형식 전체 | 일반 검사기: 형식 식별, 크기, 엔트로피, 16진수 덤프, 문자열 |
 | **File Preview 패널** | 위 형식 전체 | 오른쪽 사이드바 패널. 아래 [File Preview 패널](#file-preview-패널) 참고 |
 
