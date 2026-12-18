@@ -27,7 +27,7 @@ for (const [k, v] of Object.entries(VARS[theme])) html.style.setProperty(`--orca
 
 const listeners: Record<string, ((p: unknown) => void)[]> = {}
 // ft: the manifest suffix that matched (tools/harness/route.mjs), as Orca sends it (".xcf.gz" → "xcf.gz")
-const fileType = (q.get('ft') ?? file.match(/\.((?:xcf\.)?[^./\\]+)$/)?.[1] ?? '').toLowerCase()
+const fileType = (q.get('ft') ?? file.match(/\.((?:xcf\.|db3\.|mcap\.)?[^./\\]+)$/)?.[1] ?? '').toLowerCase()
 // panel=1: the File Preview panel (no document API, as in Orca's panel frames).
 const panel = q.get('panel') === '1'
 const docPromise = (panel ? new Promise<never>(() => {}) : fetch(`/${file}`)).then(async (r) => {

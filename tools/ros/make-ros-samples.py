@@ -14,15 +14,22 @@ No recorded data, no real robot, organisation, person or place names.
   samples/ros/demo-ros2-jazzy.db3      rosbag2 SQLite (schema 4+): message definitions stored in the file
   samples/ros/demo-ros2-humble.db3     rosbag2 SQLite as written by Humble: type names only, no definitions
   samples/ros/demo-ros2-zstd-msg.db3   rosbag2 SQLite with zstd message compression
+  samples/ros/demo-ros2-idl.mcap       MCAP whose schemas are ROS 2 IDL (ros2idl, as rosidl_adapter writes it),
+                                       plus a topic whose IDL uses a union (shown as bytes with a notice)
+  samples/ros/demo-ros2-idl.db3        demo-ros2-zstd-msg.db3 with its message_definitions as ros2idl
+  samples/ros/demo-ros2.db3.zstd       demo-ros2-jazzy.db3 zstd-compressed whole (rosbag2 --compression-mode file)
   samples/broken.bag, samples/broken.mcap, samples/broken.db3   damaged files (the preview must explain)
+  samples/broken.db3.zstd              a .db3.zstd cut short
 
 Run with a venv that has rosbags, mcap, zstandard, lz4, numpy and Pillow, and ffmpeg (libx264) on PATH:
   py -3.13 -m venv .orca/rosvenv && .orca/rosvenv/Scripts/pip install rosbags mcap zstandard lz4 numpy pillow
-  .orca/rosvenv/Scripts/python tools/ros/make-ros-samples.py
+  .orca/rosvenv/Scripts/python tools/ros/make-ros-samples.py          every sample
+  .orca/rosvenv/Scripts/python tools/ros/make-ros-samples.py idl zstd only the IDL / .db3.zstd samples (from the others)
 """
 import io
 import math
 import os
+import re
 import shutil
 import sqlite3
 import struct
@@ -31,13 +38,15 @@ import sys
 import tempfile
 
 import numpy as np
+import zstandard
 from PIL import Image, ImageDraw
 
 from mcap.writer import CompressionType, Writer as McapWriter
 from rosbags.rosbag1 import Writer as Bag1Writer
 from rosbags.rosbag2 import StoragePlugin, Writer as Bag2Writer
 from rosbags.rosbag2.enums import CompressionFormat, CompressionMode
-from rosbags.typesys import Stores, get_types_from_msg, get_typestore
+from rosbags.interfaces import Nodetype
+from rosbags.typesys import Stores, get_types_from_idl, get_types_from_msg, get_typestore
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'samples', 'ros')
@@ -536,7 +545,192 @@ def broken():
     open(os.path.join(root, 'broken.db3'), 'wb').write(db[:page] + bytes(min(len(db) - page, page * 4)))
 
 
+# ---------------------------------------------------------------------------------------------
+# ROS 2 IDL (the form rosidl_adapter's msg.idl.em writes) and whole-file zstd
+
+IDL_BASE = {'bool': 'boolean', 'byte': 'octet', 'char': 'uint8', 'float32': 'float', 'float64': 'double'}
+SEPARATOR = '=' * 80
+
+
+def idl_scoped(typ):
+    return '::'.join(typ.split('/'))
+
+
+def idl_base(name, bound):
+    if name in ('string', 'wstring'):
+        return f'{name}<{bound}>' if bound else name
+    return IDL_BASE.get(name, name)
+
+
+def idl_of(ts, typ):
+    """One type as rosidl_adapter writes its .idl: includes, typedefs for arrays, <Type>_Constants,
+    @verbatim comments, @default where the .msg has one (none here), members separated by blank lines."""
+    consts, fields = ts.fielddefs[typ]
+    pkg, sub, name = typ.split('/')
+    includes, typedefs, members = set(), [], []
+
+    def elem(node):
+        kind, desc = node
+        if kind == Nodetype.BASE:
+            return idl_base(*desc), None
+        includes.add(desc)
+        return idl_scoped(desc), desc
+
+    for fname, (kind, desc) in fields:
+        if kind in (Nodetype.BASE, Nodetype.NAME):
+            t, _ = elem((kind, desc))
+            members.append(f'{t} {fname};')
+        elif kind == Nodetype.ARRAY:
+            (inner, n) = desc
+            t, ref = elem(inner)
+            alias = f"{(ref.replace('/', '__') if ref else t.replace('<', '').replace('>', '').replace(' ', '_'))}__{n}"
+            td = f'typedef {t} {alias}[{n}];'
+            if td not in typedefs:
+                typedefs.append(td)
+            members.append(f'{alias} {fname};')
+        elif kind == Nodetype.SEQUENCE:
+            (inner, bound) = desc
+            t, _ = elem(inner)
+            members.append(f'sequence<{t}, {bound}> {fname};' if bound else f'sequence<{t}> {fname};')
+    lines = ['// generated from rosidl_adapter/resource/msg.idl.em', f'// with input from {typ}.msg', '// generated code does not contain a copyright notice', '']
+    lines += [f'#include "{d}.idl"' for d in sorted(includes)]
+    lines += ['', f'module {pkg} {{', f'  module {sub} {{']
+    if consts:
+        lines.append(f'    module {name}_Constants {{')
+        for cname, ctype, value in consts:
+            if ctype == 'string':
+                v = '"' + str(value).replace('\\', '\\\\').replace('"', '\\"') + '"'
+            elif ctype == 'bool':
+                v = 'TRUE' if value else 'FALSE'
+            else:
+                v = repr(value)
+            lines.append(f'      const {idl_base(ctype, 0)} {cname} = {v};')
+        lines.append('    };')
+    lines += [f'    {t}' for t in typedefs]
+    lines += ['    @verbatim (language="comment", text=', f'      "Synthetic sample definition of {name}." "\\n"', '      "Written for the File Preview ROS samples.")', f'    struct {name} {{']
+    for k, m in enumerate(members):
+        if k:
+            lines.append('')
+        lines.append(f'      {m}')
+    lines += ['    };', '  };', '};', '']
+    return '\n'.join(lines)
+
+
+def idl_concat(ts, root):
+    """The main type's IDL, then every dependency once: a line of "=", "IDL: pkg/msg/Type" and its IDL."""
+    order, seen = [], set()
+
+    def walk(t):
+        if t in seen:
+            return
+        seen.add(t)
+        order.append(t)
+        for _, (kind, desc) in ts.fielddefs[t][1]:
+            node = (kind, desc) if kind in (Nodetype.BASE, Nodetype.NAME) else desc[0]
+            if node[0] == Nodetype.NAME:
+                walk(node[1])
+
+    walk(root)
+    out = idl_of(ts, root)
+    for t in order[1:]:
+        out += f'{SEPARATOR}\nIDL: {t}\n{idl_of(ts, t)}'
+    # every section must parse back to the same fields (rosbags' own IDL parser, which skips no #include)
+    for t in order:
+        parsed = get_types_from_idl(re.sub(r'(?m)^#include .*$', '', idl_of(ts, t)))
+        got = [(n, d[0]) for n, d in parsed[t][1]]
+        want = [(n, d[0]) for n, d in ts.fielddefs[t][1]]
+        assert got == want, (t, got, want)
+    return out
+
+
+TAGGED_IDL = """// a hand-written interface whose union the preview cannot read: shown as bytes, with a notice
+module demo_msgs {
+  module msg {
+    union Reading switch (int32) {
+      case 0: double value;
+      case 1: string text;
+    };
+    struct Tagged {
+      demo_msgs::msg::Reading reading;
+    };
+  };
+};
+"""
+
+
+def write_mcap_idl(ts, name):
+    """MCAP with ros2idl schemas (the concatenated IDL of each type) and CDR messages, zstd chunks."""
+    path = os.path.join(OUT, name)
+    fresh(path)
+    topics, msgs = build_messages(ts, ros1=False)
+    with open(path, 'wb') as f:
+        w = McapWriter(f, compression=CompressionType.ZSTD, chunk_size=256 * 1024)
+        w.start(profile='ros2', library='make-ros-samples')
+        chans, types = {}, dict(topics)
+        for topic, typ in topics:
+            sid = w.register_schema(typ, 'ros2idl', idl_concat(ts, typ).encode())
+            chans[topic] = w.register_channel(topic, 'cdr', sid)
+        sid = w.register_schema('demo_msgs/msg/Tagged', 'ros2idl', TAGGED_IDL.encode())
+        chans['/demo/tagged'] = w.register_channel('/demo/tagged', 'cdr', sid)
+        for k in range(6):
+            # CDR of the union: discriminator 0, padding, then a float64
+            msgs.append((T0 + k * 10**9, '/demo/tagged', b'\x00\x01\x00\x00' + struct.pack('<iI', 0, 0) + struct.pack('<d', 0.5 * k)))
+        msgs.sort(key=lambda m: (m[0], m[1]))
+        seqs = {}
+        for stamp, topic, msg in msgs:
+            seqs[topic] = seqs.get(topic, 0) + 1
+            data = msg if isinstance(msg, bytes) else ts.serialize_cdr(msg, types[topic])
+            w.add_message(chans[topic], log_time=stamp, data=bytes(data), publish_time=stamp, sequence=seqs[topic])
+        w.finish()
+    return path
+
+
+def idl_db3(ts, src, name):
+    """A copy of a rosbag2 SQLite file whose message_definitions hold ROS 2 IDL (encoding ros2idl)."""
+    path = os.path.join(OUT, name)
+    fresh(path)
+    shutil.copyfile(src, path)
+    d = sqlite3.connect(path)
+    rows = list(d.execute('SELECT id, topic_type FROM message_definitions'))
+    for rid, typ in rows:
+        d.execute("UPDATE message_definitions SET encoding = 'ros2idl', encoded_message_definition = ? WHERE id = ?", (idl_concat(ts, typ), rid))
+    d.commit()
+    d.execute('VACUUM')
+    d.close()
+    return path
+
+
+def zstd_file(src, name):
+    """rosbag2 file compression: the whole storage file as one zstd frame (with its content size)."""
+    path = os.path.join(OUT, name)
+    data = open(src, 'rb').read()
+    open(path, 'wb').write(zstandard.ZstdCompressor(level=3, write_content_size=True).compress(data))
+    return path
+
+
+def broken_zstd(src):
+    """A .db3.zstd cut short (a copy interrupted mid-way)."""
+    data = open(src, 'rb').read()
+    open(os.path.join(ROOT, 'samples', 'broken.db3.zstd'), 'wb').write(data[: min(len(data) // 3, 20000)])
+
+
+def make_idl_and_zstd(ros2, which):
+    if 'idl' in which:
+        write_mcap_idl(ros2, 'demo-ros2-idl.mcap')
+        idl_db3(ros2, os.path.join(OUT, 'demo-ros2-zstd-msg.db3'), 'demo-ros2-idl.db3')
+    if 'zstd' in which:
+        z = zstd_file(os.path.join(OUT, 'demo-ros2-jazzy.db3'), 'demo-ros2.db3.zstd')
+        broken_zstd(z)
+
+
 def main():
+    which = set(sys.argv[1:])
+    if which:
+        _, ros2 = stores()
+        make_idl_and_zstd(ros2, which)
+        for f in sorted(os.listdir(OUT)):
+            print(f'{f:32s} {os.path.getsize(os.path.join(OUT, f)) / 1024:8.0f} KB')
+        return
     os.makedirs(OUT, exist_ok=True)
     ros1, ros2 = stores()
     write_bag1(ros1, 'demo-ros1.bag')
@@ -549,6 +743,7 @@ def main():
     humble_copy(jazzy, 'demo-ros2-humble.db3')
     write_db3(ros2, 'demo-ros2-zstd-msg.db3', compress=True)
     broken()
+    make_idl_and_zstd(ros2, {'idl', 'zstd'})
     for f in sorted(os.listdir(OUT)):
         print(f'{f:32s} {os.path.getsize(os.path.join(OUT, f)) / 1024:8.0f} KB')
 

@@ -8,6 +8,10 @@
 //  - panels can be added, moved and closed; the table filter works
 //  - every sample opens (all containers, compressions, the unindexed bag, the Humble .db3 without
 //    definitions decoding through built-ins); damaged files give a clear error
+//  - ROS 2 IDL schemas (demo-ros2-idl.mcap, demo-ros2-idl.db3): fields decode from the IDL, charts and
+//    pictures paint, a topic whose IDL uses a union is shown as bytes with the reason
+//  - whole-file zstd (demo-ros2.db3.zstd, a compound suffix): it opens, and its overview counts equal those
+//    of the uncompressed demo-ros2-jazzy.db3
 //  - every page: no page errors, no CSP violations
 // Screenshots and results.json go to --out (default .orca/ros-interact).
 //
@@ -254,6 +258,84 @@ const waitAttr = (page, sel, attr, want, not = [], timeout = 20000) =>
   await finish('demo-ros2-zstd.mcap', page, errors)
 }
 
+// ---- ROS 2 IDL schemas -------------------------------------------------------------------------------
+{
+  const { page, errors, state, ms } = await open('samples/ros/demo-ros2-idl.mcap')
+  await waitAttr(page, `${panel('plot', '/imu')} .ros-panel-body`, 'ready', '1')
+  await waitAttr(page, `${panel('image', '/camera/image_raw/compressed')} .ros-panel-body`, 'index', '0')
+  await waitAttr(page, `${panel('cloud', '/points')} .ros-panel-body`, 'index', '0')
+  await page.waitForTimeout(300)
+  const raw = await pixels(page, panel('image', '/camera/image_raw'))
+  const jpg = await pixels(page, panel('image', '/camera/image_raw/compressed'))
+  const plot = await pixels(page, panel('plot', '/imu'))
+  const legend = await page.locator(`${panel('plot', '/imu')} .ros-legend`).textContent()
+  const info = await page.locator('.fp-toolbar .fp-info').textContent()
+  record(`demo-ros2-idl.mcap: opens (${ms} ms); IDL-decoded images and Imu chart paint`, state === 'ready' && raw.w === 96 && raw.colours > 100 && jpg.w === 160 && jpg.colours > 100 && plot.ink > 0.01 && /linear_acceleration\.x/.test(legend) && /1,358/.test(info), `${info} · raw ${fmt(raw)} · jpeg ${fmt(jpg)} · chart ${fmt(plot)}`)
+  const cloud = await pixels(page, panel('cloud', '/points'))
+  record('demo-ros2-idl.mcap: PointCloud2 (PointField[] sequence from IDL) draws', cloud.ink > 0.01, fmt(cloud))
+  await shot(page, 'idl-mcap-panels')
+  await shotEl(page, panel('plot', '/imu'), 'idl-mcap-chart')
+  // the union topic: bytes with the reason
+  await page.selectOption('.fp-toolbar select[title="Add panel"]', { label: 'Messages · /demo/tagged' })
+  await page.waitForFunction(() => /unsupported IDL construct/.test(document.querySelector('.ros-panel[data-topic="/demo/tagged"]')?.textContent ?? ''), null, { timeout: 15000, polling: 100 }).catch(() => {})
+  const tagged = (await page.locator(`${panel('table', '/demo/tagged')} .ros-tree`).first().textContent().catch(() => '')) ?? ''
+  record('demo-ros2-idl.mcap: a union in the IDL → bytes with "unsupported IDL construct: union"', /unsupported IDL construct: union/.test(tagged) && /shown as bytes/.test(tagged), tagged.slice(0, 200))
+  await page.locator(panel('table', '/demo/tagged')).scrollIntoViewIfNeeded()
+  await shotEl(page, panel('table', '/demo/tagged'), 'idl-mcap-union')
+  await page.locator('.fp-toolbar button', { hasText: 'Overview' }).click()
+  await page.waitForTimeout(200)
+  const rows = await page.locator('.ros-topics tbody tr').allTextContents()
+  const defs = await page.locator('.ros-topics td:nth-child(6)').allTextContents()
+  const encs = await page.locator('.ros-topics td:nth-child(5)').allTextContents()
+  const notes = await page.locator('.ros-notes').textContent()
+  record('demo-ros2-idl.mcap overview: 19 topics defined from the file (cdr · ros2idl), the union topic shown as bytes, a note', rows.length === 20 && defs.filter((d) => d === 'file').length === 19 && defs.filter((d) => /none/.test(d)).length === 1 && encs.every((e) => e === 'cdr · ros2idl') && /union/.test(notes), `${defs.join(',')} · ${notes}`)
+  await shot(page, 'idl-mcap-overview')
+  await finish('demo-ros2-idl.mcap', page, errors)
+}
+{
+  const { page, errors, state, ms } = await open('samples/ros/demo-ros2-idl.db3', 'light', 'ko')
+  await waitAttr(page, `${panel('plot', '/imu')} .ros-panel-body`, 'ready', '1')
+  await waitAttr(page, `${panel('image', '/camera/image_raw/compressed')} .ros-panel-body`, 'index', '0')
+  await page.waitForTimeout(300)
+  const raw = await pixels(page, panel('image', '/camera/image_raw'))
+  const plot = await pixels(page, panel('plot', '/imu'))
+  const dep = await page.locator(`${panel('image', '/camera/depth/image_raw')} .ros-img-meta`).textContent()
+  record(`demo-ros2-idl.db3: opens (${ms} ms); IDL message_definitions decode (image, chart, 16UC1 depth)`, state === 'ready' && raw.colours > 100 && plot.ink > 0.01 && /16uc1/.test(dep), `raw ${fmt(raw)} · chart ${fmt(plot)} · ${dep}`)
+  await shot(page, 'idl-db3-panels')
+  await page.locator('.fp-toolbar button', { hasText: '개요' }).click()
+  const defs = await page.locator('.ros-topics td:nth-child(6)').allTextContents()
+  const encs = await page.locator('.ros-topics td:nth-child(5)').allTextContents()
+  record('demo-ros2-idl.db3 overview: every topic defined from the file (ros2idl)', defs.length === 19 && defs.every((d) => d === '파일') && encs.every((e) => e === 'cdr · ros2idl'), `${defs.join(',')} · ${encs[0]}`)
+  await shot(page, 'idl-db3-overview')
+  await finish('demo-ros2-idl.db3', page, errors)
+}
+
+// ---- whole-file zstd: .db3.zstd against the uncompressed .db3 ------------------------------------------
+{
+  const counts = async (o) => {
+    await o.page.locator('.fp-toolbar button', { hasText: 'Overview' }).click()
+    await o.page.waitForTimeout(200)
+    const rows = await o.page.$$eval('.ros-topics tbody tr', (trs) => trs.map((tr) => `${tr.dataset.topic}=${tr.querySelector('td:nth-child(3)')?.textContent}`))
+    const facts = await o.page.locator('.ros-kv').textContent()
+    return { rows, facts }
+  }
+  const p = await open('samples/ros/demo-ros2-jazzy.db3')
+  const plain = await counts(p)
+  await p.page.close()
+  const z = await open('samples/ros/demo-ros2.db3.zstd')
+  await waitAttr(z.page, `${panel('plot', '/imu')} .ros-panel-body`, 'ready', '1')
+  await waitAttr(z.page, `${panel('image', '/camera/image_raw/compressed')} .ros-panel-body`, 'index', '0')
+  await z.page.waitForTimeout(300)
+  const raw = await pixels(z.page, panel('image', '/camera/image_raw'))
+  const plot = await pixels(z.page, panel('plot', '/imu'))
+  record('demo-ros2.db3.zstd: images and chart paint', raw.colours > 100 && plot.ink > 0.01, `raw ${fmt(raw)} · chart ${fmt(plot)}`)
+  await shot(z.page, 'db3-zstd-panels')
+  const zc = await counts(z)
+  record(`demo-ros2.db3.zstd: opens (${z.ms} ms) through the compound suffix; overview counts equal demo-ros2-jazzy.db3's`, z.state === 'ready' && zc.rows.length === 19 && zc.rows.join() === plain.rows.join() && /Messages1,352/.test(zc.facts) && /zstd \(whole file\)/.test(zc.facts) && /Compressed file/.test(zc.facts), `${zc.rows.slice(0, 4).join(' ')} … · ${zc.facts.slice(0, 220)}`)
+  await shot(z.page, 'db3-zstd-overview')
+  await finish('demo-ros2.db3.zstd', z.page, z.errors)
+}
+
 // ---- every sample opens and decodes -------------------------------------------------------------
 for (const [f, theme] of [
   ['demo-ros1.bag', 'light'],
@@ -301,10 +383,10 @@ for (const [f, theme] of [
 }
 
 // ---- damaged files ---------------------------------------------------------------------------------
-for (const f of ['broken.bag', 'broken.mcap', 'broken.db3']) {
+for (const f of ['broken.bag', 'broken.mcap', 'broken.db3', 'broken.db3.zstd']) {
   const { page, errors, state } = await open(`samples/${f}`)
   const msg = await page.evaluate(() => document.querySelector('.fp-state')?.textContent ?? '')
-  record(`${f}: a clear error`, state === 'error' && msg.length > 30 && !/undefined|TypeError/.test(msg), msg.slice(0, 160))
+  record(`${f}: a clear error`, state === 'error' && msg.length > 30 && !/undefined|TypeError/.test(msg) && (f !== 'broken.db3.zstd' || /cut short/.test(msg)), msg.slice(0, 160))
   await shot(page, f.replace('.', '-'))
   await finish(f, page, errors)
 }
