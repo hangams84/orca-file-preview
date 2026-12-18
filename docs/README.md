@@ -37,6 +37,7 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | [7](#round-7) | 2026-12-16 11:00 | `7e00a2c` | 9/9 | 568/568 | 0/0 | 8/8 |
 | [8](#round-8) | 2026-12-17 03:42 | `d2879f0` | 9/9 | 772/772 | 0/0 | 9/9 |
 | [9](#round-9) | 2026-12-17 10:21 | `98c60c0` | 9/9 | 936/936 | 0/0 | 8/8 |
+| [10](#round-10) | 2026-12-18 04:15 | `fd2d1c3` | 9/9 | 948/948 | 0/0 | 5/4 |
 
 ### Round 1
 
@@ -337,6 +338,34 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | R9-8 | low | kicad | macOS Orca logged 'ResizeObserver loop completed with undelivered notifications' from the KiCad/SPICE family | The KiCad view refit and the SPICE plot re-layout ran inside their ResizeObserver callbacks and changed the observed size | Both now defer the work to a coalesced timer outside the callback | fixed |
 
 증빙: [harness](evidence/round-9/harness/) · [orca](evidence/round-9/orca/) · [summary.json](evidence/round-9/summary.json)
+
+### Round 10
+
+커밋 `fd2d1c3` · 2026-12-18T04:15:33.156Z · Orca 1.4.312 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 547 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 948 / 948 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 237 / 237 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 474 / 474 passed |
+| Fuzz: damaged inputs settle without page errors | ✅ | 944 / 944 settled (521 as friendly errors) |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 237 / 237 passed |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R10-1 | medium | ros | ROS 1 .bag, MCAP and ROS 2 .db3 logs requested, with type-specific views and synchronized playback (user request) | No renderer | Own readers (ROS 1 bag v2.0 via index or linear scan with none/bz2/lz4 chunks; MCAP via summary and chunk indexes or linear scan with lz4/zstd chunks; rosbag2 SQLite read page by page), ROS 1 and CDR deserializers driven by parsed .msg definitions, panels by message type (charts, images, depth, compressed images, H.264 via WebCodecs, laser scans, point clouds, trajectories, maps, tf tree, tables) and one shared timeline for play, step, speed and seek | fixed |
+| R10-2 | medium | ros | rosbag2 .db3 files from before Iron carry no message definitions | Foxy/Humble bags store only type names in the topics table | 125 built-in ROS 2 definitions (std, geometry, sensor, nav, tf2, visualization, diagnostic, rcl_interfaces and related packages) decode those topics; unknown types are shown as hex with a bilingual notice | fixed |
+| R10-3 | medium | ros | Bags are often several GB | Loading a whole bag into memory is not possible, and Orca hands the editor at most 50 MB | .bag .mcap .db3 join RANGED_TYPES: the File Preview panel reads by range and indexes lazily (283 MiB synthetic bag indexed in 64 ms in Node); charts sample at most 8,000 points and only shown images are decoded | fixed |
+| R10-4 | low | ros | Quoted SQLite column names with spaces were read wrongly | The CREATE TABLE column parser split on spaces inside quoted identifiers | Quoted identifiers are tokenized whole; unit test added | fixed |
+| R10-5 | low | ros | Formats and encodings left out | ROS 2 IDL schemas, XCDR2/PL_CDR, whole-file .db3.zstd and ROS 1 bag v1.2 are rare and need separate parsers | Each is refused with a bilingual notice instead of a hang; listed under known limitations | known-limitation |
+
+증빙: [harness](evidence/round-10/harness/) · [orca](evidence/round-10/orca/) · [summary.json](evidence/round-10/summary.json)
 
 ## 운영체제별 Orca 설치 테스트 / Platform tests
 

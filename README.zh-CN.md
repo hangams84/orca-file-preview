@@ -50,6 +50,7 @@ File Preview 是一款 [Orca](https://github.com/stablyai/orca) 插件，可在 
 | 体素 | `.vox` | MagicaVoxel：只绘制可见面的体素网格；调色板、场景放置、材质与图层 |
 | NumPy 数据视图 | `.npy` `.npz` | 深度图和二维数组显示为色图图像（数值范围、0/NaN 视为无效、悬停读数）；RGB(A) 图像；N×3+ 点云；D×H×W 体素及剖切滑块和切片（与张量视图并列） |
 | 地图 · GIS 数据 | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 自有读取器 + proj4（坐标系）+ sql.js（GeoPackage）：分图层矢量地图（平移/缩放、经纬网、比例尺）、点击显示属性弹窗、可排序筛选的属性表、GPX 高程剖面、韩国坐标系（EPSG:5186 等）、CP949 属性、QGIS 工程的图层与样式。Shapefile 附属文件和 QGIS 数据通过 📁 提供。无底图（无网络） |
+| ROS 日志 (rosbag) | `.bag` `.mcap` `.db3` | 自有读取器：ROS 1 bag（未压缩、bz2、lz4 块）、MCAP（lz4、zstd 块；ros1、CDR、JSON、Protobuf 消息）、ROS 2 rosbag2 SQLite（未存储定义的 Iron 之前的 bag 使用内置消息定义解码）。按消息类型的面板：数值字段时间序列图表、图像·压缩图像·深度图回放（H.264 通过 WebCodecs）、LaserScan、PointCloud2 三维、路径与里程计轨迹、OccupancyGrid 地图、tf 树、日志与消息表格。一条时间轴上的**同步回放**（播放、单步、倍速、拖动；点击图表或表格行即跳转）。File Preview 面板按范围读取，可打开数 GB 的 bag |
 | （无法读取的文件） | 以上全部格式 | 通用检查器：格式识别、大小、熵、十六进制转储、字符串 |
 | **File Preview 面板** | 以上全部格式 | 右侧边栏中的面板，详见下文 [File Preview 面板](#file-preview-面板) |
 
@@ -106,7 +107,7 @@ Orca 只把您打开的那一个文件交给编辑器。点击工具栏中的 �
 # 从 GitHub 安装最新版本（Orca 1.4.252+）。Orca 会输出所请求的权限和批准指纹。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 指定版本：https://github.com/hangams84/orca-file-preview#v0.10.0
+# 指定版本：https://github.com/hangams84/orca-file-preview#v0.11.0
 
 # 或从本地文件夹安装
 orca plugin install ./plugin
@@ -160,6 +161,7 @@ orca plugin install ./plugin
   - Visio：不计算公式（使用文件中保存的值）。不支持二进制 `.vsd`（会显示明确提示）。
   - DWF：含有读取器无法处理的绘图命令的图纸，显示包内保存的缩略图并附提示。
   - DWG（独立插件）：3D 实体与面域（ACIS）、光栅图像内容、OLE 对象和 xref 不绘制，会在说明中列出。
+  - ROS：ROS 2 IDL 模式、XCDR2/PL_CDR 编码、整个文件压缩的 `.db3.zstd` 与 ROS 1 bag v1.2 显示提示信息。图表每个话题最多采样 8,000 个点。
   - Office：PPTX 中的图表和 SmartArt 以及电子表格的单元格样式会简化显示；电子表格只显示前 20,000 行。`.hwp` 中的公式、图表和 OLE
     对象显示为带名称的方框。
 - 移动客户端仅在浏览器测试工具（手机配置、WebKit、旧引擎模式）中测试过，未在真机上测试。

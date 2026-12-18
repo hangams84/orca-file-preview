@@ -341,6 +341,25 @@ const GROUPS = [
     ]
   },
   {
+    id: 'ros', title: 'ROS 로그 · ROS bags, MCAP, db3',
+    intro: '토픽의 메시지 타입에 맞춰 차트·이미지·깊이 영상·레이저 스캔·점군·궤적·지도·로그 표 패널을 자동으로 배치하고, 아래 타임라인으로 모든 패널을 동기화해 재생합니다(재생·단계 이동·배속·탐색, 차트나 표를 클릭하면 그 시각으로 이동). 모든 데이터는 합성한 가상 로봇(`demo_robot`)입니다.',
+    items: [
+      ['ros/demo-ros2-zstd.mcap', 'MCAP (ROS 2 CDR, zstd 청크, H.264 영상 토픽 포함)'],
+      ['ros/demo-ros1-lz4.mcap', 'MCAP (ROS 1 인코딩, lz4 청크)'],
+      ['ros/demo-ros1.bag', 'ROS 1 bag (비압축)'],
+      ['ros/demo-ros1-bz2.bag', 'ROS 1 bag (bz2 청크)'],
+      ['ros/demo-ros2-jazzy.db3', 'ROS 2 rosbag2 SQLite (메시지 정의 포함)'],
+      ['ros/demo-ros2-humble.db3', 'ROS 2 Humble 방식 db3 (정의 없음 → 내장 정의로 해석, ⚠ 안내)']
+    ],
+    extraTitle: '조작 화면 · Interaction',
+    extra: [
+      ['ros-playing.jpg', '재생 중 — 모든 패널이 같은 시각(차트 커서·레이저 스캔·궤적·로그)을 보여 줌'],
+      ['ros-overview.jpg', '개요 — 파일 정보와 토픽 표(개수·주파수·인코딩), 타입별 패널 추가 버튼'],
+      ['ros-chart-hover.jpg', 'IMU 차트 — 필드 선택, 십자선과 값 표시'],
+      ['ros-video.jpg', 'H.264 `CompressedVideo` 토픽을 WebCodecs로 재생']
+    ]
+  },
+  {
     id: 'ai', title: 'AI 모델 · AI models',
     intro: '모델 그래프와 텐서 목록(이름·모양·자료형·매개변수 수)을 보여 줍니다. 가중치는 실행하지 않고 읽기만 합니다.',
     items: [

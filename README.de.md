@@ -52,6 +52,7 @@ Bildschirmfotos aller Formate zeigt die [Beispielgalerie](samples/README.md).
 | Voxel | `.vox` | MagicaVoxel: Voxel-Netze nur mit sichtbaren Flächen; Palette, Szenenplatzierung, Materialien und Ebenen |
 | NumPy-Datenansichten | `.npy` `.npz` | Tiefenkarten und 2D-Arrays als Farbskalen-Bild (Wertebereich, 0/NaN als ungültig, Wertanzeige unter dem Zeiger); RGB(A)-Bilder; N×3+-Punktwolken; D×H×W-Voxel mit Schnitt-Regler und Schichten (neben den Tensoransichten) |
 | Karten- und GIS-Daten | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Eigene Leser + proj4 (Koordinatensysteme) + sql.js (GeoPackage): Vektorkarte nach Ebenen (Verschieben/Zoomen, Gradnetz, Maßstab), Attribut-Popup per Klick, sortier- und filterbare Attributtabelle, GPX-Höhenprofil, koreanische Koordinatensysteme (EPSG:5186 …), CP949-Attribute, Ebenen und Stile von QGIS-Projekten. Shapefile-Nebendateien und QGIS-Daten über 📁. Keine Hintergrundkarte (kein Netzwerk) |
+| ROS-Logs (rosbag) | `.bag` `.mcap` `.db3` | Eigene Leser: ROS-1-Bag (unkomprimiert, bz2- und lz4-Chunks), MCAP (lz4- und zstd-Chunks; ros1-, CDR-, JSON- und Protobuf-Nachrichten), ROS-2-rosbag2-SQLite (Bags vor Iron ohne gespeicherte Definitionen werden mit eingebauten Nachrichtendefinitionen dekodiert). Panels je Nachrichtentyp: Zeitreihendiagramme numerischer Felder, Wiedergabe von Bildern, komprimierten Bildern und Tiefenbildern (H.264 über WebCodecs), LaserScan, PointCloud2 in 3D, Pfad- und Odometrie-Trajektorien, OccupancyGrid-Karten, tf-Baum, Log- und Nachrichtentabellen. **Synchrone Wiedergabe** auf einer Zeitleiste (Abspielen, Einzelschritt, Geschwindigkeit, Suchen; Klick in ein Diagramm oder eine Tabellenzeile springt dorthin). Das File-Preview-Panel liest bereichsweise und öffnet Bags mit mehreren GB |
 | (nicht lesbare Dateien) | Alle oben genannten | Allgemeiner Inspektor: Formaterkennung, Größe, Entropie, Hexdump, Zeichenketten |
 | **File-Preview-Panel** | Alle oben genannten | Ein Panel in der rechten Seitenleiste; siehe [File-Preview-Panel](#file-preview-panel) unten |
 
@@ -113,7 +114,7 @@ Für `.dwg` und `.dwt` installieren Sie auf dieselbe Weise zusätzlich `https://
 # Neueste Version von GitHub installieren (Orca 1.4.252+). Orca gibt die angeforderten Rechte und einen Freigabe-Fingerabdruck aus.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# Eine bestimmte Version: https://github.com/hangams84/orca-file-preview#v0.10.0
+# Eine bestimmte Version: https://github.com/hangams84/orca-file-preview#v0.11.0
 
 # Oder aus einem lokalen Ordner
 orca plugin install ./plugin
@@ -177,6 +178,7 @@ Optionen: [installer/README.md](installer/README.md)
   - DWF: Ein Blatt mit Zeichenbefehlen, die der Leser nicht verarbeiten kann, zeigt die im Paket gespeicherte Miniaturansicht und einen Hinweis.
   - DWG (separates Plugin): 3D-Volumenkörper und Regionen (ACIS), Rasterbildinhalte, OLE-Objekte und Xrefs werden nicht gezeichnet,
     sondern in einem Hinweis aufgelistet.
+  - ROS: ROS-2-IDL-Schemas, XCDR2/PL_CDR-Kodierungen, vollständig komprimierte `.db3.zstd` und ROS-1-Bag v1.2 zeigen stattdessen einen Hinweis. Diagramme verwenden höchstens 8.000 Stichprobenpunkte je Topic.
   - Office: Diagramme und SmartArt in PPTX sowie Zellenformatvorlagen in Tabellenblättern werden vereinfacht dargestellt;
     Tabellenkalkulationen zeigen nur die ersten 20.000 Zeilen. Formeln, Diagramme und OLE-Objekte in `.hwp` erscheinen als beschriftete Rahmen.
 - Mobil-Clients wurden mit dem Browser-Testharness (Smartphone-Profile, WebKit, Modus für ältere Engines) geprüft, nicht auf echten Geräten.

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "R10-1",
+    "severity": "medium",
+    "area": "ros",
+    "title": "ROS 1 .bag, MCAP and ROS 2 .db3 logs requested, with type-specific views and synchronized playback (user request)",
+    "cause": "No renderer",
+    "fix": "Own readers (ROS 1 bag v2.0 via index or linear scan with none/bz2/lz4 chunks; MCAP via summary and chunk indexes or linear scan with lz4/zstd chunks; rosbag2 SQLite read page by page), ROS 1 and CDR deserializers driven by parsed .msg definitions, panels by message type (charts, images, depth, compressed images, H.264 via WebCodecs, laser scans, point clouds, trajectories, maps, tf tree, tables) and one shared timeline for play, step, speed and seek",
+    "status": "fixed"
+  },
+  {
+    "id": "R10-2",
+    "severity": "medium",
+    "area": "ros",
+    "title": "rosbag2 .db3 files from before Iron carry no message definitions",
+    "cause": "Foxy/Humble bags store only type names in the topics table",
+    "fix": "125 built-in ROS 2 definitions (std, geometry, sensor, nav, tf2, visualization, diagnostic, rcl_interfaces and related packages) decode those topics; unknown types are shown as hex with a bilingual notice",
+    "status": "fixed"
+  },
+  {
+    "id": "R10-3",
+    "severity": "medium",
+    "area": "ros",
+    "title": "Bags are often several GB",
+    "cause": "Loading a whole bag into memory is not possible, and Orca hands the editor at most 50 MB",
+    "fix": ".bag .mcap .db3 join RANGED_TYPES: the File Preview panel reads by range and indexes lazily (283 MiB synthetic bag indexed in 64 ms in Node); charts sample at most 8,000 points and only shown images are decoded",
+    "status": "fixed"
+  },
+  {
+    "id": "R10-4",
+    "severity": "low",
+    "area": "ros",
+    "title": "Quoted SQLite column names with spaces were read wrongly",
+    "cause": "The CREATE TABLE column parser split on spaces inside quoted identifiers",
+    "fix": "Quoted identifiers are tokenized whole; unit test added",
+    "status": "fixed"
+  },
+  {
+    "id": "R10-5",
+    "severity": "low",
+    "area": "ros",
+    "title": "Formats and encodings left out",
+    "cause": "ROS 2 IDL schemas, XCDR2/PL_CDR, whole-file .db3.zstd and ROS 1 bag v1.2 are rare and need separate parsers",
+    "fix": "Each is refused with a bilingual notice instead of a hang; listed under known limitations",
+    "status": "known-limitation"
+  }
+]

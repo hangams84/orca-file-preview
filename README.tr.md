@@ -51,6 +51,7 @@ Her biçimin ekran görüntüleri [örnek galerisinde](samples/README.md).
 | Vokseller | `.vox` | MagicaVoxel: yalnızca görünen yüzleri çizilen voksel ağları; palet, sahne yerleşimleri, malzemeler ve katmanlar |
 | NumPy veri görünümleri | `.npy` `.npz` | Derinlik haritaları ve 2B diziler renk haritalı görüntü olarak (değer aralığı, geçersiz sayılan 0/NaN, işaretçi altındaki değer); RGB(A) görüntüler; N×3+ nokta bulutları; kesit kaydırıcısı ve dilimlerle D×H×W vokseller (tensör görünümlerinin yanında) |
 | Harita / CBS verileri | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Kendi okuyucularımız + proj4 (koordinat sistemleri) + sql.js (GeoPackage): katman katman vektör harita (kaydırma/yakınlaştırma, koordinat ağı, ölçek çubuğu), tıklayınca öznitelik penceresi, sıralanabilir ve süzülebilir öznitelik tablosu, GPX yükseklik profili, Kore koordinat sistemleri (EPSG:5186 …), CP949 öznitelikleri, QGIS projelerinin katmanları ve stilleri. Shapefile yan dosyaları ve QGIS verileri 📁 ile. Altlık harita yok (ağ yok) |
+| ROS günlükleri (rosbag) | `.bag` `.mcap` `.db3` | Kendi okuyucularımız: ROS 1 bag (sıkıştırılmamış, bz2 ve lz4 parçaları), MCAP (lz4 ve zstd parçaları; ros1, CDR, JSON ve Protobuf mesajları), ROS 2 rosbag2 SQLite (tanımları saklanmamış Iron öncesi bag dosyaları yerleşik mesaj tanımlarıyla çözülür). Mesaj türüne göre paneller: sayısal alanların zaman serisi grafikleri, görüntü, sıkıştırılmış görüntü ve derinlik oynatma (H.264 WebCodecs ile), LaserScan, 3B PointCloud2, yol ve odometri yörüngeleri, OccupancyGrid haritaları, tf ağacı, günlük ve mesaj tabloları. Tek zaman çizelgesinde **eşzamanlı oynatma** (oynat, adım, hız, sarma; bir grafiğe veya tablo satırına tıklamak oraya gider). File Preview paneli aralık okuyarak birkaç GB’lık bag dosyalarını da açar |
 | (okunamayan dosyalar) | Yukarıdaki tüm biçimler | Genel denetleyici: biçim tanıma, boyut, entropi, onaltılık döküm, dizeler |
 | **File Preview paneli** | Yukarıdaki tüm biçimler | Sağ kenar çubuğunda bir panel; aşağıdaki [File Preview paneli](#file-preview-paneli) bölümüne bakın |
 
@@ -111,7 +112,7 @@ Ekran görüntülü adım adım kılavuz: [docs/install-guide/tr.md](docs/instal
 # GitHub'dan en son sürümü kurun (Orca 1.4.252+). Orca istenen erişimi ve onay parmak izini yazdırır.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# Belirli bir sürüm: https://github.com/hangams84/orca-file-preview#v0.10.0
+# Belirli bir sürüm: https://github.com/hangams84/orca-file-preview#v0.11.0
 
 # Veya yerel bir klasörden
 orca plugin install ./plugin
@@ -173,6 +174,7 @@ Windows 10 veya üzerini gerektirdiğinden Windows 7/8'de yükleyici kurulumu a�
   - Visio: formüller hesaplanmaz (kayıtlı değerler kullanılır). İkili `.vsd` desteklenmez (bilgilendirici bir mesaj gösterilir).
   - DWF: okuyucunun işleyemediği çizim komutları içeren paftalar için pakette kayıtlı küçük resim ve bir uyarı gösterilir.
   - DWG (ayrı eklenti): 3D katılar ve bölgeler (ACIS), raster görsel içeriği, OLE nesneleri ve xref'ler çizilmez; bir notta listelenir.
+  - ROS: ROS 2 IDL şemaları, XCDR2/PL_CDR kodlamaları, tamamı sıkıştırılmış `.db3.zstd` ve ROS 1 bag v1.2 bunun yerine bir uyarı gösterir. Grafikler konu başına en fazla 8.000 nokta örnekler.
   - Office: PPTX'teki grafikler ve SmartArt ile elektronik tablolardaki hücre stilleri basitleştirilir; elektronik tablolarda ilk
     20.000 satır gösterilir. `.hwp` içindeki denklemler, grafikler ve OLE nesneleri etiketli kutular olarak gösterilir.
 - Mobil istemciler gerçek cihazlarda değil, tarayıcı test düzeneğiyle (telefon profilleri, WebKit, eski motor modu) test edildi.

@@ -3,6 +3,26 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [0.11.0] - 2026-12-18
+
+### Added
+- **ROS logs: ROS 1 `.bag`, MCAP (`.mcap`) and ROS 2 rosbag2 SQLite (`.db3`).** Own readers:
+  - **ROS 1 bag v2.0:** read through the index, or a linear scan for unindexed or truncated bags; chunks may be uncompressed, bz2 or lz4.
+  - **MCAP:** read through the summary and chunk indexes, or a linear scan; lz4 and zstd chunks.
+  - **`.db3`:** read page by page with an own SQLite page reader. Uses the definitions stored in the file, otherwise 125 built-in ROS 2 message definitions for bags from before Iron. Per-message zstd compression is supported.
+- **Decoders:** messages encoded as ros1, CDR (XCDR1), JSON or Protobuf. The ROS 1 and CDR deserializers are driven by parsed `.msg` definitions, with no eval. LZ4 frame and block decoding is written here, zstd uses fzstd 0.1.1 (MIT, 7 KB), and bz2 reuses the GIMP decoder.
+- **Viewer:** an overview (file facts and a topic table with counts, frequencies and encodings) plus panels chosen by message type, which you can add, move, widen and close:
+  - time-series charts of numeric fields, with a field picker, crosshair, tooltip and zoom;
+  - image, compressed image and depth playback, with H.264 `CompressedVideo` through WebCodecs;
+  - LaserScan polar plots, PointCloud2 in 3D, and path, pose and odometry trajectories;
+  - OccupancyGrid maps and the tf frame tree;
+  - log and message tables with an expandable message tree.
+- **Synchronized playback** on one timeline that shows message density: play/pause, step, 0.25×–8× speed and scrubbing. Clicking a chart or a table row seeks there. Keys: Space plays or pauses, ←/→ step.
+- **Large files:** the File Preview panel reads bags by byte range and indexes lazily, so a 283 MiB synthetic bag indexed in 64 ms in Node. Charts sample at most 8,000 points per topic.
+
+### Changed
+- `.bag` `.mcap` `.db3` join the AI model bytes editor, renamed "AI Model · ROS Log Preview" (18 of 32 extensions), and are read by range like the model formats.
+
 ## [0.10.0] - 2026-12-17
 
 ### Added

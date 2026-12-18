@@ -26,6 +26,7 @@
 - [Unity · Unreal Engine](#engine)
 - [점군 · 복셀 · 깊이 맵 · Point clouds, voxels, depth maps](#pointcloud)
 - [지도 데이터 · Map / GIS data](#gis)
+- [ROS 로그 · ROS bags, MCAP, db3](#ros)
 - [AI 모델 · AI models](#ai)
 - [오류 처리 샘플 · Error handling](#errors)
 - [하위 폴더 · Subfolders](#folders)
@@ -652,6 +653,40 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 </tr>
 </table>
 
+<a id="ros"></a>
+
+## ROS 로그 · ROS bags, MCAP, db3
+
+토픽의 메시지 타입에 맞춰 차트·이미지·깊이 영상·레이저 스캔·점군·궤적·지도·로그 표 패널을 자동으로 배치하고, 아래 타임라인으로 모든 패널을 동기화해 재생합니다(재생·단계 이동·배속·탐색, 차트나 표를 클릭하면 그 시각으로 이동). 모든 데이터는 합성한 가상 로봇(`demo_robot`)입니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros2-zstd.mcap.jpg"><img src="gallery/ros__demo-ros2-zstd.mcap.jpg" alt="ros/demo-ros2-zstd.mcap" width="100%"></a><br><a href="ros/demo-ros2-zstd.mcap"><code>ros/demo-ros2-zstd.mcap</code></a> — MCAP (ROS 2 CDR, zstd 청크, H.264 영상 토픽 포함)<br><sub>MCAP · 21 토픽 · 1,424 메시지 · 5.99 s · 834.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros1-lz4.mcap.jpg"><img src="gallery/ros__demo-ros1-lz4.mcap.jpg" alt="ros/demo-ros1-lz4.mcap" width="100%"></a><br><a href="ros/demo-ros1-lz4.mcap"><code>ros/demo-ros1-lz4.mcap</code></a> — MCAP (ROS 1 인코딩, lz4 청크)<br><sub>MCAP · 19 토픽 · 1,352 메시지 · 5.99 s · 1.0 MB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros1.bag.jpg"><img src="gallery/ros__demo-ros1.bag.jpg" alt="ros/demo-ros1.bag" width="100%"></a><br><a href="ros/demo-ros1.bag"><code>ros/demo-ros1.bag</code></a> — ROS 1 bag (비압축)<br><sub>ROS1 bag 2.0 · 19 토픽 · 1,352 메시지 · 5.99 s · 2.5 MB</sub></td>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros1-bz2.bag.jpg"><img src="gallery/ros__demo-ros1-bz2.bag.jpg" alt="ros/demo-ros1-bz2.bag" width="100%"></a><br><a href="ros/demo-ros1-bz2.bag"><code>ros/demo-ros1-bz2.bag</code></a> — ROS 1 bag (bz2 청크)<br><sub>ROS1 bag 2.0 · 19 토픽 · 1,352 메시지 · 5.99 s · 957.4 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros2-jazzy.db3.jpg"><img src="gallery/ros__demo-ros2-jazzy.db3.jpg" alt="ros/demo-ros2-jazzy.db3" width="100%"></a><br><a href="ros/demo-ros2-jazzy.db3"><code>ros/demo-ros2-jazzy.db3</code></a> — ROS 2 rosbag2 SQLite (메시지 정의 포함)<br><sub>rosbag2 SQLite (.db3) · 19 토픽 · 1,352 메시지 · 5.99 s · 2.5 MB</sub></td>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros2-humble.db3.jpg"><img src="gallery/ros__demo-ros2-humble.db3.jpg" alt="ros/demo-ros2-humble.db3" width="100%"></a><br><a href="ros/demo-ros2-humble.db3"><code>ros/demo-ros2-humble.db3</code></a> — ROS 2 Humble 방식 db3 (정의 없음 → 내장 정의로 해석, ⚠ 안내)<br><sub>rosbag2 SQLite (.db3) · 19 토픽 · 1,352 메시지 · 5.99 s · 2.4 MB · ⚠</sub></td>
+</tr>
+</table>
+
+**조작 화면 · Interaction**
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ros-playing.jpg"><img src="gallery/ros-playing.jpg" alt="ros-playing.jpg" width="100%"></a><br>재생 중 — 모든 패널이 같은 시각(차트 커서·레이저 스캔·궤적·로그)을 보여 줌</td>
+<td width="50%" valign="top"><a href="gallery/ros-overview.jpg"><img src="gallery/ros-overview.jpg" alt="ros-overview.jpg" width="100%"></a><br>개요 — 파일 정보와 토픽 표(개수·주파수·인코딩), 타입별 패널 추가 버튼</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ros-chart-hover.jpg"><img src="gallery/ros-chart-hover.jpg" alt="ros-chart-hover.jpg" width="100%"></a><br>IMU 차트 — 필드 선택, 십자선과 값 표시</td>
+<td width="50%" valign="top"><a href="gallery/ros-video.jpg"><img src="gallery/ros-video.jpg" alt="ros-video.jpg" width="100%"></a><br>H.264 <code>CompressedVideo</code> 토픽을 WebCodecs로 재생</td>
+</tr>
+</table>
+
 <a id="ai"></a>
 
 ## AI 모델 · AI models
@@ -686,8 +721,10 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | 파일 | 결과 |
 | --- | --- |
 | [`broken.ai`](broken.ai) | 오류 화면: Illustrator 파일의 PDF 부분이 손상되어 대지를 그릴 수 없습니다. |
+| [`broken.bag`](broken.bag) | 오류 화면: bag에서 읽을 수 있는 메시지가 없습니다. 파일이 잘렸거나 손상되었습니다. |
 | [`broken.bomb.docx`](broken.bomb.docx) | 오류 화면: 압축 해제 크기가 비정상적으로 큰 파일이라 열지 않습니다. |
 | [`broken.clx-loop.doc`](broken.clx-loop.doc) | 오류 화면: Word 문서 구조를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다. |
+| [`broken.db3`](broken.db3) | 오류 화면: rosbag2 데이터베이스를 읽지 못했습니다. 파일이 잘렸거나 손상되었습니다. (page 3 is not a table b-tree page (type 0)) |
 | [`broken.dds`](broken.dds) | 오류 화면: DDS 헤더 크기가 99입니다 (124여야 함). 파일이 손상되었습니다. |
 | [`broken.dng`](broken.dng) | 오류 화면: 첫 TIFF 디렉터리를 읽을 수 없습니다. 파일이 손상되었습니다. |
 | [`broken.doc`](broken.doc) | 오류 화면: Word 문서가 아니라 Excel 통합 문서입니다. 확장자를 .xls로 바꿔 열어 보세요. |
@@ -711,6 +748,7 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | [`broken.kml`](broken.kml) | 오류 화면: XML 구문 오류: expected "&gt;" (line 23, column 1) |
 | [`broken.las`](broken.las) | 오류 화면: LAS 파일이 점 데이터 앞에서 끝납니다. |
 | [`broken.laz`](broken.laz) | 오류 화면: LAZ 파일이 잘렸습니다 (청크 표가 없음). |
+| [`broken.mcap`](broken.mcap) | 오류 화면: MCAP 파일에서 읽을 수 있는 메시지가 없습니다. 파일이 잘렸거나 손상되었습니다. |
 | [`broken.ora`](broken.ora) | 오류 화면: 파일이 손상되었거나 지원하지 않는 변형입니다: the zip archive is damaged (invalid zip data). |
 | [`broken.pcd`](broken.pcd) | 오류 화면: PCD 데이터가 잘렸습니다 (196608바이트 중 49016바이트). |
 | [`broken.pdf`](broken.pdf) | 오류 화면: 파일이 손상되었거나 PDF 형식이 아닙니다. |

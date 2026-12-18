@@ -49,6 +49,7 @@ File Preview は、Office・ハングル（Hangul）・PDF・テキスト・画�
 | ボクセル | `.vox` | MagicaVoxel：見える面だけを描くボクセルメッシュ、パレット・シーン配置・マテリアル・レイヤー |
 | NumPy データ表示 | `.npy` `.npz` | 深度マップや 2 次元配列をカラーマップ画像で（値の範囲、0/NaN を無効、カーソル位置の値）、RGB(A) 画像、N×3+ の点群、D×H×W のボクセルと断面（テンソル表示と並んで） |
 | 地図・GIS データ | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 独自リーダー + proj4（座標系）+ sql.js（GeoPackage）：レイヤー別のベクター地図（移動・拡大、経緯線、縮尺）、クリックで属性ポップアップ、並べ替え・絞り込みできる属性表、GPX 標高断面、韓国の座標系（EPSG:5186 など）、CP949 の属性、QGIS プロジェクトのレイヤーとスタイル。シェープファイルの付属ファイルと QGIS のデータは 📁 で。背景地図なし（ネットワークなし） |
+| ROS ログ (rosbag) | `.bag` `.mcap` `.db3` | 独自のリーダー：ROS 1 bag（非圧縮・bz2・lz4 チャンク）、MCAP（lz4・zstd チャンク、ros1・CDR・JSON・Protobuf メッセージ）、ROS 2 rosbag2 SQLite（定義が保存されていない Iron 以前の bag は内蔵のメッセージ定義で解釈）。メッセージ型ごとのパネル：数値フィールドの時系列チャート、画像・圧縮画像・深度画像の再生（H.264 は WebCodecs）、LaserScan、PointCloud2 の 3D、経路・オドメトリの軌跡、OccupancyGrid 地図、tf ツリー、ログ・メッセージの表。1 本のタイムラインで**同期再生**（再生・コマ送り・速度・シーク、チャートや表の行をクリックして移動）。File Preview パネルは範囲読み込みで数 GB の bag も開けます |
 | （読み取れないファイル） | 上記すべての形式 | 汎用インスペクター: 形式の識別、サイズ、エントロピー、16 進ダンプ、文字列 |
 | **File Preview パネル** | 上記すべての形式 | 右サイドバーのパネル。詳しくは下記の [File Preview パネル](#file-preview-パネル) を参照してください |
 
@@ -99,7 +100,7 @@ Orca **1.4.252** 以降が必要です。
 # GitHub から最新版をインストール（Orca 1.4.252+）。Orca が要求する権限と承認用フィンガープリントを表示します。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 特定のバージョン: https://github.com/hangams84/orca-file-preview#v0.10.0
+# 特定のバージョン: https://github.com/hangams84/orca-file-preview#v0.11.0
 
 # またはローカルフォルダーから
 orca plugin install ./plugin
@@ -141,6 +142,7 @@ orca plugin install ./plugin
   - Visio: 数式は評価せず、保存された値を使います。バイナリ形式の `.vsd` には対応していません（案内メッセージを表示）。
   - DWF: リーダーが処理できない描画命令を含むシートは、パッケージに保存されたサムネイルと案内を表示します。
   - DWG（別プラグイン）: 3D ソリッド・リージョン（ACIS）、ラスター画像の内容、OLE オブジェクト、xref は描画せず、一覧で示します。
+  - ROS：ROS 2 IDL スキーマ、XCDR2/PL_CDR エンコーディング、ファイル全体が圧縮された `.db3.zstd`、ROS 1 bag v1.2 は案内メッセージを表示します。チャートはトピックごとに最大 8,000 点をサンプリングします。
   - Office: PPTX のグラフ・SmartArt とシートのセルスタイルは簡略化して表示し、スプレッドシートは先頭の 20,000 行のみ表示します。`.hwp` の数式・グラフ・OLE オブジェクトは名前付きの枠で表示します。
 - モバイルクライアントは実機ではなく、ブラウザーハーネス（スマートフォンのプロファイル、WebKit、旧エンジンモード）で検証しています。
 

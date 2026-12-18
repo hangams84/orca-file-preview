@@ -108,6 +108,18 @@
   "errors": []
  },
  {
+  "file": "broken.bag",
+  "bytes": 4200,
+  "theme": "dark",
+  "state": "error",
+  "viaPanel": false,
+  "info": "",
+  "tabs": [],
+  "message": "미리보기를 표시할 수 없습니다bag에서 읽을 수 있는 메시지가 없습니다. 파일이 잘렸거나 손상되었습니다.자세히code: rosbag-damaged · .bag · 4.1 KB",
+  "image": null,
+  "errors": []
+ },
+ {
   "file": "broken.bomb.docx",
   "bytes": 367,
   "theme": "light",
@@ -128,6 +140,18 @@
   "info": "",
   "tabs": [],
   "message": "미리보기를 표시할 수 없습니다Word 문서 구조를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다.자세히code: word · .doc · 21.5 KB",
+  "image": null,
+  "errors": []
+ },
+ {
+  "file": "broken.db3",
+  "bytes": 20480,
+  "theme": "dark",
+  "state": "error",
+  "viaPanel": false,
+  "info": "",
+  "tabs": [],
+  "message": "미리보기를 표시할 수 없습니다rosbag2 데이터베이스를 읽지 못했습니다. 파일이 잘렸거나 손상되었습니다. (page 3 is not a table b-tree page (type 0))자세히code: db3-damaged · .db3 · 20.0 KB",
   "image": null,
   "errors": []
  },
@@ -404,6 +428,18 @@
   "info": "",
   "tabs": [],
   "message": "미리보기를 표시할 수 없습니다LAZ 파일이 잘렸습니다 (청크 표가 없음).자세히code: laz-truncated · .laz · 42.9 KB",
+  "image": null,
+  "errors": []
+ },
+ {
+  "file": "broken.mcap",
+  "bytes": 3000,
+  "theme": "dark",
+  "state": "error",
+  "viaPanel": false,
+  "info": "",
+  "tabs": [],
+  "message": "미리보기를 표시할 수 없습니다MCAP 파일에서 읽을 수 있는 메시지가 없습니다. 파일이 잘렸거나 손상되었습니다.자세히code: mcap-damaged · .mcap · 2.9 KB",
   "image": null,
   "errors": []
  },
@@ -747,6 +783,78 @@
   "tabs": [],
   "message": "",
   "image": "kicad-project__demo.kicad_sch.jpg",
+  "errors": []
+ },
+ {
+  "file": "ros/demo-ros1-bz2.bag",
+  "bytes": 980403,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "ROS1 bag 2.0 · 19 토픽 · 1,352 메시지 · 5.99 s · 957.4 KB",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros1-bz2.bag.jpg",
+  "errors": []
+ },
+ {
+  "file": "ros/demo-ros1-lz4.mcap",
+  "bytes": 1095312,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MCAP · 19 토픽 · 1,352 메시지 · 5.99 s · 1.0 MB",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros1-lz4.mcap.jpg",
+  "errors": []
+ },
+ {
+  "file": "ros/demo-ros1.bag",
+  "bytes": 2655768,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "ROS1 bag 2.0 · 19 토픽 · 1,352 메시지 · 5.99 s · 2.5 MB",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros1.bag.jpg",
+  "errors": []
+ },
+ {
+  "file": "ros/demo-ros2-humble.db3",
+  "bytes": 2539520,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "rosbag2 SQLite (.db3) · 19 토픽 · 1,352 메시지 · 5.99 s · 2.4 MB · ⚠",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros2-humble.db3.jpg",
+  "errors": []
+ },
+ {
+  "file": "ros/demo-ros2-jazzy.db3",
+  "bytes": 2576384,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "rosbag2 SQLite (.db3) · 19 토픽 · 1,352 메시지 · 5.99 s · 2.5 MB",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros2-jazzy.db3.jpg",
+  "errors": []
+ },
+ {
+  "file": "ros/demo-ros2-zstd.mcap",
+  "bytes": 854044,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MCAP · 21 토픽 · 1,424 메시지 · 5.99 s · 834.0 KB",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros2-zstd.mcap.jpg",
   "errors": []
  },
  {

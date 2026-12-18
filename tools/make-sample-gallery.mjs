@@ -41,7 +41,13 @@ const EXTRA = [
   'cad2d/dimensions.dxf',
   'cad2d/hatches.dxf',
   'kicad-project/demo.kicad_sch',
-  'diagram/masters.vsdx'
+  'diagram/masters.vsdx',
+  'ros/demo-ros2-zstd.mcap',
+  'ros/demo-ros1-lz4.mcap',
+  'ros/demo-ros1.bag',
+  'ros/demo-ros1-bz2.bag',
+  'ros/demo-ros2-jazzy.db3',
+  'ros/demo-ros2-humble.db3'
 ]
 const only = typeof args.only === 'string' ? args.only.split(',') : null
 const files = [...fixtures(args), ...EXTRA.filter((f) => !only || only.some((o) => f.includes(o)))].filter((f) => hasSuffix(f, EXT))
