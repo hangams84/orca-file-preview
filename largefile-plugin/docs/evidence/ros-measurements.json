@@ -1,0 +1,595 @@
+{
+ "date": "2026-12-18",
+ "node": "v24.22.0",
+ "budgetMB": 45,
+ "note": "Synthetic bags from tools/make-big-ros-bags.py: 75 s, /imu 100 Hz, /odom 50 Hz, /camera/image_raw 30 Hz 640x480 rgb8, /points 10 Hz 20,000 points. One process per run (tools/measure-ros.ts), files warm in the OS cache. For the .zstd input the uncompressed size is listed; the first inspect includes decompressing it into the cache.",
+ "sources": {
+  "demo_robot.bag": {
+   "format": "ROS 1 bag 2.0",
+   "bytes": 2320267102,
+   "duration": 75,
+   "messages": 14250
+  },
+  "demo_robot_mcap/metadata.yaml": {
+   "format": "MCAP",
+   "bytes": 2319961670,
+   "duration": 75,
+   "messages": 14250
+  },
+  "demo_robot_db3/demo_robot_db3.db3": {
+   "format": "rosbag2 SQLite (.db3) · rosbags",
+   "bytes": 2322747392,
+   "duration": 75,
+   "messages": 14250
+  },
+  "demo_robot.db3.zstd": {
+   "compressedBytes": 2015368018,
+   "format": "rosbag2 SQLite (.db3) · rosbags",
+   "bytes": 2322747392,
+   "duration": 75,
+   "messages": 14250
+  }
+ },
+ "runs": [
+  {
+   "input": "demo_robot.bag",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "overview"
+   },
+   "inspectMs": 135,
+   "deriveMs": 1511,
+   "peakRssMB": 116,
+   "output": "demo_robot.overview.mcap",
+   "outputBytes": 38632558,
+   "outputMessages": 11470,
+   "chunkCompression": "lz4",
+   "topics": [
+    {
+     "name": "/camera/image_raw",
+     "kept": 127,
+     "of": 2250,
+     "hz": 1.68,
+     "change": "640×480 rgb8 → 320×240 rgb8"
+    },
+    {
+     "name": "/imu",
+     "kept": 7500,
+     "of": 7500,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 3750,
+     "of": 3750,
+     "hz": 50
+    },
+    {
+     "name": "/points",
+     "kept": 93,
+     "of": 750,
+     "hz": 1.23,
+     "change": "20,000 points → 5,000 points"
+    }
+   ]
+  },
+  {
+   "input": "demo_robot.bag",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 30,
+    "end": 31
+   },
+   "inspectMs": 130,
+   "deriveMs": 329,
+   "peakRssMB": 126,
+   "output": "demo_robot.t30-31.mcap",
+   "outputBytes": 28496913,
+   "outputMessages": 194,
+   "chunkCompression": "zstd",
+   "topics": [
+    {
+     "name": "/camera/image_raw",
+     "kept": 31,
+     "of": 31,
+     "hz": 30
+    },
+    {
+     "name": "/imu",
+     "kept": 101,
+     "of": 101,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 51,
+     "of": 51,
+     "hz": 50
+    },
+    {
+     "name": "/points",
+     "kept": 11,
+     "of": 11,
+     "hz": 10
+    }
+   ]
+  },
+  {
+   "input": "demo_robot.bag",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 30,
+    "end": 33
+   },
+   "refused": "The window 30–33 s does not fit: only about 1.7 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 30–31.5 s) or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The overview mode keeps the whole duration instead.",
+   "ms": 498
+  },
+  {
+   "input": "demo_robot.bag",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 10,
+    "end": 40
+   },
+   "refused": "The window 10–40 s holds about 885 MB: only about 1.5 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 10–11.3 s) or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The overview mode keeps the whole duration instead.",
+   "ms": 226
+  },
+  {
+   "input": "demo_robot.bag",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 0,
+    "end": 75,
+    "topics": [
+     "/imu",
+     "/odom"
+    ]
+   },
+   "inspectMs": 123,
+   "deriveMs": 489,
+   "peakRssMB": 92,
+   "output": "demo_robot.t0-75.2of4.mcap",
+   "outputBytes": 782046,
+   "outputMessages": 11250,
+   "chunkCompression": "zstd",
+   "topics": [
+    {
+     "name": "/imu",
+     "kept": 7500,
+     "of": 7500,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 3750,
+     "of": 3750,
+     "hz": 49.99
+    }
+   ]
+  },
+  {
+   "input": "demo_robot_mcap/metadata.yaml",
+   "engine": "rosbag-folder",
+   "mode": {
+    "mode": "overview"
+   },
+   "inspectMs": 78,
+   "deriveMs": 1360,
+   "peakRssMB": 121,
+   "output": "demo_robot_mcap.overview.mcap",
+   "outputBytes": 38859667,
+   "outputMessages": 11470,
+   "chunkCompression": "lz4",
+   "topics": [
+    {
+     "name": "/camera/image_raw",
+     "kept": 127,
+     "of": 2250,
+     "hz": 1.68,
+     "change": "640×480 rgb8 → 320×240 rgb8"
+    },
+    {
+     "name": "/imu",
+     "kept": 7500,
+     "of": 7500,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 3750,
+     "of": 3750,
+     "hz": 50
+    },
+    {
+     "name": "/points",
+     "kept": 93,
+     "of": 750,
+     "hz": 1.23,
+     "change": "20,000 points → 5,000 points"
+    }
+   ]
+  },
+  {
+   "input": "demo_robot_mcap/metadata.yaml",
+   "engine": "rosbag-folder",
+   "mode": {
+    "mode": "window",
+    "start": 30,
+    "end": 31
+   },
+   "inspectMs": 83,
+   "deriveMs": 251,
+   "peakRssMB": 112,
+   "output": "demo_robot_mcap.t30-31.mcap",
+   "outputBytes": 28490223,
+   "outputMessages": 194,
+   "chunkCompression": "zstd",
+   "topics": [
+    {
+     "name": "/camera/image_raw",
+     "kept": 31,
+     "of": 31,
+     "hz": 30
+    },
+    {
+     "name": "/imu",
+     "kept": 101,
+     "of": 101,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 51,
+     "of": 51,
+     "hz": 50
+    },
+    {
+     "name": "/points",
+     "kept": 11,
+     "of": 11,
+     "hz": 10
+    }
+   ]
+  },
+  {
+   "input": "demo_robot_mcap/metadata.yaml",
+   "engine": "rosbag-folder",
+   "mode": {
+    "mode": "window",
+    "start": 30,
+    "end": 33
+   },
+   "refused": "The window 30–33 s does not fit: only about 1.7 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 30–31.5 s) or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The overview mode keeps the whole duration instead.",
+   "ms": 395
+  },
+  {
+   "input": "demo_robot_mcap/metadata.yaml",
+   "engine": "rosbag-folder",
+   "mode": {
+    "mode": "window",
+    "start": 10,
+    "end": 40
+   },
+   "refused": "The window 10–40 s holds about 885 MB: only about 1.5 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 10–11.3 s) or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The overview mode keeps the whole duration instead.",
+   "ms": 140
+  },
+  {
+   "input": "demo_robot_mcap/metadata.yaml",
+   "engine": "rosbag-folder",
+   "mode": {
+    "mode": "window",
+    "start": 0,
+    "end": 75,
+    "topics": [
+     "/imu",
+     "/odom"
+    ]
+   },
+   "inspectMs": 81,
+   "deriveMs": 323,
+   "peakRssMB": 91,
+   "output": "demo_robot_mcap.t0-75.2of4.mcap",
+   "outputBytes": 763283,
+   "outputMessages": 11250,
+   "chunkCompression": "zstd",
+   "topics": [
+    {
+     "name": "/imu",
+     "kept": 7500,
+     "of": 7500,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 3750,
+     "of": 3750,
+     "hz": 49.99
+    }
+   ]
+  },
+  {
+   "input": "demo_robot_db3/demo_robot_db3.db3",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "overview"
+   },
+   "inspectMs": 113,
+   "deriveMs": 1382,
+   "peakRssMB": 133,
+   "output": "demo_robot_db3.overview.mcap",
+   "outputBytes": 38850464,
+   "outputMessages": 11470,
+   "chunkCompression": "lz4",
+   "topics": [
+    {
+     "name": "/camera/image_raw",
+     "kept": 127,
+     "of": 2250,
+     "hz": 1.68,
+     "change": "640×480 rgb8 → 320×240 rgb8"
+    },
+    {
+     "name": "/imu",
+     "kept": 7500,
+     "of": 7500,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 3750,
+     "of": 3750,
+     "hz": 50
+    },
+    {
+     "name": "/points",
+     "kept": 93,
+     "of": 750,
+     "hz": 1.23,
+     "change": "20,000 points → 5,000 points"
+    }
+   ]
+  },
+  {
+   "input": "demo_robot_db3/demo_robot_db3.db3",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 30,
+    "end": 31
+   },
+   "inspectMs": 113,
+   "deriveMs": 332,
+   "peakRssMB": 146,
+   "output": "demo_robot_db3.t30-31.mcap",
+   "outputBytes": 28491023,
+   "outputMessages": 194,
+   "chunkCompression": "zstd",
+   "topics": [
+    {
+     "name": "/camera/image_raw",
+     "kept": 31,
+     "of": 31,
+     "hz": 30
+    },
+    {
+     "name": "/imu",
+     "kept": 101,
+     "of": 101,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 51,
+     "of": 51,
+     "hz": 50
+    },
+    {
+     "name": "/points",
+     "kept": 11,
+     "of": 11,
+     "hz": 10
+    }
+   ]
+  },
+  {
+   "input": "demo_robot_db3/demo_robot_db3.db3",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 30,
+    "end": 33
+   },
+   "refused": "The window 30–33 s does not fit: only about 1.7 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 30–31.5 s) or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The overview mode keeps the whole duration instead.",
+   "ms": 426
+  },
+  {
+   "input": "demo_robot_db3/demo_robot_db3.db3",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 10,
+    "end": 40
+   },
+   "refused": "The window 10–40 s holds about 885 MB: only about 1.5 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 10–11.3 s) or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The overview mode keeps the whole duration instead.",
+   "ms": 207
+  },
+  {
+   "input": "demo_robot_db3/demo_robot_db3.db3",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 0,
+    "end": 75,
+    "topics": [
+     "/imu",
+     "/odom"
+    ]
+   },
+   "inspectMs": 108,
+   "deriveMs": 153,
+   "peakRssMB": 116,
+   "output": "demo_robot_db3.t0-75.2of4.mcap",
+   "outputBytes": 763683,
+   "outputMessages": 11250,
+   "chunkCompression": "zstd",
+   "topics": [
+    {
+     "name": "/imu",
+     "kept": 7500,
+     "of": 7500,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 3750,
+     "of": 3750,
+     "hz": 49.99
+    }
+   ]
+  },
+  {
+   "input": "demo_robot.db3.zstd",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "overview"
+   },
+   "inspectMs": 13759,
+   "deriveMs": 1316,
+   "peakRssMB": 150,
+   "output": "demo_robot.overview.mcap",
+   "outputBytes": 38850464,
+   "outputMessages": 11470,
+   "chunkCompression": "lz4",
+   "topics": [
+    {
+     "name": "/camera/image_raw",
+     "kept": 127,
+     "of": 2250,
+     "hz": 1.68,
+     "change": "640×480 rgb8 → 320×240 rgb8"
+    },
+    {
+     "name": "/imu",
+     "kept": 7500,
+     "of": 7500,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 3750,
+     "of": 3750,
+     "hz": 50
+    },
+    {
+     "name": "/points",
+     "kept": 93,
+     "of": 750,
+     "hz": 1.23,
+     "change": "20,000 points → 5,000 points"
+    }
+   ]
+  },
+  {
+   "input": "demo_robot.db3.zstd",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 30,
+    "end": 31
+   },
+   "inspectMs": 424,
+   "deriveMs": 416,
+   "peakRssMB": 137,
+   "output": "demo_robot.t30-31.mcap",
+   "outputBytes": 28491023,
+   "outputMessages": 194,
+   "chunkCompression": "zstd",
+   "topics": [
+    {
+     "name": "/camera/image_raw",
+     "kept": 31,
+     "of": 31,
+     "hz": 30
+    },
+    {
+     "name": "/imu",
+     "kept": 101,
+     "of": 101,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 51,
+     "of": 51,
+     "hz": 50
+    },
+    {
+     "name": "/points",
+     "kept": 11,
+     "of": 11,
+     "hz": 10
+    }
+   ]
+  },
+  {
+   "input": "demo_robot.db3.zstd",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 30,
+    "end": 33
+   },
+   "refused": "The window 30–33 s does not fit: only about 1.7 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 30–31.5 s) or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The overview mode keeps the whole duration instead.",
+   "ms": 660
+  },
+  {
+   "input": "demo_robot.db3.zstd",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 10,
+    "end": 40
+   },
+   "refused": "The window 10–40 s holds about 885 MB: only about 1.5 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 10–11.3 s) or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The overview mode keeps the whole duration instead.",
+   "ms": 217
+  },
+  {
+   "input": "demo_robot.db3.zstd",
+   "engine": "rosbag",
+   "mode": {
+    "mode": "window",
+    "start": 0,
+    "end": 75,
+    "topics": [
+     "/imu",
+     "/odom"
+    ]
+   },
+   "inspectMs": 10853,
+   "deriveMs": 261,
+   "peakRssMB": 151,
+   "output": "demo_robot.t0-75.2of4.mcap",
+   "outputBytes": 763683,
+   "outputMessages": 11250,
+   "chunkCompression": "zstd",
+   "topics": [
+    {
+     "name": "/imu",
+     "kept": 7500,
+     "of": 7500,
+     "hz": 100
+    },
+    {
+     "name": "/odom",
+     "kept": 3750,
+     "of": 3750,
+     "hz": 49.99
+    }
+   ]
+  }
+ ]
+}

@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as main from './main.ts'
 import { cleanup, tmp } from './test/tmp.ts'
+import { demoTopics, writeBag1 } from './test/rosgen.ts'
 
 after(cleanup)
 
@@ -122,5 +123,42 @@ test('a request naming a workspace stays there even when another one is focused'
   assert.equal(existsSync(join(focused, '.orca-preview-cache')), false)
   assert.ok(JSON.stringify(h.callsOf('editor.open')).includes('"w2"'))
   await assert.rejects(w.request('lf.open', { workspaceId: 'nope', path: 'a.log' }), /No such workspace/)
+  await w.deactivate()
+})
+
+test('a ROS bag: facts first (lf.ros.inspect), then an overview and a time window as MCAP', async () => {
+  const ws = tmp()
+  mkdirSync(join(ws, 'logs'))
+  writeBag1(join(ws, 'logs', 'demo_robot.bag'), demoTopics({ seconds: 20, cdr: false, w: 96, h: 72 }))
+  const h = host(ws)
+  const w = await mountWorker(main, { host: h })
+  const row = (await w.request('lf.plan', { path: 'logs/demo_robot.bag' })) as { engine: string; engines: { id: string }[] }
+  assert.equal(row.engine, 'rosbag')
+  assert.ok(!row.engines.some((e) => e.id === 'rosbag-folder'), 'a lone bag is not a bag folder')
+  const { jobId } = (await w.request('lf.ros.inspect', { path: 'logs/demo_robot.bag' })) as { jobId: string }
+  const ins = (await w.request('lf.wait', { jobId })) as unknown as { state: string; kind: string; info: { ros: { duration: number; messages: number; topics: { name: string; type: string; count: number; hz: number; bytes: number }[] } }; error?: string }
+  assert.equal(ins.state, 'done', ins.error)
+  assert.equal(ins.kind, 'inspect')
+  assert.deepEqual(ins, JSON.parse(JSON.stringify(ins)))
+  assert.equal(ins.info.ros.messages, 2000 + 200 + 100)
+  assert.deepEqual(ins.info.ros.topics.map((t) => [t.name, t.type, t.count, Math.round(t.hz)]), [['/imu', 'std_msgs/Float64', 2000, 100], ['/camera/image_raw', 'sensor_msgs/Image', 200, 10], ['/points', 'sensor_msgs/PointCloud2', 100, 5]])
+
+  const open = async (ros: { mode: 'overview' | 'window'; start?: number; end?: number; topics?: string[] }): Promise<{ state: string; open: string; info: { ros: { mode: string; topics: { name: string }[] } }; error?: string; cached?: boolean }> => {
+    const { jobId: id } = (await w.request('lf.open', { path: 'logs/demo_robot.bag', ros })) as { jobId: string }
+    return (await w.request('lf.wait', { jobId: id })) as never
+  }
+  const ov = await open({ mode: 'overview' })
+  assert.equal(ov.state, 'done', ov.error)
+  assert.match(ov.open, /^\.orca-preview-cache\/[0-9a-f]{16}\/demo_robot\.overview\.mcap$/)
+  assert.equal(ov.info.ros.mode, 'overview')
+  const win = await open({ mode: 'window', start: 2, end: 4.5, topics: ['/imu', '/camera/image_raw'] })
+  assert.equal(win.state, 'done', win.error)
+  assert.match(win.open, /demo_robot\.t2-4\.5\.2of3\.mcap$/)
+  assert.deepEqual(win.info.ros.topics.map((t) => t.name), ['/imu', '/camera/image_raw'])
+  assert.equal((await open({ mode: 'overview' })).cached, true)
+  assert.ok(JSON.stringify(h.callsOf('editor.open')).includes('demo_robot.t2-4.5.2of3.mcap'))
+  await assert.rejects(w.request('lf.open', { path: 'logs/demo_robot.bag', ros: { mode: 'everything' as 'overview' } }), /overview or window/)
+  await assert.rejects(w.request('lf.ros.inspect', { path: 'logs/demo_robot.bag', engine: 'hex' }), /Not a ROS bag engine/)
+  assert.deepEqual(w.refusals, [])
   await w.deactivate()
 })

@@ -11,6 +11,8 @@ import { decimate, meshSource, stlSource, trianglesFor, writeGlb, type TriangleS
 import { occtSource } from './occt.ts'
 import { slimOffice } from './office.ts'
 import { pdfRange } from './pdf.ts'
+import { resolveRosInput, stampOf, unzstdToCache } from './ros/inputs.ts'
+import { deriveRosBag, factsOf, openBag, type RosFacts, type RosOptions } from './ros/rosbag.ts'
 import { extOf, MB, safeName, stemOf, UserError, type Progress } from './util.ts'
 
 /** Orca's first-read limit for editors (MAX_BINARY_BYTES); a derivative must stay under it. */
@@ -25,6 +27,32 @@ export interface DeriveSettings {
 export interface DeriveOptions {
   /** PDF engines: first page of the range (0-based). */
   from?: number
+  /** ROS bag engines: overview or time window, and the topics to keep. */
+  ros?: RosOptions
+}
+
+const isRos = (engine: EngineId): boolean => engine === 'rosbag' || engine === 'rosbag-folder'
+
+/** The bag files of a ROS engine, whole-file zstd ones decompressed into the cache first. */
+async function rosFiles(path: string, engine: EngineId, cache: PreviewCache, progress: Progress, signal?: AbortSignal): Promise<{ files: string[]; label: string }> {
+  const inp = resolveRosInput(path, engine === 'rosbag-folder')
+  const files: string[] = []
+  for (let i = 0; i < inp.files.length; i++) {
+    const f = inp.files[i]
+    files.push(/\.zstd$/i.test(f) ? await unzstdToCache(f, cache, (x, m) => progress((i + x) / inp.files.length, m), signal) : f)
+  }
+  return { files, label: inp.label }
+}
+
+/** Source facts of a ROS bag (or bag folder) for the panel: duration, topics with type, count, rate, bytes. */
+export async function inspectRos(input: string, engine: EngineId, cache: PreviewCache, progress: Progress, signal?: AbortSignal): Promise<RosFacts> {
+  const r = await rosFiles(resolve(input), engine, cache, (f, m) => progress(0.5 * f, m), signal)
+  const bag = await openBag(r.files, (f, m) => progress(0.5 + 0.5 * f, m), signal)
+  try {
+    return factsOf(bag)
+  } finally {
+    await bag.close()
+  }
 }
 
 export interface DeriveCtx {
@@ -58,12 +86,18 @@ export async function derive(input: string, engine: EngineId, opts: DeriveOption
   if (!def) throw new UserError(`Unknown engine ${engine}.`)
   if (def.tool && !ctx.tools[def.tool]) throw new UserError(`${def.en} needs ${def.tool}, which was not found on this computer.`)
   const { budget } = ctx.settings
-  const variant = JSON.stringify({ b: budget, t: ctx.settings.maxTriangles, f: opts.from ?? 0 })
+  // ROS: every bag file of a folder counts, and the mode, window and topics
+  const rosInput = isRos(engine) ? resolveRosInput(path, engine === 'rosbag-folder') : null
+  const ros = rosInput ? { ...normalizeRos(opts.ros), files: rosInput.files.map((f) => { const s = stampOf(f); return [s.path, s.size, Math.round(s.mtimeMs)] }) } : undefined
+  const variant = JSON.stringify({ b: budget, t: ctx.settings.maxTriangles, f: opts.from ?? 0, ros })
   const key = cacheKey(src, engine, variant)
   // text and hex pointers are tiny and carry a fresh token each time
   const hit = engine === 'text' || engine === 'hex' ? null : ctx.cache.lookup(key)
   if (hit) return { entry: hit, open: ctx.cache.relPath(join(ctx.cache.dirFor(key), hit.primary)), cached: true }
 
+  // whole-file zstd bags are decompressed (and committed to the cache) before this derivative's
+  // folder exists: a commit sweeps folders the cache index does not know yet
+  const rosIn = rosInput ? await rosFiles(path, engine, ctx.cache, (f, m) => ctx.progress(0.3 * f, m), ctx.signal) : null
   const dir = ctx.cache.prepare(key)
   const stem = safeName(stemOf(path))
   const files: string[] = []
@@ -201,6 +235,15 @@ export async function derive(input: string, engine: EngineId, opts: DeriveOption
         Object.assign(info, { tensors: r.tensors, droppedBytes: r.dropped, format: r.format })
         break
       }
+      case 'rosbag':
+      case 'rosbag-folder': {
+        const from = rosIn!.files.some((f, i) => f !== rosInput!.files[i]) ? 0.3 : 0
+        const r = await deriveRosBag(rosIn!.files, safeName(rosIn!.label), normalizeRos(opts.ros), dir, budget, (f, m) => ctx.progress(from + (1 - from) * f, m), ctx.signal)
+        primary = r.name
+        files.push(r.name)
+        Object.assign(info, { ros: r.report, files: r.facts.files, duration: r.facts.duration })
+        break
+      }
       case 'kicad': {
         primary = `${stem}.preview.pdf`
         Object.assign(info, await kicadToPdf(ext$, path, out(primary), ext))
@@ -226,4 +269,18 @@ export async function derive(input: string, engine: EngineId, opts: DeriveOption
     rmSync(dir, { recursive: true, force: true })
     throw e
   }
+}
+
+/** ROS options with defaults and sane values (they come from the panel). */
+export function normalizeRos(o: RosOptions | undefined): RosOptions {
+  const mode = o?.mode === 'window' ? 'window' : 'overview'
+  const out: RosOptions = { mode }
+  if (Array.isArray(o?.topics)) out.topics = [...new Set(o!.topics.filter((t) => typeof t === 'string'))].sort()
+  if (mode === 'window') {
+    const a = Number(o?.start)
+    const b = Number(o?.end)
+    out.start = Number.isFinite(a) ? Math.max(0, Math.round(a * 10) / 10) : 0
+    if (Number.isFinite(b)) out.end = Math.max(0, Math.round(b * 10) / 10)
+  }
+  return out
 }

@@ -23,6 +23,8 @@ export type EngineId =
   | 'ffmpeg-audio'
   | 'ai-skeleton'
   | 'kicad'
+  | 'rosbag'
+  | 'rosbag-folder'
   | 'text'
   | 'hex'
 
@@ -35,6 +37,8 @@ export interface EngineDef {
   out: string
   en: string
   ko: string
+  /** Further test on the file name (double suffixes such as .db3.zstd, metadata.yaml). */
+  match?: (name: string) => boolean
 }
 
 export const ENGINES: EngineDef[] = [
@@ -50,6 +54,8 @@ export const ENGINES: EngineDef[] = [
   { id: 'ffmpeg-video', tool: 'ffmpeg', exts: ['mp4', 'mov', 'mkv', 'avi', 'webm', 'wmv', 'flv', 'm4v', 'mpg', 'mpeg', 'ts', 'mts', 'm2ts', '3gp'], out: 'mp4', en: 'ffmpeg → low-resolution MP4 + contact sheet', ko: 'ffmpeg → 저해상도 MP4 + 썸네일 시트' },
   { id: 'ffmpeg-audio', tool: 'ffmpeg', exts: ['wav', 'flac', 'mp3', 'm4a', 'ogg', 'oga', 'opus', 'aac', 'aif', 'aiff', 'wma'], out: 'm4a', en: 'ffmpeg → compressed audio + waveform', ko: 'ffmpeg → 압축 오디오 + 파형' },
   { id: 'ai-skeleton', exts: ['safetensors', 'gguf', 'pt', 'pth', 'ckpt', 'onnx', 'npz'], out: 'same', en: 'Built-in model skeleton (structure, no tensor data)', ko: '내장 모델 골격(구조만, 텐서 데이터 제외)' },
+  { id: 'rosbag', exts: ['bag', 'mcap', 'db3', 'zstd'], match: (n) => !/\.zstd$/i.test(n) || /\.(db3|mcap)\.zstd$/i.test(n), out: 'mcap', en: 'Built-in ROS bag → MCAP (overview or time window)', ko: '내장 ROS bag → MCAP(전체 개요 또는 시간 구간)' },
+  { id: 'rosbag-folder', exts: ['bag', 'mcap', 'db3', 'zstd', 'yaml', 'yml'], match: (n) => !/\.(zstd|ya?ml)$/i.test(n) || /\.(db3|mcap)\.zstd$/i.test(n) || /(^|[\\/])metadata\.ya?ml$/i.test(n), out: 'mcap', en: 'Built-in ROS bag folder (all splits) → MCAP', ko: '내장 ROS bag 폴더(분할 파일 전체) → MCAP' },
   { id: 'kicad', tool: 'kicad', exts: ['kicad_pcb', 'kicad_sch'], out: 'pdf', en: 'kicad-cli → PDF', ko: 'kicad-cli → PDF' },
   { id: 'text', exts: [], out: 'lfview', en: 'Large Text viewer (paged)', ko: '대용량 텍스트 뷰어(페이지)' },
   { id: 'hex', exts: [], out: 'lfview', en: 'Hex viewer', ko: '16진수 뷰어' }

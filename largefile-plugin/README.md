@@ -37,6 +37,7 @@ Node 엔진이나 설치된 외부 프로그램으로) 처리해 **45 MB 이하�
 | 오디오 | — | ffmpeg: AAC + 파형 그림 | `.m4a`, `.png` |
 | safetensors · GGUF · PyTorch(zip) · ONNX · NPZ | 모델 **골격**(구조·메타데이터만, 텐서 값 제외) | — | 같은 형식 |
 | KiCad PCB · 회로도 | (텍스트 뷰어) | kicad-cli → PDF | `.pdf` |
+| ROS 1 `.bag` · `.mcap` · rosbag2 `.db3` · `.db3.zstd` / `.mcap.zstd` · rosbag2 bag 폴더(`metadata.yaml`, 분할 파일) | **ROS bag**: 전체 개요, 시간 구간, 토픽 선택(아래 참고) | — | `.mcap` |
 | 텍스트 · 로그 · CSV · 그 밖의 모든 파일 | 대용량 텍스트 뷰어 / 16진수 뷰어 | — | `.lfview` |
 
 외부 엔진은 **설정 → 플러그인 → File Preview Large File Extension**의 경로 → PATH → 일반적인 설치 폴더
@@ -49,6 +50,33 @@ Node 엔진이나 설치된 외부 프로그램으로) 처리해 **45 MB 이하�
 - CSV/TSV 표 보기(머리글 고정), 인코딩 감지(UTF-8, UTF-16, EUC-KR), 이진 파일은 16진수 보기.
 - `.lfview` 파일은 경로가 아닌 **토큰**만 담습니다. 토큰은 이 플러그인의 저장소에 등록된 것만 통하므로,
   다른 사람이 만든 `.lfview`로 임의의 파일을 읽게 할 수 없습니다.
+
+### ROS bag
+
+ROS 1·ROS 2 기록은 몇 GB인 경우가 많습니다. **ROS bag** 엔진은 파일을 스트리밍으로 읽고(색인이 있으면
+색인을, 없으면 처음부터 끝까지 훑어서) 크기 예산 안의 **MCAP 하나**를 씁니다. 이 MCAP은 File Preview의 ROS
+로그 뷰어가 동기화 재생으로 엽니다.
+
+- **입력:** ROS 1 `.bag`(무압축·bz2·lz4 청크, 색인 유무 무관), `.mcap`, rosbag2 `.db3`(정의가 저장되지 않은
+  Humble 포함), 파일 전체를 압축한 `.db3.zstd` / `.mcap.zstd`(캐시에 한 번 풀어 둠). rosbag2
+  `metadata.yaml`이나 분할 파일(`name_0.db3`, `name_1.db3` …)을 고르면 **ROS bag 폴더**도 제안합니다. 분할
+  파일을 모두 하나의 타임라인으로 합칩니다.
+- **먼저 정보:** 파일을 고르면 형식, 길이, 메시지 수, 참고 사항과 토픽마다 형식·개수·주기·바이트를 보여 줍니다.
+- **개요(Overview)**는 전체 길이를 유지합니다. 작은 토픽(IMU, 오도메트리, tf 등)은 들어가면 모두 넣고, 큰
+  토픽은 시간에 고르게 솎아 냅니다(많아야 초당 한 프레임 정도). 원본(raw) 이미지는 박스 필터로 줄이고, 더 작으면
+  PNG `CompressedImage`로 저장합니다(8비트만. 깊이 영상은 값 범위와 색이 맞도록 raw로 둡니다).
+  `CompressedImage`는 솎아 내기만 하고, `PointCloud2`는 솎아 내고 점도 줄입니다. 결과 보고에 토픽마다 남긴
+  개수, 주기, 크기 변화가 나옵니다.
+- **시간 구간(Time window)**은 시작과 끝(초 또는 백분율) 사이의 메시지를 바이트 그대로 모두 넣습니다. 예산을
+  넘으면 그렇다고 알리고, 더 짧은 구간이나 뺄 만한 큰 토픽을 제안합니다.
+- **토픽:** 두 모드 모두 넣을 토픽을 체크해서 고를 수 있습니다.
+- 인코딩과 스키마를 유지합니다: `ros1` + `ros1msg`, `cdr` + `ros2msg`/`ros2idl`. 정의가 없는 Humble
+  `.db3`는 흔한 형식에 한해 내장 ROS 2 정의를 MCAP에 넣어 둡니다.
+- 결과 이름: `name.overview.mcap` 또는 `name.t120-300.mcap`(토픽을 뺐으면 `.3of7`). 모드·구간·토픽이 캐시
+  키에 들어갑니다.
+
+2.3 GB 합성 bag(75초, 30 Hz 640×480 카메라, 10 Hz 2만 점 클라우드, 100 Hz IMU)에서 개요는 ROS 1 `.bag`,
+MCAP, `.db3` 모두 약 1.5초, 메모리 160 MB 미만이었습니다([측정](docs/evidence/README.md#ros-bags-020)).
 
 ## 이 플러그인이 할 수 있는 일 (trusted-worker)
 
@@ -107,6 +135,10 @@ CLI: `orca plugin install <폴더 또는 Git URL>`.
 - 원격(SSH) 작업 공간은 지원하지 않습니다.
 - Blender 5에는 Collada(DAE) 가져오기가 없어 DAE는 실패하며 안내를 보여 줍니다.
 - 구형(zip이 아닌) PyTorch `.pt`는 골격을 만들 수 없습니다.
+- ROS bag: 변환(축소, PNG, 점 줄이기)은 little-endian CDR과 ROS 1의 `sensor_msgs/Image`,
+  `CompressedImage`, `PointCloud2`에만 합니다. 다른 형식은 솎아 내기만 합니다. Bayer·YUV 영상은 줄이지
+  않습니다. 시간 구간의 크기 추정은 주기가 고르다고 가정합니다. `.zstd` bag은 먼저 캐시에 풀기 때문에 원래
+  크기만큼 디스크 공간이 필요하고 캐시 상한에도 들어갑니다.
 - 외부 프로그램이 쓰는 메모리는 그 프로그램에 달렸습니다(측정값: [docs/evidence](docs/evidence/README.md)).
 
 자세한 사전 검토: [docs/feasibility.md](docs/feasibility.md) · 시험과 측정: [docs/evidence](docs/evidence/README.md)
@@ -118,10 +150,12 @@ orca plugin test largefile-plugin            # 단위 테스트
 orca plugin validate largefile-plugin
 node tools/check-largefile-plugin.mjs        # 크기, 라이선스, 자체 포함, CSP, 셸·네트워크 금지
 python tools/make-largefile-samples.py       # 큰 샘플(.orca/largefile-samples/, 커밋하지 않음)
+python largefile-plugin/tools/make-big-ros-bags.py --out .orca/bigbags   # 2.3 GB 합성 ROS bag(rosbags 필요)
+node --experimental-transform-types largefile-plugin/tools/measure-ros.ts <bag> <작업공간> overview 45
 node --experimental-transform-types largefile-plugin/tools/measure.ts <파일> <엔진> <작업공간>
 ```
 
 ## 라이선스
 
 MIT ([LICENSE](LICENSE)). 포함된 서드파티 코드: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-(pdf-lib MIT, jpeg-js BSD-3-Clause/Apache-2.0, occt-import-js·Open CASCADE LGPL-2.1).
+(pdf-lib MIT, jpeg-js BSD-3-Clause/Apache-2.0, fzstd MIT, occt-import-js·Open CASCADE LGPL-2.1).

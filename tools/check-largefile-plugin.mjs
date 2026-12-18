@@ -47,7 +47,7 @@ if (files.length > MAX_FILES) fail(`${files.length} files, over Orca's 2000-file
 
 // ---- licence files and manifest ----
 const has = (rel) => files.some((f) => f.rel === rel)
-const required = ['LICENSE', 'README.md', 'README.en.md', 'THIRD_PARTY_NOTICES.md', 'orca-plugin.json', 'vendor/pdf-lib/LICENSE.md', 'vendor/jpeg-js/LICENSE', 'vendor/occt/license.occt-import-js.txt', 'vendor/occt/license.occt.txt', 'vendor/README.md']
+const required = ['LICENSE', 'README.md', 'README.en.md', 'THIRD_PARTY_NOTICES.md', 'orca-plugin.json', 'vendor/pdf-lib/LICENSE.md', 'vendor/jpeg-js/LICENSE', 'vendor/occt/license.occt-import-js.txt', 'vendor/occt/license.occt.txt', 'vendor/fzstd/LICENSE', 'vendor/README.md']
 for (const rel of required) if (!has(rel)) fail(`missing ${rel}`)
 if (has('LICENSE') && !/MIT License/.test(readFileSync(join(DIR, 'LICENSE'), 'utf8'))) fail('LICENSE is not the MIT licence')
 let manifest = null
@@ -66,7 +66,7 @@ if (manifest) {
 }
 if (has('THIRD_PARTY_NOTICES.md')) {
   const n = readFileSync(join(DIR, 'THIRD_PARTY_NOTICES.md'), 'utf8')
-  for (const word of ['pdf-lib', 'pako', 'tslib', 'jpeg-js', 'occt-import-js', 'Open CASCADE', 'LGPL-2.1', 'Apache-2.0', 'BSD-3-Clause']) if (!n.includes(word)) fail(`THIRD_PARTY_NOTICES.md does not mention ${word}`)
+  for (const word of ['pdf-lib', 'pako', 'tslib', 'jpeg-js', 'occt-import-js', 'Open CASCADE', 'LGPL-2.1', 'Apache-2.0', 'BSD-3-Clause', 'fzstd']) if (!n.includes(word)) fail(`THIRD_PARTY_NOTICES.md does not mention ${word}`)
 }
 
 // ---- code checks ----
