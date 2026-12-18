@@ -172,7 +172,7 @@
       },
       {
         "id": "aimodel",
-        "title": "AI Model Preview",
+        "title": "AI Model · ROS Log Preview",
         "extensions": [
           ".pt",
           ".pth",
@@ -188,7 +188,10 @@
           ".h5",
           ".hdf5",
           ".npy",
-          ".npz"
+          ".npz",
+          ".bag",
+          ".mcap",
+          ".db3"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
