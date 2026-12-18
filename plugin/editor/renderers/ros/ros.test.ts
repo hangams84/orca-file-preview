@@ -263,7 +263,7 @@ test('rosbag2 .db3: other SQLite files and damaged pages are refused clearly', a
   const zeroed = good.slice()
   zeroed.fill(0, 1024)
   await assert.rejects(openDb3(bytesSource(zeroed), tr, noop, signal), (e) => e instanceof PreviewError)
-  await assert.rejects(openDb3(bytesSource(new Uint8Array([0x28, 0xb5, 0x2f, 0xfd, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])), tr, noop, signal), (e) => e instanceof PreviewError && e.message === 'db3-zstd-file')
+  await assert.rejects(openDb3(bytesSource(new Uint8Array([0x28, 0xb5, 0x2f, 0xfd, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])), tr, noop, signal), (e) => e instanceof PreviewError && e.message === 'db3-not-sqlite')
 })
 
 test('sqlite: CREATE TABLE columns and the INTEGER PRIMARY KEY alias', () => {

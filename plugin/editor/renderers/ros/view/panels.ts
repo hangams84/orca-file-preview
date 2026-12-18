@@ -45,7 +45,7 @@ export const KIND_LABEL: Record<PanelKind, [string, string]> = {
   table: ['메시지 표', 'Messages']
 }
 
-const NUMERIC = new Set([...PRIMITIVES].filter((p) => !['string', 'wstring', 'bool'].includes(p)))
+const NUMERIC = new Set([...PRIMITIVES].filter((p) => !['string', 'wstring', 'wchar', 'bool'].includes(p)))
 
 /** True when the type has a numeric field outside byte arrays (charts make sense). */
 export function hasNumeric(topic: Topic): boolean {

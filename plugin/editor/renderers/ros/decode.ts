@@ -32,7 +32,7 @@ export function decoderFor(topic: Topic): Decoder {
       d = (bytes) => decodeProto(new Map(), '', bytes)
     }
   } else if (topic.encoding === 'ros1' || topic.encoding === 'cdr') {
-    d = raw(topic.registry?.missing.size ? `missing:${[...topic.registry.missing].join(', ')}` : 'no-definition')
+    d = raw(topic.registry?.unsupported ? `idl:${topic.registry.unsupported}` : topic.registry?.missing.size ? `missing:${[...topic.registry.missing].join(', ')}` : 'no-definition')
   } else d = raw(`encoding:${topic.encoding}`)
   cache.set(topic, d)
   return d

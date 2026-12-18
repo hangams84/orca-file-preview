@@ -1,7 +1,7 @@
 /** ROS message definitions (.msg): the concatenated form stored in ROS1 bag connections, MCAP ros1msg /
  *  ros2msg schemas and rosbag2 message_definitions — the main type's fields, then for every dependency a
  *  line of "=" and "MSG: pkg/Type" followed by its fields. Built-in ROS 2 definitions fill types a file
- *  does not carry. IDL sections ("IDL: …") are not parsed. */
+ *  does not carry. ROS 2 IDL text ("ros2idl", "IDL: …" sections) is parsed by idl.ts into the same registry. */
 import { BUILTIN_DEFS } from './builtin-defs.ts'
 import { typeKey } from './model.ts'
 
@@ -25,6 +25,8 @@ export const PRIMITIVES = new Set([
   'duration',
   // IDL spellings that appear in some generated definitions
   'octet',
+  // IDL wide character (idl.ts): a 4-byte code unit in Fast-CDR, read as a one-character string
+  'wchar',
   'float',
   'double'
 ])
@@ -37,6 +39,8 @@ export interface FieldDef {
   /** none, fixed [N], or variable ([] and [<=N]). */
   array: 'none' | 'fixed' | 'var'
   length: number
+  /** IDL @default value, as written. */
+  default?: string
 }
 
 export interface ConstDef {
@@ -55,6 +59,8 @@ export class MsgRegistry {
   readonly defs = new Map<string, MsgDef>()
   /** Complex types referenced but not defined anywhere. */
   readonly missing = new Set<string>()
+  /** Why the decoder cannot read this type (an IDL union, @mutable …), or ''. */
+  unsupported = ''
   constructor(
     readonly root: string,
     /** ROS 2 rules (Header = std_msgs/Header without seq; builtin_interfaces/Time). */
@@ -68,7 +74,7 @@ export class MsgRegistry {
   }
   /** True when the root type and everything it uses is defined. */
   get complete(): boolean {
-    return !!this.rootDef && this.missing.size === 0
+    return !!this.rootDef && this.missing.size === 0 && !this.unsupported
   }
 }
 

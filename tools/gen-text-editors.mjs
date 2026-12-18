@@ -32,8 +32,9 @@ export const BYTES_GROUPS = [
   // 2D CAD (dxf dwf dwfx) shares the engineering editor since 2026-11 to free a slot for AI models.
   ['engineering', 'CAD · Engineering Preview', 'dxf dwf dwfx kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks sldprt sldasm slddrw slddrt prtdot asmdot drwdot elk ell elr els elp elx ela zw1 zx1 edz ema emp brd dsn olb'],
   // .bin and .pkl are generic: not registered; the File Preview panel opens them by content. ROS logs (ROS1 bags, MCAP,
-  // rosbag2 SQLite) share this editor: both are large binary recordings read by range.
-  ['aimodel', 'AI Model · ROS Log Preview', 'pt pth ckpt chkpt pt2 ptl safetensors onnx tflite gguf keras h5 hdf5 npy npz bag mcap db3']
+  // rosbag2 SQLite) share this editor: both are large binary recordings read by range. rosbag2 whole-file zstd
+  // compression (.db3.zstd, .mcap.zstd) arrives with that compound fileType (Orca matches the longest suffix).
+  ['aimodel', 'AI Model · ROS Log Preview', 'pt pth ckpt chkpt pt2 ptl safetensors onnx tflite gguf keras h5 hdf5 npy npz bag mcap db3 db3.zstd mcap.zstd']
 ]
 
 /** Text documents: one editor per family, entry editor/text/<family>.ts. */
