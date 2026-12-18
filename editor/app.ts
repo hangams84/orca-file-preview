@@ -133,6 +133,10 @@ export const RENDERERS: Record<string, Loader> = {
   hdf5: () => import('./renderers/aimodel.ts'),
   npy: () => import('./renderers/aimodel.ts'),
   npz: () => import('./renderers/aimodel.ts'),
+  // ROS logs: ROS1 bags, MCAP, rosbag2 SQLite
+  bag: () => import('./renderers/ros.ts'),
+  mcap: () => import('./renderers/ros.ts'),
+  db3: () => import('./renderers/ros.ts'),
   // Isaac Sim / OpenUSD stages
   usd: () => import('./renderers/usd.ts'),
   usda: () => import('./renderers/usd.ts'),
@@ -176,8 +180,8 @@ export const RENDERERS: Record<string, Loader> = {
 }
 
 /** Suffixes whose renderer reads by range (RandomAccessSource): the panel hands them a File instead of
- *  its bytes, so files of any size open. */
-export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl'])
+ *  its bytes, so files of any size open (AI models, ROS logs). */
+export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3'])
 
 /** Suffixes in RENDERERS that the manifest deliberately does not register (generic binaries). */
 export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl', 'config'])
