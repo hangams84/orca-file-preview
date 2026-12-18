@@ -133,10 +133,12 @@ export const RENDERERS: Record<string, Loader> = {
   hdf5: () => import('./renderers/aimodel.ts'),
   npy: () => import('./renderers/aimodel.ts'),
   npz: () => import('./renderers/aimodel.ts'),
-  // ROS logs: ROS1 bags, MCAP, rosbag2 SQLite
+  // ROS logs: ROS1 bags, MCAP, rosbag2 SQLite, and rosbag2 whole-file zstd compression (.db3.zstd, .mcap.zstd)
   bag: () => import('./renderers/ros.ts'),
   mcap: () => import('./renderers/ros.ts'),
   db3: () => import('./renderers/ros.ts'),
+  'db3.zstd': () => import('./renderers/ros.ts'),
+  'mcap.zstd': () => import('./renderers/ros.ts'),
   // Isaac Sim / OpenUSD stages
   usd: () => import('./renderers/usd.ts'),
   usda: () => import('./renderers/usd.ts'),
@@ -180,8 +182,9 @@ export const RENDERERS: Record<string, Loader> = {
 }
 
 /** Suffixes whose renderer reads by range (RandomAccessSource): the panel hands them a File instead of
- *  its bytes, so files of any size open (AI models, ROS logs). */
-export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3'])
+ *  its bytes, so files of any size open (AI models, ROS logs). A .db3.zstd/.mcap.zstd cannot be read by
+ *  range: its renderer streams the File through the decompressor once (up to 2 GiB decompressed). */
+export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3', 'db3.zstd', 'mcap.zstd'])
 
 /** Suffixes in RENDERERS that the manifest deliberately does not register (generic binaries). */
 export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl', 'config'])
@@ -210,8 +213,9 @@ export function boot(textFamily?: string): void {
     api.onDidChange((doc) => {
       const bytes = toBytes(doc.content)
       // Text documents (contentKind "text") carry no fileType: their entry passes it (editor/text/<ext>.ts).
-      // Bytes documents carry the manifest suffix (".xcf.gz" → "xcf.gz"); a bare compression suffix means the same.
-      const type = textFamily ? textType(textFamily, bytes) : (doc.fileType ?? '').replace(/^\./, '').toLowerCase().replace(/^(gz|bz2|xz)$/, 'xcf.$1')
+      // Bytes documents carry the manifest suffix (".xcf.gz" → "xcf.gz", ".db3.zstd" → "db3.zstd"); a bare
+      // compression suffix means the same (the ROS renderer tells .db3 from .mcap inside a .zstd by content).
+      const type = textFamily ? textType(textFamily, bytes) : (doc.fileType ?? '').replace(/^\./, '').toLowerCase().replace(/^(gz|bz2|xz)$/, 'xcf.$1').replace(/^zstd$/, 'db3.zstd')
       if (type === lastType && lastBytes && sameBytes(lastBytes, bytes)) return
       lastBytes = bytes
       lastType = type

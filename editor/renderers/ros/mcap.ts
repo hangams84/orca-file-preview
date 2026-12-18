@@ -4,7 +4,8 @@
  *  writer) the records are scanned from the start, decompressing chunks. */
 import { PreviewError } from '../../core/types.ts'
 import { breathe, ChunkCache, decompress, readExact, TopicBuilder, typeKey, type Bag, type ByteSource, type Progress, type Topic, type Tr } from './model.ts'
-import { buildRegistry, hasBuiltin } from './msgdef.ts'
+import { idlNote, idlRegistry } from './idl.ts'
+import { buildRegistry } from './msgdef.ts'
 
 const MAGIC = [0x89, 0x4d, 0x43, 0x41, 0x50, 0x30, 0x0d, 0x0a]
 const OP = { header: 1, footer: 2, schema: 3, channel: 4, message: 5, chunk: 6, messageIndex: 7, chunkIndex: 8, attachment: 9, statistics: 11, metadata: 12, dataEnd: 15 }
@@ -332,6 +333,7 @@ export async function openMcap(src: ByteSource, tr: Tr, progress: Progress, sign
 
   // 3. Topics, one per channel.
   const topics: Topic[] = []
+  const idlProblems: Parameters<typeof idlNote>[0] = []
   for (const ch of [...channels.values()].sort((a, b) => a.id - b.id)) {
     const s = schemas.get(ch.schemaId)
     const type = s?.name ?? ''
@@ -349,13 +351,18 @@ export async function openMcap(src: ByteSource, tr: Tr, progress: Progress, sign
       count: 0,
       extra: [...ch.metadata].filter(([, v]) => v.length < 400) as [string, string][]
     }
-    if (ch.encoding === 'ros1' || ch.encoding === 'cdr') {
+    if ((ch.encoding === 'ros1' || ch.encoding === 'cdr') && s?.encoding === 'ros2idl' && s.data.length) {
+      // ROS 2 IDL schema (idl.ts); built-in definitions when it uses something the decoder cannot read
+      const r = idlRegistry(type, utf8.decode(s.data), ch.encoding === 'cdr')
+      topic.registry = r.reg
+      topic.defSource = r.source
+      if (r.problem) idlProblems.push({ topic: ch.topic, problem: r.problem, source: r.source })
+    } else if (ch.encoding === 'ros1' || ch.encoding === 'cdr') {
       const fileDef = s && (s.encoding === 'ros1msg' || s.encoding === 'ros2msg') ? utf8.decode(s.data) : null
       const ros2 = ch.encoding === 'cdr'
       const reg = buildRegistry(type, fileDef, ros2, ros2)
       topic.registry = reg
       topic.defSource = reg.complete ? (fileDef != null ? 'file' : 'builtin') : 'none'
-      if (!reg.complete && s?.encoding === 'ros2idl' && hasBuiltin(type)) topic.defSource = 'builtin'
     } else if (ch.encoding === 'json') {
       topic.defSource = 'file'
     } else if (ch.encoding === 'protobuf' && s) {
@@ -366,6 +373,8 @@ export async function openMcap(src: ByteSource, tr: Tr, progress: Progress, sign
     Object.assign(topic, f, { count: f.times.length })
     topics.push(topic)
   }
+  const idl = idlNote(idlProblems)
+  if (idl) notes.push(idl)
   const messageCount = topics.reduce((a, t) => a + t.count, 0)
   if (!messageCount) {
     throw damaged(

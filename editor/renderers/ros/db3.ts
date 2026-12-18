@@ -1,20 +1,16 @@
 /** rosbag2 SQLite storage (.db3): tables topics and messages, plus schema, metadata and (Iron and later)
  *  message_definitions. Bags written before Iron store type names only: common ROS 2 types decode with
- *  the built-in definitions (builtin-defs.ts), others are shown as bytes. Messages compressed with zstd
- *  (compression mode "message") are decompressed one by one. The file is read by pages (sqlite.ts), never
- *  whole; a .db3 written with "file" compression (.db3.zstd) is refused with an explanation. */
+ *  the built-in definitions (builtin-defs.ts), others are shown as bytes; definitions stored as ROS 2 IDL
+ *  are parsed by idl.ts. Messages compressed with zstd (compression mode "message") are decompressed one
+ *  by one. The file is read by pages (sqlite.ts), never whole; a .db3 written with "file" compression
+ *  (.db3.zstd) is decompressed whole by ros/zstdfile.ts first and arrives here as bytes. */
 import { PreviewError } from '../../core/types.ts'
 import { breathe, decompress, isZstd, TopicBuilder, typeKey, type Bag, type ByteSource, type Progress, type Topic, type Tr } from './model.ts'
+import { idlNote, idlRegistry } from './idl.ts'
 import { buildRegistry } from './msgdef.ts'
 import { columnsOf, Sqlite, SqliteError, type Value } from './sqlite.ts'
 
 export async function openDb3(src: ByteSource, tr: Tr, progress: Progress, signal: AbortSignal): Promise<Bag> {
-  const head = await src.read(0, 16)
-  if (isZstd(head))
-    throw new PreviewError(
-      'db3-zstd-file',
-      tr('zstd로 통째로 압축된 rosbag2 파일입니다(.db3.zstd). `zstd -d`로 푼 .db3 파일을 열어 주세요.', 'This rosbag2 file is zstd-compressed as a whole (.db3.zstd). Decompress it with `zstd -d` and open the .db3.')
-    )
   let db: Sqlite
   try {
     db = await Sqlite.open(src)
@@ -75,19 +71,28 @@ export async function openDb3(src: ByteSource, tr: Tr, progress: Progress, signa
   const byId = new Map<number, Topic>()
   const builders = new Map<number, TopicBuilder>()
   let missing = 0
+  const idlProblems: Parameters<typeof idlNote>[0] = []
   for (const r of topicRows) {
     const type = String(r.type ?? '')
     const def = defs.get(type)
     const fileText = def && def.encoding === 'ros2msg' && def.text ? def.text : null
     const fmt = String(r.serialization_format ?? 'cdr')
-    const reg = buildRegistry(type, fileText, true, true)
+    let reg = buildRegistry(type, fileText, true, true)
+    let defSource: Topic['defSource'] = reg.complete ? (fileText != null ? 'file' : 'builtin') : 'none'
+    if (def && def.encoding === 'ros2idl' && def.text) {
+      // ROS 2 IDL definitions (idl.ts); built-in definitions when they use something the decoder cannot read
+      const x = idlRegistry(type, def.text, true)
+      reg = x.reg
+      defSource = x.source
+      if (x.problem) idlProblems.push({ topic: String(r.name ?? ''), problem: x.problem, source: x.source })
+    }
     const topic: Topic = {
       id: topics.length,
       name: String(r.name ?? ''),
       type,
       key: typeKey(type),
       encoding: fmt === 'cdr' ? 'cdr' : fmt,
-      defSource: reg.complete ? (fileText != null ? 'file' : 'builtin') : 'none',
+      defSource,
       schemaEncoding: def?.encoding || tr('(정의 없음)', '(no definition)'),
       registry: reg,
       times: new Float64Array(0),
@@ -103,6 +108,8 @@ export async function openDb3(src: ByteSource, tr: Tr, progress: Progress, signa
     byId.set(Number(r.id), topic)
     builders.set(Number(r.id), new TopicBuilder())
   }
+  const idl = idlNote(idlProblems)
+  if (idl) notes.push(idl)
   if (!defs.size)
     notes.push(
       missing

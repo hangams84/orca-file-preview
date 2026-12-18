@@ -157,6 +157,12 @@ function primitive(type: string, cdr: boolean): Read {
       return (r) => r.string(cdr)
     case 'wstring':
       return (r) => r.wstring(cdr)
+    case 'wchar':
+      // IDL wchar: one 4-byte code unit, like the characters of a wstring (Fast-CDR)
+      return (r) => {
+        const c = r.u32()
+        return c ? String.fromCodePoint(Math.min(c, 0x10ffff)) : ''
+      }
     case 'time':
       return (r) => ({ sec: r.u32(), nsec: r.u32() })
     case 'duration':

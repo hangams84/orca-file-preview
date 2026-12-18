@@ -218,7 +218,7 @@ function node(key: string, v: unknown, tr: Tr, depth: number, open = false): HTM
   if (v == null || typeof v !== 'object') return leaf(preview(v, 400), typeof v === 'number' ? 'num' : typeof v === 'string' ? 'str' : '')
   if (isRaw(v)) {
     const d = leaf(`bytes[${v.__raw.length}]`, '')
-    const why = v.__why.startsWith('missing:') ? tr(`정의 없음: ${v.__why.slice(8)}`, `no definition: ${v.__why.slice(8)}`) : v.__why.startsWith('encoding:') ? tr(`지원하지 않는 인코딩 ${v.__why.slice(9)}`, `unsupported encoding ${v.__why.slice(9)}`) : tr('메시지 정의가 없습니다', 'no message definition')
+    const why = v.__why.startsWith('missing:') ? tr(`정의 없음: ${v.__why.slice(8)}`, `no definition: ${v.__why.slice(8)}`) : v.__why.startsWith('idl:') ? tr(`지원하지 않는 IDL 구조: ${v.__why.slice(4)}`, `unsupported IDL construct: ${v.__why.slice(4)}`) : v.__why.startsWith('encoding:') ? tr(`지원하지 않는 인코딩 ${v.__why.slice(9)}`, `unsupported encoding ${v.__why.slice(9)}`) : tr('메시지 정의가 없습니다', 'no message definition')
     d.append(el('div', 'ros-tree-note', `${why} — ${tr('바이트로 표시', 'shown as bytes')}`))
     d.append(el('pre', 'ros-hex', hexDump(v.__raw, 512)))
     return d
