@@ -52,7 +52,7 @@ Des captures d’écran de chaque format sont dans la [galerie d’exemples](sam
 | Voxels | `.vox` | MagicaVoxel : maillages de voxels limités aux faces visibles ; palette, placements de scène, matériaux et calques |
 | Vues de données NumPy | `.npy` `.npz` | Cartes de profondeur et tableaux 2D en image à palette (plage de valeurs, 0/NaN invalides, valeur sous le pointeur) ; images RVB(A) ; nuages de points N×3+ ; voxels D×H×W avec curseur de coupe et tranches (à côté des vues de tenseurs) |
 | Données cartographiques / SIG | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Lecteurs maison + proj4 (systèmes de coordonnées) + sql.js (GeoPackage) : carte vectorielle par couche (déplacement/zoom, graticule, échelle), fenêtre d’attributs au clic, table attributaire triable et filtrable, profil altimétrique GPX, systèmes coréens (EPSG:5186 …), attributs CP949, couches et styles des projets QGIS. Fichiers annexes des shapefiles et données QGIS via 📁. Pas de fond de carte (pas de réseau) |
-| Journaux ROS (rosbag) | `.bag` `.mcap` `.db3` | Lecteurs maison : bag ROS 1 (non compressé, blocs bz2 et lz4), MCAP (blocs lz4 et zstd ; messages ros1, CDR, JSON et Protobuf), SQLite rosbag2 de ROS 2 (les bags antérieurs à Iron sans définitions enregistrées sont décodés avec des définitions de messages intégrées). Panneaux selon le type de message : graphiques temporels des champs numériques, lecture d’images, d’images compressées et de profondeur (H.264 via WebCodecs), LaserScan, PointCloud2 en 3D, trajectoires de chemin et d’odométrie, cartes OccupancyGrid, arbre tf, tableaux de journaux et de messages. **Lecture synchronisée** sur une seule frise (lecture, pas à pas, vitesse, recherche ; un clic sur un graphique ou une ligne de tableau s’y place). Le panneau File Preview lit par plages et ouvre des bags de plusieurs Go |
+| Journaux ROS (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Lecteurs maison : bag ROS 1 (non compressé, blocs bz2 et lz4), MCAP (blocs lz4 et zstd ; messages ros1, CDR, JSON et Protobuf), SQLite rosbag2 de ROS 2 (les bags antérieurs à Iron sans définitions enregistrées sont décodés avec des définitions de messages intégrées). Panneaux selon le type de message : graphiques temporels des champs numériques, lecture d’images, d’images compressées et de profondeur (H.264 via WebCodecs), LaserScan, PointCloud2 en 3D, trajectoires de chemin et d’odométrie, cartes OccupancyGrid, arbre tf, tableaux de journaux et de messages. **Lecture synchronisée** sur une seule frise (lecture, pas à pas, vitesse, recherche ; un clic sur un graphique ou une ligne de tableau s’y place). Le panneau File Preview lit par plages et ouvre des bags de plusieurs Go. Les définitions de messages sont lues au format `.msg` et en IDL ROS 2 ; les `.db3.zstd` et `.mcap.zstd` compressés en entier par zstd sont décompressés en mémoire (jusqu’à 2 Gio). Bags de plusieurs Go : l’[extension Large File](https://github.com/hangams84/orca-file-preview-largefile-extention) écrit un MCAP de synthèse de moins de 45 Mo (vue d’ensemble, fenêtre temporelle, choix des topics, dossiers rosbag2 découpés fusionnés) qui s’ouvre dans cet aperçu |
 | (fichiers illisibles) | Tous les formats ci-dessus | Inspecteur générique : identification du format, taille, entropie, vidage hexadécimal, chaînes de caractères |
 | **Panneau File Preview** | Tous les formats ci-dessus | Un panneau dans la barre latérale droite ; voir [Panneau File Preview](#panneau-file-preview) ci-dessous |
 
@@ -114,7 +114,7 @@ Pour les fichiers `.dwg` et `.dwt`, installez de la même manière `https://gith
 # Installer la dernière version depuis GitHub (Orca 1.4.252+). Orca affiche les accès demandés et une empreinte d'approbation.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# Une version précise : https://github.com/hangams84/orca-file-preview#v0.11.0
+# Une version précise : https://github.com/hangams84/orca-file-preview#v0.12.0
 
 # Ou depuis un dossier local
 orca plugin install ./plugin
@@ -180,7 +180,7 @@ Windows 7/8 sont refusés avec un message clair, car Orca nécessite Windows 10 
     avec un avertissement.
   - DWG (plugin distinct) : les solides et régions 3D (ACIS), le contenu des images raster, les objets OLE et les xrefs ne sont pas
     dessinés ; ils sont listés dans une note.
-  - ROS : schémas IDL ROS 2, encodages XCDR2/PL_CDR, `.db3.zstd` compressé en entier et bag ROS 1 v1.2 affichent un message à la place. Les graphiques échantillonnent au plus 8 000 points par topic.
+  - ROS : encodages XCDR2/PL_CDR, unions, maps et types `@mutable` IDL et bag ROS 1 v1.2 affichent un message à la place. Les graphiques échantillonnent au plus 8 000 points par topic.
   - Office : les graphiques et SmartArt des PPTX et les styles de cellule des feuilles de calcul sont simplifiés ; les feuilles de calcul
     affichent les 20 000 premières lignes. Les équations, graphiques et objets OLE des `.hwp` s’affichent sous forme de cadres légendés.
 - Les clients mobiles ont été testés avec le banc de test navigateur (profils téléphone, WebKit, mode moteur ancien), pas sur des

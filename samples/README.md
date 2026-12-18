@@ -672,6 +672,14 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 <td width="50%" valign="top"><a href="gallery/ros__demo-ros2-jazzy.db3.jpg"><img src="gallery/ros__demo-ros2-jazzy.db3.jpg" alt="ros/demo-ros2-jazzy.db3" width="100%"></a><br><a href="ros/demo-ros2-jazzy.db3"><code>ros/demo-ros2-jazzy.db3</code></a> — ROS 2 rosbag2 SQLite (메시지 정의 포함)<br><sub>rosbag2 SQLite (.db3) · 19 토픽 · 1,352 메시지 · 5.99 s · 2.5 MB</sub></td>
 <td width="50%" valign="top"><a href="gallery/ros__demo-ros2-humble.db3.jpg"><img src="gallery/ros__demo-ros2-humble.db3.jpg" alt="ros/demo-ros2-humble.db3" width="100%"></a><br><a href="ros/demo-ros2-humble.db3"><code>ros/demo-ros2-humble.db3</code></a> — ROS 2 Humble 방식 db3 (정의 없음 → 내장 정의로 해석, ⚠ 안내)<br><sub>rosbag2 SQLite (.db3) · 19 토픽 · 1,352 메시지 · 5.99 s · 2.4 MB · ⚠</sub></td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros2-idl.mcap.jpg"><img src="gallery/ros__demo-ros2-idl.mcap.jpg" alt="ros/demo-ros2-idl.mcap" width="100%"></a><br><a href="ros/demo-ros2-idl.mcap"><code>ros/demo-ros2-idl.mcap</code></a> — MCAP (ROS 2 IDL 메시지 정의, union 토픽은 바이트와 이유 표시)<br><sub>MCAP · 20 토픽 · 1,358 메시지 · 5.99 s · 838.8 KB · ⚠</sub></td>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros2-idl.db3.jpg"><img src="gallery/ros__demo-ros2-idl.db3.jpg" alt="ros/demo-ros2-idl.db3" width="100%"></a><br><a href="ros/demo-ros2-idl.db3"><code>ros/demo-ros2-idl.db3</code></a> — rosbag2 db3 (IDL 메시지 정의, 메시지별 zstd)<br><sub>rosbag2 SQLite (.db3) · 19 토픽 · 1,352 메시지 · 5.99 s · 1.2 MB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ros__demo-ros2.db3.zstd.jpg"><img src="gallery/ros__demo-ros2.db3.zstd.jpg" alt="ros/demo-ros2.db3.zstd" width="100%"></a><br><a href="ros/demo-ros2.db3.zstd"><code>ros/demo-ros2.db3.zstd</code></a> — 파일 전체를 zstd로 압축한 rosbag2 (.db3.zstd)<br><sub>rosbag2 SQLite (.db3) · zstd · 19 토픽 · 1,352 메시지 · 5.99 s · 2.5 MB</sub></td>
+<td width="50%"></td>
+</tr>
 </table>
 
 **조작 화면 · Interaction**
@@ -684,6 +692,10 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 <tr>
 <td width="50%" valign="top"><a href="gallery/ros-chart-hover.jpg"><img src="gallery/ros-chart-hover.jpg" alt="ros-chart-hover.jpg" width="100%"></a><br>IMU 차트 — 필드 선택, 십자선과 값 표시</td>
 <td width="50%" valign="top"><a href="gallery/ros-video.jpg"><img src="gallery/ros-video.jpg" alt="ros-video.jpg" width="100%"></a><br>H.264 <code>CompressedVideo</code> 토픽을 WebCodecs로 재생</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/ros-largefile-overview.jpg"><img src="gallery/ros-largefile-overview.jpg" alt="ros-largefile-overview.jpg" width="100%"></a><br>Large File 확장이 2.3 GB 합성 bag(75초)에서 만든 36.8 MB 전체 개요 MCAP — 영상·점군은 줄이고 IMU·Odometry는 그대로</td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -725,6 +737,7 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | [`broken.bomb.docx`](broken.bomb.docx) | 오류 화면: 압축 해제 크기가 비정상적으로 큰 파일이라 열지 않습니다. |
 | [`broken.clx-loop.doc`](broken.clx-loop.doc) | 오류 화면: Word 문서 구조를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다. |
 | [`broken.db3`](broken.db3) | 오류 화면: rosbag2 데이터베이스를 읽지 못했습니다. 파일이 잘렸거나 손상되었습니다. (page 3 is not a table b-tree page (type 0)) |
+| [`broken.db3.zstd`](broken.db3.zstd) | 오류 화면: zstd 압축 파일이 중간에 잘렸습니다. |
 | [`broken.dds`](broken.dds) | 오류 화면: DDS 헤더 크기가 99입니다 (124여야 함). 파일이 손상되었습니다. |
 | [`broken.dng`](broken.dng) | 오류 화면: 첫 TIFF 디렉터리를 읽을 수 없습니다. 파일이 손상되었습니다. |
 | [`broken.doc`](broken.doc) | 오류 화면: Word 문서가 아니라 Excel 통합 문서입니다. 확장자를 .xls로 바꿔 열어 보세요. |

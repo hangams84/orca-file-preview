@@ -47,7 +47,10 @@ const EXTRA = [
   'ros/demo-ros1.bag',
   'ros/demo-ros1-bz2.bag',
   'ros/demo-ros2-jazzy.db3',
-  'ros/demo-ros2-humble.db3'
+  'ros/demo-ros2-humble.db3',
+  'ros/demo-ros2-idl.mcap',
+  'ros/demo-ros2-idl.db3',
+  'ros/demo-ros2.db3.zstd'
 ]
 const only = typeof args.only === 'string' ? args.only.split(',') : null
 const files = [...fixtures(args), ...EXTRA.filter((f) => !only || only.some((o) => f.includes(o)))].filter((f) => hasSuffix(f, EXT))

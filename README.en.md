@@ -51,7 +51,7 @@ Screenshots of every format are in the [sample gallery](samples/README.md).
 | Voxels | `.vox` | MagicaVoxel: voxel meshes with hidden faces culled; palette, scene placements, materials and layers |
 | NumPy data views | `.npy` `.npz` | Depth maps and 2-D arrays as colour-mapped images (value range, 0/NaN as invalid, hover readout); RGB(A) images; N×3+ point clouds; D×H×W voxels with a cut slider and slices (next to the tensor views) |
 | Map / GIS data | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Own readers + proj4 (coordinate systems) + sql.js (GeoPackage): vector map by layer (pan/zoom, graticule, scale bar), attribute popup on click, sortable and filterable attribute table, GPX elevation profile, Korean CRSs (EPSG:5186 …), CP949 attributes, QGIS project layers and styles. Shapefile side files and QGIS data via 📁. No basemap (no network) |
-| ROS logs (rosbag) | `.bag` `.mcap` `.db3` | Own readers: ROS 1 bag (uncompressed, bz2 and lz4 chunks), MCAP (lz4 and zstd chunks; ros1, CDR, JSON and Protobuf messages), ROS 2 rosbag2 SQLite (pre-Iron bags without stored definitions are decoded with built-in message definitions). Panels by message type: time-series charts of numeric fields, image, compressed image and depth playback (H.264 via WebCodecs), LaserScan, PointCloud2 in 3D, path and odometry trajectories, OccupancyGrid maps, tf tree, log and message tables. **Synchronized playback** on one timeline (play, step, speed, seek; clicking a chart or table row seeks). The File Preview panel reads by range and opens bags of several GB |
+| ROS logs (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Own readers: ROS 1 bag (uncompressed, bz2 and lz4 chunks), MCAP (lz4 and zstd chunks; ros1, CDR, JSON and Protobuf messages), ROS 2 rosbag2 SQLite (pre-Iron bags without stored definitions are decoded with built-in message definitions). Panels by message type: time-series charts of numeric fields, image, compressed image and depth playback (H.264 via WebCodecs), LaserScan, PointCloud2 in 3D, path and odometry trajectories, OccupancyGrid maps, tf tree, log and message tables. **Synchronized playback** on one timeline (play, step, speed, seek; clicking a chart or table row seeks). The File Preview panel reads by range and opens bags of several GB. Message definitions are read in `.msg` form and as ROS 2 IDL; whole-file zstd `.db3.zstd` and `.mcap.zstd` are decompressed in memory (up to 2 GiB). Multi-GB bags: the [Large File extension](https://github.com/hangams84/orca-file-preview-largefile-extention) writes a summary MCAP under 45 MB (whole-duration overview, time window, topic selection, split rosbag2 folders merged) that opens in this preview |
 | (unreadable files) | All of the above | Generic inspector: format identification, size, entropy, hex dump, strings |
 | **File Preview panel** | All of the above | A panel in the right sidebar; see [File Preview panel](#file-preview-panel) below |
 
@@ -110,7 +110,7 @@ For `.dwg` and `.dwt`, install `https://github.com/hangams84/orca-file-preview-d
 # Install the latest version from GitHub (Orca 1.4.252+). Orca prints the requested access and an approval fingerprint.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# A specific version: https://github.com/hangams84/orca-file-preview#v0.11.0
+# A specific version: https://github.com/hangams84/orca-file-preview#v0.12.0
 
 # Or from a local folder
 orca plugin install ./plugin
@@ -172,7 +172,7 @@ a clear message, since Orca needs Windows 10 or later. All options: [installer/R
   - DWF: a sheet with drawing commands the reader cannot handle shows the package's stored thumbnail and a notice.
   - DWG (separate plugin): 3D solids and regions (ACIS), raster image content, OLE objects and xrefs are not drawn; they are
     listed in a note.
-  - ROS: ROS 2 IDL schemas, XCDR2/PL_CDR encodings, whole-file compressed `.db3.zstd` and ROS 1 bag v1.2 show a notice instead. Charts sample at most 8,000 points per topic.
+  - ROS: XCDR2/PL_CDR encodings, IDL unions, maps and `@mutable` types, and ROS 1 bag v1.2 show a notice instead. Charts sample at most 8,000 points per topic.
   - Office: charts and SmartArt in PPTX and cell styles in spreadsheets are simplified; spreadsheets show the first 20,000
     rows. Equations, charts and OLE objects in `.hwp` show as labeled boxes.
 - Mobile clients were tested with the browser harness (phone profiles, WebKit, older-engine mode), not on physical devices.

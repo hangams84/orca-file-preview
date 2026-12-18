@@ -349,14 +349,18 @@ const GROUPS = [
       ['ros/demo-ros1.bag', 'ROS 1 bag (비압축)'],
       ['ros/demo-ros1-bz2.bag', 'ROS 1 bag (bz2 청크)'],
       ['ros/demo-ros2-jazzy.db3', 'ROS 2 rosbag2 SQLite (메시지 정의 포함)'],
-      ['ros/demo-ros2-humble.db3', 'ROS 2 Humble 방식 db3 (정의 없음 → 내장 정의로 해석, ⚠ 안내)']
+      ['ros/demo-ros2-humble.db3', 'ROS 2 Humble 방식 db3 (정의 없음 → 내장 정의로 해석, ⚠ 안내)'],
+      ['ros/demo-ros2-idl.mcap', 'MCAP (ROS 2 IDL 메시지 정의, union 토픽은 바이트와 이유 표시)'],
+      ['ros/demo-ros2-idl.db3', 'rosbag2 db3 (IDL 메시지 정의, 메시지별 zstd)'],
+      ['ros/demo-ros2.db3.zstd', '파일 전체를 zstd로 압축한 rosbag2 (.db3.zstd)']
     ],
     extraTitle: '조작 화면 · Interaction',
     extra: [
       ['ros-playing.jpg', '재생 중 — 모든 패널이 같은 시각(차트 커서·레이저 스캔·궤적·로그)을 보여 줌'],
       ['ros-overview.jpg', '개요 — 파일 정보와 토픽 표(개수·주파수·인코딩), 타입별 패널 추가 버튼'],
       ['ros-chart-hover.jpg', 'IMU 차트 — 필드 선택, 십자선과 값 표시'],
-      ['ros-video.jpg', 'H.264 `CompressedVideo` 토픽을 WebCodecs로 재생']
+      ['ros-video.jpg', 'H.264 `CompressedVideo` 토픽을 WebCodecs로 재생'],
+      ['ros-largefile-overview.jpg', 'Large File 확장이 2.3 GB 합성 bag(75초)에서 만든 36.8 MB 전체 개요 MCAP — 영상·점군은 줄이고 IMU·Odometry는 그대로']
     ]
   },
   {

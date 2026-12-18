@@ -50,7 +50,7 @@ File Preview는 [Orca](https://github.com/stablyai/orca) 안에서 Office · 한
 | 복셀 | `.vox` | MagicaVoxel: 보이는 면만 그린 복셀 메시, 팔레트·장면 배치·재질·레이어 |
 | NumPy 데이터 보기 | `.npy` `.npz` | 깊이 지도·2D 배열을 색 지도 이미지로(값 범위, 0/NaN 무효, 값 읽기), RGB(A) 이미지, N×3+ 점군, D×H×W 복셀과 단면 (텐서 보기와 함께) |
 | 지도 · GIS 데이터 | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 자체 리더 + proj4(좌표계) + sql.js(GeoPackage): 레이어별 벡터 지도(이동·확대, 경위선, 축척), 클릭하면 속성 팝업, 정렬·필터되는 속성 표, GPX 고도 프로파일, 한국 좌표계(EPSG:5186 등) 변환, CP949 속성, QGIS 프로젝트 레이어·스타일. 셰이프파일 부속 파일·QGIS 데이터는 📁로. 배경 지도는 없음(네트워크 없음) |
-| ROS 로그 (rosbag) | `.bag` `.mcap` `.db3` | 자체 리더: ROS 1 bag(비압축·bz2·lz4 청크), MCAP(lz4·zstd 청크, ros1·CDR·JSON·Protobuf 메시지), ROS 2 rosbag2 SQLite(정의가 저장되지 않은 Humble 이전 bag은 내장 메시지 정의로 해석). 메시지 타입별 패널: 숫자 필드 시계열 차트, 이미지·압축 이미지·깊이 영상 재생(H.264는 WebCodecs), LaserScan, PointCloud2 3D, 경로·Odometry 궤적, OccupancyGrid 지도, tf 트리, 로그·메시지 표. 하나의 타임라인으로 **동기화 재생**(재생·단계 이동·배속·탐색, 차트·표 클릭으로 이동). File Preview 패널은 범위 읽기로 GB 단위 bag도 엽니다 |
+| ROS 로그 (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 자체 리더: ROS 1 bag(비압축·bz2·lz4 청크), MCAP(lz4·zstd 청크, ros1·CDR·JSON·Protobuf 메시지), ROS 2 rosbag2 SQLite(정의가 저장되지 않은 Humble 이전 bag은 내장 메시지 정의로 해석). 메시지 타입별 패널: 숫자 필드 시계열 차트, 이미지·압축 이미지·깊이 영상 재생(H.264는 WebCodecs), LaserScan, PointCloud2 3D, 경로·Odometry 궤적, OccupancyGrid 지도, tf 트리, 로그·메시지 표. 하나의 타임라인으로 **동기화 재생**(재생·단계 이동·배속·탐색, 차트·표 클릭으로 이동). File Preview 패널은 범위 읽기로 GB 단위 bag도 엽니다. 메시지 정의는 `.msg` 형식과 ROS 2 IDL을 모두 읽고, 파일 전체가 zstd로 압축된 `.db3.zstd` `.mcap.zstd`는 메모리에서 풀어 엽니다(최대 2 GiB). 수 GB bag은 [Large File 확장](https://github.com/hangams84/orca-file-preview-largefile-extention)이 45 MB 이하의 요약 MCAP(전체 개요·시간 구간·토픽 선택, rosbag2 분할 폴더 병합)으로 만들어 이 미리보기로 엽니다 |
 | (읽을 수 없는 파일) | 위 형식 전체 | 일반 검사기: 형식 식별, 크기, 엔트로피, 16진수 덤프, 문자열 |
 | **File Preview 패널** | 위 형식 전체 | 오른쪽 사이드바 패널. 아래 [File Preview 패널](#file-preview-패널) 참고 |
 
@@ -108,7 +108,7 @@ Orca **1.4.252** 이상에서 사용할 수 있습니다.
 # GitHub에서 최신 버전 설치 (Orca 1.4.252+). Orca가 요청 권한과 승인 지문을 출력합니다.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 특정 버전: https://github.com/hangams84/orca-file-preview#v0.11.0
+# 특정 버전: https://github.com/hangams84/orca-file-preview#v0.12.0
 
 # 또는 로컬 폴더
 orca plugin install ./plugin
@@ -164,7 +164,7 @@ Windows 7/8은 Orca가 지원하지 않으므로 설치 프로그램이 안내 �
   - Visio: 수식은 계산하지 않고 저장된 값을 씁니다. 바이너리 `.vsd`는 지원하지 않습니다(안내 메시지).
   - DWF: 해석할 수 없는 명령이 포함된 시트는 패키지에 저장된 썸네일과 안내 메시지를 보여 줍니다.
   - DWG(별도 플러그인): 3D 솔리드·영역(ACIS), 래스터 이미지 내용, OLE, xref는 그리지 않고 목록으로 알립니다.
-  - ROS: ROS 2 IDL 스키마, XCDR2·PL_CDR 인코딩, 파일 전체가 압축된 `.db3.zstd`, ROS 1 bag v1.2는 안내 메시지로 대신합니다. 차트는 토픽당 최대 8,000점을 표본으로 그립니다.
+  - ROS: XCDR2·PL_CDR 인코딩, IDL의 union·map·`@mutable` 형식, ROS 1 bag v1.2는 안내 메시지로 대신합니다. 차트는 토픽당 최대 8,000점을 표본으로 그립니다.
   - Office: PPTX의 차트·SmartArt와 스프레드시트의 셀 스타일은 단순화해 표시하며, 스프레드시트는 처음 20,000행만 보여 줍니다.
     `.hwp`의 수식·차트·OLE 개체는 이름이 붙은 상자로 표시합니다.
 - 모바일 클라이언트는 실제 기기가 아니라 브라우저 하네스(휴대폰 프로필, WebKit, 구형 엔진 모드)로 테스트했습니다.

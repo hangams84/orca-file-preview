@@ -50,7 +50,7 @@ File Preview 是 [Orca](https://github.com/stablyai/orca) 的外掛程式，可�
 | 體素 | `.vox` | MagicaVoxel：只繪製可見面的體素網格；調色盤、場景配置、材質與圖層 |
 | NumPy 資料檢視 | `.npy` `.npz` | 深度圖與二維陣列顯示為色圖影像（數值範圍、0/NaN 視為無效、滑鼠讀值）；RGB(A) 影像；N×3+ 點雲；D×H×W 體素與剖切滑桿及切片（與張量檢視並列） |
 | 地圖 · GIS 資料 | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 自有讀取器 + proj4（座標系）+ sql.js（GeoPackage）：分圖層向量地圖（平移/縮放、經緯網、比例尺）、點選顯示屬性彈窗、可排序篩選的屬性表、GPX 高程剖面、韓國座標系（EPSG:5186 等）、CP949 屬性、QGIS 專案的圖層與樣式。Shapefile 附屬檔與 QGIS 資料透過 📁 提供。無底圖（無網路） |
-| ROS 日誌 (rosbag) | `.bag` `.mcap` `.db3` | 自有讀取器：ROS 1 bag（未壓縮、bz2、lz4 區塊）、MCAP（lz4、zstd 區塊；ros1、CDR、JSON、Protobuf 訊息）、ROS 2 rosbag2 SQLite（未儲存定義的 Iron 之前的 bag 以內建訊息定義解碼）。依訊息類型的面板：數值欄位時間序列圖表、影像·壓縮影像·深度影像播放（H.264 透過 WebCodecs）、LaserScan、PointCloud2 3D、路徑與里程計軌跡、OccupancyGrid 地圖、tf 樹、日誌與訊息表格。單一時間軸的**同步播放**（播放、逐步、倍速、拖曳；點選圖表或表格列即跳轉）。File Preview 面板以範圍讀取，可開啟數 GB 的 bag |
+| ROS 日誌 (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 自有讀取器：ROS 1 bag（未壓縮、bz2、lz4 區塊）、MCAP（lz4、zstd 區塊；ros1、CDR、JSON、Protobuf 訊息）、ROS 2 rosbag2 SQLite（未儲存定義的 Iron 之前的 bag 以內建訊息定義解碼）。依訊息類型的面板：數值欄位時間序列圖表、影像·壓縮影像·深度影像播放（H.264 透過 WebCodecs）、LaserScan、PointCloud2 3D、路徑與里程計軌跡、OccupancyGrid 地圖、tf 樹、日誌與訊息表格。單一時間軸的**同步播放**（播放、逐步、倍速、拖曳；點選圖表或表格列即跳轉）。File Preview 面板以範圍讀取，可開啟數 GB 的 bag。訊息定義可讀取 `.msg` 形式與 ROS 2 IDL；整個檔案以 zstd 壓縮的 `.db3.zstd` `.mcap.zstd` 會在記憶體中解壓後開啟（最多 2 GiB）。數 GB 的 bag 可由 [Large File 擴充](https://github.com/hangams84/orca-file-preview-largefile-extention) 產生 45 MB 以內的摘要 MCAP（全程概覽、時間區間、主題選擇、合併 rosbag2 分割資料夾）並在此預覽中開啟 |
 | （無法讀取的檔案） | 以上所有格式 | 通用檢查器：格式辨識、大小、熵、十六進位傾印、字串 |
 | **File Preview 面板** | 以上所有格式 | 右側邊欄中的面板，詳見下方 [File Preview 面板](#file-preview-面板) |
 
@@ -107,7 +107,7 @@ Orca 只會把您開啟的那一個檔案交給編輯器。按下工具列的 �
 # 從 GitHub 安裝最新版本（Orca 1.4.252+）。Orca 會輸出要求的權限與核准指紋。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 指定版本：https://github.com/hangams84/orca-file-preview#v0.11.0
+# 指定版本：https://github.com/hangams84/orca-file-preview#v0.12.0
 
 # 或從本機資料夾安裝
 orca plugin install ./plugin
@@ -161,7 +161,7 @@ orca plugin install ./plugin
   - Visio：不計算公式（使用檔案中儲存的值）。不支援二進位 `.vsd`（會顯示明確說明）。
   - DWF：含有讀取器無法處理之繪圖指令的圖紙，會顯示套件內儲存的縮圖並附上說明。
   - DWG（獨立外掛）：3D 實體與面域（ACIS）、點陣影像內容、OLE 物件與 xref 不繪製，會在說明中列出。
-  - ROS：ROS 2 IDL 結構描述、XCDR2/PL_CDR 編碼、整個檔案壓縮的 `.db3.zstd` 與 ROS 1 bag v1.2 會顯示提示訊息。圖表每個主題最多取樣 8,000 點。
+  - ROS：XCDR2/PL_CDR 編碼、IDL 的 union、map 與 `@mutable` 型別、ROS 1 bag v1.2 會顯示提示訊息。圖表每個主題最多取樣 8,000 點。
   - Office：PPTX 中的圖表與 SmartArt 以及試算表的儲存格樣式會簡化顯示；試算表只顯示前 20,000 列。`.hwp` 中的方程式、圖表與 OLE
     物件會顯示為附名稱的方框。
 - 行動用戶端是以瀏覽器測試工具（手機設定檔、WebKit、舊版引擎模式）測試，未在實體裝置上測試。

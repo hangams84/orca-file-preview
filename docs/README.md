@@ -38,6 +38,7 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | [8](#round-8) | 2026-12-17 03:42 | `d2879f0` | 9/9 | 772/772 | 0/0 | 9/9 |
 | [9](#round-9) | 2026-12-17 10:21 | `98c60c0` | 9/9 | 936/936 | 0/0 | 8/8 |
 | [10](#round-10) | 2026-12-18 04:15 | `fd2d1c3` | 9/9 | 948/948 | 0/0 | 5/4 |
+| [11](#round-11) | 2026-12-18 07:38 | `505d0ee` | 9/9 | 952/952 | 0/0 | 5/5 |
 
 ### Round 1
 
@@ -366,6 +367,34 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | R10-5 | low | ros | Formats and encodings left out | ROS 2 IDL schemas, XCDR2/PL_CDR, whole-file .db3.zstd and ROS 1 bag v1.2 are rare and need separate parsers | Each is refused with a bilingual notice instead of a hang; listed under known limitations | known-limitation |
 
 증빙: [harness](evidence/round-10/harness/) · [orca](evidence/round-10/orca/) · [summary.json](evidence/round-10/summary.json)
+
+### Round 11
+
+커밋 `505d0ee` · 2026-12-18T07:38:47.580Z · Orca 1.4.312 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 555 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 952 / 952 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 238 / 238 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 476 / 476 passed |
+| Fuzz: damaged inputs settle without page errors | ✅ | 944 / 944 settled (521 as friendly errors) |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 238 / 238 passed |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R11-1 | medium | ros | ROS 2 IDL message definitions requested (user request) | MCAP ros2idl schemas and rosbag2 IDL message_definitions fell back to built-in definitions or bytes | Own OMG IDL reader for the rosidl subset (modules, structs, constants, typedefs, enums, bounded/unbounded sequences and strings, arrays, annotations) producing the .msg definition structure; unsupported constructs show that topic as bytes with the reason. Every message of the two IDL samples decodes identically to the .msg route | fixed |
+| R11-2 | medium | ros | Whole-file zstd rosbag2 (.db3.zstd, .mcap.zstd) requested (user request) | Refused with a notice in 0.11.0 | Streaming fzstd decoding in memory (multiple/skippable frames, progress, cancellation, 2 GiB cap), then the existing readers; compound suffixes registered | fixed |
+| R11-3 | medium | largefile | Multi-GB ROS 1 / ROS 2 bags requested through the Large File extension (user request) | Orca hands an editor at most 50 MB; the extension had no ROS engine | Large File extension 0.2.0: streamed ROS bag engine (.bag, .mcap, .db3, .db3.zstd/.mcap.zstd, split rosbag2 folders) writing one MCAP under the budget: whole-duration overview (images thinned and downscaled, point clouds subsampled), byte-exact time windows, topic selection. 2.3 GB bag: overview 38.6 MB in 11.3 s cold cache (1.5 s warm), peak RSS 101 MB; derived files pass the main plugin's harness (18/18) | fixed |
+| R11-4 | low | largefile | 16-bit depth images stored as PNG lost their colour map in the viewer | The overview converted every raw image to PNG CompressedImage, which the viewer draws as 8-bit | Only 8-bit images are converted to PNG; deeper images are downscaled and kept raw | fixed |
+| R11-5 | low | largefile | Window clamped to the end was named t0-75.0 | Rounding applied after formatting | Bounds rounded before naming | fixed |
+
+증빙: [harness](evidence/round-11/harness/) · [orca](evidence/round-11/orca/) · [summary.json](evidence/round-11/summary.json)
 
 ## 운영체제별 Orca 설치 테스트 / Platform tests
 

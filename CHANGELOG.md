@@ -3,6 +3,22 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [0.12.0] - 2026-12-18
+
+### Added
+- **ROS 2 IDL message definitions.** MCAP `ros2idl` schemas and rosbag2 `message_definitions` rows in IDL form are parsed by an own OMG IDL reader. It covers what rosidl emits: modules, structs, constants, typedefs, enums, bounded and unbounded sequences and strings, fixed arrays, and annotations. The output feeds the same decoder and panels as `.msg` definitions. Unsupported constructs (union, map, `@mutable`, `@optional`, among others) leave that topic shown as bytes with the reason, or fall back to the built-in definition of a known type.
+- **Whole-file zstd rosbag2 (`.db3.zstd`, `.mcap.zstd`).** These are decompressed in memory with fzstd's streaming decoder: multiple and skippable frames, progress, cancellation, and a 2 GiB cap.
+- **Multi-GB bags through the Large File extension 0.2.0** (a separate plugin). It writes a summary MCAP under 45 MB that this preview opens, in two modes plus topic selection:
+  - a whole-duration overview, with images thinned and shrunk and point clouds subsampled;
+  - a time window kept byte-for-byte.
+
+  It also merges split rosbag2 folders. A 2.3 GB bag becomes a 37 MB overview in about 1.5 s.
+- **New samples:** `demo-ros2-idl.mcap`, `demo-ros2-idl.db3`, `demo-ros2.db3.zstd` and `broken.db3.zstd`.
+
+### Changed
+- `.db3.zstd` and `.mcap.zstd` join the AI Model · ROS Log editor (20 of 32 extensions).
+- The vendored fzstd bundle also exports the streaming decoder.
+
 ## [0.11.0] - 2026-12-18
 
 ### Added

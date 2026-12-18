@@ -1,0 +1,47 @@
+[
+  {
+    "id": "R11-1",
+    "severity": "medium",
+    "area": "ros",
+    "title": "ROS 2 IDL message definitions requested (user request)",
+    "cause": "MCAP ros2idl schemas and rosbag2 IDL message_definitions fell back to built-in definitions or bytes",
+    "fix": "Own OMG IDL reader for the rosidl subset (modules, structs, constants, typedefs, enums, bounded/unbounded sequences and strings, arrays, annotations) producing the .msg definition structure; unsupported constructs show that topic as bytes with the reason. Every message of the two IDL samples decodes identically to the .msg route",
+    "status": "fixed"
+  },
+  {
+    "id": "R11-2",
+    "severity": "medium",
+    "area": "ros",
+    "title": "Whole-file zstd rosbag2 (.db3.zstd, .mcap.zstd) requested (user request)",
+    "cause": "Refused with a notice in 0.11.0",
+    "fix": "Streaming fzstd decoding in memory (multiple/skippable frames, progress, cancellation, 2 GiB cap), then the existing readers; compound suffixes registered",
+    "status": "fixed"
+  },
+  {
+    "id": "R11-3",
+    "severity": "medium",
+    "area": "largefile",
+    "title": "Multi-GB ROS 1 / ROS 2 bags requested through the Large File extension (user request)",
+    "cause": "Orca hands an editor at most 50 MB; the extension had no ROS engine",
+    "fix": "Large File extension 0.2.0: streamed ROS bag engine (.bag, .mcap, .db3, .db3.zstd/.mcap.zstd, split rosbag2 folders) writing one MCAP under the budget: whole-duration overview (images thinned and downscaled, point clouds subsampled), byte-exact time windows, topic selection. 2.3 GB bag: overview 38.6 MB in 11.3 s cold cache (1.5 s warm), peak RSS 101 MB; derived files pass the main plugin's harness (18/18)",
+    "status": "fixed"
+  },
+  {
+    "id": "R11-4",
+    "severity": "low",
+    "area": "largefile",
+    "title": "16-bit depth images stored as PNG lost their colour map in the viewer",
+    "cause": "The overview converted every raw image to PNG CompressedImage, which the viewer draws as 8-bit",
+    "fix": "Only 8-bit images are converted to PNG; deeper images are downscaled and kept raw",
+    "status": "fixed"
+  },
+  {
+    "id": "R11-5",
+    "severity": "low",
+    "area": "largefile",
+    "title": "Window clamped to the end was named t0-75.0",
+    "cause": "Rounding applied after formatting",
+    "fix": "Bounds rounded before naming",
+    "status": "fixed"
+  }
+]

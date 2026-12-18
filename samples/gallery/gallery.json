@@ -156,6 +156,18 @@
   "errors": []
  },
  {
+  "file": "broken.db3.zstd",
+  "bytes": 20000,
+  "theme": "dark",
+  "state": "error",
+  "viaPanel": false,
+  "info": "",
+  "tabs": [],
+  "message": "미리보기를 표시할 수 없습니다zstd 압축 파일이 중간에 잘렸습니다.자세히code: zstd-damaged · .db3.zstd · 19.5 KB",
+  "image": null,
+  "errors": []
+ },
+ {
   "file": "broken.dds",
   "bytes": 520,
   "theme": "dark",
@@ -834,6 +846,30 @@
   "errors": []
  },
  {
+  "file": "ros/demo-ros2-idl.db3",
+  "bytes": 1216512,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "rosbag2 SQLite (.db3) · 19 토픽 · 1,352 메시지 · 5.99 s · 1.2 MB",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros2-idl.db3.jpg",
+  "errors": []
+ },
+ {
+  "file": "ros/demo-ros2-idl.mcap",
+  "bytes": 858900,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MCAP · 20 토픽 · 1,358 메시지 · 5.99 s · 838.8 KB · ⚠",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros2-idl.mcap.jpg",
+  "errors": []
+ },
+ {
   "file": "ros/demo-ros2-jazzy.db3",
   "bytes": 2576384,
   "theme": "dark",
@@ -855,6 +891,18 @@
   "tabs": [],
   "message": "",
   "image": "ros__demo-ros2-zstd.mcap.jpg",
+  "errors": []
+ },
+ {
+  "file": "ros/demo-ros2.db3.zstd",
+  "bytes": 472318,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "rosbag2 SQLite (.db3) · zstd · 19 토픽 · 1,352 메시지 · 5.99 s · 2.5 MB",
+  "tabs": [],
+  "message": "",
+  "image": "ros__demo-ros2.db3.zstd.jpg",
   "errors": []
  },
  {
