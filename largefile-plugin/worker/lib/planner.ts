@@ -12,6 +12,8 @@ export interface PlanInput {
   freeMem?: number
   /** Engine the person picked; honoured when it applies to the file. */
   prefer?: EngineId
+  /** The file is part of a ROS bag folder (metadata.yaml or numbered splits): offer the folder. */
+  bagFolder?: boolean
 }
 
 export interface EngineChoice {
@@ -54,8 +56,9 @@ function extOfName(name: string): string {
 
 export function plan(input: PlanInput): Plan {
   const ext = extOfName(input.name)
-  const matching = ENGINES.filter((e) => e.exts.includes(ext))
-  const order = ORDER[ext]
+  const matching = ENGINES.filter((e) => e.exts.includes(ext) && (!e.match || e.match(input.name)) && (e.id !== 'rosbag-folder' || input.bagFolder))
+  // a bag folder (metadata.yaml or numbered splits) opens as a whole by default
+  const order = input.bagFolder && matching.some((e) => e.id === 'rosbag-folder') ? (['rosbag-folder', 'rosbag'] as EngineId[]) : ORDER[ext]
   const sorted = order
     ? [...order.map((id) => matching.find((e) => e.id === id)).filter((e): e is EngineDef => !!e), ...matching.filter((e) => !order.includes(e.id))]
     : [...matching.filter((e) => !e.tool), ...matching.filter((e) => e.tool)]

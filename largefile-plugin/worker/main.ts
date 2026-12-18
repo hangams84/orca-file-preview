@@ -11,7 +11,9 @@ import { dirname, isAbsolute, join, normalize, relative, resolve } from 'node:pa
 import './protocol.ts'
 import type { FileRow, JobRow, StateOut, TextInfo, ToolRow, WorkspaceRow } from './protocol.ts'
 import { PreviewCache, type SourceStamp } from './lib/cache.ts'
-import { derive, type DeriveResult } from './lib/derive.ts'
+import { derive, inspectRos, type DeriveResult } from './lib/derive.ts'
+import { hasBagFolder, isRosFileName, isRosMetadata } from './lib/ros/inputs.ts'
+import type { RosFacts, RosOptions } from './lib/ros/rosbag.ts'
 import { looksBinary } from './lib/encoding.ts'
 import { detectTools, engineById, TOOL_IDS, TOOL_SETTING, type DetectEnv, type EngineId, type ToolSet } from './lib/engines.ts'
 import { plan } from './lib/planner.ts'
@@ -202,7 +204,8 @@ export default function activate(orca: OrcaWorkerApi): void {
     } catch {
       binary = undefined
     }
-    const p = plan({ name: abs, size, tools: await getTools(), binary, freeMem: freemem() })
+    const bagFolder = isRosFileName(abs) || isRosMetadata(abs) ? hasBagFolder(abs) : false
+    const p = plan({ name: abs, size, tools: await getTools(), binary, freeMem: freemem(), bagFolder })
     return {
       path: shown,
       name: shown.split(/[\\/]/).pop() ?? shown,
@@ -274,7 +277,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     return rowFor(abs, path, st.size)
   })
 
-  const startOpen = async (path: string, engineIn?: string, from?: number, wsId?: string): Promise<Job> => {
+  const startOpen = async (path: string, engineIn?: string, from?: number, wsId?: string, ros?: RosOptions): Promise<Job> => {
     const ws = await localWorkspace(wsId)
     const abs = resolvePath(ws, path)
     const st = statSync(abs, { throwIfNoEntry: false })
@@ -289,7 +292,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const cache = await cacheFor(ws.path)
     j.done = (async () => {
       try {
-        const res: DeriveResult = await derive(abs, choice.id as EngineId, { from }, {
+        const res: DeriveResult = await derive(abs, choice.id as EngineId, { from, ros }, {
           cache,
           tools: t,
           settings: { budget: s.targetMB * MB, maxTriangles: s.maxTriangles, timeoutMs: s.engineTimeoutSec * 1000 },
@@ -313,8 +316,44 @@ export default function activate(orca: OrcaWorkerApi): void {
     return j
   }
   handle('lf.open', async (input) => {
-    const { path, engine, from } = input as { path: string; engine?: string; from?: number }
-    return { jobId: (await startOpen(path, engine, from, wsIdOf(input))).id }
+    const { path, engine, from, ros } = input as { path: string; engine?: string; from?: number; ros?: RosOptions }
+    if (ros !== undefined && (typeof ros !== 'object' || ros === null || !['overview', 'window'].includes((ros as RosOptions).mode))) throw new UserError('ros.mode must be overview or window.', 'invalid_params')
+    return { jobId: (await startOpen(path, engine, from, wsIdOf(input), ros)).id }
+  })
+
+  // ROS bags: the source facts (duration, topics with type, count, rate, bytes) before a mode is chosen.
+  // Reading the index is quick for indexed bags; an unindexed bag is scanned, so this is a job too.
+  const factsMemo = new Map<string, RosFacts>()
+  handle('lf.ros.inspect', async (input) => {
+    const { path, engine } = input as { path: string; engine?: string }
+    const ws = await localWorkspace(wsIdOf(input))
+    const abs = resolvePath(ws, path)
+    const st = statSync(abs, { throwIfNoEntry: false })
+    if (!st?.isFile()) throw new UserError('No such file.', 'invalid_params')
+    const r = await rowFor(abs, path, st.size)
+    const id = engine ?? r.engine
+    const choice = r.engines.find((e) => e.id === id)
+    if (!choice || (id !== 'rosbag' && id !== 'rosbag-folder')) throw new UserError('Not a ROS bag engine for this file.', 'invalid_params')
+    const j = newJob('inspect', r.name, id)
+    const memoKey = JSON.stringify([abs, st.size, st.mtimeMs, id])
+    const cache = await cacheFor(ws.path)
+    j.done = (async () => {
+      try {
+        let facts = factsMemo.get(memoKey)
+        if (!facts) {
+          facts = await inspectRos(abs, id as EngineId, cache, progressOf(j), j.abort.signal)
+          factsMemo.set(memoKey, facts)
+          while (factsMemo.size > 16) factsMemo.delete(factsMemo.keys().next().value as string)
+        }
+        j.info = { ros: facts }
+        j.ms = Date.now() - j.started
+        finish(j)
+      } catch (e) {
+        finish(j, e)
+      }
+    })()
+    post(j)
+    return { jobId: j.id }
   })
 
   handle('lf.wait', async (input, { signal }) => {

@@ -2,6 +2,44 @@
 // worker/main.ts all read it.
 export {}
 
+/** ROS bag engines: what the preview keeps (worker/lib/ros/rosbag.ts). */
+export interface RosOptionsIn {
+  mode: 'overview' | 'window'
+  /** Topic names to keep; absent: all. */
+  topics?: string[]
+  /** Window in seconds from the bag start. */
+  start?: number
+  end?: number
+}
+
+export interface RosTopicRow {
+  name: string
+  type: string
+  kind: 'image' | 'compressed' | 'cloud' | 'other'
+  encoding: string
+  count: number
+  bytes: number
+  hz: number
+  start: number
+  end: number
+}
+
+/** Source facts of a bag, shown before choosing a mode. */
+export interface RosFactsOut {
+  format: string
+  files: number
+  size: number
+  compression: string
+  indexed: boolean
+  start: number
+  end: number
+  duration: number
+  messages: number
+  bytes: number
+  notes: string[]
+  topics: RosTopicRow[]
+}
+
 export interface ToolRow {
   id: string
   path: string
@@ -37,7 +75,7 @@ export interface FileRow {
 
 export interface JobRow {
   id: string
-  kind: 'scan' | 'derive'
+  kind: 'scan' | 'derive' | 'inspect'
   name: string
   engine?: string
   state: 'running' | 'done' | 'failed' | 'cancelled'
@@ -86,7 +124,9 @@ declare module 'orca' {
     'lf.state': { input: { rescanTools?: boolean; workspaceId?: string }; output: StateOut }
     'lf.scan': { input: { workspaceId?: string }; output: { jobId: string } }
     'lf.plan': { input: { path: string; workspaceId?: string }; output: FileRow }
-    'lf.open': { input: { path: string; engine?: string; from?: number; workspaceId?: string }; output: { jobId: string } }
+    'lf.open': { input: { path: string; engine?: string; from?: number; ros?: RosOptionsIn; workspaceId?: string }; output: { jobId: string } }
+    // ROS bag engines: reads the bag's index and answers a job whose info.ros holds RosFactsOut
+    'lf.ros.inspect': { input: { path: string; engine?: string; workspaceId?: string }; output: { jobId: string } }
     'lf.wait': { input: { jobId: string; timeoutMs?: number }; output: JobRow | null }
     'lf.cancel': { input: { jobId: string }; output: { ok: boolean } }
     'lf.external': { input: { path: string; workspaceId?: string }; output: { ok: boolean } }

@@ -34,6 +34,15 @@ The pdf-lib build bundles these libraries:
   BSD-3-Clause; its notice is kept at the top of `encoder.cjs`.
 - Source: <https://github.com/jpeg-js/jpeg-js> (npm `jpeg-js@0.4.4`)
 
+## fzstd 0.1.1 — MIT
+
+- What: Zstandard decompression for ROS bags (zstd-compressed MCAP chunks, rosbag2 `.db3` messages and
+  whole `.db3.zstd` / `.mcap.zstd` files) when Node's own `zlib` Zstandard is missing
+  (`vendor/fzstd/fzstd.js`, the package's `esm/index.mjs` renamed; `fzstd.d.ts` is its `lib/index.d.ts`)
+- Copyright © 2020 Arjun Barrett
+- Source: <https://github.com/101arrowz/fzstd> (npm `fzstd@0.1.1`)
+- Licence: MIT — [`vendor/fzstd/LICENSE`](vendor/fzstd/LICENSE)
+
 ## occt-import-js 0.0.23 — LGPL-2.1
 
 - What: the built-in STEP/IGES/BREP reader, Open CASCADE compiled to WebAssembly

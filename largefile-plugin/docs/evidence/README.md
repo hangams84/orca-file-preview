@@ -1,6 +1,6 @@
-# Evidence — File Preview Large File Extension 0.1.0
+# Evidence — File Preview Large File Extension 0.1.0 and 0.2.0
 
-Run on 2026-12-11. Setup:
+Sections up to "Built-in engines vs external engines" ran on 2026-12-11 (0.1.0); "ROS bags (0.2.0)" on 2026-12-18. Setup of the 0.1.0 run:
 
 - Windows 11, Orca 1.4.277, File Preview 0.6.0 (`local.file-preview`) installed.
 - This plugin dev-loaded with `orca plugin dev load largefile-plugin --approve <fingerprint>`.
@@ -109,9 +109,80 @@ memory is not counted.
 | server.log 201 MB | 2,620,000 | 17 ms | 134 ms | 1 ms | 1.85 s (no hit: full scan) | 126 MB |
 | measurements.csv 122 MB | 2,500,001 | 20 ms | 99 ms | 1 ms | 0.26 s (stopped at 1000 hits) | 95 MB |
 
+## ROS bags (0.2.0)
+
+Run on 2026-12-18 with Node v24.22.0, outside Orca, one process per run
+(`largefile-plugin/tools/measure-ros.ts`, files warm in the OS cache). All numbers:
+[ros-measurements.json](ros-measurements.json).
+
+**Bags.** `python largefile-plugin/tools/make-big-ros-bags.py --out .orca/bigbags --zstd` (git-ignored,
+nothing committed) writes the same 75 s recording of a `demo_robot` driving a circle four ways:
+`/imu` 100 Hz, `/odom` 50 Hz, `/camera/image_raw` 30 Hz 640×480 rgb8, `/points` 10 Hz with 20,000
+points. 14,250 messages, 2.2 GiB of payload.
+
+| Input | Format | Size |
+|---|---|---:|
+| `demo_robot.bag` | ROS 1 bag 2.0, indexed, uncompressed chunks | 2.32 GB |
+| `demo_robot_mcap/metadata.yaml` | rosbag2 folder, MCAP storage (bag-folder engine) | 2.32 GB |
+| `demo_robot_db3/demo_robot_db3.db3` | rosbag2 SQLite | 2.32 GB |
+| `demo_robot.db3.zstd` | the `.db3` compressed whole with zstd | 2.02 GB |
+
+**Results** (budget 45 MB; "read" is the facts step the panel shows first, "derive" writes the MCAP;
+memory is the Node process's peak RSS over both):
+
+| Input | Mode | Read | Derive | Peak RSS | Output | Messages |
+|---|---|---:|---:|---:|---:|---:|
+| .bag | overview | 0.14 s | 1.51 s | 116 MB | 36.8 MiB, lz4 | 11,470 |
+| .bag | window 30–31 s | 0.13 s | 0.33 s | 126 MB | 27.2 MiB, zstd | 194 |
+| .bag | window 0–75 s, /imu + /odom | 0.12 s | 0.49 s | 92 MB | 0.7 MiB | 11,250 |
+| MCAP folder | overview | 0.08 s | 1.36 s | 121 MB | 37.1 MiB | 11,470 |
+| MCAP folder | window 30–31 s | 0.08 s | 0.25 s | 112 MB | 27.2 MiB | 194 |
+| .db3 | overview | 0.11 s | 1.38 s | 133 MB | 37.1 MiB | 11,470 |
+| .db3 | window 30–31 s | 0.11 s | 0.33 s | 146 MB | 27.2 MiB | 194 |
+| .db3.zstd | overview | 13.8 s¹ | 1.32 s | 150 MB | 37.1 MiB | 11,470 |
+| .db3.zstd | window 30–31 s | 0.42 s | 0.42 s | 137 MB | 27.2 MiB | 194 |
+
+¹ The first read decompresses 2.02 GB into a 2.32 GB cache file; later runs reuse it.
+
+**Overview, per topic (all four inputs alike):** `/imu` 7,500 of 7,500 and `/odom` 3,750 of 3,750 kept in
+full; `/camera/image_raw` 127 of 2,250 (1.7 Hz), 640×480 → 320×240 rgb8 (the noisy pattern made PNG larger
+than raw, so raw was kept); `/points` 93 of 750 (1.2 Hz), 20,000 → 5,000 points.
+
+**Windows that do not fit:** 30–33 s (about 88 MB) stopped once the output reached the budget, in
+0.4–0.7 s; 10–40 s (about 885 MB) was refused from the index estimate in 0.14–0.23 s. The 10–40 s answer:
+"… only about 1.5 s fit the 45 MB budget at full fidelity. Pick a shorter window (for example 10–11.3 s)
+or leave out large topics: /camera/image_raw (26.4 MB/s), /points (3.1 MB/s), /odom (0.0 MB/s). The
+overview mode keeps the whole duration instead."
+
+**Opened by File Preview.** `node tools/harness/largefile-ros-check.mjs --dir <copies>` opens each derived
+MCAP with File Preview's ROS log viewer in its browser harness (Orca-like CSP) and checks that it opens,
+that every image, cloud, trajectory and chart panel paints, that playback moves the clock, that the
+overview lists a definition for every topic, and that there are no page errors or CSP violations:
+
+- the 8 big-bag outputs (overview and 30–31 s window of each input): **72 of 72 checks passed**;
+- the overviews of the repository's `samples/ros` Humble `.db3` (no stored definitions), Jazzy `.db3`
+  and bz2 `.bag`: **36 of 36 passed**. Every topic of the Humble output decodes (definition "file": the
+  built-in ROS 2 definitions written into the MCAP); its 16UC1 depth stays raw and shows its range in mm.
+
+| Screenshot | Shows |
+|---|---|
+| [12](12-ros-bag-overview.png) | `.bag` overview: 320×240 image, 5,000-point cloud, trajectory, IMU chart over 75 s |
+| [13](13-ros-db3-zstd-window.png) | `.db3.zstd` window 30–31 s: full 640×480 frames, 20,000-point cloud |
+| [14](14-ros-humble-overview.png) | Humble `.db3` sample overview: PNG camera, JPEG, 16UC1 depth, map, tf, log |
+
+**Problems found and fixed during the run:**
+1. 16-bit depth stored as PNG lost its colour map in the viewer (a PNG is shown as a picture). The
+   overview now writes PNG for 8-bit images only and keeps depth raw (downscaled).
+2. A window clamped to the duration (74.99 s) was named `t0-75.0`; names now round to 0.1 s first.
+
+**Not done here:** the panel in real Orca. The installed copy of this plugin was left alone; the panel
+flow (facts, topics table, modes, window in seconds or percent, over-budget warning, open request) is
+covered by `panel/panel.test.tsx`, and the worker requests by `worker/main.test.ts`.
+
 ## Unit tests
 
-`orca plugin test largefile-plugin`: **41 passed, 0 failed**. They cover:
+`orca plugin test largefile-plugin`: **41 passed, 0 failed** in 0.1.0; **59 passed, 0 failed** in 0.2.0
+(15 files). They cover:
 - the planner;
 - the cache: key, LRU, `.gitignore`, orphan sweep;
 - engine detection, with a mocked file system and env, including upper-case Windows env names;
@@ -122,7 +193,10 @@ memory is not counted.
 - the PNG and JPEG downscaler and the Office zip image rewrite;
 - PDF ranges;
 - CSV parsing;
-- the panel;
+- the panel, including the ROS bag flow;
+- ROS bags: ROS 1 (indexed, lz4, unindexed), MCAP, Humble `.db3` split folders and `metadata.yaml`,
+  `.db3.zstd`; overview planning, windows byte for byte, too-large windows, cancellation; the Image,
+  CompressedImage and PointCloud2 serializers in ROS 1 and CDR; downscaling, PNG, lz4 frames;
 - the worker end to end: scanning, the text viewer, STL from outside the workspace with a cache hit,
   remote refusal, no open-externally for runnable files, an explicitly named workspace, and answers
   that are plain JSON.

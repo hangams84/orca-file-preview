@@ -40,6 +40,7 @@ The command **Large File: Open the largest file of this workspace** opens the la
 | Audio | — | ffmpeg: AAC + waveform picture | `.m4a`, `.png` |
 | safetensors · GGUF · PyTorch (zip) · ONNX · NPZ | model **skeleton** (structure and metadata, no tensor values) | — | same |
 | KiCad PCB · schematic | (text viewer) | kicad-cli → PDF | `.pdf` |
+| ROS 1 `.bag` · `.mcap` · rosbag2 `.db3` · `.db3.zstd` / `.mcap.zstd` · rosbag2 bag folder (`metadata.yaml`, split files) | **ROS bag**: overview of the whole recording, time window or topic selection (see below) | — | `.mcap` |
 | Text · logs · CSV · anything else | Large Text viewer / hex viewer | — | `.lfview` |
 
 External engines are found from **Settings → Plugins → File Preview Large File Extension** paths, then
@@ -54,6 +55,36 @@ them only the built-in engines are used.
   binary files.
 - A `.lfview` file holds a **token**, not a path. Only tokens registered in this plugin's storage work,
   so a `.lfview` written by someone else cannot make it read arbitrary files.
+
+### ROS bags
+
+ROS 1 and ROS 2 recordings are often several GB. The **ROS bag** engine reads them in a stream (indexes
+when the file has them, a linear scan otherwise) and writes **one MCAP** under the size budget, which
+File Preview's ROS log viewer opens with synchronized playback.
+
+- **Inputs:** ROS 1 `.bag` (uncompressed, bz2 or lz4 chunks; indexed or not), `.mcap`, rosbag2 `.db3`
+  (Humble without stored definitions included), and whole-file `.db3.zstd` / `.mcap.zstd` (decompressed
+  once into the cache). Picking a rosbag2 `metadata.yaml`, or any split file (`name_0.db3`,
+  `name_1.db3` …), also offers **ROS bag folder**: all split files merged into one timeline.
+- **Facts first:** selecting the file shows the format, duration, message count, notes, and per topic the
+  type, count, rate and bytes.
+- **Overview** keeps the whole duration. Small topics (IMU, odometry, tf …) are kept in full when they
+  fit; large ones are thinned evenly over time (about one frame per second at most). Raw images are
+  box-downscaled and, when smaller, stored as PNG `CompressedImage` (8-bit only; depth stays raw so its
+  range and colours stay right); `CompressedImage` is thinned only; `PointCloud2` is thinned and its
+  points subsampled. The report lists what each topic kept (count, rate, size change).
+- **Time window** keeps every message between a start and end (seconds or percent), byte for byte. If it
+  does not fit the budget, the plugin says so and suggests a shorter window or which large topics to
+  leave out.
+- **Topics:** tick the topics to keep in either mode.
+- Encodings and schemas are kept: `ros1` + `ros1msg`, `cdr` + `ros2msg`/`ros2idl`. For a Humble `.db3`
+  without definitions, common types get the built-in ROS 2 definitions embedded in the MCAP.
+- Output name: `name.overview.mcap` or `name.t120-300.mcap` (`.3of7` when topics were left out). The
+  mode, window and topics are part of the cache key.
+
+Measured on 2.3 GB synthetic bags (75 s, 30 Hz 640×480 camera, 10 Hz 20k-point cloud, 100 Hz IMU): overview
+in about 1.5 s with under 160 MB memory, for ROS 1 `.bag`, MCAP and `.db3` alike
+([evidence](docs/evidence/README.md#ros-bags-020)).
 
 ## What this plugin may do (trusted-worker)
 
@@ -114,6 +145,11 @@ CLI: `orca plugin install <folder or Git URL>`.
 - Remote (SSH) workspaces are not supported.
 - Blender 5 has no Collada (DAE) importer; DAE fails with a message.
 - Legacy (non-zip) PyTorch `.pt` files cannot be turned into a skeleton.
+- ROS bags: transforms (downscale, PNG, point subsampling) are done for little-endian CDR and ROS 1
+  messages of `sensor_msgs/Image`, `CompressedImage` and `PointCloud2`; other types are thinned only.
+  Bayer and YUV images are not downscaled. A time-window estimate assumes even rates. A `.zstd` bag is
+  decompressed into the cache first, so it needs its full size in free disk space and counts toward the
+  cache cap.
 - Memory used by external programs depends on them (measurements: [docs/evidence](docs/evidence/README.md)).
 
 Feasibility study: [docs/feasibility.md](docs/feasibility.md) · tests and measurements:
@@ -126,10 +162,12 @@ orca plugin test largefile-plugin            # unit tests
 orca plugin validate largefile-plugin
 node tools/check-largefile-plugin.mjs        # size, licences, self-contained, CSP, no shell/network
 python tools/make-largefile-samples.py       # large samples (.orca/largefile-samples/, never committed)
+python largefile-plugin/tools/make-big-ros-bags.py --out .orca/bigbags   # 2.3 GB synthetic ROS bags (needs rosbags)
+node --experimental-transform-types largefile-plugin/tools/measure-ros.ts <bag> <workspace> overview 45
 node --experimental-transform-types largefile-plugin/tools/measure.ts <file> <engine> <workspace>
 ```
 
 ## License
 
 MIT ([LICENSE](LICENSE)). Bundled third-party code: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-(pdf-lib MIT, jpeg-js BSD-3-Clause/Apache-2.0, occt-import-js and Open CASCADE LGPL-2.1).
+(pdf-lib MIT, jpeg-js BSD-3-Clause/Apache-2.0, fzstd MIT, occt-import-js and Open CASCADE LGPL-2.1).

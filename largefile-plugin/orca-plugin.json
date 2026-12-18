@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "file-preview-largefile",
   "name": "File Preview Large File Extension",
-  "version": "0.1.0",
-  "description": "Opens files over Orca's 50 MB limit: a worker reads them, or runs FreeCAD, Blender, LibreOffice, ffmpeg or kicad-cli on them, outside Orca and opens a preview under the limit (decimated GLB, slimmed Office file, PDF page range, downscaled image, low-resolution video, AI model skeleton), or pages through text, logs and CSV in its own Large Text viewer.",
+  "version": "0.2.0",
+  "description": "Opens files over Orca's 50 MB limit: a worker reads them, or runs FreeCAD, Blender, LibreOffice, ffmpeg or kicad-cli on them, outside Orca and opens a preview under the limit (decimated GLB, slimmed Office file, PDF page range, downscaled image, low-resolution video, AI model skeleton, one MCAP from multi-GB ROS 1 / ROS 2 bags as an overview, time window or topic selection), or pages through text, logs and CSV in its own Large Text viewer.",
   "license": "MIT",
   "repository": "https://github.com/hangams84/orca-file-preview-largefile-extention",
   "engines": {
