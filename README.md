@@ -280,7 +280,7 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
 <details><summary>Orca 버전 × OS 결과 표</summary>
 
 <!-- ci-matrix:start -->
-**Orca compatibility CI** — ✅ all passing · 2026-12-18 08:24 UTC · [run](https://github.com/hangams84/orca-file-preview/actions/runs/50250572186)
+**Orca compatibility CI** — ✅ all passing · 2026-12-22 06:14 UTC · [run](https://github.com/hangams84/orca-file-preview/actions/runs/50981844868)
 
 | Orca | Ubuntu 24.04 (Docker) | Ubuntu 26.04 (Docker) | macOS 15 arm64 | Windows 10 kernel (Server 2022) | Windows 11 kernel (Server 2025) |
 | --- | --- | --- | --- | --- | --- |
