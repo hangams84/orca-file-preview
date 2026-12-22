@@ -8,7 +8,7 @@ import { createPreview, RANGED_TYPES, RENDERERS } from '../editor/app.ts'
 import { addCompanions, type CompanionFile } from '../editor/core/companions.ts'
 import { formatBytes, makeTr } from '../editor/core/i18n.ts'
 import { createShell, h, installStyles, showMessage } from '../editor/core/ui.ts'
-import { filesFromDrop, fileTypeOf, openCandidates, PANEL_MAX_BYTES } from './files.ts'
+import { filesFromDrop, fileTypeOf, openCandidates, PANEL_MAX_BYTES, sniffDicom } from './files.ts'
 
 const CSS = `
 .fp-panel-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; box-sizing: border-box;
@@ -87,9 +87,9 @@ function welcome(): void {
   document.body.dataset.state = 'ready'
 }
 
-async function open(c: CompanionFile): Promise<void> {
+/** `type`: the renderer key when the name has none (an extension-less DICOM file found by its content). */
+async function open(c: CompanionFile, type = fileTypeOf(c.path, Object.keys(RENDERERS))): Promise<void> {
   document.body.classList.remove('fp-panel-idle')
-  const type = fileTypeOf(c.path, Object.keys(RENDERERS))
   shown = c
   nameEl.textContent = c.path
   nameEl.title = `${c.path} · ${formatBytes(c.file.size)}`
@@ -136,16 +136,26 @@ async function open(c: CompanionFile): Promise<void> {
 
 /** Files arrived (picked or dropped): they all become companions; one previewable file opens, several
  *  are listed to choose from. */
-function received(files: CompanionFile[]): void {
+async function received(files: CompanionFile[]): Promise<void> {
   if (!files.length) return
   addCompanions(files)
   const cands = openCandidates(files, Object.keys(RENDERERS))
   if (cands.length === 1) void open(cands[0])
   else if (cands.length > 1) chooser(cands)
+  else if (await openDicomByContent(files)) return
   else if (!shown) {
     shell.reset()
     showMessage(shell.root, tr('미리 볼 수 있는 파일이 없습니다', 'No file to preview'), tr(`${files.length}개 파일을 참조 파일로 추가했습니다.`, `${files.length} file${files.length === 1 ? '' : 's'} added as references.`))
   }
+}
+
+/** Extension-less DICOM files (a scanner's export, a CD's image folder): the first one opens, the rest of
+ *  the folder serves as its series. */
+async function openDicomByContent(files: CompanionFile[]): Promise<boolean> {
+  const dicom = await sniffDicom(files.slice().sort((a, b) => a.path.localeCompare(b.path)))
+  if (!dicom.length) return false
+  void open(dicom[0], 'dcm')
+  return true
 }
 
 function chooser(cands: CompanionFile[]): void {
@@ -177,12 +187,12 @@ fileInput.addEventListener('change', () => {
   const cands = openCandidates(files, Object.keys(RENDERERS))
   addCompanions(files)
   if (cands.length) void open(cands[0])
-  else received(files)
+  else void received(files)
 })
 folderInput.addEventListener('change', () => {
   const files = fromInput(folderInput)
   folderInput.value = ''
-  received(files)
+  void received(files)
 })
 
 // Drops: on the preview, a renderer that takes references handles them (its drop target calls

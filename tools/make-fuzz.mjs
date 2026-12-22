@@ -29,10 +29,16 @@ rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 const seen = new Set()
 let n = 0
-for (const f of readdirSync(SRC).sort()) {
-  const p = join(SRC, f)
+// samples/ and the sample folders whose files open on their own (medical: DICOM, NIfTI, NRRD, MetaImage)
+const SUB_DIRS = ['medical']
+const COMPOUND = ['.nii.gz']
+const sources = [...readdirSync(SRC), ...SUB_DIRS.flatMap((d) => readdirSync(join(SRC, d)).map((f) => `${d}/${f}`))].sort()
+for (const rel of sources) {
+  const p = join(SRC, rel)
+  const f = rel.split('/').pop()
   if (!statSync(p).isFile() || statSync(p).size > MAX_SRC || f.endsWith('.md')) continue // README.md is the sample page
-  const ext = extname(f).toLowerCase()
+  if (rel.includes('/') && (!f.includes('.') || /\.(raw|zraw|img)$/i.test(f))) continue // DICOMDIR, data files of a header
+  const ext = COMPOUND.find((x) => f.toLowerCase().endsWith(x)) ?? extname(f).toLowerCase()
   const base = f.slice(0, -ext.length)
   const src = new Uint8Array(readFileSync(p))
   const variants = []

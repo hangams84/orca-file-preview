@@ -67,7 +67,7 @@
       },
       {
         "id": "diagram",
-        "title": "Diagram · Map · Game Engine Preview",
+        "title": "Diagram · Map · Game Engine · Medical Image Preview",
         "extensions": [
           ".drawio",
           ".dio",
@@ -86,7 +86,14 @@
           ".mat",
           ".unitypackage",
           ".uasset",
-          ".umap"
+          ".umap",
+          ".dcm",
+          ".nii",
+          ".nii.gz",
+          ".nrrd",
+          ".nhdr",
+          ".mha",
+          ".mhd"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -255,7 +262,7 @@
       },
       {
         "id": "model3d-text",
-        "title": "3D · Point Cloud · USD Preview",
+        "title": "3D · Point Cloud · USD · Medical Image Preview",
         "extensions": [
           ".stl",
           ".obj",
@@ -273,7 +280,11 @@
           ".solidcraft",
           ".usd",
           ".usda",
-          ".pcd"
+          ".pcd",
+          ".mhd",
+          ".nhdr",
+          ".nrrd",
+          ".mha"
         ],
         "entry": "editor/text/model3d.ts",
         "contentKind": "text",

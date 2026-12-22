@@ -399,8 +399,10 @@ async function stripRendererStyles(page) {
 
 function expectedState(name) {
   if (args.fuzz) return 'ready|error' // fuzzed input: any settled state, never a hang or a crash
-  return name.startsWith('broken.') ? 'error' : 'ready'
+  return name.split('/').pop().startsWith('broken.') ? 'error' : 'ready'
 }
+/** Sample sub-folders the default run (plugin/, samples/) also takes, as `folder/file`. */
+const SUB_DIRS = ['medical']
 const SAMPLE_DIR =
   typeof args.dir === 'string'
     ? args.dir.replace(/\\/g, '/').replace(/\/$/, '')
@@ -447,8 +449,9 @@ async function run() {
   const out = join(ROOT, args.out ?? '.orca/harness-shots')
   mkdirSync(out, { recursive: true })
   const only = typeof args.only === 'string' ? args.only.split(',') : null
-  const files = readdirSync(join(ROOT, SAMPLE_DIR))
-    .filter((f) => !f.startsWith('.') && statSync(join(ROOT, SAMPLE_DIR, f)).isFile())
+  const subs = PLUGIN === 'plugin' && typeof args.dir !== 'string' ? SUB_DIRS : []
+  const files = [...readdirSync(join(ROOT, SAMPLE_DIR)), ...subs.flatMap((d) => readdirSync(join(ROOT, SAMPLE_DIR, d)).map((f) => `${d}/${f}`))]
+    .filter((f) => !f.split('/').pop().startsWith('.') && statSync(join(ROOT, SAMPLE_DIR, f)).isFile())
     .filter((f) => !only || only.some((o) => f.includes(o)))
     .filter((f) => !EXTENSIONS || hasSuffix(f, EXTENSIONS))
     .sort()
@@ -481,7 +484,7 @@ async function run() {
       // Route the file the way Orca does: binary → bytes editor with fileType; text → the text editor's entry
       // with a UTF-8 document and no fileType; no matching editor → Orca keeps it in Source (no plugin view).
       const route = orcaRoute(ROOT, PLUGIN, `${SAMPLE_DIR}/${f}`)
-      const url = `${base}/harness?file=${SAMPLE_DIR}/${encodeURIComponent(f)}&theme=${profile.theme}&locale=${profile.locale}${routeQuery(route)}`
+      const url = `${base}/harness?file=${SAMPLE_DIR}/${f.split('/').map(encodeURIComponent).join('/')}&theme=${profile.theme}&locale=${profile.locale}${routeQuery(route)}`
       let state = 'timeout'
       const limit = Number(args.timeout) || 30000
       let timer
