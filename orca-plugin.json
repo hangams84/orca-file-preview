@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "file-preview",
   "name": "File Preview",
-  "version": "1.0.1",
-  "description": "Read-only previews for Word (doc, docx), Hangul (hwp, hwpx), PowerPoint (ppt, pptx), Excel (xls, xlsx, xlsm, ods), PDF, text, CSV/TSV, HTML, SVG, GIF/BMP, Photoshop (psd, psb) with layers, Illustrator (ai), GIMP images and resources (xcf incl. .gz/.bz2/.xz, brushes, patterns, gradients, palettes), OpenRaster (ora), DDS textures, HEIC/HEIF photos, DNG raw images, 3D models and CAD (STL, OBJ, PLY, glTF, 3MF, OFF, FBX, DAE, STEP, IGES, BREP), 2D CAD drawings (DXF, DWF, DWFx), diagrams (draw.io, Visio), KiCad (schematic, board, footprint, symbol, project), SolidWorks (previews, properties, part meshes), EPLAN (part data, project archives), ROS robot descriptions (URDF, xacro), Gazebo worlds and models (SDFormat), SolidCraft designs (sc), SPICE / OrCAD PSpice circuits with simulation and waveforms (cir, net, lib, out), OrCAD Capture and Allegro PCB files (opj, dsn, olb, brd), OpenUSD stages for Isaac Sim (usd, usda, usdc, usdz), Unity (scenes with FBX/OBJ/glTF meshes, prefabs, materials, packages) and Unreal Engine (uasset, umap, uproject) files, point clouds (pcd, las, laz), voxels (vox), ROS logs (ROS 1 bag, MCAP, ROS 2 db3 and zstd-compressed .db3.zstd, ROS 2 IDL schemas) with charts, images, point clouds and synchronized playback, map data (GeoJSON, KML/KMZ, GPX, shapefile, GeoPackage, QGIS projects) and AI models (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy with depth-map, voxel and point views) inside Orca, on desktop and mobile.",
+  "version": "1.0.2",
+  "description": "Read-only previews for Word (doc, docx), Hangul (hwp, hwpx), PowerPoint (ppt, pptx), Excel (xls, xlsx, xlsm, ods), PDF, text, CSV/TSV, HTML, SVG, GIF/BMP, Photoshop (psd, psb) with layers, Illustrator (ai), GIMP images and resources (xcf incl. .gz/.bz2/.xz, brushes, patterns, gradients, palettes), OpenRaster (ora), DDS textures, HEIC/HEIF photos, DNG raw images, 3D models and CAD (STL, OBJ, PLY, glTF, 3MF, OFF, FBX, DAE, STEP, IGES, BREP), 2D CAD drawings (DXF, DWF, DWFx), diagrams (draw.io, Visio), KiCad (schematic, board, footprint, symbol, project), SolidWorks (previews, properties, part meshes), EPLAN (part data, project archives), ROS robot descriptions (URDF, xacro), Gazebo worlds and models (SDFormat, with sensors, lights and actors), simulation models (MuJoCo MJCF, Simulink slx/mdl, Adams adm, CoppeliaSim ttt/ttm, Webots wbt/proto; RecurDyn file facts), Protocol Buffers schemas and XML trees, SolidCraft designs (sc), SPICE / OrCAD PSpice circuits with simulation and waveforms (cir, net, lib, out), OrCAD Capture and Allegro PCB files (opj, dsn, olb, brd), OpenUSD stages for Isaac Sim (usd, usda, usdc, usdz), Unity (scenes with FBX/OBJ/glTF meshes, prefabs, materials, packages) and Unreal Engine (uasset, umap, uproject) files, point clouds (pcd, las, laz), voxels (vox), ROS logs (ROS 1 bag, MCAP, ROS 2 db3 and zstd-compressed .db3.zstd, ROS 2 IDL schemas) with charts, images, point clouds and synchronized playback, map data (GeoJSON, KML/KMZ, GPX, shapefile, GeoPackage, QGIS projects), molecules (PDB, PDBQT, MOL2, MOL/SDF, SMILES), medical images (DICOM series, NIfTI, NRRD, MetaImage) and AI models (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy with depth-map, voxel and point views) inside Orca, on desktop and mobile.",
   "engines": {
     "orca": ">=1.4.248"
   },
@@ -13,7 +13,7 @@
     "customEditors": [
       {
         "id": "office",
-        "title": "Office · PDF Preview",
+        "title": "Office · PDF · Simulation Model Preview",
         "extensions": [
           ".docx",
           ".doc",
@@ -25,7 +25,17 @@
           ".ods",
           ".hwp",
           ".hwpx",
-          ".pdf"
+          ".pdf",
+          ".slx",
+          ".mdl",
+          ".rdyn",
+          ".ttt",
+          ".ttm",
+          ".adm",
+          ".mjcf",
+          ".xml",
+          ".wbt",
+          ".proto"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -67,7 +77,7 @@
       },
       {
         "id": "diagram",
-        "title": "Diagram · Map · Game Engine Preview",
+        "title": "Diagram · Map · Game Engine · Medical Image Preview",
         "extensions": [
           ".drawio",
           ".dio",
@@ -86,7 +96,14 @@
           ".mat",
           ".unitypackage",
           ".uasset",
-          ".umap"
+          ".umap",
+          ".dcm",
+          ".nii",
+          ".nii.gz",
+          ".nrrd",
+          ".nhdr",
+          ".mha",
+          ".mhd"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -172,7 +189,7 @@
       },
       {
         "id": "aimodel",
-        "title": "AI Model · ROS Log Preview",
+        "title": "AI Model · ROS Log · Molecule Preview",
         "extensions": [
           ".pt",
           ".pth",
@@ -193,7 +210,13 @@
           ".mcap",
           ".db3",
           ".db3.zstd",
-          ".mcap.zstd"
+          ".mcap.zstd",
+          ".pdb",
+          ".pdbqt",
+          ".mol2",
+          ".mol",
+          ".smi",
+          ".smiles"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -255,7 +278,7 @@
       },
       {
         "id": "model3d-text",
-        "title": "3D · Point Cloud · USD Preview",
+        "title": "3D · Point Cloud · USD · Medical Image Preview",
         "extensions": [
           ".stl",
           ".obj",
@@ -273,7 +296,11 @@
           ".solidcraft",
           ".usd",
           ".usda",
-          ".pcd"
+          ".pcd",
+          ".mhd",
+          ".nhdr",
+          ".nrrd",
+          ".mha"
         ],
         "entry": "editor/text/model3d.ts",
         "contentKind": "text",
@@ -315,7 +342,7 @@
       },
       {
         "id": "robot-text",
-        "title": "Robot · Simulation · Game Engine Preview",
+        "title": "Robot · Simulation · Game Engine · Molecule Preview",
         "extensions": [
           ".urdf",
           ".xacro",
@@ -329,7 +356,19 @@
           ".controller",
           ".meta",
           ".uproject",
-          ".uplugin"
+          ".uplugin",
+          ".pdb",
+          ".pdbqt",
+          ".mol2",
+          ".mol",
+          ".smi",
+          ".smiles",
+          ".mjcf",
+          ".xml",
+          ".mdl",
+          ".adm",
+          ".wbt",
+          ".proto"
         ],
         "entry": "editor/text/robot.ts",
         "contentKind": "text",

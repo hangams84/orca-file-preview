@@ -5,6 +5,9 @@ import { PreviewError, type PreviewContext, type RandomAccessSource, type Render
 import { createShell, installStyles, showLoading, showMessage, type Shell } from './core/ui.ts'
 import { CONVERTIBLE, encodingLabel, lostBytes, sameSource, sourceEncoding, toUtf8, utf8Name } from './core/recode.ts'
 import { coreStatus, loadCore } from './core/wasm.ts'
+import { chosenField, FIELDS, rememberField } from './core/fields.ts'
+import { chemTextType } from './renderers/chem/sniff.ts'
+import { genericXmlType, simTextType } from './renderers/sim/sniff.ts'
 
 type Loader = () => Promise<{ render: Renderer }>
 
@@ -105,6 +108,13 @@ export const RENDERERS: Record<string, Loader> = {
   xacro: () => import('./renderers/urdf.ts'),
   sdf: () => import('./renderers/sdf.ts'),
   world: () => import('./renderers/sdf.ts'),
+  // Chemistry: molecules and proteins (.sdf chemistry files reach chem.ts through the field menu, core/fields.ts)
+  pdb: () => import('./renderers/chem.ts'),
+  pdbqt: () => import('./renderers/chem.ts'),
+  mol2: () => import('./renderers/chem.ts'),
+  mol: () => import('./renderers/chem.ts'),
+  smi: () => import('./renderers/chem.ts'),
+  smiles: () => import('./renderers/chem.ts'),
   sc: () => import('./renderers/solidcraft.ts'),
   solidcraft: () => import('./renderers/solidcraft.ts'),
   cir: () => import('./renderers/spice.ts'),
@@ -174,6 +184,28 @@ export const RENDERERS: Record<string, Loader> = {
   gpkg: () => import('./renderers/gis.ts'),
   qgs: () => import('./renderers/gis.ts'),
   qgz: () => import('./renderers/gis.ts'),
+  // Medical and research imaging: DICOM, NIfTI (.nii.gz: Orca matches the longest suffix), NRRD, MetaImage
+  dcm: () => import('./renderers/medical.ts'),
+  nii: () => import('./renderers/medical.ts'),
+  'nii.gz': () => import('./renderers/medical.ts'),
+  nrrd: () => import('./renderers/medical.ts'),
+  nhdr: () => import('./renderers/medical.ts'),
+  mha: () => import('./renderers/medical.ts'),
+  mhd: () => import('./renderers/medical.ts'),
+  // NIfTI/ANALYZE .hdr with its .img (panel-only: .hdr is also Radiance HDR and ENVI)
+  hdr: () => import('./renderers/medical.ts'),
+  // Simulation and dynamics: MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim, Webots (renderers/sim/). Shared
+  // suffixes (.xml .proto .mdl, and the panel-only .bin) offer their other fields in the field menu (core/fields.ts).
+  mjcf: () => import('./renderers/mjcf.ts'),
+  xml: () => import('./renderers/xmltree.ts'),
+  slx: () => import('./renderers/simulink.ts'),
+  mdl: () => import('./renderers/simulink.ts'),
+  adm: () => import('./renderers/adams.ts'),
+  rdyn: () => import('./renderers/simbin.ts'),
+  ttt: () => import('./renderers/coppelia.ts'),
+  ttm: () => import('./renderers/coppelia.ts'),
+  wbt: () => import('./renderers/webots.ts'),
+  proto: () => import('./renderers/webots.ts'),
   // Generic suffixes: not registered as editors (orca-plugin.json), opened by the panel and told apart
   // by content (PyTorch zip/pickle, safetensors, GGUF).
   bin: () => import('./renderers/aimodel.ts'),
@@ -185,10 +217,10 @@ export const RENDERERS: Record<string, Loader> = {
 /** Suffixes whose renderer reads by range (RandomAccessSource): the panel hands them a File instead of
  *  its bytes, so files of any size open (AI models, ROS logs). A .db3.zstd/.mcap.zstd cannot be read by
  *  range: its renderer streams the File through the decompressor once (up to 2 GiB decompressed). */
-export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3', 'db3.zstd', 'mcap.zstd'])
+export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3', 'db3.zstd', 'mcap.zstd', 'nii'])
 
 /** Suffixes in RENDERERS that the manifest deliberately does not register (generic binaries). */
-export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl', 'config'])
+export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl', 'config', 'hdr'])
 
 /** Starts the viewer. `textFamily` is set by the text entries (editor/text/<family>.ts): Orca sends a text
  *  document without its suffix, so the exact type comes from the content (textType). */
@@ -325,7 +357,32 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
     abort = new AbortController()
     shell.reset()
     shell.setBadge(fileType || '?')
-    const load = RENDERERS[fileType]
+    let load = RENDERERS[fileType]
+    // One suffix used by several fields (e.g. .sdf: Gazebo or chemistry): open the remembered or detected
+    // field and offer the others in the toolbar.
+    const fields = FIELDS[fileType]
+    let field: string | undefined
+    if (fields && (source ? source.size : bytes.byteLength) > 0) {
+      // A ranged file (the panel's .bin) is told apart by its first 64 KB.
+      const probe = source ? await source.read(0, Math.min(source.size, 65536)) : bytes
+      if (gen !== generation) return
+      field = chosenField(fileType, probe) ?? fields.detect(probe)
+      const opt = fields.options.find((o) => o.id === field) ?? fields.options[0]
+      field = opt.id
+      load = opt.load
+      const pick = shell.toolbar.select(
+        tr('분야: 같은 확장자를 쓰는 다른 분야의 형식으로 열기', 'Field: open as the format of another field that uses this suffix'),
+        fields.options.map((o) => ({ value: o.id, label: tr(o.ko, o.en) })),
+        (v) => {
+          rememberField(fileType, probe, v)
+          void show(bytes, fileType, source, name)
+        }
+      )
+      pick.value = field
+      pick.classList.add('fp-field')
+      document.body.dataset.field = field
+      shell.toolbar.separator()
+    } else delete document.body.dataset.field
     if (!load) {
       showMessage(shell.root, tr('지원하지 않는 형식입니다', 'Unsupported format'), `.${fileType}`)
       document.body.dataset.state = 'error'
@@ -341,6 +398,7 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
       bytes,
       source,
       fileType,
+      field,
       root: shell.root,
       toolbar: shell.toolbar,
       tr,
@@ -415,6 +473,8 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
   return { show }
 }
 
+export { chemTextType }
+
 /** The suffix a text document most likely has, from its family (see tools/gen-text-editors.mjs) and its
  *  first bytes. Renderers sniff the content again, so this only has to pick the right renderer and label. */
 export function textType(family: string, bytes: Uint8Array): string {
@@ -459,7 +519,16 @@ export function textType(family: string, bytes: Uint8Array): string {
         if (/"(FriendlyName|VersionName|CanContainContent|CreatedBy)"\s*:/.test(head)) return 'uplugin'
         return 'uproject'
       }
-      // .sdf/.world: SDFormat, or a chemical structure-data file (the sdf renderer tells them apart).
+      // simulation and dynamics text (MJCF, Webots, Protocol Buffers, Simulink .mdl, Adams .adm)
+      const simType = simTextType(start, head)
+      if (simType) return simType
+      // chemistry (shares the robot family: no editor slot left)
+      const chemType = chemTextType(start, head)
+      if (chemType) return chemType
+      // other XML than URDF/xacro/SDFormat: the generic XML tree
+      const xmlType = genericXmlType(start, head)
+      if (xmlType) return xmlType
+      // .sdf/.world: SDFormat, or a chemical structure-data file (the field menu switches between them).
       const root = /^(?:<\?xml[\s\S]*?\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*<([\w:.-]+)/.exec(start)?.[1]
       if (root === 'sdf' || root === 'gazebo') return /<world[\s>]/.test(head) ? 'world' : 'sdf'
       if (root === 'world' || (root === 'model' && !/xmlns:xacro/.test(head))) return 'sdf'
@@ -479,6 +548,9 @@ export function textType(family: string, bytes: Uint8Array): string {
       // SPICE netlists, model libraries and simulator output (the spice renderer tells these apart)
       return 'cir'
     case 'model3d':
+      // shared with medical image headers: NRRD (attached data, or detached .nhdr) and MetaImage (.mha inline, .mhd)
+      if (/^NRRD000\d/.test(start)) return /^data ?file:/im.test(head) ? 'nhdr' : 'nrrd'
+      if (/^(ObjectType\s*=\s*Image\b|NDims\s*=)/im.test(start) && /^\s*(DimSize|ElementType)\s*=/m.test(head)) return /^\s*ElementDataFile\s*=\s*LOCAL\s*$/im.test(head) ? 'mha' : 'mhd'
       if (/^#usda\b/.test(start)) return 'usda'
       // PCD: an optional "# .PCD" comment, then VERSION/FIELDS/… header lines
       if (/^(#[^\n]*\n\s*)*VERSION\s/.test(start) && /^FIELDS\s/m.test(head) && /^DATA\s/m.test(head)) return 'pcd'
