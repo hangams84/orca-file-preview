@@ -40,6 +40,8 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | [10](#round-10) | 2026-12-18 04:15 | `fd2d1c3` | 9/9 | 948/948 | 0/0 | 5/4 |
 | [11](#round-11) | 2026-12-18 07:38 | `505d0ee` | 9/9 | 952/952 | 0/0 | 5/5 |
 | [12](#round-12) | 2026-12-22 05:22 | `c515217` | 11/11 | 952/952 | 0/0 | 4/4 |
+| [13](#round-13) | 2026-12-22 09:24 | `ce5c0d4` | 9/11 | 1224/1224 | 0/0 | 8/8 |
+| [14](#round-14) | 2026-12-22 12:28 | `b65d4f0` | 11/11 | 1224/1224 | 0/0 | 1/1 |
 
 ### Round 1
 
@@ -425,6 +427,65 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | R12-4 | low | core | Version numbers restart at 1.0.1 (user request) | - | File Preview and the Large File extension both 1.0.1 | fixed |
 
 증빙: [harness](evidence/round-12/harness/) · [orca](evidence/round-12/orca/) · [summary.json](evidence/round-12/summary.json)
+
+### Round 13
+
+커밋 `ce5c0d4` · 2026-12-22T09:24:29.382Z · Orca 1.4.316 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| Rust core: copies in sync, TypeScript parity | ✅ | build-rust --check: OK (fpcore.wasm 179814 bytes, sha256 b9098d70c3d41045)<br>lz4 · frame decode, samples 20.2 MB: TypeScript 25.84 ms 780 MB/s · Rust 8.86 ms 2277 MB/s · ×2.92<br>  lz4 · frame decode (Large File copy): TypeScript 26.98 ms 747 MB/s · Rust 8.01 ms 2517 MB/s · ×3.37<br>  lz4 · frame c |
+| Rust core in the browser frame: same render with and without it | ❌ | rust-core (chromium): 50/50 passed<br>rust-core (webkit): 49/50 passed |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 626 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 1224 / 1224 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 306 / 306 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 612 / 612 passed |
+| Fuzz: damaged inputs settle without page errors | ❌ | 1909 / 1911 settled (1166 as friendly errors)<br>✗ sample-pid-textpkg.one-byte.mdl: timeout did not settle (frozen or too slow) console: Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES; pageerror: Failed to fetch; pageerror: Failed to fetch; harness: page.waitForFunction: Timeou<br>✗ sample |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 306 / 306 passed |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R13-1 | medium | chem | Chemistry formats requested: pdb, pdbqt, mol2, sdf, smiles (user request) | Only .sdf chemistry files were recognised, shown as text | Own readers (PDB/PDBQT, MOL2, MDL V2000/V3000 molfile and SD file, SMILES) with 3D, 2D, table and info views; samples/chem; chem-interact 87/87 (Chromium, WebKit) | fixed |
+| R13-2 | medium | core | Choose the field for a suffix shared by several fields (user request) | .sdf could only open the field its content suggested | Toolbar field menu (core/fields.ts), remembered per file: .sdf, .xml, .proto, .mdl, panel .bin | fixed |
+| R13-3 | medium | sdf | Gazebo SDFormat review: worlds, environments, sensors (user request) | Sensors, lights, actors, populations, world settings and several SDFormat 1.9-1.11 features were missing or listed only | Sensors by kind with a table, lights, physics/scene/geodetic settings, GUI camera, actors on their paths, populations, roads, states, merge includes, frames, materials, inertia, contents tree; sdf-interact 71/71 (Chromium, WebKit) | fixed |
+| R13-4 | medium | medical | Medical imaging requested: dcm, nii, nii.gz, nrrd, mha, mhd (user request) | Not supported | DICOM (series, DICOMDIR, RLE/JPEG/deflate), NIfTI-1/2, NRRD, MetaImage; three-plane viewer, window/level, MIP, tags; medical-interact 132/132 (Chromium, WebKit) | fixed |
+| R13-5 | medium | sim | Simulation/dynamics formats requested: MJCF, slx, mdl, rdyn, adm, bin, ttt, ttm, wbt, proto (user request) | Not supported | MJCF, Simulink, Adams .adm, Webots, CoppeliaSim, Protocol Buffers, XML tree; RecurDyn/Adams binaries as file facts; sim-interact 87/87 (Chromium, WebKit) | fixed |
+| R13-6 | low | harness | Two fuzz files timed out with net::ERR_INSUFFICIENT_RESOURCES late in the 1,911-file run | All fuzz pages shared one browser context (one renderer process) for ~1,900 pages; each file alone settles in about 1 s | run.mjs starts a fresh context every 250 files; re-run 1911/1911 | fixed |
+| R13-7 | low | harness | rust-core WebKit: one ROS bag sample sometimes differed in pixels with and without the core | The snapshot was taken while pictures were still decoding asynchronously (passes on re-runs) | The harness takes snapshots until two agree; WebKit 50/50 on three runs | fixed |
+| R13-8 | low | sim | A non-XML text file of the robot family said 'XML is not well-formed' | Text documents carry no suffix; unrecognised text fell through to URDF | It now says the text matches none of the family's formats | fixed |
+
+증빙: [harness](evidence/round-13/harness/) · [orca](evidence/round-13/orca/) · [summary.json](evidence/round-13/summary.json)
+
+### Round 14
+
+커밋 `b65d4f0` · 2026-12-22T12:28:28.775Z · Orca 1.4.316 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| Rust core: copies in sync, TypeScript parity | ✅ | build-rust --check: OK (fpcore.wasm 179814 bytes, sha256 b9098d70c3d41045)<br>lz4 · frame decode, samples 19.5 MB: TypeScript 28.61 ms 681 MB/s · Rust 7.77 ms 2507 MB/s · ×3.68<br>  lz4 · frame decode (Large File copy): TypeScript 27.82 ms 700 MB/s · Rust 7.76 ms 2510 MB/s · ×3.59<br>  lz4 · frame c |
+| Rust core in the browser frame: same render with and without it | ✅ | rust-core (chromium): 50/50 passed<br>rust-core (webkit): 50/50 passed |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 626 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 1224 / 1224 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 306 / 306 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 612 / 612 passed |
+| Fuzz: damaged inputs settle without page errors | ✅ | 1911 / 1911 settled (1167 as friendly errors) |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 306 / 306 passed |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R14-1 | low | release | Clean round for 1.0.2 after the round-13 harness fixes | - | 11/11 checks: unit 626, harness 1224/1224, WebKit 612, old engine 306, fuzz 1911/1911, no-rAF 306, rust-core 50/50 Chromium and WebKit; interaction harnesses urdf 19, sdf 71, chem 87, medical 132, sim 87 | fixed |
+
+증빙: [harness](evidence/round-14/harness/) · [orca](evidence/round-14/orca/) · [summary.json](evidence/round-14/summary.json)
 
 ## 운영체제별 Orca 설치 테스트 / Platform tests
 

@@ -1,0 +1,722 @@
+{
+ "node": "v24.22.0",
+ "groups": {
+  "lz4": {
+   "cases": 488,
+   "identical": 488
+  },
+  "bzip2": {
+   "cases": 5050,
+   "identical": 5050
+  },
+  "gimp": {
+   "cases": 362,
+   "identical": 362
+  },
+  "lfimage": {
+   "cases": 144,
+   "identical": 144
+  },
+  "lz4-extra": {
+   "cases": 1438,
+   "identical": 1438
+  },
+  "bc": {
+   "cases": 517,
+   "identical": 517
+  },
+  "rosview": {
+   "cases": 373,
+   "identical": 373
+  },
+  "rosmsg": {
+   "cases": 206,
+   "identical": 206
+  },
+  "xz": {
+   "cases": 979,
+   "identical": 979
+  },
+  "zstd": {
+   "cases": 35248,
+   "identical": 35248
+  }
+ },
+ "results": [
+  {
+   "group": "lz4",
+   "name": "frame decode, samples 19.5 MB",
+   "ok": true,
+   "bytes": 20424487,
+   "tsMs": 28.60757142857142,
+   "rsMs": 7.769894230769226,
+   "speedup": 3.681848243864607
+  },
+  {
+   "group": "lz4",
+   "name": "frame decode (Large File copy)",
+   "ok": true,
+   "bytes": 20424487,
+   "tsMs": 27.820213333333292,
+   "rsMs": 7.759236538461542,
+   "speedup": 3.58543178770644
+  },
+  {
+   "group": "lz4",
+   "name": "frame compress",
+   "ok": true,
+   "bytes": 20424487,
+   "tsMs": 41.97487999999994,
+   "rsMs": 16.025792000000003,
+   "speedup": 2.6192078369668055
+  },
+  {
+   "group": "lz4",
+   "name": "xxh32",
+   "ok": true,
+   "bytes": 20424487,
+   "tsMs": 22.53285555555557,
+   "rsMs": 3.852449038461539,
+   "speedup": 5.8489691441976825
+  },
+  {
+   "group": "bzip2",
+   "name": "decode samples 8.0 MB, -9",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 485.8597666666665,
+   "rsMs": 229.51766666666722,
+   "speedup": 2.1168730656899264
+  },
+  {
+   "group": "bzip2",
+   "name": "decode samples 8.0 MB, -9 (Large File copy)",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 537.3831666666665,
+   "rsMs": 197.8647666666669,
+   "speedup": 2.7159113556177976
+  },
+  {
+   "group": "bzip2",
+   "name": "decode samples 3.0 MB, -1",
+   "ok": true,
+   "bytes": 3145728,
+   "tsMs": 296.6926999999996,
+   "rsMs": 97.97367999999987,
+   "speedup": 3.028289842741438
+  },
+  {
+   "group": "bzip2",
+   "name": "decode samples 3.0 MB, -1 (Large File copy)",
+   "ok": true,
+   "bytes": 3145728,
+   "tsMs": 276.1331000000003,
+   "rsMs": 98.52116000000024,
+   "speedup": 2.802779626224454
+  },
+  {
+   "group": "bzip2",
+   "name": "decode runs 2 MB, -9",
+   "ok": true,
+   "bytes": 2097152,
+   "tsMs": 31.86696153846144,
+   "rsMs": 12.69009374999996,
+   "speedup": 2.5111683306879855
+  },
+  {
+   "group": "bzip2",
+   "name": "decode runs 2 MB, -9 (Large File copy)",
+   "ok": true,
+   "bytes": 2097152,
+   "tsMs": 29.909271428571238,
+   "rsMs": 12.664637500000026,
+   "speedup": 2.3616365986449415
+  },
+  {
+   "group": "gimp",
+   "name": "3000×2000, five layers (soft light, hue, multiply, normal)",
+   "ok": true,
+   "bytes": 120000000,
+   "tsMs": 1191.0647666666653,
+   "rsMs": 733.3986666666655,
+   "speedup": 1.6240345405591146
+  },
+  {
+   "group": "gimp",
+   "name": "2000×1500, mode 28 over normal",
+   "ok": true,
+   "bytes": 24000000,
+   "tsMs": 87.70441999999893,
+   "rsMs": 88.38297999999922,
+   "speedup": 0.9923225037218671
+  },
+  {
+   "group": "gimp",
+   "name": "2000×1500, mode 3 over normal",
+   "ok": true,
+   "bytes": 24000000,
+   "tsMs": 244.8681666666671,
+   "rsMs": 244.28579999999783,
+   "speedup": 1.0023839562785446
+  },
+  {
+   "group": "gimp",
+   "name": "2000×1500, mode 30 over normal",
+   "ok": true,
+   "bytes": 24000000,
+   "tsMs": 241.98203333333367,
+   "rsMs": 134.03149999999974,
+   "speedup": 1.8054116631786867
+  },
+  {
+   "group": "gimp",
+   "name": "2000×1500, mode 23 over normal",
+   "ok": true,
+   "bytes": 24000000,
+   "tsMs": 307.83850000000047,
+   "rsMs": 181.8762666666662,
+   "speedup": 1.6925710299749643
+  },
+  {
+   "group": "gimp",
+   "name": "2000×1500, mode 45 over normal",
+   "ok": true,
+   "bytes": 24000000,
+   "tsMs": 328.0548666666679,
+   "rsMs": 147.61126666666436,
+   "speedup": 2.222424304558548
+  },
+  {
+   "group": "gimp",
+   "name": "2000×1500, mode 37 over normal",
+   "ok": true,
+   "bytes": 24000000,
+   "tsMs": 334.5956666666655,
+   "rsMs": 308.5513333333365,
+   "speedup": 1.0844084290674336
+  },
+  {
+   "group": "gimp",
+   "name": "2000×1500, mode 39 over normal",
+   "ok": true,
+   "bytes": 24000000,
+   "tsMs": 512.1137000000017,
+   "rsMs": 288.08833333333314,
+   "speedup": 1.777627348093474
+  },
+  {
+   "group": "lfimage",
+   "name": "png RGB 4000×3000 /2 (with inflate)",
+   "ok": true,
+   "bytes": 36000000,
+   "tsMs": 513.3655999999997,
+   "rsMs": 301.09100000000035,
+   "speedup": 1.7050180842336673
+  },
+  {
+   "group": "lfimage",
+   "name": "png RGBA 4000×3000 Paeth /4 (with inflate)",
+   "ok": true,
+   "bytes": 48000000,
+   "tsMs": 815.9157333333327,
+   "rsMs": 399.30156666666636,
+   "speedup": 2.043357205293543
+  },
+  {
+   "group": "lfimage",
+   "name": "bmp 24 bit 4000×3000 /2 (with file reads)",
+   "ok": true,
+   "bytes": 36000000,
+   "tsMs": 144.63050000000416,
+   "rsMs": 115.59397499999977,
+   "speedup": 1.2511941041910224
+  },
+  {
+   "group": "lfimage",
+   "name": "encodePng 2000×2000 (with zlib)",
+   "ok": true,
+   "bytes": 16000000,
+   "tsMs": 258.8775333333324,
+   "rsMs": 302.76583333333355,
+   "speedup": 0.8550420979910179
+  },
+  {
+   "group": "lfimage",
+   "name": "jpeg 3000×2000 → 1000 (with jpeg-js)",
+   "ok": true,
+   "bytes": 24000000,
+   "tsMs": 1010.3900999999993,
+   "rsMs": 965.8658333333345,
+   "speedup": 1.0460977758298018
+  },
+  {
+   "group": "lz4-extra",
+   "name": "compress frame 4.3 MB, two blocks",
+   "ok": true,
+   "bytes": 4494304,
+   "tsMs": 4.466713333333287,
+   "rsMs": 0.9558198090691938,
+   "speedup": 4.673175101573912
+  },
+  {
+   "group": "lz4-extra",
+   "name": "compress block 1 MB of samples",
+   "ok": true,
+   "bytes": 1048576,
+   "tsMs": 2.5433981012658156,
+   "rsMs": 0.9871241379310386,
+   "speedup": 2.5765737089528042
+  },
+  {
+   "group": "lz4-extra",
+   "name": "decode block 1 MB of samples",
+   "ok": true,
+   "bytes": 1048576,
+   "tsMs": 1.9380270531401038,
+   "rsMs": 0.45739211428571225,
+   "speedup": 4.237123886944639
+  },
+  {
+   "group": "bc",
+   "name": "bc7 2048×2048",
+   "ok": true,
+   "bytes": 16777216,
+   "tsMs": 188.5141333333304,
+   "rsMs": 80.69514999999956,
+   "speedup": 2.3361271815385614
+  },
+  {
+   "group": "bc",
+   "name": "bc1 2048×2048",
+   "ok": true,
+   "bytes": 16777216,
+   "tsMs": 105.80357999999833,
+   "rsMs": 25.063343750000058,
+   "speedup": 4.221447108389043
+  },
+  {
+   "group": "bc",
+   "name": "bc3 2048×2048",
+   "ok": true,
+   "bytes": 16777216,
+   "tsMs": 112.53989999999976,
+   "rsMs": 25.282631249999213,
+   "speedup": 4.451273243167808
+  },
+  {
+   "group": "bc",
+   "name": "bc5 2048×2048",
+   "ok": true,
+   "bytes": 16777216,
+   "tsMs": 114.16630000000077,
+   "rsMs": 20.13162999999986,
+   "speedup": 5.6709913702964725
+  },
+  {
+   "group": "bc",
+   "name": "bc6h 1024×1024",
+   "ok": true,
+   "bytes": 4194304,
+   "tsMs": 92.72603999999993,
+   "rsMs": 25.9661437499999,
+   "speedup": 3.571036226740456
+  },
+  {
+   "group": "rosview",
+   "name": "bayer_rggb8 1920×1080",
+   "ok": true,
+   "bytes": 2073600,
+   "tsMs": 196.8700333333351,
+   "rsMs": 17.56370434782635,
+   "speedup": 11.208912962469638
+  },
+  {
+   "group": "rosview",
+   "name": "bayer_grbg16 1920×1080",
+   "ok": true,
+   "bytes": 4147200,
+   "tsMs": 171.39673333333243,
+   "rsMs": 18.224600000000052,
+   "speedup": 9.404691095186283
+  },
+  {
+   "group": "rosview",
+   "name": "yuv422 1920×1080",
+   "ok": true,
+   "bytes": 4147200,
+   "tsMs": 79.1910999999988,
+   "rsMs": 40.734380000000236,
+   "speedup": 1.9440850701544576
+  },
+  {
+   "group": "rosview",
+   "name": "rgb8 1920×1080",
+   "ok": true,
+   "bytes": 6220800,
+   "tsMs": 7.745840384615383,
+   "rsMs": 4.035773999999947,
+   "speedup": 1.9192948823733653
+  },
+  {
+   "group": "rosview",
+   "name": "bgra8 1920×1080",
+   "ok": true,
+   "bytes": 8294400,
+   "tsMs": 8.397408163265268,
+   "rsMs": 4.537673033708007,
+   "speedup": 1.8505978947547128
+  },
+  {
+   "group": "rosview",
+   "name": "mono8 1920×1080",
+   "ok": true,
+   "bytes": 2073600,
+   "tsMs": 5.406413513513414,
+   "rsMs": 3.03383636363629,
+   "speedup": 1.7820386024490142
+  },
+  {
+   "group": "rosview",
+   "name": "16UC1 1920×1080",
+   "ok": true,
+   "bytes": 4147200,
+   "tsMs": 82.27955999999831,
+   "rsMs": 55.99021250000078,
+   "speedup": 1.469534697693765
+  },
+  {
+   "group": "rosview",
+   "name": "32FC1 1920×1080",
+   "ok": true,
+   "bytes": 8294400,
+   "tsMs": 76.39571666666598,
+   "rsMs": 50.8914249999998,
+   "speedup": 1.5011510616310366
+  },
+  {
+   "group": "rosview",
+   "name": "mono16 1920×1080",
+   "ok": true,
+   "bytes": 4147200,
+   "tsMs": 58.72635714285674,
+   "rsMs": 36.89749999999979,
+   "speedup": 1.5916080260954557
+  },
+  {
+   "group": "rosview",
+   "name": "occupancy 4000×4000",
+   "ok": true,
+   "bytes": 16000000,
+   "tsMs": 183.17006666666808,
+   "rsMs": 21.737926315789657,
+   "speedup": 8.426289794423484
+  },
+  {
+   "group": "rosview",
+   "name": "cloud 1M points, intensity",
+   "ok": true,
+   "bytes": 16000000,
+   "tsMs": 24.64102352941186,
+   "rsMs": 14.033537931034266,
+   "speedup": 1.7558668135224706
+  },
+  {
+   "group": "rosview",
+   "name": "cloud 1M points, rgb",
+   "ok": true,
+   "bytes": 16000000,
+   "tsMs": 17.124412499999988,
+   "rsMs": 11.006435135134804,
+   "speedup": 1.555854578685095
+  },
+  {
+   "group": "rosview",
+   "name": "cloud 250k points, z colour",
+   "ok": true,
+   "bytes": 4000000,
+   "tsMs": 24.495194117647344,
+   "rsMs": 14.720982142857142,
+   "speedup": 1.6639646648530722
+  },
+  {
+   "group": "rosmsg",
+   "name": "downscale rgb8 1920×1080 /2",
+   "ok": true,
+   "bytes": 6220800,
+   "tsMs": 58.118014285713016,
+   "rsMs": 49.386255555556595,
+   "speedup": 1.176805441755626
+  },
+  {
+   "group": "rosmsg",
+   "name": "downscale bgr8 1920×1080 /4",
+   "ok": true,
+   "bytes": 6220800,
+   "tsMs": 52.19753750000018,
+   "rsMs": 25.51587500000005,
+   "speedup": 2.0456887133990143
+  },
+  {
+   "group": "rosmsg",
+   "name": "downscale 16UC1 1920×1080 /2",
+   "ok": true,
+   "bytes": 4147200,
+   "tsMs": 76.72646666666697,
+   "rsMs": 38.324263636364115,
+   "speedup": 2.002033682751957
+  },
+  {
+   "group": "rosmsg",
+   "name": "downscale 32FC1 1920×1080 /2",
+   "ok": true,
+   "bytes": 8294400,
+   "tsMs": 78.06940000000031,
+   "rsMs": 40.54233999999997,
+   "speedup": 1.9256263945297774
+  },
+  {
+   "group": "rosmsg",
+   "name": "downscale mono8 1920×1080 /3",
+   "ok": true,
+   "bytes": 2073600,
+   "tsMs": 47.59845555555431,
+   "rsMs": 22.83727222222256,
+   "speedup": 2.084244348116018
+  },
+  {
+   "group": "rosmsg",
+   "name": "png bgr8 960×540 (with zlib)",
+   "ok": true,
+   "bytes": 1555200,
+   "tsMs": 54.45077500000116,
+   "rsMs": 55.58597499999996,
+   "speedup": 0.9795775822948359
+  },
+  {
+   "group": "rosmsg",
+   "name": "png mono8 960×540 (with zlib)",
+   "ok": true,
+   "bytes": 518400,
+   "tsMs": 17.393012500000015,
+   "rsMs": 16.40071200000006,
+   "speedup": 1.0605035013114037
+  },
+  {
+   "group": "rosmsg",
+   "name": "subsample 1M points (16 B) /4",
+   "ok": true,
+   "bytes": 16000000,
+   "tsMs": 26.1282999999994,
+   "rsMs": 6.042341791044915,
+   "speedup": 4.324200931288426
+  },
+  {
+   "group": "rosmsg",
+   "name": "subsample 1M points (48 B) /2",
+   "ok": true,
+   "bytes": 48000000,
+   "tsMs": 57.22412500000064,
+   "rsMs": 19.264438095239235,
+   "speedup": 2.9704538859164686
+  },
+  {
+   "group": "xz",
+   "name": "xz p6.xz, 8.0 MB",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 379.01170000000275,
+   "rsMs": 171.670166666668,
+   "speedup": 2.207790132434192
+  },
+  {
+   "group": "xz",
+   "name": "xz p1-sha.xz, 8.0 MB",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 444.4696333333365,
+   "rsMs": 187.3534666666625,
+   "speedup": 2.372358735822768
+  },
+  {
+   "group": "xz",
+   "name": "xz lc0lp2-none.xz, 8.0 MB",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 409.8783000000015,
+   "rsMs": 171.941366666666,
+   "speedup": 2.3838259980485774
+  },
+  {
+   "group": "xz",
+   "name": "xz delta.xz, 8.0 MB",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 418.56789999999455,
+   "rsMs": 163.404700000004,
+   "speedup": 2.561541375492775
+  },
+  {
+   "group": "xz",
+   "name": "xz two.xz, 8.0 MB",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 363.45426666666754,
+   "rsMs": 153.09043333333102,
+   "speedup": 2.3741148205864793
+  },
+  {
+   "group": "xz",
+   "name": "lzma2 raw, 8.0 MB",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 312.29553333334235,
+   "rsMs": 142.27253333333647,
+   "speedup": 2.1950514692927525
+  },
+  {
+   "group": "xz",
+   "name": "lzma2 raw lc=4",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 339.66596666666254,
+   "rsMs": 154.66129999999734,
+   "speedup": 2.1961923678817414
+  },
+  {
+   "group": "xz",
+   "name": "lzma raw, 8.0 MB",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 313.6869000000006,
+   "rsMs": 131.01377499999944,
+   "speedup": 2.3943047210112214
+  },
+  {
+   "group": "xz",
+   "name": "lzma raw lc=1 lp=3 pb=3",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 308.9094999999991,
+   "rsMs": 137.77136666666289,
+   "speedup": 2.2421894147816945
+  },
+  {
+   "group": "zstd",
+   "name": "time one-shot 8 MB level 3",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 523.2621000000023,
+   "rsMs": 21.36467894736837,
+   "speedup": 24.491924324678703
+  },
+  {
+   "group": "zstd",
+   "name": "time one-shot 8 MB level 3 (sized)",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 710.4253333333376,
+   "rsMs": 20.46930500000017,
+   "speedup": 34.706861485200974
+  },
+  {
+   "group": "zstd",
+   "name": "time stream 8 MB level 3",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 579.0783000000034,
+   "rsMs": 26.837266666667226,
+   "speedup": 21.577394866342253
+  },
+  {
+   "group": "zstd",
+   "name": "time one-shot 8 MB level 19",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 490.444233333333,
+   "rsMs": 24.597441176471285,
+   "speedup": 19.938831434322854
+  },
+  {
+   "group": "zstd",
+   "name": "time one-shot 8 MB level 19 (sized)",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 814.5335333333351,
+   "rsMs": 44.784979999999635,
+   "speedup": 18.18764981771437
+  },
+  {
+   "group": "zstd",
+   "name": "time stream 8 MB level 19",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 740.9392000000031,
+   "rsMs": 38.32935454545341,
+   "speedup": 19.330855131446313
+  },
+  {
+   "group": "zstd",
+   "name": "time one-shot 8 MB level 1, no content size, checksum",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 607.7764333333276,
+   "rsMs": 24.482111764705383,
+   "speedup": 24.825327127602122
+  },
+  {
+   "group": "zstd",
+   "name": "time stream 8 MB level 1, no content size, checksum",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 590.1420999999973,
+   "rsMs": 31.908976923078836,
+   "speedup": 18.494547832812675
+  },
+  {
+   "group": "zstd",
+   "name": "time one-shot 8 MB long-distance matching, window 2^24",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 484.29306666665553,
+   "rsMs": 20.28054499999853,
+   "speedup": 23.879686993948667
+  },
+  {
+   "group": "zstd",
+   "name": "time one-shot 8 MB long-distance matching, window 2^24 (sized)",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 682.7205666666656,
+   "rsMs": 21.538115789473522,
+   "speedup": 31.69824943555817
+  },
+  {
+   "group": "zstd",
+   "name": "time stream 8 MB long-distance matching, window 2^24",
+   "ok": true,
+   "bytes": 8388608,
+   "tsMs": 580.1504666666733,
+   "rsMs": 28.13560666666599,
+   "speedup": 20.619795888532014
+  },
+  {
+   "group": "zstd",
+   "name": "time stream demo-ros2.db3.zstd",
+   "ok": true,
+   "bytes": 2576384,
+   "tsMs": 185.1893333333428,
+   "rsMs": 9.745964285715239,
+   "speedup": 19.00164292668061
+  },
+  {
+   "group": "zstd",
+   "name": "time one-shot all MCAP chunks (10)",
+   "ok": true,
+   "bytes": 2636659,
+   "tsMs": 314.79653333333164,
+   "rsMs": 9.106611111110801,
+   "speedup": 34.56791220053906
+  }
+ ]
+}
