@@ -182,8 +182,16 @@ function errorHint(e: LoadError, ctx: PreviewContext): string {
   const at = e.line ? tr(` (${e.line}행)`, ` (line ${e.line})`) : ''
   switch (e.code) {
     case 'urdf-xml':
-    case 'xacro-xml':
+    case 'xacro-xml': {
+      // Orca sends text without its suffix: a text file of this family that is not XML at all is no URDF either
+      const head = new TextDecoder().decode(ctx.bytes.subarray(0, 4096)).replace(/^\uFEFF/, '').trimStart()
+      if (head && !head.startsWith('<'))
+        return tr(
+          '알아볼 수 있는 형식이 아닙니다: URDF·xacro·SDFormat·MJCF·Webots·Adams·분자 파일 어디에도 맞지 않는 텍스트입니다. 파일이 손상되었거나 다른 프로그램의 형식일 수 있습니다.',
+          'Not a recognised format: this text matches none of URDF, xacro, SDFormat, MJCF, Webots, Adams or the molecule formats. The file may be damaged or belong to another program.'
+        )
       return tr(`XML 형식이 올바르지 않습니다: ${e.message}`, `The XML is not well-formed: ${e.message}`)
+    }
     case 'xacro-recursion': {
       const name = /xacro:[\w.-]+/.exec(e.message)?.[0] ?? 'xacro'
       return tr(

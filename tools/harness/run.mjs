@@ -472,7 +472,14 @@ async function run() {
       return c
     }
     let context = await newContext()
+    let opened = 0
     for (const f of files) {
+      // A fresh context every 250 files: same-origin pages share one renderer process, and after ~2000
+      // pages Chromium can run out of resources (net::ERR_INSUFFICIENT_RESOURCES) whatever the files do.
+      if (++opened % 250 === 0) {
+        await Promise.race([context.close(), new Promise((r) => setTimeout(r, 5000))])
+        context = await newContext()
+      }
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))

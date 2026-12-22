@@ -53,7 +53,8 @@ async function snapshot(file, noWasm) {
   await page.waitForFunction(() => ['ready', 'error'].includes(document.body.dataset.state ?? ''), null, { timeout: 90000, polling: 100 })
   const ms = Date.now() - t0
   await page.waitForTimeout(1200) // panels paint after the first frame
-  const snap = await page.evaluate(() => {
+  // Pictures decode asynchronously (createImageBitmap, video frames): wait until two snapshots agree.
+  const take = () => page.evaluate(() => {
     let hash = 2166136261
     const canvases = [...document.querySelectorAll('canvas')].filter((c) => c.width > 0 && c.height > 0)
     for (const c of canvases) {
@@ -67,6 +68,14 @@ async function snapshot(file, noWasm) {
     const text = (document.querySelector('#root, main, body')?.innerText ?? '').replace(/\d+(\.\d+)?\s*ms\b/g, '# ms')
     return { state: document.body.dataset.state, core: document.body.dataset.core, text, canvases: canvases.length, hash: hash >>> 0, csp: window.__csp }
   })
+  let snap = await take()
+  for (let k = 0; k < 8; k++) {
+    await page.waitForTimeout(400)
+    const next = await take()
+    const same = next.hash === snap.hash && next.text === snap.text
+    snap = next
+    if (same) break
+  }
   if (!noWasm) writeFileSync(join(OUT, `${file.replace(/[\\/:]/g, '_')}.png`), await page.screenshot())
   await page.close()
   return { ...snap, errors, ms }

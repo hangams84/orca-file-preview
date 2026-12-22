@@ -3,6 +3,46 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [1.0.2] - 2026-12-23
+
+### Added
+- **Field menu for suffixes that several fields share.** The preview opens the field the content suggests, and a toolbar "Field" menu offers the others. The choice is remembered per file.
+  - `.sdf`: Gazebo SDFormat or a chemistry MDL SD file
+  - `.xml`: MuJoCo MJCF, URDF, SDFormat, or an XML tree
+  - `.proto`: Webots PROTO or a Protocol Buffers schema
+  - `.mdl`: a Simulink model or another program's model
+  - `.bin` in the File Preview panel: AI model weights or an Adams binary
+- **Chemistry: `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles`.**
+  - Proteins and ligands in 3D: ball-and-stick, sticks, spacefill, wire and cartoon, with colour schemes, atom picking and distance measurement.
+  - 2D structure drawings, including from SMILES with an own parser.
+  - Tables of records, AutoDock Vina poses, atoms, residues and bonds; formula and molecular weight.
+  - A binary Microsoft debug-symbol `.pdb` shows its file facts.
+- **Medical and research imaging: `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd`.** In the panel also DICOMDIR, DICOM files without an extension and `.hdr`/`.img` pairs.
+  - DICOM transfer syntaxes: native, deflated, RLE, JPEG baseline and JPEG lossless.
+  - A DICOM series is assembled from a folder.
+  - Three-plane viewer with a linked crosshair, window/level presets, colour maps, a 3D MIP, measurement and a searchable tag table.
+- **Simulation and dynamics:**
+  - MuJoCo MJCF (`.mjcf`, `.xml`) in 3D, with joint sliders and keyframes.
+  - MATLAB Simulink (`.slx`, `.mdl`) block diagrams with subsystem navigation.
+  - Adams `.adm` in 3D, with tables.
+  - Webots `.wbt` and `.proto`.
+  - CoppeliaSim `.ttt` and `.ttm`: object tree, thumbnail, and meshes when they can be recovered.
+  - RecurDyn `.rdyn` and Adams `.bin`: honest file facts only.
+  - Protocol Buffers schemas and a generic XML tree.
+
+### Changed
+- **The Gazebo SDFormat preview was reviewed against SDFormat 1.4–1.11 and extended:**
+  - sensors drawn by kind, with a sensor table;
+  - lights, world physics and scene settings, the GUI camera as the opening view;
+  - actors walking their scripted paths;
+  - populations, roads, saved states, merge includes and frames;
+  - more Gazebo materials, an inertia view, and a searchable contents tree linked to the 3D view.
+- **The READMEs (11 languages), the sample gallery and the sample page** cover the new formats and the field menu.
+
+### Notes
+- **All new samples are synthetic.** The simulation readers have not yet been tried on files saved by the vendor tools.
+- **CoppeliaSim:** its layout follows the open-source library.
+
 ## [1.0.1] - 2026-12-22
 
 Version numbers restart at 1.0.1 with the Rust compute core.
