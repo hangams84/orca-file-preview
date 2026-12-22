@@ -10,6 +10,12 @@
 //! error messages; the TypeScript code stays as the fallback when WebAssembly is unavailable.
 
 pub mod abi;
+// ---- lz4 ----
 pub mod lz4;
+
 // ---- bzip2 ----
 pub mod bzip2;
+
+// ---- xz / lzma ----
+pub mod lzma;
+pub mod xz;
