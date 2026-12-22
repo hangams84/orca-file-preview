@@ -3,6 +3,44 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [1.0.1] - 2026-12-22
+
+Version numbers restart at 1.0.1 with the Rust compute core.
+
+### Added
+- **Rust compute core (`fpcore.wasm`).** The compute-heavy kernels now run in Rust compiled to WebAssembly. The source is `rust/fpcore` and the module is 176 KB, with no third-party crates. It is shared with the Large File extension. Kernels:
+  - **Decompression:** LZ4, zstd, bzip2, xz, and 7z LZMA/LZMA2.
+  - **Textures:** BC1–BC7 and BC6H.
+  - **ROS views:** raw-image conversion (Bayer, YUV, depth, 16-bit), occupancy grids and PointCloud2 field extraction.
+  - **GIMP layer blending** (per-channel and whole-pixel modes).
+
+  Every kernel keeps its TypeScript version as the fallback (no WebAssembly, the module did not load, or a failure). `tools/rust-parity.mjs` requires identical output and identical error messages: 44,805 cases, all identical. Speed in Node 24, TypeScript → Rust:
+  - zstd: ×13–28
+  - Bayer to RGB: ×10
+  - occupancy grid: ×8
+  - LZ4 decoding: ×3.2
+  - BC7: ×2.6
+  - bzip2: ×2.6
+  - xz: ×2.2–3.2
+
+  Details: [docs/rust-core.md](docs/rust-core.md).
+- **Checks:**
+  - `tools/build-rust.mjs` builds the module reproducibly; `--check` and `--rebuild-check` compare it with the committed copy.
+  - `tools/harness/rust-core.mjs` renders each sample with and without the core and compares text and pixels, in Chromium and WebKit.
+  - A `rust-core` CI workflow builds on Ubuntu and Windows.
+
+### Changed
+- **The READMEs (11 languages) are reorganised:**
+  - quick start, then one compact format table by field, with the per-format details folded below it;
+  - big-file options in one table;
+  - a Rust core section;
+  - the limitations and the CI matrix folded.
+
+  `tools/check-readmes.mjs` checks that every language keeps the same outline.
+
+### Fixed
+- **Large File extension:** a PNG whose zlib stream fails at its end (for example a bad checksum) no longer hangs the downscale. It now reports damaged data.
+
 ## [0.12.0] - 2026-12-18
 
 ### Added

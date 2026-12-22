@@ -1,5 +1,20 @@
 # Changelog — File Preview Large File Extension
 
+## 1.0.1
+
+Version numbers restart at 1.0.1, together with File Preview 1.0.1.
+
+- **Rust compute core.** The worker loads `vendor/fpcore/fpcore.wasm`, the same Rust core File Preview uses (MIT, no third-party crates). It runs:
+  - LZ4 decoding and compression, and xxHash32;
+  - bzip2 for ROS 1 bz2 chunks;
+  - zstd, when Node has no built-in zstd;
+  - image downscaling and PNG scanline packing;
+  - PointCloud2 subsampling;
+  - the PNG, BMP and JPEG reduction of large images.
+
+  The output is byte-identical to the TypeScript code, which stays as the fallback. Overviews derived from the demo bags are identical with and without the core.
+- **Fixed:** a PNG whose zlib stream fails at its end no longer hangs the image reduction. It is reported as damaged.
+
 ## 0.2.0
 
 **ROS bags.** A built-in **ROS bag** engine turns multi-GB ROS 1 and ROS 2 recordings into one MCAP under

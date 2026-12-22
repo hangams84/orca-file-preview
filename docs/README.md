@@ -39,6 +39,7 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | [9](#round-9) | 2026-12-17 10:21 | `98c60c0` | 9/9 | 936/936 | 0/0 | 8/8 |
 | [10](#round-10) | 2026-12-18 04:15 | `fd2d1c3` | 9/9 | 948/948 | 0/0 | 5/4 |
 | [11](#round-11) | 2026-12-18 07:38 | `505d0ee` | 9/9 | 952/952 | 0/0 | 5/5 |
+| [12](#round-12) | 2026-12-22 05:22 | `c515217` | 11/11 | 952/952 | 0/0 | 4/4 |
 
 ### Round 1
 
@@ -395,6 +396,35 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | R11-5 | low | largefile | Window clamped to the end was named t0-75.0 | Rounding applied after formatting | Bounds rounded before naming | fixed |
 
 증빙: [harness](evidence/round-11/harness/) · [orca](evidence/round-11/orca/) · [summary.json](evidence/round-11/summary.json)
+
+### Round 12
+
+커밋 `c515217` · 2026-12-22T05:22:59.511Z · Orca 1.4.316 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| Rust core: copies in sync, TypeScript parity | ✅ | build-rust --check: OK (fpcore.wasm 179814 bytes, sha256 b9098d70c3d41045)<br>lz4 · frame decode, samples 20.9 MB: TypeScript 21.98 ms 951 MB/s · Rust 7.22 ms 2897 MB/s · ×3.05<br>  lz4 · frame decode (Large File copy): TypeScript 21.10 ms 991 MB/s · Rust 7.18 ms 2913 MB/s · ×2.94<br>  lz4 · frame c |
+| Rust core in the browser frame: same render with and without it | ✅ | rust-core (chromium): 50/50 passed<br>rust-core (webkit): 50/50 passed |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 555 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 952 / 952 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 238 / 238 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 476 / 476 passed |
+| Fuzz: damaged inputs settle without page errors | ✅ | 1499 / 1499 settled (927 as friendly errors) |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 238 / 238 passed |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R12-1 | medium | core | Move compute-heavy parts to Rust for speed (user request) | Decompressors, texture decoding, ROS image conversion and pixel kernels ran in TypeScript only | Rust core rust/fpcore compiled to fpcore.wasm (no third-party crates), shared by File Preview and the Large File extension: LZ4, zstd, bzip2, xz/LZMA/LZMA2, BC1-BC7/BC6H, ROS image/occupancy/PointCloud2 kernels, Large File downscale/subsample/image reduction, GIMP blending. TypeScript kept as fallback; 44,805/44,805 parity cases identical; browser renders identical with and without the core (Chromium, WebKit) | fixed |
+| R12-2 | low | docs | README hard to read as features grew (user request) | Long format table with paragraph cells, stale version (v0.4.0), limitations and CI matrix in the main flow | 11 READMEs reorganised: quick start, compact format table by field with folded per-format details, big-file table, Rust core section, folded limitations and CI matrix; check-readmes enforces the same outline in every language | fixed |
+| R12-3 | medium | largefile | PNG downscale hung on a zlib stream failing after its last input | Waited for zlib 'end', which never comes after a checksum error | Also settles on 'close' and reports damaged data; parity cases added | fixed |
+| R12-4 | low | core | Version numbers restart at 1.0.1 (user request) | - | File Preview and the Large File extension both 1.0.1 | fixed |
+
+증빙: [harness](evidence/round-12/harness/) · [orca](evidence/round-12/orca/) · [summary.json](evidence/round-12/summary.json)
 
 ## 운영체제별 Orca 설치 테스트 / Platform tests
 

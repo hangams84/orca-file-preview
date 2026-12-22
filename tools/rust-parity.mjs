@@ -179,6 +179,13 @@ for (const [group, make] of Object.entries(groups)) {
   console.log(`${group}: ${passed}/${cases.length} identical`)
 }
 setTs(false)
-if (jsonOut) writeFileSync(join(ROOT, jsonOut), JSON.stringify({ node: process.version, results }, null, 1))
+// compact: per-group counts, the timed rows and any difference (44k rows would be megabytes)
+const groupsOut = {}
+for (const r of results) {
+  const g = (groupsOut[r.group] ??= { cases: 0, identical: 0 })
+  g.cases++
+  if (r.ok) g.identical++
+}
+if (jsonOut) writeFileSync(join(ROOT, jsonOut), JSON.stringify({ node: process.version, groups: groupsOut, results: results.filter((r) => r.tsMs || !r.ok) }, null, 1))
 console.log(failures ? `rust-parity: ${failures} difference(s)` : `rust-parity: OK (${results.length} cases)`)
 process.exit(failures ? 1 : 0)

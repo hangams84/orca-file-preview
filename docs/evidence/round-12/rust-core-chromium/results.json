@@ -1,0 +1,255 @@
+{
+ "engine": "chromium",
+ "results": [
+  {
+   "name": "the core loads in the editor frame",
+   "ok": true,
+   "detail": "data-core=rust"
+  },
+  {
+   "name": "turned off, the frame says so",
+   "ok": true,
+   "detail": "data-core=off"
+  },
+  {
+   "name": "samples/ros/demo-ros1-lz4.bag: opens with the core",
+   "ok": true,
+   "detail": "581 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros1-lz4.bag: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 581 ms, TypeScript 211 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros1-lz4.mcap: opens with the core",
+   "ok": true,
+   "detail": "238 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros1-lz4.mcap: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 238 ms, TypeScript 184 ms"
+  },
+  {
+   "name": "samples/sample-bc7.dds: opens with the core",
+   "ok": true,
+   "detail": "170 ms"
+  },
+  {
+   "name": "samples/sample-bc7.dds: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "1 canvases, pixels identical · Rust 170 ms, TypeScript 177 ms"
+  },
+  {
+   "name": "samples/sample.dds: opens with the core",
+   "ok": true,
+   "detail": "166 ms"
+  },
+  {
+   "name": "samples/sample.dds: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "1 canvases, pixels identical · Rust 166 ms, TypeScript 178 ms"
+  },
+  {
+   "name": "samples/sample-hdr.dds: opens with the core",
+   "ok": true,
+   "detail": "180 ms"
+  },
+  {
+   "name": "samples/sample-hdr.dds: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "1 canvases, pixels identical · Rust 180 ms, TypeScript 174 ms"
+  },
+  {
+   "name": "samples/sample-cube.dds: opens with the core",
+   "ok": true,
+   "detail": "171 ms"
+  },
+  {
+   "name": "samples/sample-cube.dds: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "1 canvases, pixels identical · Rust 171 ms, TypeScript 164 ms"
+  },
+  {
+   "name": "samples/sample-rgba.dds: opens with the core",
+   "ok": true,
+   "detail": "174 ms"
+  },
+  {
+   "name": "samples/sample-rgba.dds: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "1 canvases, pixels identical · Rust 174 ms, TypeScript 169 ms"
+  },
+  {
+   "name": "samples/sample.xcf: opens with the core",
+   "ok": true,
+   "detail": "191 ms"
+  },
+  {
+   "name": "samples/sample.xcf: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "8 canvases, pixels identical · Rust 191 ms, TypeScript 363 ms"
+  },
+  {
+   "name": "samples/sample-16bit.xcf: opens with the core",
+   "ok": true,
+   "detail": "198 ms"
+  },
+  {
+   "name": "samples/sample-16bit.xcf: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "3 canvases, pixels identical · Rust 198 ms, TypeScript 206 ms"
+  },
+  {
+   "name": "samples/sample-gray.xcf: opens with the core",
+   "ok": true,
+   "detail": "211 ms"
+  },
+  {
+   "name": "samples/sample-gray.xcf: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "3 canvases, pixels identical · Rust 211 ms, TypeScript 184 ms"
+  },
+  {
+   "name": "samples/sample.ora: opens with the core",
+   "ok": true,
+   "detail": "185 ms"
+  },
+  {
+   "name": "samples/sample.ora: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "7 canvases, pixels identical · Rust 185 ms, TypeScript 172 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros1.bag: opens with the core",
+   "ok": true,
+   "detail": "281 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros1.bag: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 281 ms, TypeScript 216 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2-humble.db3: opens with the core",
+   "ok": true,
+   "detail": "297 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2-humble.db3: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 297 ms, TypeScript 224 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2-idl.mcap: opens with the core",
+   "ok": true,
+   "detail": "219 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2-idl.mcap: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 219 ms, TypeScript 204 ms"
+  },
+  {
+   "name": "samples/sample.xcf.bz2: opens with the core",
+   "ok": true,
+   "detail": "222 ms"
+  },
+  {
+   "name": "samples/sample.xcf.bz2: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "8 canvases, pixels identical · Rust 222 ms, TypeScript 206 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros1-bz2.bag: opens with the core",
+   "ok": true,
+   "detail": "203 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros1-bz2.bag: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 203 ms, TypeScript 208 ms"
+  },
+  {
+   "name": "samples/sample.xcf.xz: opens with the core",
+   "ok": true,
+   "detail": "181 ms"
+  },
+  {
+   "name": "samples/sample.xcf.xz: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "8 canvases, pixels identical · Rust 181 ms, TypeScript 184 ms"
+  },
+  {
+   "name": "samples/sample.edz: opens with the core",
+   "ok": true,
+   "detail": "199 ms"
+  },
+  {
+   "name": "samples/sample.edz: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "0 canvases, pixels identical · Rust 199 ms, TypeScript 182 ms"
+  },
+  {
+   "name": "samples/sample.zw1: opens with the core",
+   "ok": true,
+   "detail": "180 ms"
+  },
+  {
+   "name": "samples/sample.zw1: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "0 canvases, pixels identical · Rust 180 ms, TypeScript 184 ms"
+  },
+  {
+   "name": "samples/damaged.edz: opens with the core",
+   "ok": true,
+   "detail": "188 ms"
+  },
+  {
+   "name": "samples/damaged.edz: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "0 canvases, pixels identical · Rust 188 ms, TypeScript 167 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2.db3.zstd: opens with the core",
+   "ok": true,
+   "detail": "284 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2.db3.zstd: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 284 ms, TypeScript 310 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2-zstd.mcap: opens with the core",
+   "ok": true,
+   "detail": "179 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2-zstd.mcap: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 179 ms, TypeScript 189 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2-zstd-msg.db3: opens with the core",
+   "ok": true,
+   "detail": "183 ms"
+  },
+  {
+   "name": "samples/ros/demo-ros2-zstd-msg.db3: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "10 canvases, pixels identical · Rust 183 ms, TypeScript 192 ms"
+  },
+  {
+   "name": "samples/broken.db3.zstd: opens with the core",
+   "ok": true,
+   "detail": "190 ms"
+  },
+  {
+   "name": "samples/broken.db3.zstd: same as the TypeScript kernels",
+   "ok": true,
+   "detail": "0 canvases, pixels identical · Rust 190 ms, TypeScript 179 ms"
+  }
+ ]
+}

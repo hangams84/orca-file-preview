@@ -1,0 +1,38 @@
+[
+  {
+    "id": "R12-1",
+    "severity": "medium",
+    "area": "core",
+    "title": "Move compute-heavy parts to Rust for speed (user request)",
+    "cause": "Decompressors, texture decoding, ROS image conversion and pixel kernels ran in TypeScript only",
+    "fix": "Rust core rust/fpcore compiled to fpcore.wasm (no third-party crates), shared by File Preview and the Large File extension: LZ4, zstd, bzip2, xz/LZMA/LZMA2, BC1-BC7/BC6H, ROS image/occupancy/PointCloud2 kernels, Large File downscale/subsample/image reduction, GIMP blending. TypeScript kept as fallback; 44,805/44,805 parity cases identical; browser renders identical with and without the core (Chromium, WebKit)",
+    "status": "fixed"
+  },
+  {
+    "id": "R12-2",
+    "severity": "low",
+    "area": "docs",
+    "title": "README hard to read as features grew (user request)",
+    "cause": "Long format table with paragraph cells, stale version (v0.4.0), limitations and CI matrix in the main flow",
+    "fix": "11 READMEs reorganised: quick start, compact format table by field with folded per-format details, big-file table, Rust core section, folded limitations and CI matrix; check-readmes enforces the same outline in every language",
+    "status": "fixed"
+  },
+  {
+    "id": "R12-3",
+    "severity": "medium",
+    "area": "largefile",
+    "title": "PNG downscale hung on a zlib stream failing after its last input",
+    "cause": "Waited for zlib 'end', which never comes after a checksum error",
+    "fix": "Also settles on 'close' and reports damaged data; parity cases added",
+    "status": "fixed"
+  },
+  {
+    "id": "R12-4",
+    "severity": "low",
+    "area": "core",
+    "title": "Version numbers restart at 1.0.1 (user request)",
+    "cause": "-",
+    "fix": "File Preview and the Large File extension both 1.0.1",
+    "status": "fixed"
+  }
+]
