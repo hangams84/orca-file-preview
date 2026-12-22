@@ -96,6 +96,18 @@
   "errors": []
  },
  {
+  "file": "broken.adm",
+  "bytes": 53,
+  "theme": "dark",
+  "state": "error",
+  "viaPanel": false,
+  "info": "",
+  "tabs": [],
+  "message": "미리보기를 표시할 수 없습니다XML 형식이 올바르지 않습니다: text before the root element (line 1, column 1)자세히code: urdf-xml · .urdf · 53 B",
+  "image": null,
+  "errors": []
+ },
+ {
   "file": "broken.ai",
   "bytes": 1500,
   "theme": "dark",
@@ -456,6 +468,18 @@
   "errors": []
  },
  {
+  "file": "broken.mjcf",
+  "bytes": 97,
+  "theme": "dark",
+  "state": "error",
+  "viaPanel": false,
+  "info": "",
+  "tabs": [],
+  "message": "미리보기를 표시할 수 없습니다XML 형식이 올바르지 않습니다: unterminated start tag <geom> (line 4, column 7)자세히code: mjcf-xml · .mjcf · 97 B",
+  "image": null,
+  "errors": []
+ },
+ {
   "file": "broken.ora",
   "bytes": 7518,
   "theme": "dark",
@@ -548,6 +572,18 @@
   "info": "",
   "tabs": [],
   "message": "미리보기를 표시할 수 없습니다.shp 레코드를 읽을 수 없습니다 (손상됨).자세히code: shp-records · .shp · 152 B",
+  "image": null,
+  "errors": []
+ },
+ {
+  "file": "broken.slx",
+  "bytes": 44,
+  "theme": "dark",
+  "state": "error",
+  "viaPanel": false,
+  "info": "",
+  "tabs": [],
+  "message": "미리보기를 표시할 수 없습니다Simulink 모델로 읽을 수 없습니다: zip: no end of central directory자세히code: slx-zip · .slx · 44 B",
   "image": null,
   "errors": []
  },
@@ -672,6 +708,18 @@
   "errors": []
  },
  {
+  "file": "broken.wbt",
+  "bytes": 122,
+  "theme": "dark",
+  "state": "error",
+  "viaPanel": false,
+  "info": "",
+  "tabs": [],
+  "message": "미리보기를 표시할 수 없습니다Webots 파일을 읽을 수 없습니다 (8행): \"Shape\" (line 7) is not closed자세히code: wbt-syntax · .wbt · 122 B",
+  "image": null,
+  "errors": []
+ },
+ {
   "file": "broken.xacro",
   "bytes": 427,
   "theme": "dark",
@@ -732,6 +780,126 @@
   "errors": []
  },
  {
+  "file": "chem/debug-symbols.pdb",
+  "bytes": 3072,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Microsoft 디버그 기호 (PDB) · 분자 아님",
+  "tabs": [],
+  "message": "",
+  "image": "chem__debug-symbols.pdb.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/drugs.sdf",
+  "bytes": 43194,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MDL SD file · 1 / 23 · C₉H₈O₄ · 180.16 g/mol · 원자 13 · 42.2 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__drugs.sdf.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/ibuprofen-sodium-v3000.mol",
+  "bytes": 1102,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MDL molfile · C₁₃H₁₇NaO₂ · 229.26 g/mol · 원자 16 · 1.1 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__ibuprofen-sodium-v3000.mol.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/library.smi",
+  "bytes": 1149,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "SMILES · 1 / 30 · C₉H₈O₄ · 180.16 g/mol · 원자 13 · 1.1 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__library.smi.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/ligand.pdbqt",
+  "bytes": 1740,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "PDBQT · C₁₃HO₂ · 189.15 g/mol · 원자 16 · 1.7 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__ligand.pdbqt.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/molecules.mol2",
+  "bytes": 5940,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Tripos MOL2 · 1 / 3 · C₈H₉NO₂ · 151.17 g/mol · 원자 20 · 5.8 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__molecules.mol2.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/nitrobenzyl-alcohol-v2000.mol",
+  "bytes": 1677,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MDL molfile · C₇H₇NO₃ · 154.13 g/mol · 원자 18 · 1.6 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__nitrobenzyl-alcohol-v2000.mol.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/peptide-models.pdb",
+  "bytes": 57883,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "PDB · 1 / 6 · C₇₅N₂₁O₂₄S · 1611.01 g/mol · 원자 121 · 56.5 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__peptide-models.pdb.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/protein.pdb",
+  "bytes": 215186,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "PDB · C₁₅₆₇H₁₁N₄₃₃O₆₅₁SZn · 35410.14 g/mol · 원자 2,664 · 210.1 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__protein.pdb.jpg",
+  "errors": []
+ },
+ {
+  "file": "chem/vina-out.pdbqt",
+  "bytes": 19575,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "PDBQT · 1 / 9 · C₁₂H₃N₃O₃S · 269.23 g/mol · 원자 22 · -8.6 kcal/mol · 19.1 KB",
+  "tabs": [],
+  "message": "",
+  "image": "chem__vina-out.pdbqt.jpg",
+  "errors": []
+ },
+ {
   "file": "damaged.edz",
   "bytes": 400,
   "theme": "dark",
@@ -752,6 +920,20 @@
   "state": "ready",
   "viaPanel": false,
   "info": "OLE compound file (CFB) · 750 B",
+  "tabs": [
+   "파일 정보"
+  ],
+  "message": "",
+  "image": null,
+  "errors": []
+ },
+ {
+  "file": "damaged.ttt",
+  "bytes": 1321,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Unknown binary data · 1.3 KB",
   "tabs": [
    "파일 정보"
   ],
@@ -795,6 +977,138 @@
   "tabs": [],
   "message": "",
   "image": "kicad-project__demo.kicad_sch.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/ct-j2k.dcm",
+  "bytes": 2518,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "DICOM · CT · 1.2.840.10008.1.2.4.90 · 2.5 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__ct-j2k.dcm.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/ct-series/ct-0020.dcm",
+  "bytes": 34126,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "DICOM · CT · CT Image · 128×128×1 · 33.3 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__ct-series__ct-0020.dcm.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/fmri-4d.nii.gz",
+  "bytes": 15819,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "NIfTI-1 · 48×48×24×6 · 15.4 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__fmri-4d.nii.gz.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/mr-multiframe.dcm",
+  "bytes": 446332,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "DICOM · MR · Enhanced MR Image · 96×96×12×2 · 435.9 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__mr-multiframe.dcm.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/mr-slice.dcm",
+  "bytes": 62476,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "DICOM · MR · MR Image · 192×160×1 · 61.0 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__mr-slice.dcm.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/phantom-gzip.nrrd",
+  "bytes": 4584,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "NRRD · gzip · 64×64×48 · 4.5 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__phantom-gzip.nrrd.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/phantom.mha",
+  "bytes": 393522,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MetaImage · 64×64×48 · 384.3 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__phantom.mha.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/phantom.nii.gz",
+  "bytes": 23565,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "NIfTI-1 · 80×96×64 · 23.0 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__phantom.nii.gz.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/rgb.nii",
+  "bytes": 49504,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "NIfTI-1 · 32×32×16 · 48.3 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__rgb.nii.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/us-cine-rgb.dcm",
+  "bytes": 461710,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "DICOM · US · Ultrasound Multi-frame Image · 160×120×1×8 · 450.9 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__us-cine-rgb.dcm.jpg",
+  "errors": []
+ },
+ {
+  "file": "medical/xa-jpeg-baseline.dcm",
+  "bytes": 9728,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "DICOM · XA · X-Ray Angiographic Image · 256×256×1×2 · 9.5 KB",
+  "tabs": [],
+  "message": "",
+  "image": "medical__xa-jpeg-baseline.dcm.jpg",
   "errors": []
  },
  {
@@ -1082,7 +1396,7 @@
   "theme": "dark",
   "state": "ready",
   "viaPanel": false,
-  "info": "화학 SDF · 레코드 4 · 1.9 KB",
+  "info": "MDL SD file · 1 / 4 · H₂O · 18.02 g/mol · 원자 3 · 1.9 KB",
   "tabs": [],
   "message": "",
   "image": "sample-chemical.sdf.jpg",
@@ -1212,6 +1526,18 @@
   "errors": []
  },
  {
+  "file": "sample-generic.xml",
+  "bytes": 926,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "XML · <benchConfig> · 요소 16 · 926 B",
+  "tabs": [],
+  "message": "",
+  "image": "sample-generic.xml.jpg",
+  "errors": []
+ },
+ {
   "file": "sample-gray.xcf",
   "bytes": 22218,
   "theme": "dark",
@@ -1236,6 +1562,30 @@
   "tabs": [],
   "message": "",
   "image": "sample-grid.heic.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-gripper-arm.proto",
+  "bytes": 2361,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Webots PROTO R2023b · SampleGripperArm · 링크 3 · 조인트 2 · 자유도 2 · 0.080 × 0.080 × 0.275 m · 2.3 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-gripper-arm.proto.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-gripper.ttm",
+  "bytes": 67934,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "CoppeliaSim .ttm · CoppeliaSim model · 링크 6 · 조인트 2 · 자유도 0 · 0.100 × 0.040 × 0.090 m · 66.3 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-gripper.ttm.jpg",
   "errors": []
  },
  {
@@ -1535,6 +1885,30 @@
   "errors": []
  },
  {
+  "file": "sample-mujoco-cartpole.xml",
+  "bytes": 1000,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MJCF · cart_pole · 링크 2 · 조인트 2 · 자유도 2 · 3.04 × 0.300 × 1.02 m · 1000 B",
+  "tabs": [],
+  "message": "",
+  "image": "sample-mujoco-cartpole.xml.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-mujoco.mjcf",
+  "bytes": 4964,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MJCF · sample_arm · 링크 10 · 조인트 8 · 자유도 15 · ≈ 1.04 × 0.570 × 0.830 m · 4.8 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-mujoco.mjcf.jpg",
+  "errors": []
+ },
+ {
   "file": "sample-ngspice.sp",
   "bytes": 388,
   "theme": "dark",
@@ -1577,6 +1951,42 @@
   "tabs": [],
   "message": "",
   "image": "sample-password.pdf.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-pendulum.adm",
+  "bytes": 3866,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Adams · ADAMS/View model: double pendulum with a sliding base (synthetic sample) · 링크 4 · 조인트 3 · 자유도 3 · 0.800 × 0.110 × 0.610 m · 3.8 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-pendulum.adm.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-pid-textpkg.mdl",
+  "bytes": 9293,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MDL (OPC 텍스트 패키지) · sample_loop · 블록 8 / 전체 19 · 9.1 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-pid-textpkg.mdl.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-pid.slx",
+  "bytes": 4593,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "SLX · sample_loop · 블록 8 / 전체 19 · 4.5 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-pid.slx.jpg",
   "errors": []
  },
  {
@@ -1696,6 +2106,20 @@
   "errors": []
  },
  {
+  "file": "sample-recurdyn.rdyn",
+  "bytes": 579,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Unknown binary data · 579 B",
+  "tabs": [
+   "파일 정보"
+  ],
+  "message": "",
+  "image": "sample-recurdyn.rdyn.jpg",
+  "errors": []
+ },
+ {
   "file": "sample-rgba.dds",
   "bytes": 65684,
   "theme": "dark",
@@ -1720,6 +2144,18 @@
   "errors": []
  },
  {
+  "file": "sample-rover.wbt",
+  "bytes": 4363,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Webots R2023b · rover · 링크 8 · 조인트 3 · 자유도 3 · ≈ 3.00 × 3.00 × 0.390 m · 4.3 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-rover.wbt.jpg",
+  "errors": []
+ },
+ {
   "file": "sample-rtf.doc",
   "bytes": 35041,
   "theme": "light",
@@ -1741,6 +2177,18 @@
   "tabs": [],
   "message": "",
   "image": "sample-scene.npz.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-scene.ttt",
+  "bytes": 11595,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "CoppeliaSim .ttt · CoppeliaSim scene · 링크 11 · 조인트 2 · 자유도 0 · 2.00 × 2.00 × 0.670 m · 11.3 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-scene.ttt.jpg",
   "errors": []
  },
  {
@@ -1807,6 +2255,44 @@
   "tabs": [],
   "message": "",
   "image": "sample-slides.pdf.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-source-engine.mdl",
+  "bytes": 472,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Unknown binary data · 472 B",
+  "tabs": [
+   "파일 정보"
+  ],
+  "message": "",
+  "image": "sample-source-engine.mdl.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-spring-mass.mdl",
+  "bytes": 4029,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "MDL · spring_mass · 블록 7 / 전체 13 · 3.9 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-spring-mass.mdl.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-telemetry.proto",
+  "bytes": 1166,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Protocol Buffers · proto3 · 메시지 5 · 1.1 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sample-telemetry.proto.jpg",
   "errors": []
  },
  {
@@ -1917,6 +2403,18 @@
   "tabs": [],
   "message": "",
   "image": "sample-world.world.jpg",
+  "errors": []
+ },
+ {
+  "file": "sample-yup-r2021b.wbt",
+  "bytes": 1019,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Webots R2021b · pendulum · 링크 3 · 조인트 1 · 자유도 1 · 0.360 × 0.120 × 0.660 m · 1019 B",
+  "tabs": [],
+  "message": "",
+  "image": "sample-yup-r2021b.wbt.jpg",
   "errors": []
  },
  {
@@ -3259,6 +3757,42 @@
   ],
   "message": "",
   "image": "sample.zw1.jpg",
+  "errors": []
+ },
+ {
+  "file": "sdf-actors-world.world",
+  "bytes": 10894,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "SDF 1.6 월드 · plaza · 링크 12 · 조인트 0 · 자유도 0 · ≈ 72.0 × 28.4 × 3.20 m · 10.6 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sdf-actors-world.world.jpg",
+  "errors": []
+ },
+ {
+  "file": "sdf-classic-robot.sdf",
+  "bytes": 7524,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "SDF 1.6 · patrol_bot · 링크 4 · 조인트 3 · 자유도 5 · 0.850 × 0.600 × 0.690 m · 7.3 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sdf-classic-robot.sdf.jpg",
+  "errors": []
+ },
+ {
+  "file": "sdf-sensors-world.world",
+  "bytes": 14536,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "SDF 1.9 월드 · sensor_yard · 링크 6 · 조인트 2 · 자유도 2 · 3.67 × 3.67 × 2.20 m · 14.2 KB",
+  "tabs": [],
+  "message": "",
+  "image": "sdf-sensors-world.world.jpg",
   "errors": []
  },
  {

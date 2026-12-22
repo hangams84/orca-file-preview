@@ -7,15 +7,15 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Um plugin para o [Orca](https://github.com/stablyai/orca) que mostra **visualizações somente leitura** de arquivos do Office, Hangul,
-PDF, imagens, 3D, CAD, eletrônica, robótica e modelos de IA. Funciona no Orca para desktop (Windows · macOS · Linux) e nos clientes
+PDF, imagens, 3D, CAD, eletrônica, robótica, simulação, química, imagens médicas e modelos de IA. Funciona no Orca para desktop (Windows · macOS · Linux) e nos clientes
 para navegador e dispositivos móveis.
 
-- **Versão mais recente v1.0.1** · requer o Orca **1.4.248** ou posterior (**1.4.252** ou posterior para instalar pela URL do Git)
+- **Versão mais recente v1.0.2** · requer o Orca **1.4.248** ou posterior (**1.4.252** ou posterior para instalar pela URL do Git)
 - **Em sandbox, somente leitura, sem rede**: executa apenas como `sandboxed-ui`, sem permissões extras nem acesso à rede, e nunca altera os seus arquivos.
 - **Núcleo de cálculo em Rust**: descompressão, conversão de imagens e processamento de nuvens de pontos rodam em um módulo Rust
   compilado para WebAssembly (`fpcore.wasm`) ([Núcleo em Rust](#núcleo-em-rust)).
 
-<a href="samples/README.md"><img src="samples/gallery/sample-shapes.pptx.jpg" width="24%" alt="PowerPoint"> <img src="samples/gallery/sample-arm.urdf.jpg" width="24%" alt="URDF robot"> <img src="samples/gallery/sample.kicad_pcb.jpg" width="24%" alt="KiCad PCB"> <img src="samples/gallery/ros-playing.jpg" width="24%" alt="ROS log"></a>
+<a href="samples/README.md"><img src="samples/gallery/sample-shapes.pptx.jpg" width="24%" alt="PowerPoint"> <img src="samples/gallery/sample-arm.urdf.jpg" width="24%" alt="URDF robot"> <img src="samples/gallery/chem__protein.pdb.jpg" width="24%" alt="Proteína (PDB)"> <img src="samples/gallery/ros-playing.jpg" width="24%" alt="ROS log"></a>
 
 Capturas de tela de cada formato estão na [galeria de exemplos](samples/README.md).
 
@@ -41,9 +41,12 @@ Guia com capturas de tela, executáveis e scripts, atualização e remoção: [I
 | Diagramas | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | Páginas do draw.io e do Visio em SVG, seletor de páginas, deslocamento e zoom, links |
 | 3D e CAD | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | Modelos 3D para girar e ampliar, montagens STEP com lista de peças, desenhos 2D em camadas, modelos SolidWorks e SolidCraft (DWG é um plugin separado) |
 | Eletrônica | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | Esquemáticos e placas KiCad, SPICE simulado na visualização com formas de onda, componentes e redes OrCAD/Allegro, macros e listas de peças EPLAN |
-| Robótica e simulação | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Robôs URDF com controles de juntas, mundos do Gazebo, cenas USD do Isaac Sim com física, reprodução sincronizada de logs ROS |
+| Robótica e simulação | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Robôs URDF com controles de juntas, mundos do Gazebo com sensores, luzes e atores que caminham, cenas USD do Isaac Sim com física, reprodução sincronizada de logs ROS |
+| Simulação e dinâmica | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | Modelos MuJoCo com controles de juntas, diagramas de blocos do Simulink, cenas do Adams, CoppeliaSim e Webots, esquemas Protocol Buffers, árvores XML |
 | Motores de jogos | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Hierarquia, inspetor, layout 3D e animações do Unity; resumo de pacotes, miniaturas e atores do Unreal |
 | Dados e IA | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Grafos de operadores de modelos de IA e inspetor de tensores sem executar código; arrays e mapas de profundidade, nuvens de pontos, voxels, mapas SIG com atributos |
+| Química | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | Proteínas e moléculas em 3D (bolas e varetas, cartoon …), desenhos de estrutura 2D, poses de docking, tabelas de átomos/resíduos/ligações, fórmula e massa molecular |
+| Imagens médicas | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | Séries DICOM e volumes NIfTI, NRRD e MetaImage em três planos ortogonais e em 3D, janela/nível, medições, tabela de tags DICOM |
 | Inspetor genérico | Todos os formatos acima · arquivos ilegíveis | Identificação do formato, tamanho, entropia, dump hexadecimal, strings |
 | **Painel File Preview** | Todos os formatos acima | Um painel na barra lateral direita para arquivos grandes e arquivos fora de um espaço de trabalho ([Arquivos grandes](#arquivos-grandes)) |
 
@@ -52,7 +55,8 @@ Ctrl+roda do mouse, gesto de pinça ou botões, ajuste à largura em celulares, 
 mensagem clara para arquivos danificados.
 
 **Formatos de texto abrem direto na visualização.** O Orca trata como texto os arquivos URDF, xacro, KiCad, draw.io, DXF ASCII,
-STEP/IGES/BREP, OBJ e os demais formatos 3D em texto, além de arquivos `.doc` salvos como RTF/HTML e `.xls` em XML. O plugin registra
+STEP/IGES/BREP, OBJ e os demais formatos 3D em texto, arquivos de moléculas (PDB, MOL2, SMILES …), modelos MuJoCo, Webots e Adams,
+cabeçalhos NRRD e MetaImage, além de arquivos `.doc` salvos como RTF/HTML e `.xls` em XML. O plugin registra
 editores de texto para eles, então abrem na visualização por padrão. A exceção são os formatos que o próprio Orca abre ([Limitações](#limitações)).
 
 ### Detalhes por formato
@@ -120,9 +124,23 @@ editores de texto para eles, então abrem na visualização por padrão. A exce�
 | Formato | Extensões | Mecanismo · o que é exibido |
 | --- | --- | --- |
 | Modelos de robôs (ROS) | `.urdf` `.xacro` | Leitor XML e processador xacro próprios (regras do ROS 2 xacro 2.x, avaliador de expressões seguro sem eval) + three.js: árvore cinemática, formas primitivas, origens e materiais, os seis tipos de junta, limites, mimic, controles deslizantes das juntas, exibição de visual/colisão/sistemas de coordenadas/eixos das juntas. Também abre `.urdf.xacro`. Malhas e arquivos de `xacro:include` são lidos dos arquivos complementares |
-| Mundos e modelos do Gazebo (SDFormat) | `.sdf` `.world` | Leitor próprio de SDFormat 1.4–1.11 + a cena de robôs (three.js): mundos com vários modelos, `<include>`, luzes, modelos aninhados, referenciais e `relative_to`, primitivas, malhas, polilinhas, mapas de altura, materiais (PBR), os nove tipos de junta (inclusive ball, universal, screw, gearbox), ícones de sensores e câmeras, lista de plugins. SDF químico (MDL) aparece como texto e `.sdf` binário como informações do arquivo |
+| Mundos e modelos do Gazebo (SDFormat) | `.sdf` `.world` | Leitor próprio de SDFormat 1.4–1.11 + a cena de robôs (three.js): mundos com vários modelos, `<include>` (inclusive merge), modelos aninhados, referenciais, `relative_to` e `placement_frame`, primitivas (inclusive cone), malhas, polilinhas, mapas de altura e estradas, materiais (fluxos PBR metálico e especular, materiais Gazebo/*), os nove tipos de junta (inclusive ball, universal, screw, gearbox). **Sensores** desenhados por tipo (troncos de visão de câmeras comuns, de profundidade, RGB-D, térmicas, de segmentação e lógicas, leques de lidar com suas camadas verticais, cone de sonar, marcadores de IMU, GNSS, altímetro, magnetômetro, força-torque e contato) com uma tabela de sensores (tipo, taxa, tópico, ruído, link); **luzes** (raios direcionais, cones de spot, alcance de luzes pontuais) com uma tabela de luzes; configurações do mundo (perfis de física, gravidade, campo magnético, atmosfera, vento, cena, origem geodésica, a câmera da GUI como vista inicial); **atores** percorrendo suas trajetórias programadas (reproduzir, controle de tempo); populações (grade, aleatória, uniforme, linear; 1.000 clones continuam responsivos); poses salvas em `<state>`; exibição de inércia (centro de massa + caixa equivalente); árvore de parâmetros de plugins; detecção de Gazebo Classic ou Gazebo Sim; uma árvore de conteúdo pesquisável ligada à seleção 3D; uma contagem dos elementos não desenhados. Arquivos SD de química abrem pelo [menu de área](#menu-de-área); `.sdf` binário, como informações do arquivo |
 | OpenUSD (Isaac Sim) | `.usd` `.usda` `.usdc` `.usdz` | Carregador USD do three.js (inclusive USDC binário) + analisador USDA e composição de cena próprios (subcamadas, referências, payloads, variantes): visão 3D (upAxis, metersPerUnit), árvore de prims com busca, física (articulações, corpos rígidos, colisores, limites e acionamentos de juntas, PhysX), metadados da cena; camadas e texturas externas pelo 📁 |
 | Logs ROS (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Leitores próprios: bag do ROS 1 (sem compressão, blocos bz2 e lz4), MCAP (blocos lz4 e zstd; mensagens ros1, CDR, JSON e Protobuf), SQLite rosbag2 do ROS 2 (bags anteriores ao Iron sem definições salvas são decodificados com definições de mensagens embutidas). Painéis por tipo de mensagem: gráficos de séries temporais de campos numéricos, reprodução de imagens, imagens comprimidas e profundidade (H.264 via WebCodecs), LaserScan, PointCloud2 em 3D, trajetórias de caminho e odometria, mapas OccupancyGrid, árvore tf, tabelas de logs e mensagens. **Reprodução sincronizada** em uma única linha do tempo (reproduzir, passo a passo, velocidade, busca; clicar em um gráfico ou linha de tabela leva até lá). O painel File Preview lê por intervalos e abre bags de vários GB. As definições de mensagens são lidas no formato `.msg` e como IDL do ROS 2; `.db3.zstd` e `.mcap.zstd` comprimidos inteiros com zstd são descomprimidos em memória (até 2 GiB). Bags de vários GB: a [extensão Large File](https://github.com/hangams84/orca-file-preview-largefile-extention) grava um MCAP resumido com menos de 45 MB (visão geral de toda a duração, janela de tempo, seleção de tópicos, pastas rosbag2 divididas mescladas) que abre nesta visualização |
+
+</details>
+
+<details><summary><b>Simulação e dinâmica</b> — MuJoCo · Simulink · Adams · RecurDyn · CoppeliaSim · Webots · Protocol Buffers · XML</summary>
+
+| Formato | Extensões | Mecanismo · o que é exibido |
+| --- | --- | --- |
+| MuJoCo (MJCF) | `.mjcf` `.xml` | Leitor MJCF próprio + a cena de robôs (three.js): árvore de corpos, padrões e classes (`<default>`), todos os tipos de geom, `<include>`, malhas e texturas pelo 📁, controles de juntas, keyframes, tabelas de atuadores, sensores, tendões, restrições de igualdade e contatos. Nada é simulado |
+| MATLAB Simulink | `.slx` `.mdl` | Leitor próprio (pacotes SLX, MDL em texto): diagramas de blocos em SVG, navegação por subsistemas com trilha de navegação, inspetor de blocos (parâmetros), configurações do solver, miniatura. Gráficos Stateflow são listados, não desenhados. Nada do modelo é executado |
+| Adams | `.adm` | Leitor próprio de datasets do Adams/Solver: peças, marcadores, juntas, movimentos e forças, formas GRAPHICS em 3D, controles de juntas e tabelas. Expressões (`FUNCTION=`) não são avaliadas. Binários do Adams View (`.bin` no painel File Preview) mostram só informações do arquivo |
+| RecurDyn | `.rdyn` | Só informações do arquivo (contêiner, textos de versão, imagens incorporadas): o layout não é publicado |
+| CoppeliaSim | `.ttt` `.ttm` | Leitor próprio: dados do cabeçalho, árvore de objetos, miniatura, malhas das formas quando é possível recuperá-las. As juntas aparecem como referenciais fixos |
+| Webots | `.wbt` `.proto` | Leitor próprio + a cena de robôs: árvore da cena, juntas com limites, dispositivos (câmeras, lidars, sensores), DEF/USE, PROTOs locais expandidos pelo 📁, PROTOs ausentes ou da web como caixas rotuladas no lugar. O código de template PROTO não é executado |
+| Protocol Buffers · XML | `.proto` `.xml` | Árvore do esquema Protocol Buffers (pacote, mensagens, campos, oneofs, enums, serviços); árvore genérica de elementos XML com busca. Outros formatos com o mesmo sufixo: [menu de área](#menu-de-área) |
 
 </details>
 
@@ -147,6 +165,50 @@ editores de texto para eles, então abrem na visualização por padrão. A exce�
 | Dados de mapas / SIG | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Leitores próprios + proj4 (sistemas de coordenadas) + sql.js (GeoPackage): mapa vetorial por camada (mover/ampliar, grade de coordenadas, escala), janela de atributos ao clicar, tabela de atributos ordenável e filtrável, perfil de elevação do GPX, sistemas coreanos (EPSG:5186 …), atributos CP949, camadas e estilos de projetos QGIS. Arquivos auxiliares de shapefile e dados do QGIS pelo 📁. Sem mapa de fundo (sem rede) |
 
 </details>
+
+<details><summary><b>Química</b> — PDB/PDBQT · MOL2 · MDL molfile/SD · SMILES</summary>
+
+| Formato | Extensões | Mecanismo · o que é exibido |
+| --- | --- | --- |
+| PDB · PDBQT | `.pdb` `.pdbqt` | Leitor próprio: modelos, cadeias, estrutura secundária HELIX/SHEET, ligações a partir de registros CONECT ou das distâncias entre átomos, fatores B. PDBQT: cargas parciais, tipos de átomo do AutoDock, árvore de torções, poses do Vina com sua afinidade de ligação. Arquivos `.pdb` binários de símbolos de depuração da Microsoft mostram informações do arquivo |
+| MOL2 | `.mol2` | Tripos MOL2 com várias moléculas: tipos de átomo, cargas parciais, ordens de ligação, resíduos |
+| MDL molfile · arquivo SD | `.mol` `.sdf` | Molfiles V2000 e V3000, arquivos SD com itens de dados (tabela de registros). O `.sdf` é distinguido do Gazebo SDFormat pelo [menu de área](#menu-de-área) |
+| SMILES | `.smi` `.smiles` | Analisador SMILES próprio com layout de estrutura 2D (coordenadas geradas) |
+
+**Visualizações**: 3D (bolas e varetas, varetas, preenchimento espacial, arame, cartoon; cor por elemento, cadeia, resíduo, estrutura
+secundária, fator B, carga ou ramo de torção; passe o ponteiro ou clique em um átomo para ver os detalhes; medição de distâncias),
+estrutura 2D em SVG, tabelas ordenáveis (registros/poses, átomos, resíduos, cadeias, ligações, propriedades), informações (fórmula de
+Hill, massa molecular, contagens, carga).
+
+</details>
+
+<details><summary><b>Imagens médicas</b> — DICOM · NIfTI · NRRD · MetaImage</summary>
+
+| Formato | Extensões | Mecanismo · o que é exibido |
+| --- | --- | --- |
+| DICOM | `.dcm` | Leitor próprio: VR explícita e implícita, big endian, deflated, sequências, tags privadas, conjuntos de caracteres (inclusive coreano), objetos multiframe e enhanced. Sintaxes de transferência decodificadas: sem compressão (LE, BE), deflated, RLE sem perdas, JPEG baseline, JPEG sem perdas (JPEG 2000, JPEG-LS, HTJ2K e MPEG mostram o cabeçalho e uma mensagem). Séries montadas a partir da pasta 📁 na ordem da posição das fatias (seletor de série), árvore DICOMDIR. O painel File Preview também abre `DICOMDIR` e arquivos DICOM sem extensão |
+| NIfTI · ANALYZE | `.nii` `.nii.gz` | NIfTI-1/2, todos os tipos de dados, orientação sform/qform, 4D/5D. O painel File Preview também abre pares `.hdr`/`.img` (NIfTI, ANALYZE 7.5) |
+| NRRD | `.nrrd` `.nhdr` | Dados anexados e separados (`.nhdr` + seu arquivo de dados pelo 📁); codificações raw, gzip, bzip2, ascii e hex |
+| MetaImage | `.mha` `.mhd` | `.mha` em arquivo único; `.mhd` + seu arquivo de dados `.raw`/`.zraw` (pelo 📁) |
+
+**Visualizações**: três planos ortogonais, um único plano ou 2×2 com 3D (fatias ou uma MIP giratória); cursor em cruz sincronizado;
+janela/nível com predefinições (do arquivo, TC de crânio, abdome, pulmão, osso, mediastino, automático, completo); mapas de cores; zoom e
+deslocamento; valor sob o ponteiro com LPS/RAS em mm; letras de orientação; controle de tempo; medição de distâncias; informações
+(dimensões, espaçamento, orientação, histograma); uma tabela de tags pesquisável (dicionário de 2.434 tags). As amostras são phantoms
+sintéticos; nenhum dado de paciente.
+
+</details>
+
+### Menu de área
+
+Quando várias áreas usam o mesmo sufixo, a visualização abre a área sugerida pelo conteúdo e oferece as outras no seletor **Field**
+(Área) da barra de ferramentas. A escolha é lembrada para cada arquivo.
+
+- `.sdf`: Robótica · Gazebo SDFormat / Química · arquivo SD MDL
+- `.xml`: MuJoCo MJCF / URDF / Gazebo SDFormat / árvore XML
+- `.proto`: Webots PROTO / esquema Protocol Buffers
+- `.mdl`: modelo Simulink / outro (um modelo do Source engine e semelhantes: informações do arquivo)
+- `.bin` (painel File Preview): pesos de modelos de IA / binário do Adams View
 
 ## Arquivos grandes
 
@@ -181,6 +243,8 @@ para escolher arquivos avulsos) ou solte arquivos sobre a visualização, e o pl
 | KiCad | Navegação pelas subfolhas com designadores de referência por instância, `.kicad_pro` → esquemático e placa, `.kicad_wks` personalizado |
 | SolidWorks | **Montagem 3D** a partir das posições salvas (arquivos de 2015 em diante não precisam das peças; os de 2014 usam as peças fornecidas) |
 | EPLAN | Macros desenhadas (`.ema` `.emp`, macros dentro de `.edz`); `.elk` + pasta `.edb` → propriedades do projeto, páginas, lista de peças |
+| Imagens médicas | Pasta de série DICOM → um volume empilhado pela posição das fatias, com seletor de série (até 1 GB); os arquivos de dados de `.mhd`, `.nhdr` e `.hdr` (`.raw` `.zraw` `.img` …) |
+| Simulação (MuJoCo · Webots) | Arquivos de `<include>` do MJCF, malhas (STL, OBJ) e imagens de textura; arquivos PROTO locais do Webots substituem as caixas no lugar |
 
 ## Instalar · atualizar · remover
 
@@ -200,7 +264,7 @@ Para `.dwg` e `.dwt`, instale da mesma forma `https://github.com/hangams84/orca-
 # Instalar a versão mais recente do GitHub (Orca 1.4.252+). O Orca mostra os acessos solicitados e uma impressão digital de aprovação.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# Uma versão específica: https://github.com/hangams84/orca-file-preview#v1.0.1
+# Uma versão específica: https://github.com/hangams84/orca-file-preview#v1.0.2
 
 # Ou a partir de uma pasta local
 orca plugin install ./plugin
@@ -279,8 +343,22 @@ Large File compartilham o mesmo módulo.
   - ROS: codificações XCDR2/PL_CDR, unions, maps e tipos `@mutable` de IDL e bag do ROS 1 v1.2 mostram um aviso no lugar. Os gráficos amostram no máximo 8.000 pontos por tópico.
   - Office: gráficos e SmartArt em PPTX e estilos de célula em planilhas são simplificados; as planilhas mostram as primeiras 20.000
     linhas. Equações, gráficos e objetos OLE em `.hwp` aparecem como caixas rotuladas.
+  - Gazebo SDFormat: os ângulos de junta em `<state>` não são aplicados, as animações de esqueleto dos atores não são reproduzidas (os
+    atores só percorrem suas trajetórias) e mapas de altura DEM não são lidos. As luzes do arquivo são desenhadas, mas não iluminam a
+    vista 3D. Modelos do Fuel e de outras URIs web são listados, nunca baixados.
+  - Química: a estrutura secundária vem só dos registros HELIX/SHEET (sem DSSP). O layout 2D de estruturas em gaiola é aproximado.
+    Acima de 1,5 milhão de átomos PDB, 50.000 registros SD ou 100.000 linhas SMILES, só a primeira parte é lida, e a visualização avisa.
+  - Imagens médicas: volumes oblíquos são mostrados nos planos ortogonais mais próximos. Séries DICOM são limitadas a 1 GB, e arquivos
+    `.nii.gz` com mais de 1 GB são recusados. DICOM em JPEG 2000, JPEG-LS, HTJ2K e MPEG mostram só o cabeçalho.
+  - Simulação e dinâmica: nenhum modelo é simulado. Gráficos Stateflow do Simulink são só listados, templates PROTO do Webots não são
+    executados, e binários do Adams View (`.bin`) e RecurDyn (`.rdyn`) mostram só informações do arquivo. As juntas do CoppeliaSim aparecem
+    como referenciais fixos; o layout de `.ttt`/`.ttm` foi obtido por engenharia reversa da biblioteca de código aberto e ainda não foi
+    conferido com arquivos salvos pelo CoppeliaSim.
 - **Cobertura de testes**: os clientes móveis foram testados com o ambiente de testes no navegador (perfis de celular, WebKit, modo de
   mecanismo antigo), não em aparelhos físicos.
+  Os leitores de MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim e Webots foram testados só com amostras sintéticas geradas por scripts,
+  ainda não com arquivos salvos por essas ferramentas. As amostras de química e de imagens médicas também são sintéticas (as imagens
+  médicas são phantoms, sem dados de pacientes).
 
 </details>
 

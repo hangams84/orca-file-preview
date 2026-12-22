@@ -192,8 +192,33 @@ const GROUPS = [
       ['sample-model.sdf', 'Gazebo SDF 1.11 모델'],
       ['sample-sdf14.sdf', 'SDF 1.4 진자'],
       ['sample-world.world', 'SDF 월드'],
-      ['sample-chemical.sdf', '같은 확장자의 화학 SDF (분자 구조 파일) — 자동 구분'],
-      ['sample-binary.sdf', '같은 확장자의 바이너리 .sdf — 자동 구분']
+      ['sdf-sensors-world.world', 'SDF 1.9 월드 — 센서(카메라·라이다·소나·IMU 등)와 조명을 종류별로, 센서·조명 표와 구성 트리'],
+      ['sdf-actors-world.world', 'SDF 1.6 월드 — 궤적을 걷는 액터, 개체군, 도로'],
+      ['sdf-classic-robot.sdf', 'Gazebo Classic 로봇 모델 (플러그인 매개변수, 센서)'],
+      ['sample-chemical.sdf', '같은 확장자의 화학 SD 파일 — 내용으로 판별해 분자 보기로 열고 툴바의 **분야** 메뉴로 전환'],
+      ['sample-binary.sdf', '같은 확장자의 바이너리 .sdf — 파일 정보']
+    ]
+  },
+  {
+    id: 'sim', title: '시뮬레이션 · 동역학 · Simulation and dynamics',
+    intro: 'MuJoCo · Webots · Adams · CoppeliaSim 모델은 로봇 장면(조인트 슬라이더)으로, Simulink는 블록 다이어그램으로 보여 줍니다. 어떤 모델도 시뮬레이션하지 않습니다. ' +
+      '`.xml` `.proto` `.mdl`처럼 여러 분야가 쓰는 확장자는 내용으로 판별하고 툴바의 **분야** 메뉴로 바꿉니다. 모든 샘플은 스크립트로 만든 합성 파일입니다.',
+    items: [
+      ['sample-mujoco.mjcf', 'MuJoCo 로봇 팔 (기본값 클래스, 메시는 📁로 `sim/`, 액추에이터·센서 표)'],
+      ['sample-mujoco-cartpole.xml', '`.xml`로 저장된 MuJoCo 카트-폴 — 내용으로 MJCF 판별'],
+      ['sample-pid.slx', 'Simulink 모델 (.slx) — 블록 다이어그램, 솔버 정보, 썸네일, Stateflow 목록'],
+      ['sample-pid-textpkg.mdl', 'OPC 텍스트 패키지로 저장된 Simulink .mdl'],
+      ['sample-spring-mass.mdl', '텍스트 형식 Simulink .mdl (스프링-질량계)'],
+      ['sample-source-engine.mdl', 'Simulink가 아닌 .mdl (게임 엔진 모델) — 파일 정보'],
+      ['sample-pendulum.adm', 'Adams/Solver 데이터셋 — 이중 진자, GRAPHICS 형상, 조인트 슬라이더'],
+      ['sample-recurdyn.rdyn', 'RecurDyn 모델 — 공개되지 않은 형식이라 파일 정보와 내장 그림만'],
+      ['sample-scene.ttt', 'CoppeliaSim 장면 — 오브젝트 트리, 셰이프 메시'],
+      ['sample-gripper.ttm', 'CoppeliaSim 모델 — 그리퍼'],
+      ['sample-rover.wbt', 'Webots 월드 (R2023b) — 장치, 조인트, PROTO 자리 표시 상자 (📁로 `sim/protos/`)'],
+      ['sample-yup-r2021b.wbt', 'Webots R2021b 월드 (Y-up → Z-up 변환)'],
+      ['sample-gripper-arm.proto', 'Webots PROTO 파일 — 인터페이스 필드와 기본값의 본체'],
+      ['sample-telemetry.proto', 'Protocol Buffers 스키마 — 내용으로 판별해 스키마 트리로'],
+      ['sample-generic.xml', '일반 XML — 요소 트리와 검색']
     ]
   },
   {
@@ -376,6 +401,41 @@ const GROUPS = [
       ['aimodel/gpt.bf16.safetensors', 'safetensors (bf16)'],
       ['aimodel/mlp.torchscript.pt', 'TorchScript']
     ]
+  },
+  {
+    id: 'chem', title: '화학 · Chemistry (PDB · PDBQT · MOL2 · MOL/SDF · SMILES)',
+    intro: '단백질과 분자를 3D(볼앤스틱·막대·공간 채움·와이어·카툰)와 2D 구조식으로 보여 주고, 원자·잔기·사슬·결합·속성 표와 분자식·분자량을 함께 표시합니다. ' +
+      '모든 분자는 스크립트로 만든 합성 데이터입니다.',
+    items: [
+      ['chem/protein.pdb', '단백질 (카툰, 이차 구조 색, 리간드와 물)'],
+      ['chem/peptide-models.pdb', '여러 모델(MODEL)이 든 펩타이드'],
+      ['chem/ligand.pdbqt', 'AutoDock 리간드 (부분 전하, 비틀림 트리)'],
+      ['chem/vina-out.pdbqt', 'Vina 도킹 결과 — 포즈 9개와 결합 친화도'],
+      ['chem/molecules.mol2', '분자 3개가 든 Tripos MOL2'],
+      ['chem/nitrobenzyl-alcohol-v2000.mol', 'MDL molfile V2000'],
+      ['chem/ibuprofen-sodium-v3000.mol', 'MDL molfile V3000 (이온)'],
+      ['chem/drugs.sdf', 'SD 파일 — 레코드 23개와 데이터 항목 (2D 구조식)'],
+      ['chem/library.smi', 'SMILES 목록 30줄 — 자체 파서와 2D 배치'],
+      ['chem/debug-symbols.pdb', '같은 확장자의 Microsoft 디버그 기호 .pdb — 파일 정보']
+    ]
+  },
+  {
+    id: 'medical', title: '의료 영상 · Medical imaging (DICOM · NIfTI · NRRD · MetaImage)',
+    intro: '볼륨을 직교 3단면·단일 단면·3D를 포함한 2×2로 보여 주고, 창 너비/레벨 프리셋, 색 지도, 십자선, 측정, 태그 표를 제공합니다. ' +
+      'DICOM 시리즈는 📁로 폴더를 지정하면 한 볼륨으로 쌓습니다. 모든 영상은 합성 팬텀이며 환자 데이터는 없습니다.',
+    items: [
+      ['medical/ct-series/ct-0020.dcm', 'CT 시리즈의 한 장 — 📁로 `ct-series/`를 지정하면 40장 볼륨'],
+      ['medical/mr-slice.dcm', 'MR 단일 영상'],
+      ['medical/mr-multiframe.dcm', 'Enhanced MR 다중 프레임 (12장 × 2 시점)'],
+      ['medical/us-cine-rgb.dcm', '초음파 RGB 시네 (8 프레임)'],
+      ['medical/xa-jpeg-baseline.dcm', 'JPEG 기준선으로 압축한 XA'],
+      ['medical/ct-j2k.dcm', 'JPEG 2000 DICOM — 디코딩하지 않고 헤더와 안내 메시지'],
+      ['medical/phantom.nii.gz', 'NIfTI-1 (gzip) 머리 팬텀 — 직교 3단면'],
+      ['medical/fmri-4d.nii.gz', '4D NIfTI (시간 6단계, 시간 슬라이더)'],
+      ['medical/rgb.nii', 'RGB NIfTI'],
+      ['medical/phantom-gzip.nrrd', 'NRRD (gzip 인코딩)'],
+      ['medical/phantom.mha', 'MetaImage (.mha)']
+    ]
   }
 ]
 
@@ -383,6 +443,7 @@ const FOLDERS = [
   ['ai-formats', 'ONNX·GGUF·Keras·TFLite·NumPy 등 AI 모델 형식과 손상 파일'],
   ['aimodel', 'PyTorch(.pt·.pth·.pt2)·safetensors 모델과 손상 파일'],
   ['cad2d', 'DXF 개체 종류별 도면 (선·곡선, 폴리선, 블록, 치수, 해치 등)'],
+  ['chem', 'PDB·PDBQT·MOL2·MOL·SDF·SMILES 분자 파일과 손상 파일 (`tools/chem/make-chem-samples.mjs`)'],
   ['companions', '참조 파일(텍스처·외부 버퍼·XREF·ROS 패키지)이 필요한 모델 — 📁 버튼이나 끌어 놓기로 폴더를 지정'],
   ['diagram', 'draw.io·Visio 기능별 다이어그램'],
   ['dwg', 'DWG R14–2018 도면 (별도 DWG 플러그인용)'],
@@ -393,8 +454,10 @@ const FOLDERS = [
   ['hangul-gen', '스크립트로 만든 HWPX 재현 문서'],
   ['hangul-truth', '쪽·줄 나눔 검증용 HWP/HWPX'],
   ['kicad-project', '계층 시트가 있는 KiCad 프로젝트'],
+  ['medical', 'DICOM(시리즈 폴더, DICOMDIR, 전송 구문별)·NIfTI·ANALYZE·NRRD·MetaImage 합성 팬텀 (`tools/make-medical-samples.py`)'],
   ['pptx-images', '이미지 형식·배치별 PowerPoint·Word 문서'],
   ['sw-assembly', '여러 부품을 참조하는 SolidWorks 어셈블리·도면'],
+  ['sim', 'MuJoCo 모델이 참조하는 메시·include 파일과 Webots 로컬 PROTO (📁로 지정)'],
   ['unity', 'Unity 프로젝트 폴더 (Assets: 머티리얼·프리팹·FBX 모델과 .meta — 씬의 색과 실제 메시를 풀 때 사용)'],
   ['usd', '`sample-scene.usd`가 참조하는 USD 레이어']
 ]

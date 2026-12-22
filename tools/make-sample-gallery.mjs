@@ -50,7 +50,28 @@ const EXTRA = [
   'ros/demo-ros2-humble.db3',
   'ros/demo-ros2-idl.mcap',
   'ros/demo-ros2-idl.db3',
-  'ros/demo-ros2.db3.zstd'
+  'ros/demo-ros2.db3.zstd',
+  'chem/protein.pdb',
+  'chem/peptide-models.pdb',
+  'chem/ligand.pdbqt',
+  'chem/vina-out.pdbqt',
+  'chem/molecules.mol2',
+  'chem/nitrobenzyl-alcohol-v2000.mol',
+  'chem/ibuprofen-sodium-v3000.mol',
+  'chem/drugs.sdf',
+  'chem/library.smi',
+  'chem/debug-symbols.pdb',
+  'medical/ct-series/ct-0020.dcm',
+  'medical/mr-slice.dcm',
+  'medical/mr-multiframe.dcm',
+  'medical/us-cine-rgb.dcm',
+  'medical/xa-jpeg-baseline.dcm',
+  'medical/ct-j2k.dcm',
+  'medical/phantom.nii.gz',
+  'medical/fmri-4d.nii.gz',
+  'medical/phantom-gzip.nrrd',
+  'medical/phantom.mha',
+  'medical/rgb.nii'
 ]
 const only = typeof args.only === 'string' ? args.only.split(',') : null
 const files = [...fixtures(args), ...EXTRA.filter((f) => !only || only.some((o) => f.includes(o)))].filter((f) => hasSuffix(f, EXT))

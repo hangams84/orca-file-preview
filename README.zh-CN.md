@@ -7,13 +7,13 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 一款 [Orca](https://github.com/stablyai/orca) 插件，以**只读方式预览** Office、韩文（Hangul）文档、PDF、图片、3D、CAD、
-电子设计、机器人和 AI 模型文件。可在 Orca 桌面版（Windows · macOS · Linux）以及浏览器/移动客户端中运行。
+电子设计、机器人、仿真、化学、医学影像和 AI 模型文件。可在 Orca 桌面版（Windows · macOS · Linux）以及浏览器/移动客户端中运行。
 
-- **最新版本 v1.0.1** · 需要 Orca **1.4.248** 或更高版本（通过 Git URL 安装需要 **1.4.252** 或更高版本）
+- **最新版本 v1.0.2** · 需要 Orca **1.4.248** 或更高版本（通过 Git URL 安装需要 **1.4.252** 或更高版本）
 - **沙盒、只读、无网络**：仅以 `sandboxed-ui` 方式运行，不申请额外权限，不访问网络，也不会修改您的文件。
 - **Rust 计算核心**：解压、图像转换和点云处理在编译为 WebAssembly 的 Rust 模块（`fpcore.wasm`）中运行（[Rust 核心](#rust-核心)）。
 
-<a href="samples/README.md"><img src="samples/gallery/sample-shapes.pptx.jpg" width="24%" alt="PowerPoint"> <img src="samples/gallery/sample-arm.urdf.jpg" width="24%" alt="URDF 机器人"> <img src="samples/gallery/sample.kicad_pcb.jpg" width="24%" alt="KiCad PCB"> <img src="samples/gallery/ros-playing.jpg" width="24%" alt="ROS 日志"></a>
+<a href="samples/README.md"><img src="samples/gallery/sample-shapes.pptx.jpg" width="24%" alt="PowerPoint"> <img src="samples/gallery/sample-arm.urdf.jpg" width="24%" alt="URDF 机器人"> <img src="samples/gallery/chem__protein.pdb.jpg" width="24%" alt="蛋白质（PDB）"> <img src="samples/gallery/ros-playing.jpg" width="24%" alt="ROS 日志"></a>
 
 各格式的截图见[样例画廊](samples/README.md)。
 
@@ -39,16 +39,19 @@
 | 图表 | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | draw.io 与 Visio 页面以 SVG 显示，页面选择、平移缩放、链接 |
 | 3D 与 CAD | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 可旋转缩放的 3D 模型、带零件列表的 STEP 装配体、分图层的 2D 图纸、SolidWorks 与 SolidCraft 模型（DWG 为独立插件） |
 | 电子设计 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | KiCad 原理图与 PCB、在预览中仿真并显示波形的 SPICE、OrCAD/Allegro 元件与网络、EPLAN 宏与部件列表 |
-| 机器人与仿真 | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 带关节滑块的 URDF 机器人、Gazebo 世界、带物理的 Isaac Sim USD 舞台、ROS 日志同步回放 |
+| 机器人与仿真 | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 带关节滑块的 URDF 机器人、带传感器、灯光和行走角色的 Gazebo 世界、带物理的 Isaac Sim USD 舞台、ROS 日志同步回放 |
+| 仿真与动力学 | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | 带关节滑块的 MuJoCo 模型、Simulink 框图、Adams、CoppeliaSim 与 Webots 场景、Protocol Buffers 模式、XML 树 |
 | 游戏引擎 | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Unity 层级、检查器、3D 布局与动画；Unreal 包摘要、缩略图与 Actor |
 | 数据与 AI | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 不运行代码的 AI 模型算子图与张量检查器；数组与深度图、点云、体素、带属性表的 GIS 地图 |
+| 化学 | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | 蛋白质和分子的 3D 显示（球棍、卡通……）、2D 结构图、对接构象、原子/残基/键表格、分子式与分子量 |
+| 医学影像 | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | DICOM 序列、NIfTI、NRRD 与 MetaImage 体数据的三个正交平面与 3D 显示、窗宽/窗位、测量、DICOM 标签表 |
 | 通用检查器 | 以上全部格式 · 无法读取的文件 | 格式识别、大小、熵、十六进制转储、字符串 |
 | **File Preview 面板** | 以上全部格式 | 右侧边栏面板，用于大文件和工作区以外的文件（[大文件](#大文件)） |
 
 **所有预览通用**：实时跟随 Orca 的深色/浅色主题，韩语/英语界面，Ctrl+滚轮、双指捏合或按钮缩放，在手机屏幕上自适应宽度，
 文件变化时自动刷新，文件损坏时显示明确的提示。
 
-**文本格式直接在预览中打开。** Orca 会把 URDF、xacro、KiCad、draw.io、ASCII DXF、STEP/IGES/BREP、OBJ 及其他文本 3D 格式，
+**文本格式直接在预览中打开。** Orca 会把 URDF、xacro、KiCad、draw.io、ASCII DXF、STEP/IGES/BREP、OBJ 及其他文本 3D 格式、分子文件（PDB、MOL2、SMILES……）、MuJoCo、Webots 和 Adams 模型、NRRD 与 MetaImage 头文件，
 以及另存为 RTF/HTML 的 `.doc` 和 XML `.xls` 视为文本。插件为这些文件注册了文本编辑器，因此它们默认在预览中打开。
 Orca 自身打开的格式除外（[限制](#限制)）。
 
@@ -117,9 +120,23 @@ Orca 自身打开的格式除外（[限制](#限制)）。
 | 格式 | 扩展名 | 引擎 · 显示内容 |
 | --- | --- | --- |
 | 机器人描述（ROS） | `.urdf` `.xacro` | 自研 XML 读取器 + xacro 处理器（遵循 ROS 2 xacro 2.x 规则，不使用 eval 的安全表达式求值器）+ three.js：运动学树、基本几何体、原点与材质、全部 6 种关节、限位、mimic、关节滑块，可切换外观/碰撞/坐标系/关节轴显示。也可打开 `.urdf.xacro`。网格和 `xacro:include` 文件从关联文件读取 |
-| Gazebo 世界与模型（SDFormat） | `.sdf` `.world` | 自研 SDFormat 1.4–1.11 读取器 + 机器人场景（three.js）：含多个模型的世界、`<include>`、灯光、嵌套模型、坐标系与 `relative_to`、基本形状、网格、折线、高度图、材质（PBR）、全部 9 种关节（含 ball、universal、screw、gearbox）、传感器与相机图示、插件列表。化学结构 SDF（MDL）以文本显示，二进制 `.sdf` 显示文件信息 |
+| Gazebo 世界与模型（SDFormat） | `.sdf` `.world` | 自研 SDFormat 1.4–1.11 读取器 + 机器人场景（three.js）：含多个模型的世界、`<include>`（含 merge）、嵌套模型、坐标系、`relative_to` 与 `placement_frame`、基本形状（含圆锥）、网格、折线、高度图与道路、材质（PBR 金属与高光工作流、Gazebo/* 材质）、全部 9 种关节（含 ball、universal、screw、gearbox）。按类型绘制的**传感器**（相机、深度、RGB-D、热成像、分割与逻辑相机的视锥，带垂直层的激光雷达扇面，声呐锥，IMU、GNSS、高度计、磁力计、力/力矩与接触标记）及传感器表（类型、频率、话题、噪声、连杆）；**灯光**（平行光射线、聚光灯锥、点光源范围）及灯光表；世界设置（物理配置、重力、磁场、大气、风、场景、大地原点，以 GUI 相机作为初始视角）；沿脚本轨迹行走的**角色（actor）**（播放、时间滑块）；群体（grid、random、uniform、linear；1,000 个副本仍可流畅操作）；保存的 `<state>` 位姿；惯性显示开关（质心 + 等效长方体）；插件参数树；识别 Gazebo Classic 与 Gazebo Sim；与 3D 选择联动的可搜索内容树；未绘制元素的计数。化学 SD 文件通过[领域菜单](#领域菜单)打开，二进制 `.sdf` 显示文件信息 |
 | OpenUSD（Isaac Sim） | `.usd` `.usda` `.usdc` `.usdz` | three.js USD 加载器（含二进制 USDC）+ 自有 USDA 解析器与舞台合成（子层、引用、载荷、变体）：3D 视图（upAxis、metersPerUnit）、可搜索的 prim 树、物理（关节体、刚体、碰撞体、关节限位、驱动、PhysX）、舞台元数据；外部层和纹理通过 📁 提供 |
 | ROS 日志 (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 自有读取器：ROS 1 bag（未压缩、bz2、lz4 块）、MCAP（lz4、zstd 块；ros1、CDR、JSON、Protobuf 消息）、ROS 2 rosbag2 SQLite（未存储定义的 Iron 之前的 bag 使用内置消息定义解码）。按消息类型的面板：数值字段时间序列图表、图像·压缩图像·深度图回放（H.264 通过 WebCodecs）、LaserScan、PointCloud2 三维、路径与里程计轨迹、OccupancyGrid 地图、tf 树、日志与消息表格。一条时间轴上的**同步回放**（播放、单步、倍速、拖动；点击图表或表格行即跳转）。File Preview 面板按范围读取，可打开数 GB 的 bag。消息定义可读取 `.msg` 形式与 ROS 2 IDL；整个文件经 zstd 压缩的 `.db3.zstd` `.mcap.zstd` 在内存中解压后打开（最多 2 GiB）。数 GB 的 bag 可由 [Large File 扩展](https://github.com/hangams84/orca-file-preview-largefile-extention) 生成 45 MB 以内的摘要 MCAP（全程概览、时间段、话题选择、合并 rosbag2 分割文件夹）并在此预览中打开 |
+
+</details>
+
+<details><summary><b>仿真与动力学</b> — MuJoCo · Simulink · Adams · RecurDyn · CoppeliaSim · Webots · Protocol Buffers · XML</summary>
+
+| 格式 | 扩展名 | 引擎 · 显示内容 |
+| --- | --- | --- |
+| MuJoCo（MJCF） | `.mjcf` `.xml` | 自研 MJCF 读取器 + 机器人场景（three.js）：body 树、默认值与类（`<default>`）、全部 geom 类型、`<include>`、通过 📁 提供的网格与纹理、关节滑块、关键帧，执行器、传感器、肌腱、等式约束与接触表格。不进行仿真 |
+| MATLAB Simulink | `.slx` `.mdl` | 自研读取器（SLX 包、文本 MDL）：SVG 框图、带面包屑导航的子系统浏览、模块检查器（参数）、求解器设置、缩略图。Stateflow 图只列出，不绘制。模型中的任何内容都不会运行 |
+| Adams | `.adm` | 自研 Adams/Solver 数据集读取器：部件、marker、关节、运动与力，GRAPHICS 形状的 3D 显示，关节滑块与表格。不对表达式（`FUNCTION=`）求值。Adams View 二进制文件（File Preview 面板中的 `.bin`）只显示文件信息 |
+| RecurDyn | `.rdyn` | 只显示文件信息（容器、版本字符串、内嵌图片）：其文件结构未公开 |
+| CoppeliaSim | `.ttt` `.ttm` | 自研读取器：头部信息、对象树、缩略图、可恢复的形状网格。关节显示为固定坐标系 |
+| Webots | `.wbt` `.proto` | 自研读取器 + 机器人场景：场景树、带限位的关节、设备（相机、激光雷达、传感器）、DEF/USE、通过 📁 展开的本地 PROTO，缺失或网络上的 PROTO 显示为带标签的占位方框。不运行 PROTO 模板代码 |
+| Protocol Buffers · XML | `.proto` `.xml` | Protocol Buffers 模式树（package、message、字段、oneof、enum、service）；可搜索的通用 XML 元素树。使用相同后缀的其他格式：[领域菜单](#领域菜单) |
 
 </details>
 
@@ -144,6 +161,45 @@ Orca 自身打开的格式除外（[限制](#限制)）。
 | 地图 · GIS 数据 | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 自有读取器 + proj4（坐标系）+ sql.js（GeoPackage）：分图层矢量地图（平移/缩放、经纬网、比例尺）、点击显示属性弹窗、可排序筛选的属性表、GPX 高程剖面、韩国坐标系（EPSG:5186 等）、CP949 属性、QGIS 工程的图层与样式。Shapefile 附属文件和 QGIS 数据通过 📁 提供。无底图（无网络） |
 
 </details>
+
+<details><summary><b>化学</b> — PDB/PDBQT · MOL2 · MDL molfile/SD · SMILES</summary>
+
+| 格式 | 扩展名 | 引擎 · 显示内容 |
+| --- | --- | --- |
+| PDB · PDBQT | `.pdb` `.pdbqt` | 自研读取器：模型、链、HELIX/SHEET 二级结构、由 CONECT 记录或原子间距确定的化学键、B 因子。PDBQT：部分电荷、AutoDock 原子类型、扭转树、带结合亲和力的 Vina 构象。Microsoft 二进制调试符号 `.pdb` 文件显示文件信息 |
+| MOL2 | `.mol2` | 含多个分子的 Tripos MOL2：原子类型、部分电荷、键级、残基 |
+| MDL molfile · SD 文件 | `.mol` `.sdf` | V2000 与 V3000 molfile、带数据项的 SD 文件（记录表）。`.sdf` 与 Gazebo SDFormat 通过[领域菜单](#领域菜单)区分 |
+| SMILES | `.smi` `.smiles` | 自研 SMILES 解析器，带 2D 结构布局（自动生成坐标） |
+
+**视图**：3D（球棍、棍状、空间填充、线框、卡通；按元素、链、残基、二级结构、B 因子、电荷或扭转分支着色；悬停或点击原子查看详情；
+距离测量）、2D SVG 结构图、可排序表格（记录/构象、原子、残基、链、键、属性）、信息（Hill 分子式、分子量、计数、电荷）。
+
+</details>
+
+<details><summary><b>医学影像</b> — DICOM · NIfTI · NRRD · MetaImage</summary>
+
+| 格式 | 扩展名 | 引擎 · 显示内容 |
+| --- | --- | --- |
+| DICOM | `.dcm` | 自研读取器：显式与隐式 VR、大端序、deflate 压缩、序列、私有标签、字符集（含韩文）、多帧与增强型对象。可解码的传输语法：未压缩（LE、BE）、deflate、RLE 无损、JPEG 基线、JPEG 无损（JPEG 2000、JPEG-LS、HTJ2K 和 MPEG 显示头部信息与提示）。从 📁 文件夹按切片位置顺序组装序列（序列选择器），DICOMDIR 树。File Preview 面板还能打开 `DICOMDIR` 和无扩展名的 DICOM 文件 |
+| NIfTI · ANALYZE | `.nii` `.nii.gz` | NIfTI-1/2、全部数据类型、sform/qform 方向、4D/5D。File Preview 面板还能打开 `.hdr`/`.img` 文件对（NIfTI、ANALYZE 7.5） |
+| NRRD | `.nrrd` `.nhdr` | 内嵌与分离的数据（`.nhdr` + 通过 📁 提供的数据文件）；raw、gzip、bzip2、ascii、hex 编码 |
+| MetaImage | `.mha` `.mhd` | 单文件 `.mha`；`.mhd` + 其 `.raw`/`.zraw` 数据文件（通过 📁） |
+
+**视图**：三个正交平面、单一平面或带 3D 的 2×2 布局（切片或可旋转的 MIP）；联动十字线；带预设的窗宽/窗位
+（文件内设定、CT 脑、腹部、肺、骨、纵隔、自动、全范围）；色图；缩放与平移；指针处的数值及 LPS/RAS 毫米坐标；方位字母；时间滑块；
+距离测量；信息（尺寸、间距、方向、直方图）；可搜索的标签表（含 2,434 个标签的字典）。示例均为合成体模，不含患者数据。
+
+</details>
+
+### 领域菜单
+
+当多个领域使用相同后缀时，预览会打开内容所对应的领域，并在工具栏的 **Field**（领域）下拉框中提供其他领域。您的选择会按文件记住。
+
+- `.sdf`：机器人 · Gazebo SDFormat / 化学 · MDL SD 文件
+- `.xml`：MuJoCo MJCF / URDF / Gazebo SDFormat / XML 树
+- `.proto`：Webots PROTO / Protocol Buffers 模式
+- `.mdl`：Simulink 模型 / 其他（Source 引擎模型等：文件信息）
+- `.bin`（File Preview 面板）：AI 模型权重 / Adams View 二进制文件
 
 ## 大文件
 
@@ -178,6 +234,8 @@ Orca 只把您打开的那一个文件交给编辑器。点击工具栏中的 �
 | KiCad | 子图纸导航（按实例显示位号）、`.kicad_pro` → 原理图与 PCB、自定义 `.kicad_wks` |
 | SolidWorks | 根据保存的位置显示**装配体 3D**（2015 及以后的文件无需零件文件，2014 的文件使用您提供的零件） |
 | EPLAN | 绘制宏（`.ema` `.emp`、`.edz` 中的宏）；`.elk` + `.edb` 文件夹 → 项目属性、页、部件列表 |
+| 医学影像 | DICOM 序列文件夹 → 按切片位置堆叠的体数据，带序列选择器（最多 1 GB）；`.mhd`、`.nhdr`、`.hdr` 的数据文件（`.raw` `.zraw` `.img` …） |
+| 仿真（MuJoCo · Webots） | MJCF `<include>` 文件、网格（STL、OBJ）与纹理图片；本地 Webots PROTO 文件替换占位方框 |
 
 ## 安装 · 更新 · 卸载
 
@@ -197,7 +255,7 @@ Orca 只把您打开的那一个文件交给编辑器。点击工具栏中的 �
 # 从 GitHub 安装最新版本（Orca 1.4.252+）。Orca 会输出所请求的权限和批准指纹。
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 指定版本：https://github.com/hangams84/orca-file-preview#v1.0.1
+# 指定版本：https://github.com/hangams84/orca-file-preview#v1.0.2
 
 # 或从本地文件夹安装
 orca plugin install ./plugin
@@ -267,7 +325,18 @@ File Preview 中计算量大的内核——LZ4、zstd、bzip2、xz 等解压，�
   - ROS：XCDR2/PL_CDR 编码、IDL 的 union、map 与 `@mutable` 类型、ROS 1 bag v1.2 显示提示信息。图表每个话题最多采样 8,000 个点。
   - Office：PPTX 中的图表和 SmartArt 以及电子表格的单元格样式会简化显示；电子表格只显示前 20,000 行。`.hwp` 中的公式、图表和 OLE
     对象显示为带名称的方框。
+  - Gazebo SDFormat：不应用 `<state>` 中的关节角度，不播放角色的骨骼动画（角色只沿轨迹移动），不读取 DEM 高度图。文件中的灯光会被绘制，
+    但不照亮 3D 视图。Fuel 及其他网络 URI 上的模型只列出，不下载。
+  - 化学：二级结构仅来自 HELIX/SHEET 记录（无 DSSP）。笼状结构的 2D 布局为近似结果。
+    超过 150 万个 PDB 原子、50,000 条 SD 记录或 100,000 行 SMILES 时只读取前面部分，预览中会注明。
+  - 医学影像：斜向体数据以最接近的正交平面显示。DICOM 序列上限为 1 GB，超过 1 GB 的 `.nii.gz` 文件会被拒绝。
+    JPEG 2000、JPEG-LS、HTJ2K 和 MPEG 的 DICOM 只显示头部信息。
+  - 仿真与动力学：不对任何模型进行仿真。Simulink 的 Stateflow 图只列出，Webots PROTO 模板不运行，Adams View 二进制文件（`.bin`）和
+    RecurDyn（`.rdyn`）只显示文件信息。CoppeliaSim 关节显示为固定坐标系；`.ttt`/`.ttm` 的结构是根据开源库逆向分析得出的，
+    尚未用 CoppeliaSim 保存的文件验证。
 - **测试范围**：移动客户端仅在浏览器测试工具（手机配置、WebKit、旧引擎模式）中测试过，未在真机上测试。
+  MuJoCo、Simulink、Adams、RecurDyn、CoppeliaSim 和 Webots 读取器只用脚本生成的合成样本测试过，尚未用这些工具保存的文件测试。
+  化学和医学影像样本同样是合成的（医学影像为体模，不含患者数据）。
 
 </details>
 

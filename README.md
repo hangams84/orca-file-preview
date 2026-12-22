@@ -6,14 +6,14 @@
 [![orca-compat](https://github.com/hangams84/orca-file-preview/actions/workflows/orca-compat.yml/badge.svg)](https://github.com/hangams84/orca-file-preview/actions/workflows/orca-compat.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Orca](https://github.com/stablyai/orca) 안에서 Office · 한글 · PDF · 이미지 · 3D · CAD · 전자 설계 · 로봇 · AI 모델 파일을 **읽기 전용으로 미리 보여 주는** 플러그인입니다.
+[Orca](https://github.com/stablyai/orca) 안에서 Office · 한글 · PDF · 이미지 · 3D · CAD · 전자 설계 · 로봇 · 시뮬레이션 · 화학 · 의료 영상 · AI 모델 파일을 **읽기 전용으로 미리 보여 주는** 플러그인입니다.
 Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이언트에서 동작합니다.
 
-- **최신 릴리스 v1.0.1** · Orca **1.4.248** 이상 필요 (Git URL 설치는 **1.4.252** 이상)
+- **최신 릴리스 v1.0.2** · Orca **1.4.248** 이상 필요 (Git URL 설치는 **1.4.252** 이상)
 - **샌드박스 · 읽기 전용 · 네트워크 없음**: `sandboxed-ui` 방식으로만 실행되며, 추가 권한(capability)이나 네트워크를 쓰지 않고 파일을 수정하지 않습니다.
 - **Rust 계산 코어**: 압축 해제 · 이미지 변환 · 점군 처리는 WebAssembly로 컴파일한 Rust 모듈(`fpcore.wasm`)에서 실행됩니다 ([Rust 코어](#rust-코어)).
 
-<a href="samples/README.md"><img src="samples/gallery/sample-shapes.pptx.jpg" width="24%" alt="PowerPoint"> <img src="samples/gallery/sample-arm.urdf.jpg" width="24%" alt="URDF 로봇"> <img src="samples/gallery/sample.kicad_pcb.jpg" width="24%" alt="KiCad PCB"> <img src="samples/gallery/ros-playing.jpg" width="24%" alt="ROS 로그"></a>
+<a href="samples/README.md"><img src="samples/gallery/sample-shapes.pptx.jpg" width="24%" alt="PowerPoint"> <img src="samples/gallery/sample-arm.urdf.jpg" width="24%" alt="URDF 로봇"> <img src="samples/gallery/chem__protein.pdb.jpg" width="24%" alt="단백질 (PDB)"> <img src="samples/gallery/ros-playing.jpg" width="24%" alt="ROS 로그"></a>
 
 모든 형식을 연 화면은 [샘플 갤러리](samples/README.md)에 있습니다.
 
@@ -39,9 +39,12 @@ Orca **1.4.252** 이상에서:
 | 다이어그램 | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | draw.io · Visio 페이지를 SVG로, 페이지 선택, 이동·확대, 링크 |
 | 3D · CAD | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 회전·확대되는 3D 모델, STEP 어셈블리와 부품 목록, 레이어가 있는 2D 도면, SolidWorks · SolidCraft 모델 (DWG는 별도 플러그인) |
 | 전자 설계 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | KiCad 회로도·PCB, 미리보기 안 SPICE 시뮬레이션 파형, OrCAD · Allegro 부품·넷, EPLAN 매크로와 부품 목록 |
-| 로봇 · 시뮬레이션 | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 조인트 슬라이더가 있는 URDF 로봇, Gazebo 월드, Isaac Sim USD 스테이지와 물리, ROS 로그의 동기화 재생 |
+| 로봇 · 시뮬레이션 | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 조인트 슬라이더가 있는 URDF 로봇, 센서·조명·걷는 액터가 있는 Gazebo 월드, Isaac Sim USD 스테이지와 물리, ROS 로그의 동기화 재생 |
+| 시뮬레이션 · 동역학 | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | MuJoCo 모델과 조인트 슬라이더, Simulink 블록 다이어그램, Adams · CoppeliaSim · Webots 장면, Protocol Buffers 스키마, XML 트리 |
 | 게임 엔진 | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Unity 계층 구조·인스펙터·3D 배치·애니메이션, Unreal 패키지 요약·썸네일·액터 |
 | 데이터 · AI | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 코드를 실행하지 않는 AI 모델 연산 그래프·텐서 검사기, 배열·깊이 지도, 점군, 복셀, GIS 지도와 속성 표 |
+| 화학 | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | 단백질·분자 3D(볼앤스틱·카툰 등), 2D 구조식, 도킹 포즈, 원자·잔기·결합 표, 분자식·분자량 |
+| 의료 영상 | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | DICOM 시리즈 · NIfTI · NRRD · MetaImage 볼륨의 직교 3단면과 3D, 창 너비/레벨, 측정, DICOM 태그 표 |
 | 일반 검사기 | 위 형식 전체 · 읽을 수 없는 파일 | 형식 식별, 크기, 엔트로피, 16진수 덤프, 문자열 |
 | **File Preview 패널** | 위 형식 전체 | 오른쪽 사이드바 패널: 큰 파일, 워크스페이스 밖 파일 ([큰 파일](#큰-파일)) |
 
@@ -49,6 +52,7 @@ Orca **1.4.252** 이상에서:
 파일이 바뀌면 자동 갱신, 손상된 파일은 친절한 오류 안내.
 
 **텍스트 형식도 미리보기로 바로 열립니다.** URDF·xacro, KiCad, draw.io, ASCII DXF, STEP·IGES·BREP, OBJ 등 텍스트로 된 3D 형식,
+분자 파일(PDB·MOL2·SMILES 등), MuJoCo·Webots·Adams 모델, NRRD·MetaImage 헤더,
 RTF/HTML로 저장된 `.doc`, XML `.xls`는 Orca가 텍스트 파일로 인식하므로, 플러그인이 이러한 파일용 텍스트 편집기를 따로 등록해
 기본으로 미리보기로 엽니다. Orca가 직접 여는 형식은 예외입니다([제한 사항](#제한-사항)).
 
@@ -117,9 +121,23 @@ RTF/HTML로 저장된 `.doc`, XML `.xls`는 Orca가 텍스트 파일로 인식�
 | 형식 | 확장자 | 엔진 · 표시 내용 |
 | --- | --- | --- |
 | 로봇 모델 (ROS) | `.urdf` `.xacro` | 자체 XML 리더 + xacro 처리기(ROS 2 xacro 2.x 규칙, eval 없는 안전한 식 계산기) + three.js: 기구학 트리, 기본 형상, 원점·재질, 조인트 6종·한계·mimic, 조인트 슬라이더, 외형/충돌/좌표계/조인트 축 표시. `.urdf.xacro`도 엽니다. 메시와 `xacro:include`는 참조 파일에서 읽음 |
-| Gazebo 월드·모델 (SDFormat) | `.sdf` `.world` | 자체 SDFormat 1.4–1.11 리더 + 로봇 장면(three.js): 월드의 여러 모델, `<include>`, 조명, 중첩 모델, 프레임·`relative_to`, 기본 형상·메시·폴리라인·높이맵, 재질(PBR), 조인트 9종(ball, universal, screw, gearbox 포함), 센서·카메라 표시, 플러그인 목록. 화학 구조 SDF(MDL)는 텍스트로, 바이너리 `.sdf`는 파일 정보로 보여 줌 |
+| Gazebo 월드·모델 (SDFormat) | `.sdf` `.world` | 자체 SDFormat 1.4–1.11 리더 + 로봇 장면(three.js): 월드의 여러 모델, `<include>`(merge 포함), 중첩 모델, 프레임·`relative_to`·`placement_frame`, 기본 형상(원뿔 포함)·메시·폴리라인·높이맵·도로, 재질(PBR 금속·스페큘러 방식, Gazebo/* 재질), 조인트 9종(ball, universal, screw, gearbox 포함). **센서**를 종류별로 그림(카메라·깊이·RGB-D·열화상·세그멘테이션·논리 카메라 시야, 수직 층이 있는 라이다 부채꼴, 소나 원뿔, IMU·GNSS·고도계·자력계·힘-토크·접촉 표시)과 센서 표(종류·주기·토픽·노이즈·링크), **조명**(방향광 광선·스폿 원뿔·점광원 범위)과 조명 표, 월드 설정(물리 프로필·중력·자기장·대기·바람·장면·측지 원점, GUI 카메라를 첫 시점으로), 스크립트 궤적을 걷는 **액터**(재생·시간 슬라이더), 개체군(grid·random·uniform·linear, 복제 1,000개도 원활), 저장된 `<state>` 자세, 관성 표시(질량 중심 + 등가 상자), 플러그인 매개변수 트리, Gazebo Classic / Gazebo Sim 판별, 3D 선택과 연결된 검색 가능한 내용 트리, 그리지 않은 요소 수. 화학 SD 파일은 [분야 메뉴](#분야-메뉴)로, 바이너리 `.sdf`는 파일 정보로 보여 줌 |
 | OpenUSD (Isaac Sim) | `.usd` `.usda` `.usdc` `.usdz` | three.js USD 로더(USDC 바이너리 포함) + 자체 USDA 파서·스테이지 합성(서브레이어·참조·페이로드·변형): 3D 보기(upAxis·metersPerUnit), 프림 트리와 검색, 물리(아티큘레이션·강체·콜라이더·조인트 한계·드라이브, PhysX), 스테이지 메타데이터, 외부 레이어·텍스처는 📁로 |
 | ROS 로그 (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 자체 리더: ROS 1 bag(비압축·bz2·lz4 청크), MCAP(lz4·zstd 청크, ros1·CDR·JSON·Protobuf 메시지), ROS 2 rosbag2 SQLite(정의가 저장되지 않은 Humble 이전 bag은 내장 메시지 정의로 해석). 메시지 타입별 패널: 숫자 필드 시계열 차트, 이미지·압축 이미지·깊이 영상 재생(H.264는 WebCodecs), LaserScan, PointCloud2 3D, 경로·Odometry 궤적, OccupancyGrid 지도, tf 트리, 로그·메시지 표. 하나의 타임라인으로 **동기화 재생**(재생·단계 이동·배속·탐색, 차트·표 클릭으로 이동). File Preview 패널은 범위 읽기로 GB 단위 bag도 엽니다. 메시지 정의는 `.msg` 형식과 ROS 2 IDL을 모두 읽고, 파일 전체가 zstd로 압축된 `.db3.zstd` `.mcap.zstd`는 메모리에서 풀어 엽니다(최대 2 GiB). 수 GB bag은 [Large File 확장](https://github.com/hangams84/orca-file-preview-largefile-extention)이 45 MB 이하의 요약 MCAP(전체 개요·시간 구간·토픽 선택, rosbag2 분할 폴더 병합)으로 만들어 이 미리보기로 엽니다 |
+
+</details>
+
+<details><summary><b>시뮬레이션 · 동역학</b> — MuJoCo · Simulink · Adams · RecurDyn · CoppeliaSim · Webots · Protocol Buffers · XML</summary>
+
+| 형식 | 확장자 | 엔진 · 표시 내용 |
+| --- | --- | --- |
+| MuJoCo (MJCF) | `.mjcf` `.xml` | 자체 MJCF 리더 + 로봇 장면(three.js): 바디 트리, 기본값·클래스(`<default>`), 모든 geom 형상, `<include>`, 메시·텍스처는 📁로, 조인트 슬라이더, 키프레임, 액추에이터·센서·텐던·등식 제약·접촉 표. 시뮬레이션은 실행하지 않음 |
+| MATLAB Simulink | `.slx` `.mdl` | 자체 리더(SLX 패키지, 텍스트 MDL): 블록 다이어그램을 SVG로, 서브시스템 탐색과 경로 표시줄, 블록 인스펙터(매개변수), 솔버 설정, 썸네일. Stateflow 차트는 목록만 표시. 모델은 실행하지 않음 |
+| Adams | `.adm` | 자체 Adams/Solver 데이터셋 리더: 파트·마커·조인트·모션·힘, GRAPHICS 형상을 3D로, 조인트 슬라이더와 표. 식(`FUNCTION=`)은 계산하지 않음. Adams View 바이너리(File Preview 패널의 `.bin`)는 파일 정보만 |
+| RecurDyn | `.rdyn` | 파일 정보만(컨테이너, 버전 문자열, 들어 있는 그림): 구조가 공개되지 않은 형식 |
+| CoppeliaSim | `.ttt` `.ttm` | 자체 리더: 헤더 정보, 오브젝트 트리, 썸네일, 복원할 수 있는 셰이프 메시. 조인트는 고정 좌표계로 표시 |
+| Webots | `.wbt` `.proto` | 자체 리더 + 로봇 장면: 장면 트리, 조인트와 한계, 장치(카메라·라이다·센서), DEF/USE, 로컬 PROTO는 📁로 펼침, 없거나 웹에 있는 PROTO는 이름이 붙은 자리 표시 상자. PROTO 템플릿 코드는 실행하지 않음 |
+| Protocol Buffers · XML | `.proto` `.xml` | Protocol Buffers 스키마 트리(패키지·메시지·필드·oneof·열거형·서비스), 일반 XML 요소 트리와 검색. 같은 확장자의 다른 형식은 [분야 메뉴](#분야-메뉴)로 |
 
 </details>
 
@@ -144,6 +162,46 @@ RTF/HTML로 저장된 `.doc`, XML `.xls`는 Orca가 텍스트 파일로 인식�
 | 지도 · GIS 데이터 | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 자체 리더 + proj4(좌표계) + sql.js(GeoPackage): 레이어별 벡터 지도(이동·확대, 경위선, 축척), 클릭하면 속성 팝업, 정렬·필터되는 속성 표, GPX 고도 프로파일, 한국 좌표계(EPSG:5186 등) 변환, CP949 속성, QGIS 프로젝트 레이어·스타일. 셰이프파일 부속 파일·QGIS 데이터는 📁로. 배경 지도는 없음(네트워크 없음) |
 
 </details>
+
+<details><summary><b>화학</b> — PDB/PDBQT · MOL2 · MDL molfile/SD · SMILES</summary>
+
+| 형식 | 확장자 | 엔진 · 표시 내용 |
+| --- | --- | --- |
+| PDB · PDBQT | `.pdb` `.pdbqt` | 자체 리더: 모델, 사슬, HELIX/SHEET 이차 구조, CONECT 또는 원자 거리로 정한 결합, B-인자. PDBQT: 부분 전하, AutoDock 원자 형식, 비틀림 트리, 결합 친화도가 있는 Vina 포즈. 바이너리 Microsoft 디버그 기호 `.pdb`는 파일 정보로 보여 줌 |
+| MOL2 | `.mol2` | 여러 분자가 든 Tripos MOL2: 원자 형식, 부분 전하, 결합 차수, 잔기 |
+| MDL molfile · SD 파일 | `.mol` `.sdf` | V2000 · V3000 molfile, 데이터 항목이 있는 SD 파일(레코드 표). `.sdf`는 Gazebo SDFormat과 [분야 메뉴](#분야-메뉴)로 구분 |
+| SMILES | `.smi` `.smiles` | 자체 SMILES 파서와 2D 구조식 배치(좌표 생성) |
+
+**보기**: 3D(볼앤스틱 · 막대 · 공간 채움 · 와이어 · 카툰, 원소 · 사슬 · 잔기 · 이차 구조 · B-인자 · 전하 · 비틀림 가지별 색, 원자에 마우스를 올리거나
+눌러 정보 보기, 거리 측정), 2D SVG 구조식, 정렬되는 표(레코드 · 포즈, 원자, 잔기, 사슬, 결합, 속성), 정보(Hill 분자식, 분자량, 개수, 전하).
+
+</details>
+
+<details><summary><b>의료 영상</b> — DICOM · NIfTI · NRRD · MetaImage</summary>
+
+| 형식 | 확장자 | 엔진 · 표시 내용 |
+| --- | --- | --- |
+| DICOM | `.dcm` | 자체 리더: 명시적 · 암시적 VR, 빅 엔디언, deflate, 시퀀스, 사설 태그, 문자 집합(한국어 포함), 다중 프레임 · Enhanced. 디코딩하는 전송 구문: 비압축(LE · BE), deflate, RLE 무손실, JPEG 기준선, JPEG 무손실 (JPEG 2000 · JPEG-LS · HTJ2K · MPEG은 헤더와 안내 메시지). 📁 폴더에서 시리즈를 위치 순으로 조립(시리즈 선택), DICOMDIR 트리. File Preview 패널은 `DICOMDIR`과 확장자 없는 DICOM 파일도 엶 |
+| NIfTI · ANALYZE | `.nii` `.nii.gz` | NIfTI-1/2, 모든 자료형, sform/qform 방향, 4D/5D. File Preview 패널은 `.hdr`/`.img` 쌍(NIfTI, ANALYZE 7.5)도 엶 |
+| NRRD | `.nrrd` `.nhdr` | 붙은 데이터와 분리된 데이터(`.nhdr` + 데이터 파일은 📁로), raw · gzip · bzip2 · ascii · hex 인코딩 |
+| MetaImage | `.mha` `.mhd` | 단일 파일 `.mha`, `.mhd` + `.raw`/`.zraw` 데이터 파일(📁로) |
+
+**보기**: 직교 3단면 · 단일 단면 · 3D를 포함한 2×2(단면 또는 회전하는 MIP), 연결된 십자선, 창 너비/레벨과 프리셋(파일 값, CT 뇌 · 복부 · 폐 · 뼈 · 종격동,
+자동, 전체), 색 지도, 확대 · 이동, 마우스 위치의 값과 LPS/RAS mm 좌표, 방향 글자, 시간 슬라이더, 거리 측정, 정보(크기 · 간격 · 방향 · 히스토그램),
+검색되는 태그 표(태그 2,434개 사전). 샘플은 모두 합성 팬텀이며 환자 데이터는 없습니다.
+
+</details>
+
+### 분야 메뉴
+
+같은 확장자를 여러 분야에서 쓰면, 미리보기는 내용으로 판단한 분야로 파일을 열고 툴바의 **분야** 선택 상자에 다른 분야를 보여 줍니다.
+고른 분야는 파일별로 기억합니다.
+
+- `.sdf`: 로봇 · Gazebo SDFormat / 화학 · MDL SD 파일
+- `.xml`: MuJoCo MJCF / URDF / Gazebo SDFormat / XML 트리
+- `.proto`: Webots PROTO / Protocol Buffers 스키마
+- `.mdl`: Simulink 모델 / 기타(Source 엔진 모델 등, 파일 정보)
+- `.bin`(File Preview 패널): AI 모델 가중치 / Adams View 바이너리
 
 ## 큰 파일
 
@@ -177,6 +235,8 @@ Orca는 편집기에 연 파일 하나만 플러그인에 전달합니다. 툴�
 | KiCad | 하위 시트 탐색(인스턴스별 참조 기호), `.kicad_pro` → 회로도·보드, 사용자 `.kicad_wks` |
 | SolidWorks | 저장된 배치로 **어셈블리 3D** 표시 (2015 이후 파일은 파트 파일 불필요, 2014 파일은 지정한 파트 파일 사용) |
 | EPLAN | 매크로 그래픽 표시(`.ema` `.emp`, `.edz` 안의 매크로), `.elk` + `.edb` 폴더 → 프로젝트 속성, 페이지, 부품 목록 |
+| 의료 영상 | DICOM 시리즈 폴더 → 위치 순으로 쌓은 볼륨과 시리즈 선택(최대 1 GB). `.mhd` · `.nhdr` · `.hdr`의 데이터 파일(`.raw` `.zraw` `.img` 등) |
+| 시뮬레이션 (MuJoCo · Webots) | MJCF `<include>` 파일, 메시(STL · OBJ)와 텍스처 그림. Webots 로컬 PROTO 파일이 자리 표시 상자를 대체 |
 
 ## 설치 · 업데이트 · 제거
 
@@ -195,7 +255,7 @@ Orca는 편집기에 연 파일 하나만 플러그인에 전달합니다. 툴�
 # GitHub에서 최신 버전 설치 (Orca 1.4.252+). Orca가 요청 권한과 승인 지문을 출력합니다.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# 특정 버전: https://github.com/hangams84/orca-file-preview#v1.0.1
+# 특정 버전: https://github.com/hangams84/orca-file-preview#v1.0.2
 
 # 또는 로컬 폴더
 orca plugin install ./plugin
@@ -266,7 +326,18 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
   - ROS: XCDR2·PL_CDR 인코딩, IDL의 union·map·`@mutable` 형식, ROS 1 bag v1.2는 안내 메시지로 대신합니다. 차트는 토픽당 최대 8,000점을 표본으로 그립니다.
   - Office: PPTX의 차트·SmartArt와 스프레드시트의 셀 스타일은 단순화해 표시하며, 스프레드시트는 처음 20,000행만 보여 줍니다.
     `.hwp`의 수식·차트·OLE 개체는 이름이 붙은 상자로 표시합니다.
+  - Gazebo SDFormat: `<state>`의 조인트 각도는 적용하지 않고, 액터의 골격 애니메이션은 재생하지 않으며(궤적만 이동), DEM 높이맵은 읽지 않습니다.
+    파일의 조명은 표시만 하고 3D 보기를 비추지 않습니다. Fuel 등 웹 주소의 모델은 받지 않고 목록으로 보여 줍니다.
+  - 화학: 이차 구조는 HELIX/SHEET 레코드에서만 가져옵니다(DSSP 계산 없음). 케이지 구조의 2D 배치는 근사입니다. PDB 원자 150만 개,
+    SD 레코드 5만 개, SMILES 10만 줄을 넘으면 앞부분만 읽고 그렇다고 알립니다.
+  - 의료 영상: 비스듬한(oblique) 볼륨은 가장 가까운 직교 단면으로 보여 줍니다. DICOM 시리즈는 최대 1 GB, 1 GB가 넘는 `.nii.gz`는 열지 않습니다.
+    JPEG 2000 · JPEG-LS · HTJ2K · MPEG 압축 DICOM은 헤더만 보여 줍니다.
+  - 시뮬레이션 · 동역학: 어떤 모델도 시뮬레이션하지 않습니다. Simulink의 Stateflow 차트는 목록만, Webots PROTO 템플릿은 실행하지 않고, Adams View
+    바이너리(`.bin`)와 RecurDyn(`.rdyn`)은 파일 정보만 보여 줍니다. CoppeliaSim 조인트는 고정 좌표계로 표시하며, `.ttt`/`.ttm` 구조는 오픈 소스
+    라이브러리를 보고 역설계한 것이라 CoppeliaSim이 저장한 파일로는 검증하지 않았습니다.
 - **테스트 범위**: 모바일 클라이언트는 실제 기기가 아니라 브라우저 하네스(휴대폰 프로필, WebKit, 구형 엔진 모드)로 테스트했습니다.
+  MuJoCo · Simulink · Adams · RecurDyn · CoppeliaSim · Webots 리더는 스크립트로 만든 합성 샘플로만 테스트했고, 각 도구가 저장한 실제 파일로는
+  아직 테스트하지 않았습니다. 화학 · 의료 영상 샘플도 모두 합성 파일입니다(의료 영상은 환자 데이터가 없는 팬텀).
 
 </details>
 

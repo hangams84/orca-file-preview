@@ -1,8 +1,8 @@
 # File Preview for Orca
 
-[Orca](https://github.com/stablyai/orca) 안에서 Office · 한글 · PDF · 이미지 · 3D · CAD · 전자 설계 · 로봇 · AI 모델 파일을
-**읽기 전용으로 미리 보여 주는** 플러그인입니다 (v1.0.1). / An Orca plugin that shows **read-only previews** of Office, Hangul,
-PDF, image, 3D, CAD, electronics, robotics and AI-model files (v1.0.1).
+[Orca](https://github.com/stablyai/orca) 안에서 Office · 한글 · PDF · 이미지 · 3D · CAD · 전자 설계 · 로봇 · 시뮬레이션 · 화학 · 의료 영상 · AI 모델 파일을
+**읽기 전용으로 미리 보여 주는** 플러그인입니다 (v1.0.2). / An Orca plugin that shows **read-only previews** of Office, Hangul,
+PDF, image, 3D, CAD, electronics, robotics, simulation, chemistry, medical-imaging and AI-model files (v1.0.2).
 
 전체 안내(지원 형식 · 설치 · 제한 사항)는 GitHub의 언어별 README를 보세요. / Full documentation (formats, install, limitations) in 11 languages on GitHub:
 [한국어](https://github.com/hangams84/orca-file-preview/blob/main/README.md) ·
@@ -26,9 +26,12 @@ PDF, image, 3D, CAD, electronics, robotics and AI-model files (v1.0.1).
 | 다이어그램 / Diagrams | draw.io, Visio |
 | 3D · CAD | STL, OBJ, PLY, glTF/GLB, 3MF, OFF, FBX, DAE, STEP/IGES/BREP, DXF, DWF/DWFx, SolidWorks, SolidCraft (DWG: separate plugin) |
 | 전자 설계 / Electronics | SPICE/PSpice, OrCAD Capture, Allegro PCB, KiCad, EPLAN |
-| 로봇 / Robotics & simulation | URDF/xacro, Gazebo SDFormat, OpenUSD, ROS logs (`.bag` `.mcap` `.db3`) |
+| 로봇 / Robotics & simulation | URDF/xacro, Gazebo SDFormat (sensors, lights, actors), OpenUSD, ROS logs (`.bag` `.mcap` `.db3`) |
+| 시뮬레이션 · 동역학 / Simulation & dynamics | MuJoCo MJCF, Simulink (`.slx` `.mdl`), Adams (`.adm`), CoppeliaSim (`.ttt` `.ttm`), Webots (`.wbt` `.proto`), RecurDyn (file facts), Protocol Buffers schemas, XML trees |
 | 게임 엔진 / Game engines | Unity, Unreal Engine |
 | 데이터 · AI / Data & AI | PyTorch, safetensors, ONNX, TFLite, GGUF, Keras/HDF5, NumPy, point clouds (PCD/LAS/LAZ), voxels, GIS |
+| 화학 / Chemistry | PDB/PDBQT, MOL2, MDL molfile/SD (`.mol` `.sdf`), SMILES |
+| 의료 영상 / Medical imaging | DICOM (series, DICOMDIR), NIfTI (`.nii` `.nii.gz`), NRRD, MetaImage (`.mha` `.mhd`) |
 
 읽을 수 없는 파일은 일반 검사기(16진수 덤프 등)로 보여 줍니다. 오른쪽 사이드바의 **File Preview** 패널은 Orca 편집기의 50 MB 한도 없이
 (최대 1 GB, ROS bag · AI 모델은 범위 읽기) 파일을 엽니다. / Unreadable files get a generic inspector (hex dump and more). The **File
@@ -46,7 +49,7 @@ only: no extra capabilities, no network, no file changes.
 # Orca 설정 → 플러그인 → 플러그인 추가 → Git URL에서… 에 https://github.com/hangams84/orca-file-preview.git 을 붙여 넣거나 /
 # or paste https://github.com/hangams84/orca-file-preview.git into Settings → Plugins → Add plugin → From a Git URL…
 orca plugin install https://github.com/hangams84/orca-file-preview          # Orca 1.4.252+
-# 특정 버전 / a specific version: https://github.com/hangams84/orca-file-preview#v1.0.1
+# 특정 버전 / a specific version: https://github.com/hangams84/orca-file-preview#v1.0.2
 
 # 로컬 폴더 / a local folder
 orca plugin install ./plugin

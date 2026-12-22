@@ -6,15 +6,15 @@
 [![orca-compat](https://github.com/hangams84/orca-file-preview/actions/workflows/orca-compat.yml/badge.svg)](https://github.com/hangams84/orca-file-preview/actions/workflows/orca-compat.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Office, Hangul, PDF, görsel, 3D, CAD, elektronik, robotik ve yapay zekâ modeli dosyalarının **salt okunur önizlemesini** gösteren bir
+Office, Hangul, PDF, görsel, 3D, CAD, elektronik, robotik, simülasyon, kimya, tıbbi görüntüleme ve yapay zekâ modeli dosyalarının **salt okunur önizlemesini** gösteren bir
 [Orca](https://github.com/stablyai/orca) eklentisi. Masaüstü Orca'da (Windows · macOS · Linux) ve tarayıcı/mobil istemcilerde çalışır.
 
-- **Son sürüm v1.0.1** · Orca **1.4.248** veya üzeri gerekir (Git URL'si ile kurulum için **1.4.252** veya üzeri)
+- **Son sürüm v1.0.2** · Orca **1.4.248** veya üzeri gerekir (Git URL'si ile kurulum için **1.4.252** veya üzeri)
 - **Korumalı alan, salt okunur, ağ yok**: yalnızca `sandboxed-ui` olarak çalışır; ek izin istemez, ağa erişmez ve dosyalarınızı hiçbir zaman değiştirmez.
 - **Rust hesaplama çekirdeği**: sıkıştırma açma, görüntü dönüştürme ve nokta bulutu işlemleri WebAssembly'ye derlenmiş bir Rust
   modülünde (`fpcore.wasm`) çalışır ([Rust çekirdeği](#rust-çekirdeği)).
 
-<a href="samples/README.md"><img src="samples/gallery/sample-shapes.pptx.jpg" width="24%" alt="PowerPoint"> <img src="samples/gallery/sample-arm.urdf.jpg" width="24%" alt="URDF robot"> <img src="samples/gallery/sample.kicad_pcb.jpg" width="24%" alt="KiCad PCB"> <img src="samples/gallery/ros-playing.jpg" width="24%" alt="ROS log"></a>
+<a href="samples/README.md"><img src="samples/gallery/sample-shapes.pptx.jpg" width="24%" alt="PowerPoint"> <img src="samples/gallery/sample-arm.urdf.jpg" width="24%" alt="URDF robot"> <img src="samples/gallery/chem__protein.pdb.jpg" width="24%" alt="Protein (PDB)"> <img src="samples/gallery/ros-playing.jpg" width="24%" alt="ROS log"></a>
 
 Her biçimin ekran görüntüleri [örnek galerisinde](samples/README.md).
 
@@ -40,9 +40,12 @@ Ekran görüntülü kılavuz, yürütülebilir dosyalar ve betikler, güncelleme
 | Diyagramlar | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | SVG olarak draw.io ve Visio sayfaları, sayfa seçimi, kaydırma ve yakınlaştırma, bağlantılar |
 | 3D ve CAD | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | Döndürülüp yakınlaştırılabilen 3D modeller, parça listeli STEP montajları, katmanlı 2D çizimler, SolidWorks ve SolidCraft modelleri (DWG ayrı eklentidir) |
 | Elektronik | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | KiCad şemaları ve kartları, önizlemede dalga biçimleriyle SPICE simülasyonu, OrCAD/Allegro parçaları ve netleri, EPLAN makroları ve parça listeleri |
-| Robotik ve simülasyon | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Eklem kaydırıcılı URDF robotları, Gazebo dünyaları, fizikli Isaac Sim USD sahneleri, ROS günlüklerinin eşzamanlı oynatımı |
+| Robotik ve simülasyon | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Eklem kaydırıcılı URDF robotları, sensörlü, ışıklı ve yürüyen aktörlü Gazebo dünyaları, fizikli Isaac Sim USD sahneleri, ROS günlüklerinin eşzamanlı oynatımı |
+| Simülasyon ve dinamik | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | Eklem kaydırıcılı MuJoCo modelleri, Simulink blok diyagramları, Adams, CoppeliaSim ve Webots sahneleri, Protocol Buffers şemaları, XML ağaçları |
 | Oyun motorları | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Unity hiyerarşisi, denetçisi, 3D yerleşimi ve animasyonları; Unreal paket özeti, küçük resimleri ve aktörleri |
 | Veri ve yapay zekâ | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Kod çalıştırmadan model operatör grafları ve tensör denetleyicisi; diziler ve derinlik haritaları, nokta bulutları, vokseller, öznitelik tablolu CBS haritaları |
+| Kimya | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | 3D proteinler ve moleküller (top-çubuk, cartoon …), 2D yapı çizimleri, docking pozları, atom/kalıntı/bağ tabloları, formül ve molekül ağırlığı |
+| Tıbbi görüntüleme | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | Üç dik düzlemde ve 3D'de DICOM serileri, NIfTI, NRRD ve MetaImage hacimleri, pencere/seviye, ölçümler, DICOM etiket tablosu |
 | Genel denetleyici | Yukarıdaki tüm biçimler · okunamayan dosyalar | Biçim tanıma, boyut, entropi, onaltılık döküm, dizeler |
 | **File Preview paneli** | Yukarıdaki tüm biçimler | Büyük dosyalar ve çalışma alanı dışındaki dosyalar için sağ kenar çubuğunda bir panel ([Büyük dosyalar](#büyük-dosyalar)) |
 
@@ -50,7 +53,7 @@ Ekran görüntülü kılavuz, yürütülebilir dosyalar ve betikler, güncelleme
 düğmelerle yakınlaştırma, telefonlarda genişliğe sığdırma, dosya değiştiğinde otomatik yenileme ve hasarlı dosyalar için anlaşılır bir mesaj.
 
 **Metin biçimleri doğrudan önizlemede açılır.** URDF, xacro, KiCad, draw.io, ASCII DXF, STEP/IGES/BREP, OBJ ve diğer metin tabanlı 3D
-biçimlerini, RTF/HTML olarak kaydedilmiş `.doc` dosyalarını ve XML `.xls` dosyalarını Orca metin olarak algılar. Eklenti bunlar için
+biçimlerini, molekül dosyalarını (PDB, MOL2, SMILES …), MuJoCo, Webots ve Adams modellerini, NRRD ve MetaImage başlıklarını, RTF/HTML olarak kaydedilmiş `.doc` dosyalarını ve XML `.xls` dosyalarını Orca metin olarak algılar. Eklenti bunlar için
 metin düzenleyicileri kaydettiğinden varsayılan olarak önizlemede açılırlar. Orca'nın kendisinin açtığı biçimler bunun istisnasıdır ([Sınırlamalar](#sınırlamalar)).
 
 ### Biçime göre ayrıntılar
@@ -118,9 +121,23 @@ metin düzenleyicileri kaydettiğinden varsayılan olarak önizlemede açılırl
 | Biçim | Uzantılar | Motor · gösterilenler |
 | --- | --- | --- |
 | Robot tanımları (ROS) | `.urdf` `.xacro` | Kendi XML okuyucumuz ve xacro işlemcimiz (ROS 2 xacro 2.x kurallarına uygun, eval kullanmayan güvenli ifade değerlendirici) + three.js: kinematik ağaç, temel şekiller, orijinler ve malzemeler, altı eklem türünün tümü, sınırlar, mimic, eklem kaydırıcıları, görsel/çarpışma/koordinat çerçevesi/eklem ekseni gösterimi. `.urdf.xacro` dosyalarını da açar. Mesh'ler ve `xacro:include` dosyaları eşlik eden dosyalardan okunur |
-| Gazebo dünyaları ve modelleri (SDFormat) | `.sdf` `.world` | Kendi SDFormat 1.4–1.11 okuyucusu + robot sahnesi (three.js): çok modelli dünyalar, `<include>`, ışıklar, iç içe modeller, çerçeveler ve `relative_to`, temel şekiller, mesh'ler, çoklu çizgiler, yükseklik haritaları, malzemeler (PBR), dokuz eklem türünün tümü (ball, universal, screw, gearbox dahil), sensör ve kamera simgeleri, eklenti listesi. Kimyasal SDF (MDL) dosyaları metin, ikili `.sdf` dosyaları dosya bilgisi olarak gösterilir |
+| Gazebo dünyaları ve modelleri (SDFormat) | `.sdf` `.world` | Kendi SDFormat 1.4–1.11 okuyucusu + robot sahnesi (three.js): çok modelli dünyalar, `<include>` (merge dahil), iç içe modeller, çerçeveler, `relative_to` ve `placement_frame`, temel şekiller (koni dahil), mesh'ler, çoklu çizgiler, yükseklik haritaları ve yollar, malzemeler (PBR metal ve specular iş akışları, Gazebo/* malzemeleri), dokuz eklem türünün tümü (ball, universal, screw, gearbox dahil). Türüne göre çizilen **sensörler** (kamera, derinlik, RGB-D, termal, segmentasyon ve mantıksal kamera görüş hacimleri, dikey katmanlarıyla lidar yelpazeleri, sonar konisi, IMU, GNSS, altimetre, manyetometre, kuvvet-tork ve temas işaretleri) ve sensör tablosu (tür, hız, konu, gürültü, bağ); **ışıklar** (yönlü ışınlar, spot konileri, nokta ışık menzilleri) ve ışık tablosu; dünya ayarları (fizik profilleri, yerçekimi, manyetik alan, atmosfer, rüzgâr, sahne, jeodezik başlangıç noktası, açılış görünümü olarak GUI kamerası); betiklenmiş yörüngelerinde yürüyen **aktörler** (oynat, zaman kaydırıcısı); popülasyonlar (ızgara, rastgele, düzgün, doğrusal; 1.000 kopya akıcı kalır); kayıtlı `<state>` pozları; eylemsizlik gösterimi (kütle merkezi + eşdeğer kutu); eklenti parametre ağacı; Gazebo Classic ile Gazebo Sim ayrımı; 3D seçimle bağlantılı aranabilir içerik ağacı; çizilmeyen öğelerin sayısı. Kimya SD dosyaları [alan menüsüyle](#alan-menüsü), ikili `.sdf` dosyaları dosya bilgisi olarak açılır |
 | OpenUSD (Isaac Sim) | `.usd` `.usda` `.usdc` `.usdz` | three.js USD yükleyicisi (ikili USDC dahil) + kendi USDA ayrıştırıcımız ve sahne birleştirme (alt katmanlar, referanslar, payload'lar, varyantlar): 3D görünüm (upAxis, metersPerUnit), aranabilir prim ağacı, fizik (artikülasyonlar, katı cisimler, çarpıştırıcılar, eklem sınırları, sürücüler, PhysX), sahne üst verileri; dış katmanlar ve dokular 📁 ile |
 | ROS günlükleri (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Kendi okuyucularımız: ROS 1 bag (sıkıştırılmamış, bz2 ve lz4 parçaları), MCAP (lz4 ve zstd parçaları; ros1, CDR, JSON ve Protobuf mesajları), ROS 2 rosbag2 SQLite (tanımları saklanmamış Iron öncesi bag dosyaları yerleşik mesaj tanımlarıyla çözülür). Mesaj türüne göre paneller: sayısal alanların zaman serisi grafikleri, görüntü, sıkıştırılmış görüntü ve derinlik oynatma (H.264 WebCodecs ile), LaserScan, 3B PointCloud2, yol ve odometri yörüngeleri, OccupancyGrid haritaları, tf ağacı, günlük ve mesaj tabloları. Tek zaman çizelgesinde **eşzamanlı oynatma** (oynat, adım, hız, sarma; bir grafiğe veya tablo satırına tıklamak oraya gider). File Preview paneli aralık okuyarak birkaç GB’lık bag dosyalarını da açar. Mesaj tanımları `.msg` biçiminde ve ROS 2 IDL olarak okunur; tamamı zstd ile sıkıştırılmış `.db3.zstd` ve `.mcap.zstd` bellekte açılır (en fazla 2 GiB). Birkaç GB’lık bag dosyaları: [Large File eklentisi](https://github.com/hangams84/orca-file-preview-largefile-extention) 45 MB altında bir özet MCAP (tüm süre özeti, zaman aralığı, konu seçimi, bölünmüş rosbag2 klasörleri birleştirilir) yazar ve bu önizlemede açılır |
+
+</details>
+
+<details><summary><b>Simülasyon ve dinamik</b> — MuJoCo · Simulink · Adams · RecurDyn · CoppeliaSim · Webots · Protocol Buffers · XML</summary>
+
+| Biçim | Uzantılar | Motor · gösterilenler |
+| --- | --- | --- |
+| MuJoCo (MJCF) | `.mjcf` `.xml` | Kendi MJCF okuyucumuz + robot sahnesi (three.js): gövde ağacı, varsayılanlar ve sınıflar (`<default>`), tüm geom türleri, `<include>`, 📁 ile mesh'ler ve dokular, eklem kaydırıcıları, anahtar kareler, aktüatör, sensör, tendon, eşitlik ve temas tabloları. Hiçbir şey simüle edilmez |
+| MATLAB Simulink | `.slx` `.mdl` | Kendi okuyucumuz (SLX paketleri, metin MDL): SVG blok diyagramları, iz menüsüyle (breadcrumb) alt sistemler arasında gezinme, blok denetleyicisi (parametreler), çözücü ayarları, küçük resim. Stateflow grafikleri listelenir, çizilmez. Modeldeki hiçbir şey çalıştırılmaz |
+| Adams | `.adm` | Kendi Adams/Solver veri kümesi okuyucumuz: parçalar, işaretçiler, eklemler, hareketler ve kuvvetler, 3D GRAPHICS şekilleri, eklem kaydırıcıları ve tablolar. İfadeler (`FUNCTION=`) hesaplanmaz. Adams View ikili dosyaları (File Preview panelinde `.bin`) yalnızca dosya bilgisi gösterir |
+| RecurDyn | `.rdyn` | Yalnızca dosya bilgisi (kapsayıcı, sürüm dizgeleri, gömülü resimler): düzeni yayımlanmamıştır |
+| CoppeliaSim | `.ttt` `.ttm` | Kendi okuyucumuz: başlık bilgileri, nesne ağacı, küçük resim, kurtarılabildiği yerlerde şekil mesh'leri. Eklemler sabit çerçeveler olarak gösterilir |
+| Webots | `.wbt` `.proto` | Kendi okuyucumuz + robot sahnesi: sahne ağacı, sınırlarıyla eklemler, cihazlar (kameralar, lidarlar, sensörler), DEF/USE, 📁 ile açılan yerel PROTO'lar, eksik veya web PROTO'ları etiketli yer tutucu kutular olarak. PROTO şablon kodu çalıştırılmaz |
+| Protocol Buffers · XML | `.proto` `.xml` | Protocol Buffers şema ağacı (paket, mesajlar, alanlar, oneof'lar, enum'lar, servisler); aranabilir genel XML öğe ağacı. Aynı uzantıyı kullanan diğer biçimler: [alan menüsü](#alan-menüsü) |
 
 </details>
 
@@ -145,6 +162,48 @@ metin düzenleyicileri kaydettiğinden varsayılan olarak önizlemede açılırl
 | Harita / CBS verileri | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Kendi okuyucularımız + proj4 (koordinat sistemleri) + sql.js (GeoPackage): katman katman vektör harita (kaydırma/yakınlaştırma, koordinat ağı, ölçek çubuğu), tıklayınca öznitelik penceresi, sıralanabilir ve süzülebilir öznitelik tablosu, GPX yükseklik profili, Kore koordinat sistemleri (EPSG:5186 …), CP949 öznitelikleri, QGIS projelerinin katmanları ve stilleri. Shapefile yan dosyaları ve QGIS verileri 📁 ile. Altlık harita yok (ağ yok) |
 
 </details>
+
+<details><summary><b>Kimya</b> — PDB/PDBQT · MOL2 · MDL molfile/SD · SMILES</summary>
+
+| Biçim | Uzantılar | Motor · gösterilenler |
+| --- | --- | --- |
+| PDB · PDBQT | `.pdb` `.pdbqt` | Kendi okuyucumuz: modeller, zincirler, HELIX/SHEET ikincil yapısı, CONECT kayıtlarından veya atom uzaklıklarından bağlar, B faktörleri. PDBQT: kısmi yükler, AutoDock atom türleri, torsiyon ağacı, bağlanma afiniteleriyle Vina pozları. İkili Microsoft hata ayıklama sembolü `.pdb` dosyaları dosya bilgisi gösterir |
+| MOL2 | `.mol2` | Birden çok molekül içeren Tripos MOL2: atom türleri, kısmi yükler, bağ dereceleri, kalıntılar |
+| MDL molfile · SD dosyası | `.mol` `.sdf` | V2000 ve V3000 molfile'lar, veri öğeli SD dosyaları (kayıt tablosu). `.sdf`, Gazebo SDFormat'tan [alan menüsüyle](#alan-menüsü) ayrılır |
+| SMILES | `.smi` `.smiles` | 2D yapı yerleşimli (koordinatlar üretilir) kendi SMILES ayrıştırıcımız |
+
+**Görünümler**: 3D (top-çubuk, çubuk, uzay dolgu, tel, cartoon; elemente, zincire, kalıntıya, ikincil yapıya, B faktörüne, yüke veya
+torsiyon dalına göre renk; ayrıntılar için bir atomun üzerine gelin veya tıklayın; uzaklık ölçümü), 2D SVG yapı, sıralanabilir tablolar
+(kayıtlar/pozlar, atomlar, kalıntılar, zincirler, bağlar, özellikler), bilgi (Hill formülü, molekül ağırlığı, sayılar, yük).
+
+</details>
+
+<details><summary><b>Tıbbi görüntüleme</b> — DICOM · NIfTI · NRRD · MetaImage</summary>
+
+| Biçim | Uzantılar | Motor · gösterilenler |
+| --- | --- | --- |
+| DICOM | `.dcm` | Kendi okuyucumuz: açık ve örtük VR, big endian, deflated, diziler (sequence), özel etiketler, karakter kümeleri (Korece dahil), çok kareli ve enhanced nesneler. Çözülen aktarım sözdizimleri: sıkıştırılmamış (LE, BE), deflated, kayıpsız RLE, JPEG baseline, kayıpsız JPEG (JPEG 2000, JPEG-LS, HTJ2K ve MPEG başlığı ve bir mesajı gösterir). 📁 klasöründen kesit konumu sırasına göre birleştirilen seriler (seri seçici), DICOMDIR ağacı. File Preview paneli `DICOMDIR` ve uzantısız DICOM dosyalarını da açar |
+| NIfTI · ANALYZE | `.nii` `.nii.gz` | NIfTI-1/2, tüm veri türleri, sform/qform yönelimi, 4D/5D. File Preview paneli `.hdr`/`.img` çiftlerini de açar (NIfTI, ANALYZE 7.5) |
+| NRRD | `.nrrd` `.nhdr` | Ekli ve ayrık veri (`.nhdr` + 📁 ile veri dosyası); raw, gzip, bzip2, ascii ve hex kodlamaları |
+| MetaImage | `.mha` `.mhd` | Tek dosyalı `.mha`; `.mhd` + `.raw`/`.zraw` veri dosyası (📁 ile) |
+
+**Görünümler**: üç dik düzlem, tek düzlem veya 3D ile 2×2 (kesitler veya döndürülebilir MIP); bağlantılı artı imleci; ön ayarlı
+pencere/seviye (dosyadan, BT beyin, karın, akciğer, kemik, mediasten, otomatik, tam); renk haritaları; yakınlaştırma ve kaydırma;
+işaretçi altındaki değer ve LPS/RAS mm; yönelim harfleri; zaman kaydırıcısı; uzaklık ölçümü; bilgi (boyutlar, aralık, yönelim,
+histogram); aranabilir etiket tablosu (2.434 etiketlik sözlük). Örnekler sentetik fantomlardır; hasta verisi yoktur.
+
+</details>
+
+### Alan menüsü
+
+Aynı uzantıyı birden çok alan kullandığında önizleme, içeriğin işaret ettiği alanı açar ve diğerlerini araç çubuğundaki **Field**
+(Alan) seçicisinde sunar. Seçiminiz her dosya için hatırlanır.
+
+- `.sdf`: Robotik · Gazebo SDFormat / Kimya · MDL SD dosyası
+- `.xml`: MuJoCo MJCF / URDF / Gazebo SDFormat / XML ağacı
+- `.proto`: Webots PROTO / Protocol Buffers şeması
+- `.mdl`: Simulink modeli / diğer (Source engine modeli ve benzerleri: dosya bilgisi)
+- `.bin` (File Preview paneli): yapay zekâ modeli ağırlıkları / Adams View ikili dosyası
 
 ## Büyük dosyalar
 
@@ -179,6 +238,8 @@ Shift tuşunu basılı tutun) veya dosyaları önizlemenin üzerine bırakın; e
 | KiCad | Örnek başına referans tanımlayıcılarıyla alt sayfalar arasında gezinme, `.kicad_pro` → şema ve kart, özel `.kicad_wks` çizim çerçevesi |
 | SolidWorks | Kayıtlı yerleşimlerden **3D montaj** (2015 ve sonrası dosyalar parça dosyası gerektirmez; 2014 ve öncesi dosyalar verilen parçaları kullanır) |
 | EPLAN | Makrolar çizilir (`.ema` `.emp`, `.edz` içindeki makrolar); `.elk` + `.edb` klasörü → proje özellikleri, sayfalar, parça listesi |
+| Tıbbi görüntüleme | DICOM seri klasörü → kesit konumuna göre istiflenmiş, seri seçicili bir hacim (en fazla 1 GB); `.mhd`, `.nhdr` ve `.hdr` dosyalarının veri dosyaları (`.raw` `.zraw` `.img` …) |
+| Simülasyon (MuJoCo · Webots) | MJCF `<include>` dosyaları, mesh'ler (STL, OBJ) ve doku görüntüleri; yerel Webots PROTO dosyaları yer tutucu kutuların yerini alır |
 
 ## Kurulum · güncelleme · kaldırma
 
@@ -198,7 +259,7 @@ Shift tuşunu basılı tutun) veya dosyaları önizlemenin üzerine bırakın; e
 # GitHub'dan en son sürümü kurun (Orca 1.4.252+). Orca istenen erişimi ve onay parmak izini yazdırır.
 orca plugin install https://github.com/hangams84/orca-file-preview
 orca plugin install https://github.com/hangams84/orca-file-preview --approve <fingerprint>
-# Belirli bir sürüm: https://github.com/hangams84/orca-file-preview#v1.0.1
+# Belirli bir sürüm: https://github.com/hangams84/orca-file-preview#v1.0.2
 
 # Veya yerel bir klasörden
 orca plugin install ./plugin
@@ -277,7 +338,21 @@ Preview ve Large File eklentisi aynı modülü paylaşır.
   - ROS: XCDR2/PL_CDR kodlamaları, IDL union, map ve `@mutable` türleri ile ROS 1 bag v1.2 bunun yerine bir uyarı gösterir. Grafikler konu başına en fazla 8.000 nokta örnekler.
   - Office: PPTX'teki grafikler ve SmartArt ile elektronik tablolardaki hücre stilleri basitleştirilir; elektronik tablolarda ilk
     20.000 satır gösterilir. `.hwp` içindeki denklemler, grafikler ve OLE nesneleri etiketli kutular olarak gösterilir.
+  - Gazebo SDFormat: `<state>` içindeki eklem açıları uygulanmaz, aktörlerin iskelet animasyonları oynatılmaz (aktörler yalnızca
+    yörüngeleri boyunca hareket eder) ve DEM yükseklik haritaları okunmaz. Dosyadaki ışıklar çizilir ancak 3D görünümü aydınlatmaz.
+    Fuel ve diğer web URI'lerindeki modeller listelenir, asla indirilmez.
+  - Kimya: ikincil yapı yalnızca HELIX/SHEET kayıtlarından gelir (DSSP yok). Kafes yapıların 2D yerleşimi yaklaşıktır. 1,5 milyon
+    PDB atomu, 50.000 SD kaydı veya 100.000 SMILES satırının ötesinde yalnızca ilk bölüm okunur ve önizleme bunu belirtir.
+  - Tıbbi görüntüleme: eğik hacimler en yakın dik düzlemlerde gösterilir. DICOM serileri 1 GB ile sınırlıdır ve 1 GB'ı aşan `.nii.gz`
+    dosyaları reddedilir. JPEG 2000, JPEG-LS, HTJ2K ve MPEG DICOM dosyaları yalnızca başlığı gösterir.
+  - Simülasyon ve dinamik: hiçbir model simüle edilmez. Simulink Stateflow grafikleri yalnızca listelenir, Webots PROTO şablonları
+    çalıştırılmaz, Adams View ikili dosyaları (`.bin`) ve RecurDyn (`.rdyn`) yalnızca dosya bilgisi gösterir. CoppeliaSim eklemleri sabit
+    çerçeveler olarak gösterilir; `.ttt`/`.ttm` düzeni açık kaynak kütüphaneden tersine mühendislikle çıkarılmıştır ve CoppeliaSim'in
+    kaydettiği dosyalarla henüz doğrulanmamıştır.
 - **Test kapsamı**: mobil istemciler gerçek cihazlarda değil, tarayıcı test düzeneğiyle (telefon profilleri, WebKit, eski motor modu) test edildi.
+  MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim ve Webots okuyucuları henüz bu araçların kaydettiği dosyalarla değil, yalnızca
+  betiklerle üretilmiş sentetik örneklerle test edildi. Kimya ve tıbbi görüntüleme örnekleri de sentetiktir (tıbbi görüntüler
+  fantomdur, hasta verisi içermez).
 
 </details>
 
