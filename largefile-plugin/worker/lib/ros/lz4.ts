@@ -1,7 +1,23 @@
 // Copied from File Preview (plugin/editor/renderers/ros/lz4.ts, same author, MIT); the compressor at the end is new.
 /** LZ4 decompression: the block format and the frame format (magic 0x184D2204) used by ROS1 bag chunks
  *  (roslz4) and MCAP chunks. Linked and independent blocks, optional checksums (not verified), skippable
- *  frames, concatenated frames. Output is capped (decompression bombs). */
+ *  frames, concatenated frames. Output is capped (decompression bombs).
+ *  Every function runs in fpcore.wasm (the Rust core) when it loads; this code is the fallback. */
+
+import { CoreError, type FpCore } from '../fpcore.ts'
+import { loadCore } from '../wasm.ts'
+
+/** Runs the Rust kernel when the core is available; null means "use the TypeScript code". */
+function viaCore<T>(run: (c: FpCore) => T): T | null {
+  const c = loadCore()
+  if (!c) return null
+  try {
+    return run(c)
+  } catch (e) {
+    if (e instanceof CoreError) throw new Lz4Error(e.message)
+    return null // a WebAssembly failure (memory): the TypeScript code takes over
+  }
+}
 
 export class Lz4Error extends Error {
   constructor(message: string) {
@@ -83,6 +99,8 @@ function block(src: Uint8Array, out: Out): void {
 
 /** Decodes a raw LZ4 block. `size`: expected output size (a hint; the output grows as needed). */
 export function lz4Block(src: Uint8Array, size = src.length * 4, cap = 1 << 30): Uint8Array {
+  const fast = viaCore((c) => c.lz4Block(src, size, cap))
+  if (fast) return fast
   const out = new Out(size, cap)
   block(src, out)
   return out.buf.subarray(0, out.n)
@@ -92,6 +110,8 @@ const MAGIC = 0x184d2204
 
 /** Decodes LZ4 frame data (one or more frames). `size`: the decompressed size when known. */
 export function lz4Frame(src: Uint8Array, size = src.length * 4, cap = 1 << 30): Uint8Array {
+  const fast = viaCore((c) => c.lz4Frame(src, size, cap))
+  if (fast) return fast
   const out = new Out(size || src.length * 4, cap)
   const dv = new DataView(src.buffer, src.byteOffset, src.byteLength)
   let i = 0
@@ -154,6 +174,8 @@ const rd32 = (b: Uint8Array, i: number): number => (b[i] | (b[i + 1] << 8) | (b[
 
 /** xxHash32 (the LZ4 frame format's checksum). */
 export function xxh32(b: Uint8Array, seed = 0): number {
+  const fast = viaCore((c) => c.xxh32(b, seed))
+  if (fast !== null) return fast
   const n = b.length
   let i = 0
   let h: number
@@ -197,6 +219,8 @@ const table = new Int32Array(1 << HASH_LOG)
 
 /** Compresses one LZ4 block; answers the compressed bytes. */
 export function lz4CompressBlock(src: Uint8Array): Uint8Array {
+  const fast = viaCore((c) => c.lz4CompressBlock(src))
+  if (fast) return fast
   const n = src.length
   const out = new Uint8Array(n + Math.ceil(n / 255) + 16)
   let o = 0
@@ -249,6 +273,8 @@ export function lz4CompressBlock(src: Uint8Array): Uint8Array {
 
 /** Compresses `src` into one LZ4 frame (independent 4 MB blocks, no checksums but the header's). */
 export function lz4CompressFrame(src: Uint8Array): Uint8Array {
+  const fast = viaCore((c) => c.lz4CompressFrame(src))
+  if (fast) return fast
   const BLOCK = 4 << 20
   const parts: Uint8Array[] = []
   const head = new Uint8Array(7)
