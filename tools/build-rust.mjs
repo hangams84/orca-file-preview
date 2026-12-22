@@ -59,7 +59,20 @@ cargo('build', '--release', '--target', 'wasm32-unknown-unknown', '--quiet')
 const wasm = readFileSync(BUILT)
 
 if (argv.has('--rebuild-check')) {
-  if (!before || !before.equals(wasm)) {
+  // Rust embeds source paths (panic locations) with the build OS's separator: a Linux build differs from a
+  // Windows build only where one has '/' and the other '\\'. Anything else is a real difference.
+  const sepOnly = (a, b) => {
+    if (a.length !== b.length) return false
+    let n = 0
+    for (let i = 0; i < a.length; i++)
+      if (a[i] !== b[i]) {
+        if (!((a[i] === 0x2f && b[i] === 0x5c) || (a[i] === 0x5c && b[i] === 0x2f))) return false
+        n++
+      }
+    if (n) console.log(`build-rust --rebuild-check: ${n} bytes differ only by path separator (built on another OS)`)
+    return true
+  }
+  if (!before || !sepOnly(before, wasm)) {
     console.error(`build-rust --rebuild-check: a fresh build (${wasm.length} bytes, ${sha(wasm)}) differs from the committed fpcore.wasm (${before?.length ?? 0} bytes, ${before ? sha(before) : '-'})`)
     process.exit(1)
   }
