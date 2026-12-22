@@ -6,6 +6,7 @@ import { createShell, installStyles, showLoading, showMessage, type Shell } from
 import { CONVERTIBLE, encodingLabel, lostBytes, sameSource, sourceEncoding, toUtf8, utf8Name } from './core/recode.ts'
 import { coreStatus, loadCore } from './core/wasm.ts'
 import { chosenField, FIELDS, rememberField } from './core/fields.ts'
+import { simTextType } from './renderers/sim/sniff.ts'
 
 type Loader = () => Promise<{ render: Renderer }>
 
@@ -182,6 +183,18 @@ export const RENDERERS: Record<string, Loader> = {
   gpkg: () => import('./renderers/gis.ts'),
   qgs: () => import('./renderers/gis.ts'),
   qgz: () => import('./renderers/gis.ts'),
+  // Simulation and dynamics: MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim, Webots (renderers/sim/). Shared
+  // suffixes (.xml .proto .mdl, and the panel-only .bin) offer their other fields in the field menu (core/fields.ts).
+  mjcf: () => import('./renderers/mjcf.ts'),
+  xml: () => import('./renderers/xmltree.ts'),
+  slx: () => import('./renderers/simulink.ts'),
+  mdl: () => import('./renderers/simulink.ts'),
+  adm: () => import('./renderers/adams.ts'),
+  rdyn: () => import('./renderers/simbin.ts'),
+  ttt: () => import('./renderers/coppelia.ts'),
+  ttm: () => import('./renderers/coppelia.ts'),
+  wbt: () => import('./renderers/webots.ts'),
+  proto: () => import('./renderers/webots.ts'),
   // Generic suffixes: not registered as editors (orca-plugin.json), opened by the panel and told apart
   // by content (PyTorch zip/pickle, safetensors, GGUF).
   bin: () => import('./renderers/aimodel.ts'),
@@ -338,8 +351,11 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
     // field and offer the others in the toolbar.
     const fields = FIELDS[fileType]
     let field: string | undefined
-    if (fields && !source && bytes.byteLength > 0) {
-      field = chosenField(fileType, bytes) ?? fields.detect(bytes)
+    if (fields && (source ? source.size : bytes.byteLength) > 0) {
+      // A ranged file (the panel's .bin) is told apart by its first 64 KB.
+      const probe = source ? await source.read(0, Math.min(source.size, 65536)) : bytes
+      if (gen !== generation) return
+      field = chosenField(fileType, probe) ?? fields.detect(probe)
       const opt = fields.options.find((o) => o.id === field) ?? fields.options[0]
       field = opt.id
       load = opt.load
@@ -347,7 +363,7 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
         tr('분야: 같은 확장자를 쓰는 다른 분야의 형식으로 열기', 'Field: open as the format of another field that uses this suffix'),
         fields.options.map((o) => ({ value: o.id, label: tr(o.ko, o.en) })),
         (v) => {
-          rememberField(fileType, bytes, v)
+          rememberField(fileType, probe, v)
           void show(bytes, fileType, source, name)
         }
       )
@@ -506,6 +522,9 @@ export function textType(family: string, bytes: Uint8Array): string {
         if (/"(FriendlyName|VersionName|CanContainContent|CreatedBy)"\s*:/.test(head)) return 'uplugin'
         return 'uproject'
       }
+      // simulation and dynamics text (MJCF, Webots, Protocol Buffers, Simulink .mdl, Adams .adm, other XML)
+      const simType = simTextType(start, head)
+      if (simType) return simType
       // chemistry (shares the robot family: no editor slot left)
       const chemType = chemTextType(start, head)
       if (chemType) return chemType

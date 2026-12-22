@@ -246,7 +246,17 @@ const MAX_PLANE = 400
 
 /** Draws a robot model (URDF, xacro, or SDFormat through renderers/sdf.ts). `opts.reload` tells
  *  whether newly handed files should read the source again (SDF includes). */
-export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined, opts: { reload?: () => boolean } = {}): () => void {
+/** Another format drawn by the robot scene (MJCF, Adams, Webots: renderers/sim): its label, counts and
+ *  summary rows, and extra panel sections that may set the pose (keyframes). */
+export interface RobotFormat {
+  label: string
+  kind?: string
+  counts?: { links: number; joints: number }
+  rows?: [string, string][]
+  extend?(api: { panel: HTMLElement; setPose(values: Map<string, number>): void }): void
+}
+
+export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined, opts: { reload?: () => boolean; format?: RobotFormat } = {}): () => void {
   const { root, tr, toolbar, signal } = ctx
   const { robot } = loaded
   const sdf = loaded.sdf
@@ -595,6 +605,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
       const mesh = new THREE.Mesh(geometryFor(s.geometry), mat)
       place(mesh, s)
       mesh.userData.link = k
+      mesh.userData.shape = s
       if (s.geometry.type === 'plane') {
         // A ground plane: behind the grid, and left out of framing.
         mat.polygonOffset = true
@@ -1053,9 +1064,9 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
 
   // Summary. SDF adds a `world` root link, hidden links inside multi-axis joints and a pose joint per
   // free body: those are not counted as the file's links and joints.
-  const realLinks = sdf ? robot.links.filter((l, k) => k > 0 && !l.virtual).length : robot.links.length
-  const realJoints = sdf ? robot.joints.filter((j) => j.kind !== 'free' && j.kind !== 'static' && !/::(axis2|pitch|yaw)$/.test(j.name)).length : robot.joints.length
-  const kindName = sdf ? (sdf.kind === 'world' ? tr('월드', 'World') : tr('모델', 'Model')) : tr('로봇', 'Robot')
+  const realLinks = opts.format?.counts?.links ?? (sdf ? robot.links.filter((l, k) => k > 0 && !l.virtual).length : robot.links.length)
+  const realJoints = opts.format?.counts?.joints ?? (sdf ? robot.joints.filter((j) => j.kind !== 'free' && j.kind !== 'static' && !/::(axis2|pitch|yaw)$/.test(j.name)).length : robot.joints.length)
+  const kindName = opts.format?.kind ?? (sdf ? (sdf.kind === 'world' ? tr('월드', 'World') : tr('모델', 'Model')) : tr('로봇', 'Robot'))
   {
     const s = h('div', 'fp-urdf-detail')
     const add = (k: string, v: string) => {
@@ -1067,6 +1078,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     if (sdf) add('SDFormat', `${sdf.version} · ${tr(`모델 ${sdf.models.length} · 조명 ${sdf.lights.length} · 센서 ${sdf.sensors.length}`, `${sdf.models.length} models · ${sdf.lights.length} lights · ${sdf.sensors.length} sensors`)}`)
     add(tr('구성', 'Contents'), tr(`링크 ${realLinks} · 조인트 ${realJoints} · 자유도 ${loaded.dof}`, `${realLinks} links · ${realJoints} joints · ${loaded.dof} DOF`))
     for (const [k, v] of sdf?.world ?? []) add(k, v)
+    for (const [k, v] of opts.format?.rows ?? []) add(k, v)
     if (loaded.xacro) {
       const args = Object.entries(loaded.xacro.args)
       add('xacro', args.length ? tr(`인자: ${args.map(([k, v]) => `${k}=${v}`).join(', ')}`, `args: ${args.map(([k, v]) => `${k}=${v}`).join(', ')}`) : tr('펼침', 'expanded'))
@@ -1133,7 +1145,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     while (stack.length) {
       const { link, depth, via } = stack.pop()!
       // SDF free bodies and static models hang from `world` by a pose joint: shown as a tag on the link.
-      const poseJoint = via && (via.kind === 'free' || via.kind === 'static') ? via.kind : undefined
+      const poseJoint = via && (via.kind === 'free' || via.kind === 'static' || via.kind === 'weld') ? via.kind : undefined
       if (via && !poseJoint) {
         const jl = h('li', 'joint')
         jl.style.paddingLeft = pad(depth - 1)
@@ -1265,6 +1277,16 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     tr(`알림 ${notes.length}`, `Notes ${notes.length}`),
     notes.map((n) => ({ text: n.message, key: n.line ? tr(`${n.line}행`, `line ${n.line}`) : undefined, cls: n.level }))
   )
+  opts.format?.extend?.({
+    panel,
+    setPose: (v) => {
+      values.clear()
+      for (const [k, x] of v) values.set(k, x)
+      for (const jv of movable) if (jv.slider) jv.slider.value = String(values.get(jv.joint.name) ?? homePosition(jv.joint))
+      applyPose()
+      draw()
+    }
+  })
   {
     const help = h('div', 'fp-urdf-detail', tr('끌기: 회전 · 오른쪽 끌기/Shift: 이동 · 휠: 확대 · F: 맞추기 · 클릭: 링크 선택', 'Drag: orbit · right-drag/Shift: pan · wheel: zoom · F: fit · click: select a link'))
     help.style.paddingTop = '10px'
@@ -1304,7 +1326,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     const ext = `${placeholders ? '≈ ' : ''}${fmtLen(extents.x)} × ${fmtLen(extents.y)} × ${fmtLen(extents.z)} m`
     toolbar.info(
       [
-        sdf ? `SDF ${sdf.version}${sdf.kind === 'world' ? tr(' 월드', ' world') : ''}` : loaded.xacro ? 'xacro' : 'URDF',
+        opts.format?.label ?? (sdf ? `SDF ${sdf.version}${sdf.kind === 'world' ? tr(' 월드', ' world') : ''}` : loaded.xacro ? 'xacro' : 'URDF'),
         robot.name || tr('(이름 없음)', '(unnamed)'),
         tr(`링크 ${realLinks}`, `${realLinks} links`),
         tr(`조인트 ${realJoints}`, `${realJoints} joints`),
@@ -1376,7 +1398,8 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
   const texLoader = new THREE.TextureLoader()
   const applyTexture = (m: THREE.MeshStandardMaterial, filename: string | undefined) => {
     if (!filename) return
-    const url = urls.url(filename)
+    // data: URLs are textures the reader made itself (MJCF builtin checker and gradient textures)
+    const url = /^data:image\//.test(filename) ? filename : urls.url(filename)
     if (!url) return
     const tex = texLoader.load(url, () => requestDraw())
     tex.colorSpace = THREE.SRGBColorSpace
@@ -1391,9 +1414,9 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
         const mesh = o as THREE.Mesh
         if (!mesh.isMesh) continue
         const k = mesh.userData.link as number
-        const s = robot.links[k]?.visuals.find((v) => v.material?.texture && v.geometry.type !== 'mesh')
+        const s = (mesh.userData.shape as Shape | undefined) ?? robot.links[k]?.visuals.find((v) => v.material?.texture && v.geometry.type !== 'mesh')
         const m = mesh.material as THREE.MeshStandardMaterial
-        if (s && !m.map) applyTexture(m, s.material!.texture)
+        if (s?.material?.texture && !m.map) applyTexture(m, s.material.texture)
       }
   }
   let loading: Promise<void> | null = null
@@ -1412,7 +1435,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
           if (slot.state === 'loaded' || slot.state === 'loading') continue
           // Web URIs (Gazebo Fuel) are never fetched, nor matched to local files.
           if (/^https?:\/\//i.test(slot.filename)) continue
-          const c = resolveRef(slot.filename, selfPath)
+          const c = slot.filename.startsWith('data:') ? inlineMesh(slot.filename) : resolveRef(slot.filename, selfPath)
           if (!c) continue
           if (slot.shape.geometry.type === 'heightmap') {
             const hm = slot.shape.geometry
@@ -1481,7 +1504,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     for (const slot of slots) if (slot.state === 'failed') slot.state = 'missing'
     void loadMeshes()
   }, opts.reload)
-  if (companionFiles().length) void loadMeshes()
+  if (companionFiles().length || robot.links.some((l) => l.visuals.some((v) => v.material?.texture?.startsWith('data:') || (v.geometry.type === 'mesh' && v.geometry.filename.startsWith('data:'))))) void loadMeshes()
 
   controls.listenToKeyEvents(canvas)
   canvas.addEventListener(
@@ -1500,6 +1523,23 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
   fit()
   draw()
   return dispose
+}
+
+/** A mesh the reader built itself (Webots IndexedFaceSet): a `data:model/obj` URL, as a file the mesh
+ *  loader reads like a companion. */
+const INLINE = new Map<string, { path: string; file: File } | null>()
+function inlineMesh(url: string): { path: string; file: File } | null {
+  let got = INLINE.get(url)
+  if (got !== undefined) return got
+  got = null
+  const m = /^data:model\/obj(;base64)?,([\s\S]*)$/.exec(url)
+  if (m) {
+    const text = m[1] ? atob(m[2]) : decodeURIComponent(m[2])
+    got = { path: 'inline.obj', file: new File([text], 'inline.obj') }
+  }
+  if (INLINE.size > 2000) INLINE.clear()
+  INLINE.set(url, got)
+  return got
 }
 
 function disposeTree(root: THREE.Object3D): void {

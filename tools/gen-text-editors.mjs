@@ -20,7 +20,9 @@ const DIR = join(ROOT, 'plugin', 'editor', 'text')
 
 /** Binary documents: one editor per group, all on editor/main.ts. */
 export const BYTES_GROUPS = [
-  ['office', 'Office · PDF Preview', 'docx doc pptx ppt xlsx xlsm xls ods hwp hwpx pdf'],
+  // Simulation and dynamics models (Simulink, RecurDyn, CoppeliaSim; the text formats too, for binary variants such as
+  // Source-engine .mdl or UTF-16 .xml) share the office editor, which had room.
+  ['office', 'Office · PDF · Simulation Model Preview', 'docx doc pptx ppt xlsx xlsm xls ods hwp hwpx pdf slx mdl rdyn ttt ttm adm mjcf xml wbt proto'],
   // Layered and raw images (Photoshop, Illustrator, GIMP and its resources, OpenRaster, DDS, HEIC, DNG) share the media
   // editor. Orca matches the longest suffix, so .xcf.gz/.xcf.bz2/.xcf.xz arrive with that fileType.
   ['media', 'Text · Web · Image Preview', 'txt log csv tsv html htm xhtml svg gif bmp psd psb ai ora xcf xcf.gz xcf.bz2 xcf.xz gbr gih pat dds heic heif dng'],
@@ -54,7 +56,8 @@ export const TEXT_FAMILIES = [
   ['dxf', 'CAD Drawing Preview', 'dxf'],
   // Unity YAML assets and Unreal project/plugin descriptors share the robot family (simulation and game engines).
   // Chemistry text formats share it too (no editor slot left): textType() → chemTextType() sorts them by content.
-  ['robot', 'Robot · Simulation · Game Engine · Molecule Preview', 'urdf xacro sdf world unity prefab asset mat anim controller meta uproject uplugin pdb pdbqt mol2 mol smi smiles'],
+  // Simulation and dynamics text formats (MuJoCo, Simulink .mdl, Adams .adm, Webots, Protocol Buffers, other XML) too.
+  ['robot', 'Robot · Simulation · Game Engine · Molecule Preview', 'urdf xacro sdf world unity prefab asset mat anim controller meta uproject uplugin pdb pdbqt mol2 mol smi smiles mjcf xml mdl adm wbt proto'],
   ['office', 'Office Preview', 'doc xls'],
   ['eplan', 'EPLAN Macro Preview', 'ema emp']
 ]
