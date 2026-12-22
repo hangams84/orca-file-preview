@@ -1,7 +1,24 @@
 /** A small .xz decoder: the xz container (stream header, blocks, index, footer) with the LZMA2 filter
  *  (and the delta filter), written after the LZMA SDK's reference decoder (LzmaSpec). Branch/call/jump
  *  (BCJ) filters are refused. Output is capped (decompression bombs). */
-import { DecodeError, Sink } from './sink.ts'
+import { core, CoreError } from '../../core/fpcore.ts'
+import { DecodeError, Sink, TooLargeError } from './sink.ts'
+
+/** Runs the Rust decoder (fpcore.wasm) when it is loaded; null means "use the TypeScript code". Its
+ *  errors come back as `code<TAB>message` and become the same DecodeError / TooLargeError. */
+function viaCore(b: Uint8Array, cap: number): Uint8Array | null {
+  const c = core()
+  if (!c || !Number.isInteger(cap) || cap < 0 || cap > 0xffffffff) return null
+  try {
+    return c.xzDecode(b, cap)
+  } catch (e) {
+    if (!(e instanceof CoreError)) return null // a WebAssembly failure (memory): the TypeScript code takes over
+    const tab = e.message.indexOf('\t')
+    const code = e.message.slice(0, tab)
+    if (code === 'too-large') throw new TooLargeError(cap)
+    throw new DecodeError(code, e.message.slice(tab + 1))
+  }
+}
 
 const PROB_INIT = 1024
 
@@ -315,6 +332,8 @@ export function isXz(b: Uint8Array): boolean {
 
 /** Decodes an .xz file (concatenated streams and stream padding allowed). */
 export function unxz(b: Uint8Array, cap: number): Uint8Array {
+  const fast = viaCore(b, cap)
+  if (fast) return fast
   const out = new Sink(Math.min(cap, Math.max(1 << 16, b.length * 4)), cap)
   let p = 0
   let streams = 0

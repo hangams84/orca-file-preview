@@ -3,6 +3,7 @@
  *  the browser's decoder), nav_msgs/OccupancyGrid (a map image), foxglove RawImage / CompressedImage, and
  *  compressed video (foxglove CompressedVideo: H.264/H.265/VP9/AV1 through WebCodecs when the browser has
  *  it). Played back, a sequence of pictures is the video view. */
+import { core } from '../../../core/fpcore.ts'
 import type { Msg } from '../deserialize.ts'
 import { isRaw } from '../decode.ts'
 import type { Topic, Tr } from '../model.ts'
@@ -42,6 +43,48 @@ export interface Picture {
   smooth?: boolean
 }
 
+// Encoding ids of the Rust kernel (rust/fpcore/src/rosview.rs): [id, bytes per pixel, scalar unit or null]
+const CORE_ENC: Record<string, [number, number, string | null]> = {
+  rgb8: [1, 3, null],
+  bgr8: [2, 3, null],
+  '8uc3': [2, 3, null],
+  rgba8: [3, 4, null],
+  bgra8: [4, 4, null],
+  '8uc4': [4, 4, null],
+  mono8: [5, 1, null],
+  '8uc1': [5, 1, null],
+  mono16: [6, 2, ''],
+  '16uc1': [7, 2, ' mm'],
+  '16sc1': [8, 2, ''],
+  '32fc1': [9, 4, ' m'],
+  '32sc1': [10, 4, ''],
+  '64fc1': [11, 8, ''],
+  yuv422: [12, 2, null],
+  uyvy: [12, 2, null],
+  yuv422_yuy2: [13, 2, null],
+  yuyv: [13, 2, null]
+}
+;['rggb', 'bggr', 'gbrg', 'grbg'].forEach((p, i) => {
+  CORE_ENC[`bayer_${p}8`] = [14 + i, 1, null]
+  CORE_ENC[`bayer_${p}16`] = [18 + i, 2, null]
+})
+
+/** `rawImage` through the Rust kernel (fpcore.wasm) when it is loaded; null: use the TypeScript code.
+ *  The size check (`need`) runs first, so a short image fails with the same message either way. */
+function rawViaCore(data: Uint8Array, enc: string, w: number, h: number, big: boolean, need: (bpp: number) => number): { px: Uint8ClampedArray<ArrayBuffer>; lo: number; hi: number; unit: string | null } | null {
+  const c = core()
+  const e = Object.hasOwn(CORE_ENC, enc) ? CORE_ENC[enc] : undefined
+  if (!c || !e || !Number.isInteger(w) || !Number.isInteger(h)) return null
+  const s = need(e[1])
+  if (!Number.isInteger(s) || s < 0 || s > 0xffffffff) return null
+  try {
+    const r = c.rosImage(data, e[0], w, h, s, big)
+    return { px: new Uint8ClampedArray(r.px.buffer as ArrayBuffer, r.px.byteOffset, r.px.byteLength), lo: r.lo, hi: r.hi, unit: e[2] }
+  } catch {
+    return null // a WebAssembly failure (memory): the TypeScript code takes over
+  }
+}
+
 /** Converts a raw image message (sensor_msgs/Image or foxglove RawImage) into RGBA pixels. */
 export function rawImage(m: Msg, tr: Tr): Picture {
   const w = Number(m.width)
@@ -52,15 +95,20 @@ export function rawImage(m: Msg, tr: Tr): Picture {
   if (!(w > 0 && h > 0) || w * h > 64e6) throw new Error(`invalid image size ${w}×${h}`)
   const big = Number(m.is_bigendian) === 1
   const step = Number(m.step) || 0
-  const out = new ImageData(w, h)
-  const px = out.data
-  const dv = new DataView(data.buffer, data.byteOffset, data.byteLength)
   const need = (bpp: number) => {
     const s = step || w * bpp
     if (s * (h - 1) + w * bpp > data.length) throw new Error(tr(`이미지 데이터가 짧습니다 (${data.length} B)`, `image data too short (${data.length} B)`))
     return s
   }
   let label = `${w}×${h} ${enc}`
+  const fast = rawViaCore(data, enc, w, h, big, need)
+  if (fast) {
+    if (fast.unit !== null) label += ` · ${fmtNum(fast.lo)}–${fmtNum(fast.hi)}${fast.unit}`
+    return { image: new ImageData(fast.px, w, h), w, h, label, smooth: false }
+  }
+  const out = new ImageData(w, h)
+  const px = out.data
+  const dv = new DataView(data.buffer, data.byteOffset, data.byteLength)
   const rgb = (order: [number, number, number], bpp: number, alpha: number) => {
     const s = need(bpp)
     for (let y = 0; y < h; y++)
@@ -222,6 +270,15 @@ export function occupancy(m: Msg): Picture {
   const h = Number(info?.height)
   const data = m.data as ArrayLike<number>
   if (!(w > 0 && h > 0) || !data || data.length < w * h) throw new Error('occupancy grid data does not match its size')
+  const c = core()
+  if (c && data instanceof Int8Array && Number.isInteger(w) && Number.isInteger(h)) {
+    try {
+      const px = c.rosOccupancy(new Uint8Array(data.buffer, data.byteOffset, w * h), w * h)
+      return { image: new ImageData(new Uint8ClampedArray(px.buffer as ArrayBuffer, px.byteOffset, px.byteLength), w, h), w, h, label: `${w}×${h} · ${fmtNum(Number(info.resolution))} m/cell`, flip: true, smooth: false }
+    } catch {
+      // a WebAssembly failure: the TypeScript code below
+    }
+  }
   const out = new ImageData(w, h)
   const px = out.data
   for (let k = 0; k < w * h; k++) {

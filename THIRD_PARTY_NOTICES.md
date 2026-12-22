@@ -13,6 +13,7 @@ its own license; the license texts are included in the bundles' trailing comment
 | `vendor/purify.js` | [DOMPurify](https://github.com/cure53/DOMPurify) | 3.4.17 | Apache-2.0 (dual Apache-2.0 / MPL-2.0; used under Apache-2.0) |
 | `vendor/zip.js` | [fflate](https://github.com/101arrowz/fflate) | 0.8.3 | MIT |
 | `vendor/zstd.js` | [fzstd](https://github.com/101arrowz/fzstd) Zstandard decompressor, for ROS 2 bags (MCAP chunks, rosbag2 messages) | 0.1.1 | MIT (© 2020 Arjun Barrett) |
+| `vendor/fpcore/fpcore.wasm` (its zstd decoder) | A Rust port of fzstd's decoder (rust/fpcore/src/zstd.rs in the repository), compiled into File Preview's compute core | fzstd 0.1.1 | MIT (fzstd's licence and copyright, as `vendor/zstd.js` above) |
 | `vendor/metafile.js` | [rtf.js](https://github.com/tbluemel/rtf.js) — WMFJS only (WMF → SVG) | 3.0.9 | MIT |
 | `vendor/tiff.js` | [UTIF.js](https://github.com/photopea/UTIF.js) (`utif`) | 3.1.0 | MIT |
 | `vendor/tiff.js` (bundled dependency) | [pako](https://github.com/nodeca/pako) | 1.0.x | MIT (dual MIT / Zlib) |
@@ -75,8 +76,8 @@ projects) are written for this plugin; only SQLite (sql.js) and proj4js above ar
 (the preview has no network); all sample features are fictional.
 
 The DDS, HEIC/HEIF and DNG readers (`editor/renderers/raster/`) are written for this plugin; only libheif (above) is
-third-party. The BC7/BC6H partition and interpolation tables in `raster/bc.ts` follow Pillow's `BcnDecode.c`, which is
-public domain (CC0 1.0). Pillow and pillow-heif are used only by `tools/raster/` to write the samples and test vectors;
+third-party. The BC7/BC6H partition and interpolation tables in `raster/bc.ts` (and in its Rust port, compiled into
+`vendor/fpcore/fpcore.wasm`) follow Pillow's `BcnDecode.c`, which is public domain (CC0 1.0). Pillow and pillow-heif are used only by `tools/raster/` to write the samples and test vectors;
 they are not shipped.
 
 ### Delaunator licence (ISC)

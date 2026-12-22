@@ -5,6 +5,8 @@
  *  in Pillow's public-domain (CC0) BcnDecode.c; interpolation and rounding follow that decoder too, so
  *  its output can serve as the reference in the unit tests. */
 
+import { core } from '../../core/fpcore.ts'
+
 export type BcFormat = 'bc1' | 'bc2' | 'bc3' | 'bc4' | 'bc4s' | 'bc5' | 'bc5s' | 'bc6h' | 'bc6hs' | 'bc7'
 
 export const BLOCK_BYTES: Record<BcFormat, number> = {
@@ -454,6 +456,8 @@ export function decodeBlockHdr(signed: boolean, s: Uint8Array, p: number, out: F
 /** Decodes a whole w×h surface of blocks starting at `offset`. Missing (truncated) blocks stay
  *  transparent black and are counted in `missing`. */
 export function decodeSurface(format: BcFormat, s: Uint8Array, offset: number, w: number, h: number): { data: Uint8ClampedArray | Float32Array; missing: number } {
+  const fast = viaCore(format, s, offset, w, h)
+  if (fast) return fast
   const bw = Math.max(1, Math.ceil(w / 4))
   const bh = Math.max(1, Math.ceil(h / 4))
   const size = BLOCK_BYTES[format]
@@ -489,4 +493,21 @@ export function decodeSurface(format: BcFormat, s: Uint8Array, offset: number, w
     }
   }
   return { data, missing }
+}
+
+const CORE_FORMAT: Record<BcFormat, number> = { bc1: 1, bc2: 2, bc3: 3, bc4: 4, bc4s: 5, bc5: 6, bc5s: 7, bc6h: 8, bc6hs: 9, bc7: 10 }
+
+/** The Rust kernel (fpcore.wasm) when it is loaded; null means "use the TypeScript code". */
+function viaCore(format: BcFormat, s: Uint8Array, offset: number, w: number, h: number): { data: Uint8ClampedArray | Float32Array; missing: number } | null {
+  const c = core()
+  if (!c || !CORE_FORMAT[format] || !Number.isInteger(offset) || offset < 0 || !Number.isInteger(w) || !Number.isInteger(h) || w < 0 || h < 0) return null
+  const hdr = format === 'bc6h' || format === 'bc6hs'
+  if (w * h * (hdr ? 16 : 4) > 2 ** 30) return null
+  const end = offset + Math.max(1, Math.ceil(w / 4)) * Math.max(1, Math.ceil(h / 4)) * BLOCK_BYTES[format]
+  try {
+    const { bytes, missing } = c.bcSurface(CORE_FORMAT[format], s.subarray(Math.min(offset, s.length), Math.min(end, s.length)), w, h)
+    return { data: hdr ? new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength >> 2) : new Uint8ClampedArray(bytes.buffer, bytes.byteOffset, bytes.byteLength), missing }
+  } catch {
+    return null // a WebAssembly failure (memory): the TypeScript code takes over
+  }
 }

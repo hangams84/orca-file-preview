@@ -3,11 +3,11 @@
  *
  *  Rules for readers: never load the whole file (read by range through ByteSource), index lazily,
  *  decompress only chunks that are needed, refuse damaged input with PreviewError (bilingual hint). */
-import { decompress as zstdDecompress } from '../../../vendor/zstd.js'
 import type { ByteSource } from '../aimodel/ir.ts'
 import { bunzip2 } from '../gimp/bzip2.ts'
 import { lz4Frame } from './lz4.ts'
 import type { MsgRegistry } from './msgdef.ts'
+import { zstdDecompress } from './zstd.ts'
 
 export type { ByteSource }
 
@@ -169,7 +169,7 @@ export function decompress(kind: string, data: Uint8Array, size: number): Uint8A
       return lz4Frame(data, size, MAX_CHUNK)
     case 'zstd': {
       if (size > MAX_CHUNK) throw new Error(`zstd: ${size} bytes is too large`)
-      return size > 0 ? zstdDecompress(data, new Uint8Array(size)) : zstdDecompress(data)
+      return zstdDecompress(data, size, MAX_CHUNK)
     }
   }
   throw new Error(`unsupported compression: ${kind}`)

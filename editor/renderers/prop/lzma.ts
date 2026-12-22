@@ -2,7 +2,22 @@
  *  specification in the public-domain LZMA SDK (lzma-specification.txt). The output size is always
  *  known in 7z, so the decoder writes straight into the output buffer and uses it as the window. */
 
+import { core, CoreError, type FpCore } from '../../core/fpcore.ts'
+
 export class LzmaError extends Error {}
+
+/** Runs the Rust decoder (fpcore.wasm) when it is loaded; null means "use the TypeScript code". */
+function viaCore(outSize: number, run: (c: FpCore) => Uint8Array): Uint8Array | null {
+  const c = core()
+  // the TypeScript code allocates the output first: odd sizes fail there, in the engine's own words
+  if (!c || !Number.isInteger(outSize) || outSize < 0 || outSize > 0x7fffffff) return null
+  try {
+    return run(c)
+  } catch (e) {
+    if (e instanceof CoreError) throw new LzmaError(e.message)
+    return null // a WebAssembly failure (memory): the TypeScript code takes over
+  }
+}
 
 const PROB_INIT = 1024
 const NUM_STATES = 12
@@ -297,6 +312,8 @@ class LzmaDecoder {
 
 /** Raw LZMA (7z coder 03 01 01): `props` are the 5 coder property bytes. */
 export function decodeLzma(src: Uint8Array, props: Uint8Array, outSize: number): Uint8Array {
+  const fast = viaCore(outSize, (c) => c.lzmaDecode(src, props[0] ?? 0, props.length, outSize))
+  if (fast) return fast
   if (props.length < 5) throw new LzmaError('lzma: short properties')
   const out = new Uint8Array(outSize)
   const rc = new RangeDecoder(src)
@@ -311,6 +328,8 @@ export function decodeLzma(src: Uint8Array, props: Uint8Array, outSize: number):
 
 /** LZMA2 (7z coder 21): a sequence of LZMA and stored chunks. */
 export function decodeLzma2(src: Uint8Array, outSize: number): Uint8Array {
+  const fast = viaCore(outSize, (c) => c.lzma2Decode(src, outSize))
+  if (fast) return fast
   const out = new Uint8Array(outSize)
   const rc = new RangeDecoder(src)
   const dec = new LzmaDecoder(out, rc)
