@@ -5,9 +5,14 @@
 //     links into docs/install-guide/ may point at pages that do not exist yet (reported as notes);
 //   - each README links its own install guide docs/install-guide/<code>.md and the CI table README.md#ci-matrix;
 //   - README.md keeps exactly one <!-- ci-matrix:start/end --> block, and no other README copies it;
-//   - the format table has the same rows with the same extensions in every language, and covers every
-//     extension registered in plugin/orca-plugin.json and dwg-plugin/orca-plugin.json;
-//   - the companion-file table has the same number of rows, and key facts (URLs, versions) are present.
+//   - every README has the same heading outline (the same number of #, ##, ### headings in the same order);
+//   - the compact format table (one row per field) has the same rows with the same extensions in every
+//     language, and covers every extension registered in plugin/orca-plugin.json and dwg-plugin/orca-plugin.json;
+//   - the per-format detail tables (folded in <details> under the format table, up to the next ## heading)
+//     have the same rows with the same extensions in every language, 3 cells each, and list exactly the
+//     extensions of the compact table, so no format loses its details;
+//   - the companion-file table (the first table after a heading with 📁) has the same number of rows, and
+//     key facts (URLs, versions) are present.
 // Usage: node tools/check-readmes.mjs [--quiet]
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -33,7 +38,11 @@ const FACTS = [
   'https://github.com/hangams84/orca-file-preview-dwg',
   'orca plugin install https://github.com/hangams84/orca-file-preview',
   'installer/README.md',
-  'v0.4.0',
+  'v1.0.1',
+  '#v1.0.1',
+  'fpcore.wasm',
+  'docs/rust-core.md',
+  'https://github.com/hangams84/orca-file-preview-largefile-extention',
   '1.4.248',
   '1.4.252',
   'GPL-3.0-or-later',
@@ -94,19 +103,30 @@ function splitRow(line) {
 
 /** Markdown tables in prose order: arrays of rows (header and separator dropped). */
 export function tables(md) {
-  const out = []
+  return outline(md).tables.map((t) => t.rows)
+}
+
+/** Headings ({ at, level, text }) and tables ({ at, rows }) in prose order; at = prose line index. */
+export function outline(md) {
+  const headings = []
+  const tbls = []
   let cur = null
-  for (const line of proseLines(md)) {
+  const lines = proseLines(md)
+  lines.forEach((line, i) => {
     if (/^\s*\|/.test(line)) {
-      if (!cur) cur = []
-      cur.push(line)
-    } else if (cur) {
-      out.push(cur.slice(2).map(splitRow))
+      if (!cur) cur = { at: i, lines: [] }
+      cur.lines.push(line)
+      return
+    }
+    if (cur) {
+      tbls.push({ at: cur.at, rows: cur.lines.slice(2).map(splitRow) })
       cur = null
     }
-  }
-  if (cur) out.push(cur.slice(2).map(splitRow))
-  return out
+    const h = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line)
+    if (h) headings.push({ at: i, level: h[1].length, text: h[2] })
+  })
+  if (cur) tbls.push({ at: cur.at, rows: cur.lines.slice(2).map(splitRow) })
+  return { headings, tables: tbls }
 }
 
 const extsOf = (cell) => [...cell.matchAll(/`(\.[a-z0-9_]+(?:\.[a-z0-9_]+)*)`/g)].map((m) => m[1])
@@ -164,12 +184,30 @@ export function check({ root = ROOT, only = null } = {}) {
 
     for (const f of FACTS) if (!md.includes(f)) errors.push(`${l.file}: missing "${f}"`)
 
-    // tables: the format table is the first one with an extension in column 2 of most rows
-    const ts = tables(md)
-    const fmt = ts.find((t) => t.length >= 10 && t.filter((r) => extsOf(r[1] ?? '').length).length >= 10)
+    // tables: the compact format table is the first one with an extension in column 2 of at least 6 rows;
+    // the detail tables follow it in the same ## section
+    const { headings, tables: ts } = outline(md)
+    const fmt = ts.find((t) => t.rows.length >= 6 && t.rows.filter((r) => extsOf(r[1] ?? '').length).length >= 6)
     if (!fmt) { errors.push(`${l.file}: format table not found`); continue }
-    formatTables[l.code] = { rows: fmt.map((r) => extsOf(r[1] ?? '').join(' ')), companion: ts[ts.indexOf(fmt) + 1] }
-    if (fmt.some((r) => r.length !== 3)) errors.push(`${l.file}: a format-table row does not have 3 cells`)
+    const end = headings.find((h) => h.at > fmt.at && h.level <= 2)?.at ?? Infinity
+    const details = ts.filter((t) => t.at > fmt.at && t.at < end)
+    const compH = headings.find((h) => h.text.includes('📁'))
+    const companion = compH ? ts.find((t) => t.at > compH.at)?.rows : undefined
+    if (!compH) errors.push(`${l.file}: no companion-file heading (with 📁)`)
+    const detailRows = details.flatMap((t) => t.rows)
+    formatTables[l.code] = {
+      rows: fmt.rows.map((r) => extsOf(r[1] ?? '').join(' ')),
+      details: detailRows.map((r) => extsOf(r[1] ?? '').join(' ')),
+      companion,
+      outline: headings.map((h) => '#'.repeat(h.level)).join(' ')
+    }
+    if (fmt.rows.some((r) => r.length !== 3)) errors.push(`${l.file}: a format-table row does not have 3 cells`)
+    if (!detailRows.length) errors.push(`${l.file}: no per-format detail tables after the format table`)
+    if (detailRows.some((r) => r.length !== 3)) errors.push(`${l.file}: a detail-table row does not have 3 cells`)
+    const inCompact = new Set(formatTables[l.code].rows.join(' ').split(' ').filter(Boolean))
+    const inDetails = new Set(formatTables[l.code].details.join(' ').split(' ').filter(Boolean))
+    for (const e of inCompact) if (!inDetails.has(e)) errors.push(`${l.file}: ${e} is in the format table but in no detail table`)
+    for (const e of inDetails) if (!inCompact.has(e)) errors.push(`${l.file}: ${e} is in a detail table but not in the format table`)
   }
 
   const ref = formatTables.ko
@@ -181,6 +219,11 @@ export function check({ root = ROOT, only = null } = {}) {
       ref.rows.forEach((exts, i) => {
         if (t.rows[i] !== exts) errors.push(`${l.file}: format row ${i + 1} extensions "${t.rows[i]}" ≠ "${exts}"`)
       })
+      if (t.details.length !== ref.details.length) errors.push(`${l.file}: detail tables have ${t.details.length} rows, README.md has ${ref.details.length}`)
+      ref.details.forEach((exts, i) => {
+        if (t.details[i] !== exts) errors.push(`${l.file}: detail row ${i + 1} extensions "${t.details[i]}" ≠ "${exts}"`)
+      })
+      if (t.outline !== ref.outline) errors.push(`${l.file}: heading outline "${t.outline}" ≠ README.md "${ref.outline}"`)
       if ((t.companion?.length ?? 0) !== (ref.companion?.length ?? 0))
         errors.push(`${l.file}: companion table has ${t.companion?.length ?? 0} rows, README.md has ${ref.companion?.length ?? 0}`)
     }
