@@ -17,6 +17,7 @@ import { h } from '../core/ui.ts'
 import { mountRobot, watchCompanions } from './urdf.ts'
 import { byPath, dirOf, fetchInclude, readModelDir, siblingPath } from './sdf/include.ts'
 import { loadSdf, parseModelConfig, SdfError } from './sdf/parse.ts'
+import { sdfScene } from './sdf/scene.ts'
 import { chemRecords, sniffSdf } from './sdf/sniff.ts'
 
 const MAX_BYTES = 30 * 1024 * 1024
@@ -25,7 +26,7 @@ export async function render(ctx: PreviewContext): Promise<(() => void) | void> 
   const { tr } = ctx
   const kind = sniffSdf(ctx.bytes)
   if (kind === 'binary') return showBinary(ctx)
-  if (kind === 'chemical') return showChemical(ctx)
+  if (kind === 'chemical') return showChemical(ctx, ctx.field === 'robot')
   if (kind === 'text' || kind === 'xml') return showPlainText(ctx, kind)
   if (ctx.bytes.byteLength > MAX_BYTES) {
     throw new PreviewError('too-large', tr(`파일이 너무 큽니다 (${formatBytes(ctx.bytes.byteLength)}).`, `This file is too large (${formatBytes(ctx.bytes.byteLength)}).`))
@@ -59,7 +60,8 @@ async function showSdf(ctx: PreviewContext, text: string, selfPath: string | und
   const sdf = loaded.sdf
   return mountRobot(ctx, { ...loaded, xacro: undefined }, selfPath, {
     // New files may complete an include (or show where the opened file lives): read the file again.
-    reload: () => sdf.includes.some((i) => i.state === 'missing') || (!selfPath && companionFiles().some((c) => /\.(sdf|world)$/i.test(c.path)))
+    reload: () => sdf.includes.some((i) => i.state === 'missing') || (!selfPath && companionFiles().some((c) => /\.(sdf|world)$/i.test(c.path))),
+    extend: sdfScene(ctx, sdf)
   })
 }
 
@@ -121,8 +123,9 @@ const PAGE_STYLE = `.fp-sdf-page h2{font-size:15px;margin:0 0 10px}.fp-sdf-page 
 .fp-sdf-note b{font-weight:600}.fp-sdf-note details{margin-top:4px}.fp-sdf-note ul{margin:4px 0 0;padding-left:20px;max-height:160px;overflow:auto}
 .fp-sdf-note .k{color:var(--orca-muted-foreground,#666)}`
 
-/** MDL SD file (chemistry): the text, under a note listing its records. */
-async function showChemical(ctx: PreviewContext): Promise<void> {
+/** MDL SD file (chemistry): the text, under a note listing its records. `pickedRobot`: the person chose
+ *  the robotics field in the toolbar's Field menu for a file that is chemistry: say so, and point back. */
+async function showChemical(ctx: PreviewContext, pickedRobot = false): Promise<void> {
   const { tr } = ctx
   const { text } = decodeText(ctx.bytes)
   const { records, truncated } = chemRecords(text)
@@ -131,6 +134,20 @@ async function showChemical(ctx: PreviewContext): Promise<void> {
   const formats = [...new Set(records.map((r) => r.format).filter((f) => f !== '?'))].join('/') || 'MDL'
   const note = h('div', 'fp-sdf-note')
   note.setAttribute('role', 'note')
+  if (pickedRobot) {
+    note.classList.add('fp-sdf-field')
+    note.append(
+      h('b', undefined, tr('Gazebo SDFormat이 아닙니다.', 'This is not Gazebo SDFormat.')),
+      document.createTextNode(
+        ' ' +
+          tr(
+            '이 .sdf 파일은 화학 구조 데이터(MDL SD 파일)입니다. 도구 막대의 «분야» 메뉴에서 «화학 · MDL SD 파일»을 고르면 분자로 볼 수 있습니다. 아래는 파일의 텍스트입니다.',
+            'This .sdf file holds chemical structure data (an MDL SD file). Pick “Chemistry · MDL SD file” in the Field menu of the toolbar to view its molecules. Below is the text of the file.'
+          )
+      ),
+      h('br')
+    )
+  }
   note.append(
     h('b', undefined, tr('화학 구조 데이터 (MDL SD 파일)', 'Chemical structure data (MDL SD file)')),
     document.createTextNode(

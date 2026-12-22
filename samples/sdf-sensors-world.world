@@ -1,0 +1,240 @@
+<?xml version="1.0"?>
+<!-- Hand-written for File Preview (MIT): a made-up Gazebo Sim style world (SDFormat 1.9) with every sensor kind,
+     all three light types, world settings (physics, atmosphere, wind, magnetic field, spherical coordinates,
+     scene with sky and fog), a GUI camera, frames, poses in degrees and quaternions, and plugins with parameters. -->
+<sdf version="1.9">
+  <world name="sensor_yard">
+    <physics name="fast" type="dart" default="true">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+      <dart><collision_detector>bullet</collision_detector></dart>
+    </physics>
+    <physics name="precise" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <ode><solver><type>quick</type><iters>80</iters></solver></ode>
+    </physics>
+    <gravity>0 0 -9.81</gravity>
+    <magnetic_field>5.5645e-6 22.8758e-6 -42.3884e-6</magnetic_field>
+    <atmosphere type="adiabatic"><temperature>288.15</temperature><pressure>101325</pressure><temperature_gradient>-0.0065</temperature_gradient></atmosphere>
+    <wind><linear_velocity>2 0.5 0</linear_velocity></wind>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>12.5</latitude_deg>
+      <longitude_deg>-45.25</longitude_deg>
+      <elevation>120</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <scene>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.75 0.8 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+      <sky><time>14</time><clouds><speed>4</speed></clouds></sky>
+      <fog><type>linear</type><color>0.8 0.8 0.85 1</color><start>20</start><end>80</end></fog>
+    </scene>
+    <gui fullscreen="false">
+      <plugin filename="MinimalScene" name="3D View">
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <camera_pose>-5.5 -4 3.2 0 0.42 0.62</camera_pose>
+      </plugin>
+      <plugin filename="EntityTree" name="Entity tree"/>
+    </gui>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <intensity>1.2</intensity>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+    <light type="point" name="yard_lamp">
+      <pose>2 -1.5 2.5 0 0 0</pose>
+      <diffuse>1 0.8 0.5 1</diffuse>
+      <attenuation><range>5</range><constant>0.5</constant><linear>0.1</linear><quadratic>0.01</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <light type="spot" name="gate_spot">
+      <pose degrees="true">-2.5 1.8 2.2 0 0 0</pose>
+      <diffuse>0.5 0.7 1 1</diffuse>
+      <direction>0.3 -0.2 -1</direction>
+      <attenuation><range>6</range></attenuation>
+      <spot><inner_angle>0.25</inner_angle><outer_angle>0.55</outer_angle><falloff>1</falloff></spot>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="c"><geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry></collision>
+        <visual name="v"><geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <material><ambient>0.6 0.62 0.6 1</ambient><diffuse>0.6 0.62 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <frame name="mast_base"><pose>1.5 1.5 0 0 0 0</pose></frame>
+    <frame name="mast_top" attached_to="mast_base"><pose relative_to="mast_base">0 0 2 0 0 0</pose></frame>
+
+    <!-- A static mast with a weather station: GNSS, altimeter, magnetometer, air pressure. -->
+    <model name="weather_mast">
+      <static>true</static>
+      <pose relative_to="mast_base"/>
+      <link name="pole">
+        <visual name="pole"><pose>0 0 1 0 0 0</pose><geometry><cylinder><radius>0.04</radius><length>2</length></cylinder></geometry><material><diffuse>0.7 0.7 0.72 1</diffuse></material></visual>
+        <visual name="cap"><pose>0 0 2.1 0 0 0</pose><geometry><cone><radius>0.12</radius><length>0.2</length></cone></geometry><material><diffuse>0.9 0.3 0.2 1</diffuse></material></visual>
+        <sensor name="gnss" type="navsat"><pose>0 0 2.25 0 0 0</pose><update_rate>5</update_rate><topic>/mast/navsat</topic>
+          <navsat><position_sensing><horizontal><noise type="gaussian"><mean>0</mean><stddev>0.8</stddev></noise></horizontal><vertical><noise type="gaussian"><stddev>1.5</stddev></noise></vertical></position_sensing></navsat>
+        </sensor>
+        <sensor name="baro_alt" type="altimeter"><pose>0 0.08 1.9 0 0 0</pose><update_rate>20</update_rate><topic>/mast/altimeter</topic>
+          <altimeter><vertical_position><noise type="gaussian"><stddev>0.05</stddev></noise></vertical_position></altimeter></sensor>
+        <sensor name="compass" type="magnetometer"><pose>0 -0.08 1.9 0 0 0</pose><update_rate>50</update_rate><topic>/mast/mag</topic>
+          <magnetometer><x><noise type="gaussian"><stddev>1e-7</stddev></noise></x></magnetometer></sensor>
+        <sensor name="barometer" type="air_pressure"><pose>0.08 0 1.8 0 0 0</pose><update_rate>10</update_rate>
+          <air_pressure><reference_altitude>120</reference_altitude><pressure><noise type="gaussian"><stddev>2</stddev></noise></pressure></air_pressure></sensor>
+      </link>
+    </model>
+
+    <!-- A wheeled sensor rover. -->
+    <model name="rover">
+      <pose degrees="true">-1 -0.5 0 0 0 25</pose>
+      <link name="chassis">
+        <pose>0 0 0.2 0 0 0</pose>
+        <inertial>
+          <mass>12</mass>
+          <pose>0.05 0 0 0 0 0</pose>
+          <inertia><ixx>0.2</ixx><iyy>0.45</iyy><izz>0.55</izz><ixy>0.02</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c"><geometry><box><size>0.8 0.5 0.2</size></box></geometry></collision>
+        <visual name="body"><geometry><box><size>0.8 0.5 0.2</size></box></geometry>
+          <material><ambient>0.2 0.4 0.7 1</ambient><diffuse>0.2 0.4 0.7 1</diffuse><specular>0.3 0.3 0.3 1</specular>
+            <pbr><metal><roughness>0.4</roughness><metalness>0.3</metalness></metal></pbr></material></visual>
+        <visual name="mast"><pose>0.25 0 0.2 0 0 0</pose><geometry><capsule><radius>0.03</radius><length>0.2</length></capsule></geometry></visual>
+        <visual name="dome"><pose>-0.25 0 0.12 0 0 0</pose><geometry><ellipsoid><radii>0.1 0.1 0.05</radii></ellipsoid></geometry><transparency>0.5</transparency>
+          <material><diffuse>0.6 0.8 1 1</diffuse></material></visual>
+
+        <sensor name="front_camera" type="camera">
+          <pose>0.42 0 0.05 0 0 0</pose>
+          <always_on>true</always_on><update_rate>30</update_rate><visualize>true</visualize><topic>/rover/front/image</topic>
+          <camera name="front">
+            <horizontal_fov>1.2</horizontal_fov>
+            <image><width>1280</width><height>720</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>40</far></clip>
+            <noise><type>gaussian</type><mean>0</mean><stddev>0.007</stddev></noise>
+          </camera>
+        </sensor>
+        <sensor name="depth" type="depth_camera">
+          <pose rotation_format="quat_xyzw">0.4 0.15 0.05 0 0 0.258819 0.9659258</pose>
+          <update_rate>15</update_rate><topic>/rover/depth</topic>
+          <camera><horizontal_fov>1.5</horizontal_fov><image><width>640</width><height>480</height><format>R_FLOAT32</format></image><clip><near>0.2</near><far>8</far></clip></camera>
+        </sensor>
+        <sensor name="rgbd" type="rgbd_camera">
+          <pose degrees="true">0.4 -0.15 0.05 0 0 -15</pose>
+          <update_rate>15</update_rate><topic>/rover/rgbd</topic>
+          <camera><horizontal_fov>1.05</horizontal_fov><image><width>640</width><height>480</height></image><clip><near>0.1</near><far>6</far></clip></camera>
+        </sensor>
+        <sensor name="thermal" type="thermal_camera">
+          <pose degrees="true">-0.42 0 0.05 0 0 180</pose>
+          <update_rate>9</update_rate><topic>/rover/thermal</topic>
+          <camera><horizontal_fov>0.6</horizontal_fov><image><width>320</width><height>240</height><format>L16</format></image><clip><near>0.1</near><far>30</far></clip></camera>
+        </sensor>
+        <sensor name="segmentation" type="segmentation_camera">
+          <pose degrees="true">0.3 0.25 0.1 0 0 60</pose>
+          <topic>/rover/segmentation</topic>
+          <camera><horizontal_fov>1</horizontal_fov><image><width>320</width><height>240</height></image></camera>
+        </sensor>
+        <sensor name="lidar_3d" type="gpu_lidar">
+          <pose>0.25 0 0.33 0 0 0</pose>
+          <update_rate>10</update_rate><topic>/rover/points</topic>
+          <lidar>
+            <scan>
+              <horizontal><samples>1024</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+              <vertical><samples>16</samples><resolution>1</resolution><min_angle>-0.2618</min_angle><max_angle>0.2618</max_angle></vertical>
+            </scan>
+            <range><min>0.3</min><max>30</max><resolution>0.01</resolution></range>
+            <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+          </lidar>
+        </sensor>
+        <sensor name="bumper_scan" type="gpu_lidar">
+          <pose>0.42 0 -0.05 0 0 0</pose>
+          <update_rate>20</update_rate>
+          <lidar><scan><horizontal><samples>270</samples><min_angle>-2.356</min_angle><max_angle>2.356</max_angle></horizontal></scan><range><min>0.05</min><max>4</max></range></lidar>
+        </sensor>
+        <sensor name="imu" type="imu">
+          <always_on>true</always_on><update_rate>200</update_rate><topic>/rover/imu</topic>
+          <imu>
+            <orientation_reference_frame><localization>ENU</localization></orientation_reference_frame>
+            <angular_velocity><x><noise type="gaussian"><stddev>0.0002</stddev></noise></x><y><noise type="gaussian"><stddev>0.0002</stddev></noise></y><z><noise type="gaussian"><stddev>0.0002</stddev></noise></z></angular_velocity>
+            <linear_acceleration><x><noise type="gaussian"><stddev>0.017</stddev></noise></x></linear_acceleration>
+          </imu>
+        </sensor>
+        <sensor name="logical" type="logical_camera">
+          <pose>0.3 0 0.25 0 0 0</pose>
+          <logical_camera><near>0.1</near><far>3</far><horizontal_fov>1.0</horizontal_fov><aspect_ratio>1.6</aspect_ratio></logical_camera>
+        </sensor>
+        <sensor name="bumper" type="contact">
+          <pose>0.4 0 -0.08 0 0 0</pose>
+          <contact><collision>c</collision><topic>/rover/bumper</topic></contact>
+        </sensor>
+        <light name="headlight" type="spot">
+          <pose>0.42 0 -0.02 0 0 0</pose>
+          <direction>1 0 -0.15</direction>
+          <diffuse>1 1 0.9 1</diffuse>
+          <attenuation><range>8</range></attenuation>
+          <spot><inner_angle>0.3</inner_angle><outer_angle>0.5</outer_angle></spot>
+        </light>
+      </link>
+
+      <link name="wheel_left">
+        <pose relative_to="chassis">0 0.3 -0.08 -1.5708 0 0</pose>
+        <inertial><mass>1</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.006</izz></inertia></inertial>
+        <visual name="v"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry><material><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+        <collision name="c"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry></collision>
+      </link>
+      <link name="wheel_right">
+        <pose relative_to="chassis">0 -0.3 -0.08 -1.5708 0 0</pose>
+        <inertial><mass>1</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.006</izz></inertia></inertial>
+        <visual name="v"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry><material><diffuse>0.1 0.1 0.1 1</diffuse></material></visual>
+        <collision name="c"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry></collision>
+      </link>
+      <joint name="left_wheel_joint" type="revolute">
+        <parent>chassis</parent><child>wheel_left</child>
+        <axis><xyz expressed_in="__model__">0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+        <sensor name="left_ft" type="force_torque"><update_rate>100</update_rate><force_torque><frame>child</frame><measure_direction>child_to_parent</measure_direction></force_torque></sensor>
+      </joint>
+      <joint name="right_wheel_joint" type="revolute">
+        <parent>chassis</parent><child>wheel_right</child>
+        <axis><xyz expressed_in="__model__">0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+      </joint>
+      <frame name="lidar_mount" attached_to="chassis"><pose>0.25 0 0.33 0 0 0</pose></frame>
+
+      <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+        <left_joint>left_wheel_joint</left_joint>
+        <right_joint>right_wheel_joint</right_joint>
+        <wheel_separation>0.6</wheel_separation>
+        <wheel_radius>0.12</wheel_radius>
+        <odom_publish_frequency>20</odom_publish_frequency>
+        <topic>/rover/cmd_vel</topic>
+      </plugin>
+      <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
+      <experimental:annotation>made-up custom element, kept out of the drawing</experimental:annotation>
+    </model>
+
+    <!-- A sonar post (Gazebo Classic sensor type, listed and drawn as a cone along +Z). -->
+    <model name="sonar_post">
+      <static>true</static>
+      <pose>-2 -2 0 0 0 0</pose>
+      <link name="post">
+        <visual name="v"><pose>0 0 0.4 0 0 0</pose><geometry><box><size>0.1 0.1 0.8</size></box></geometry></visual>
+        <sensor name="sonar" type="sonar"><pose degrees="true">0.06 0 0.7 0 90 0</pose><update_rate>10</update_rate><sonar><min>0.05</min><max>3</max><radius>0.6</radius></sonar></sensor>
+      </link>
+    </model>
+  </world>
+</sdf>
