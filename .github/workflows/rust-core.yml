@@ -1,0 +1,62 @@
+name: rust-core
+# The Rust compute core (rust/fpcore → fpcore.wasm, shared by File Preview and the Large File extension):
+# Rust unit tests, a fresh build that must reproduce the committed module byte for byte, the binding
+# copies in sync, and TypeScript/Rust parity on every kernel (identical output and error messages).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'rust/**'
+      - 'plugin/vendor/fpcore/**'
+      - 'plugin/editor/core/fpcore.ts'
+      - 'largefile-plugin/vendor/fpcore/**'
+      - 'largefile-plugin/worker/lib/fpcore.ts'
+      - 'tools/build-rust.mjs'
+      - 'tools/rust-parity.mjs'
+      - 'tools/rust-parity/**'
+      - '.github/workflows/rust-core.yml'
+  pull_request:
+    paths:
+      - 'rust/**'
+      - 'plugin/vendor/fpcore/**'
+      - 'largefile-plugin/vendor/fpcore/**'
+      - 'tools/build-rust.mjs'
+      - 'tools/rust-parity.mjs'
+      - 'tools/rust-parity/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Rust toolchain (pinned by rust/rust-toolchain.toml)
+        shell: bash
+        run: |
+          rustup show active-toolchain || true
+          cd rust && rustup toolchain install && rustc -V && cargo -V
+      - name: Binding and module copies in sync
+        run: node tools/build-rust.mjs --check
+      - name: Rust unit tests
+        working-directory: rust
+        run: cargo test --release
+      - name: Reproducible build (fresh build equals the committed fpcore.wasm)
+        run: node tools/build-rust.mjs --rebuild-check
+      - name: TypeScript / Rust parity
+        run: node tools/rust-parity.mjs

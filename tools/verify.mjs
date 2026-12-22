@@ -47,6 +47,23 @@ const started = Date.now()
   const r = sh('npx', ['tsc', '-p', relative(ROOT, PLUGIN_DIR) || '.', '--noEmit'])
   checks.push({ name: 'TypeScript (tsc --noEmit)', ok: r.code === 0, detail: r.out.trim().split('\n').slice(0, 20).join('\n') })
 }
+// 1b. Rust core (fpcore.wasm): committed copies in sync, TypeScript/Rust parity, browser parity
+{
+  const sync = sh('node', ['tools/build-rust.mjs', '--check'])
+  const parity = sh('node', ['tools/rust-parity.mjs', '--json', relative(ROOT, join(OUT, 'rust-parity.json'))])
+  const last = (t) => t.trim().split('\n').filter((l) => /rust-parity|identical|×/.test(l))
+  checks.push({ name: 'Rust core: copies in sync, TypeScript parity', ok: sync.code === 0 && parity.code === 0, detail: [sync.out.trim().split('\n').pop(), ...last(parity.out)].join('\n') })
+  if (!args['skip-harness']) {
+    const rows = []
+    let ok = true
+    for (const engine of ['chromium', 'webkit']) {
+      const r = sh('node', ['tools/harness/rust-core.mjs', '--engine', engine, '--out', relative(ROOT, join(OUT, `rust-core-${engine}`))])
+      ok &&= r.code === 0
+      rows.push(r.out.trim().split('\n').pop())
+    }
+    checks.push({ name: 'Rust core in the browser frame: same render with and without it', ok, detail: rows.join('\n') })
+  }
+}
 // 2. Manifest / plugin validation
 {
   const r = sh(ORCA, ['plugin', 'validate', relative(ROOT, PLUGIN_DIR) || '.', '--json'])
