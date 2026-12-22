@@ -6,12 +6,48 @@ import type { CompanionFile } from '../editor/core/companions.ts'
 export const PANEL_MAX_BYTES = 1024 * 1024 * 1024
 
 /** The renderer key for a file name: its longest known suffix (`a.kicad_sch` → `kicad_sch`,
- *  `robot.urdf.xacro` → `xacro`), or '' when none is known. */
+ *  `robot.urdf.xacro` → `xacro`), or '' when none is known. A DICOM media directory (`DICOMDIR`, no suffix)
+ *  is DICOM. */
 export function fileTypeOf(path: string, known: Iterable<string>): string {
   const name = path.replace(/\\/g, '/').split('/').pop()?.toLowerCase() ?? ''
   let best = ''
-  for (const k of known) if (name.endsWith(`.${k}`) && k.length > best.length) best = k
+  let dcm = false
+  for (const k of known) {
+    if (name.endsWith(`.${k}`) && k.length > best.length) best = k
+    if (k === 'dcm') dcm = true
+  }
+  if (!best && dcm && name === 'dicomdir') return 'dcm'
   return best
+}
+
+/** Files without a suffix (or with a numeric one, `1.2.840…`, `IM0001.001`) that hold DICOM data: the 128-byte
+ *  preamble and `DICM`, or a raw data set starting with group 0002/0008 (scanners and media often write these). */
+export async function sniffDicom(files: readonly CompanionFile[], max = 2000): Promise<CompanionFile[]> {
+  const out: CompanionFile[] = []
+  for (const c of files.slice(0, max)) {
+    const name = c.path.replace(/\\/g, '/').split('/').pop() ?? ''
+    if (name.includes('.') && !/\.\d+$/.test(name)) continue
+    if (c.file.size < 132) continue
+    try {
+      if (isDicomHead(new Uint8Array(await c.file.slice(0, 140).arrayBuffer()))) out.push(c)
+    } catch {
+      // unreadable: skip
+    }
+  }
+  return out
+}
+
+/** The first bytes of a DICOM file. */
+export function isDicomHead(b: Uint8Array): boolean {
+  if (b.length >= 132 && b[128] === 0x44 && b[129] === 0x49 && b[130] === 0x43 && b[131] === 0x4d) return true
+  if (b.length < 8) return false
+  const group = b[0] | (b[1] << 8)
+  if (group !== 0x0002 && group !== 0x0008) return false
+  const vr = String.fromCharCode(b[4], b[5])
+  if (/^(AE|AS|AT|CS|DA|DS|DT|FL|FD|IS|LO|LT|OB|OW|PN|SH|SL|SQ|SS|ST|TM|UI|UL|UN|US|UT)$/.test(vr)) return true
+  // implicit VR: a 4-byte length that fits the element of a data set's start
+  const len = (b[4] | (b[5] << 8) | (b[6] << 16) | (b[7] << 24)) >>> 0
+  return (b[2] | (b[3] << 8)) <= 0x0100 && len < 1024
 }
 
 /** Files that can be previewed, the least nested first, then by path. */

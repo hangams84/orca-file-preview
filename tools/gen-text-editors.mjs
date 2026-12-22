@@ -24,9 +24,10 @@ export const BYTES_GROUPS = [
   // Layered and raw images (Photoshop, Illustrator, GIMP and its resources, OpenRaster, DDS, HEIC, DNG) share the media
   // editor. Orca matches the longest suffix, so .xcf.gz/.xcf.bz2/.xcf.xz arrive with that fileType.
   ['media', 'Text · Web · Image Preview', 'txt log csv tsv html htm xhtml svg gif bmp psd psb ai ora xcf xcf.gz xcf.bz2 xcf.xz gbr gih pat dds heic heif dng'],
-  // Orca allows at most 32 extensions per editor: binary map data (shapefiles, GeoPackage, KMZ, QGIS archives) and
-  // binary Unity/Unreal files share the diagram editor, which had room.
-  ['diagram', 'Diagram · Map · Game Engine Preview', 'drawio dio vsdx vsdm vstx vssx shp dbf gpkg kmz qgz unity prefab asset mat unitypackage uasset umap'],
+  // Orca allows at most 32 extensions per editor: binary map data (shapefiles, GeoPackage, KMZ, QGIS archives),
+  // binary Unity/Unreal files and medical images (DICOM, NIfTI incl. .nii.gz, NRRD, MetaImage) share the diagram
+  // editor, which had room. Extension-less DICOM files and DICOMDIR open in the File Preview panel.
+  ['diagram', 'Diagram · Map · Game Engine · Medical Image Preview', 'drawio dio vsdx vsdm vstx vssx shp dbf gpkg kmz qgz unity prefab asset mat unitypackage uasset umap dcm nii nii.gz nrrd nhdr mha mhd'],
   // Isaac Sim (OpenUSD) stages, point clouds and voxels share the 3D editor.
   ['model3d', '3D · Robot · Simulation Preview', 'stl obj ply glb gltf 3mf off fbx dae step stp stpz iges igs brep urdf xacro sdf world sc solidcraft usd usda usdc usdz pcd las laz vox'],
   // 2D CAD (dxf dwf dwfx) shares the engineering editor since 2026-11 to free a slot for AI models.
@@ -48,7 +49,9 @@ export const TEXT_FAMILIES = [
   ['web', 'HTML · Graphics Preview', 'html htm xhtml ai ggr gpl vbr'],
   // Map data in text form (GeoJSON, TopoJSON, KML, GPX, QGIS projects) shares the diagram family.
   ['diagram', 'Diagram · Map Preview', 'drawio dio geojson topojson kml gpx qgs'],
-  ['model3d', '3D · Point Cloud · USD Preview', 'stl obj ply gltf off fbx dae step stp iges igs brep sc solidcraft usd usda pcd'],
+  // Medical image headers in text form (MetaImage .mhd, detached NRRD .nhdr, and .nrrd/.mha whose first 8 KB hold
+  // no NUL byte) share the 3D family; textType() tells them apart.
+  ['model3d', '3D · Point Cloud · USD · Medical Image Preview', 'stl obj ply gltf off fbx dae step stp iges igs brep sc solidcraft usd usda pcd mhd nhdr nrrd mha'],
   // SPICE netlists and OrCAD projects share the KiCad family (no editor slot left); textType() sorts them.
   ['kicad', 'KiCad · OrCAD · SPICE Preview', 'kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks opj cir sp spi spice ckt net lib out'],
   ['dxf', 'CAD Drawing Preview', 'dxf'],

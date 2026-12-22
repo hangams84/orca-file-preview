@@ -1,0 +1,12 @@
+NRRD0004
+# synthetic phantom (File Preview)
+type: short
+dimension: 3
+space: left-posterior-superior
+sizes: 64 64 48
+space directions: (2,0,0) (0,2,0) (0,0,2.5)
+kinds: domain domain domain
+space origin: (-63,-63,-58.75)
+endian: little
+encoding: raw
+data file: detached.raw

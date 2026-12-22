@@ -1,0 +1,14 @@
+ObjectType = Image
+NDims = 3
+BinaryData = True
+BinaryDataByteOrderMSB = False
+CompressedData = True
+CompressedDataSize = 10721
+TransformMatrix = 1 0 0 0 1 0 0 0 1
+Offset = -63 -63 -58.75
+CenterOfRotation = 0 0 0
+AnatomicalOrientation = RAI
+ElementSpacing = 2 2 2.5
+DimSize = 64 64 48
+ElementType = MET_FLOAT
+ElementDataFile = phantom-z.zraw

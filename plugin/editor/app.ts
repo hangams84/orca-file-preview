@@ -183,6 +183,16 @@ export const RENDERERS: Record<string, Loader> = {
   gpkg: () => import('./renderers/gis.ts'),
   qgs: () => import('./renderers/gis.ts'),
   qgz: () => import('./renderers/gis.ts'),
+  // Medical and research imaging: DICOM, NIfTI (.nii.gz: Orca matches the longest suffix), NRRD, MetaImage
+  dcm: () => import('./renderers/medical.ts'),
+  nii: () => import('./renderers/medical.ts'),
+  'nii.gz': () => import('./renderers/medical.ts'),
+  nrrd: () => import('./renderers/medical.ts'),
+  nhdr: () => import('./renderers/medical.ts'),
+  mha: () => import('./renderers/medical.ts'),
+  mhd: () => import('./renderers/medical.ts'),
+  // NIfTI/ANALYZE .hdr with its .img (panel-only: .hdr is also Radiance HDR and ENVI)
+  hdr: () => import('./renderers/medical.ts'),
   // Generic suffixes: not registered as editors (orca-plugin.json), opened by the panel and told apart
   // by content (PyTorch zip/pickle, safetensors, GGUF).
   bin: () => import('./renderers/aimodel.ts'),
@@ -194,10 +204,10 @@ export const RENDERERS: Record<string, Loader> = {
 /** Suffixes whose renderer reads by range (RandomAccessSource): the panel hands them a File instead of
  *  its bytes, so files of any size open (AI models, ROS logs). A .db3.zstd/.mcap.zstd cannot be read by
  *  range: its renderer streams the File through the decompressor once (up to 2 GiB decompressed). */
-export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3', 'db3.zstd', 'mcap.zstd'])
+export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3', 'db3.zstd', 'mcap.zstd', 'nii'])
 
 /** Suffixes in RENDERERS that the manifest deliberately does not register (generic binaries). */
-export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl', 'config'])
+export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl', 'config', 'hdr'])
 
 /** Starts the viewer. `textFamily` is set by the text entries (editor/text/<family>.ts): Orca sends a text
  *  document without its suffix, so the exact type comes from the content (textType). */
@@ -516,6 +526,9 @@ export function textType(family: string, bytes: Uint8Array): string {
       // SPICE netlists, model libraries and simulator output (the spice renderer tells these apart)
       return 'cir'
     case 'model3d':
+      // shared with medical image headers: NRRD (attached data, or detached .nhdr) and MetaImage (.mha inline, .mhd)
+      if (/^NRRD000\d/.test(start)) return /^data ?file:/im.test(head) ? 'nhdr' : 'nrrd'
+      if (/^(ObjectType\s*=\s*Image\b|NDims\s*=)/im.test(start) && /^\s*(DimSize|ElementType)\s*=/m.test(head)) return /^\s*ElementDataFile\s*=\s*LOCAL\s*$/im.test(head) ? 'mha' : 'mhd'
       if (/^#usda\b/.test(start)) return 'usda'
       // PCD: an optional "# .PCD" comment, then VERSION/FIELDS/… header lines
       if (/^(#[^\n]*\n\s*)*VERSION\s/.test(start) && /^FIELDS\s/m.test(head) && /^DATA\s/m.test(head)) return 'pcd'
