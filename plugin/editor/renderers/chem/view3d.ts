@@ -133,6 +133,7 @@ export function createView3D(
   let picks: number[] = []
   let centre = new THREE.Vector3()
   let radius = 10
+  let fitted = false
   let userMoved = false
 
   const background = () => {
@@ -208,6 +209,8 @@ export function createView3D(
     controls.minDistance = radius * 0.05
     controls.maxDistance = dist * 15
     controls.update()
+    // for tests: what the fitted view frames
+    stage.dataset.fit = `${centre.x.toFixed(2)},${centre.y.toFixed(2)},${centre.z.toFixed(2)} r=${radius.toFixed(2)} d=${camera.position.distanceTo(centre).toFixed(2)} aspect=${camera.aspect.toFixed(3)}`
   }
 
   // ---- building the representation
@@ -643,8 +646,10 @@ export function createView3D(
       if (!sameMol || !keepCamera) {
         measureBounds(m)
         resize()
-        if (!keepCamera) {
+        // the first molecule is always fitted; later ones when the caller asks for it
+        if (!keepCamera || !fitted) {
           userMoved = false
+          fitted = true
           fit()
         }
       }

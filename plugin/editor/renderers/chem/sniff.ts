@@ -87,7 +87,8 @@ export function chemTextType(start: string, head: string): string | null {
   const all = head.split(/\r?\n/)
   if (head.length >= 65536 && all.length > 1) all.pop()
   const ls = all.filter((l) => l.trim()).slice(0, 400)
-  if (ls.length && ls.some(atomLine)) {
+  // (a damaged file whose coordinates cannot be read still opens as PDB, to say what is wrong with it)
+  if (ls.length && (ls.some(atomLine) || /^(HEADER|ATOM  |HETATM|CRYST1|MODEL |COMPND|TITLE )/.test(ls[0]))) {
     const pdbLike = ls.filter((l) => PDB_RECORDS.test(l)).length
     if (pdbLike >= ls.length * 0.8) return pdbqtText(head) ? 'pdbqt' : 'pdb'
   }

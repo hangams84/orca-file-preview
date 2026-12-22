@@ -86,6 +86,7 @@ const SD = `${MOLFILE}\n> <ID>\nX-1\n\n$$$$\n${MOLFILE.replace('ethanol', 'secon
 test('chemistry text: realistic files of every format are recognised', () => {
   assert.equal(robot(PDB), 'pdb')
   assert.equal(robot(PDB.split('\n').filter((l) => /^(ATOM|HETATM|END)/.test(l)).join('\n')), 'pdb', 'bare ATOM records')
+  assert.equal(robot('HEADER    DAMAGED\nATOM      1  N   ALA A   1      ####### #######\nEND\n'), 'pdb', 'damaged PDB still goes to the chemistry preview')
   assert.equal(robot(PDBQT), 'pdbqt')
   assert.equal(robot(MOL2), 'mol2')
   assert.equal(robot(`# made by a script\n\n${MOL2}`), 'mol2', 'comment before the first section')
@@ -124,6 +125,7 @@ test('chemistry text: other robot-family files are not taken for chemistry', () 
     '[C, O]\n',
     'fileFormatVersion: 2\nguid: 0123456789abcdef0123456789abcdef\n',
     'Hello world, this is plain text.\nIt has sentences.\n',
+    'TITLE of a report\nwritten in prose\nover several lines\n',
     'The quick brown fox jumps over the lazy dog\n',
     'name: base\nvalue: 1\n',
     '',

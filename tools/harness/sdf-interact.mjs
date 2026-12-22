@@ -4,7 +4,7 @@
 //    model that is not supplied stay listed; nothing is requested outside the page (no network)
 //  - joints: universal/ball/screw sliders move the model, a gearbox follower moves with its driver
 //  - toggles (sensors, collision) change the picture; a tree row selects a link
-//  - SDFormat 1.4; chemical .sdf (record list); binary .sdf (file facts); model.config + its folder
+//  - SDFormat 1.4; chemical .sdf (chemistry preview, then Robotics in the Field menu: record list); binary .sdf (file facts); model.config + its folder
 //  - idle: no animation frames while nothing changes
 // Screenshots and results.json go to --out (default .orca/sdf-interact).
 //
@@ -171,6 +171,12 @@ async function finish(name, page, errors, outside = []) {
 {
   const name = 'chemical'
   const { page, errors } = await open('sample-chemical.sdf')
+  // a chemical SD file opens in the chemistry preview; the Field menu switches it to Robotics
+  const chem = await page.evaluate(() => ({ field: document.body.dataset.field, format: document.body.dataset.chemFormat, records: document.body.dataset.chemRecords }))
+  record(`${name}: opens in the chemistry preview (Field menu: chemistry)`, chem.field === 'chem' && chem.format === 'sdf' && chem.records === '4', JSON.stringify(chem))
+  await page.selectOption('.fp-toolbar select.fp-field', 'robot')
+  await page.waitForFunction(() => document.body.dataset.field === 'robot' && ['ready', 'error'].includes(document.body.dataset.state ?? ''), null, { timeout: 30000, polling: 100 })
+  await page.waitForTimeout(300)
   const note = await text(page, '.fp-sdf-note')
   const lines = await page.locator('.fp-text .ln').count()
   record(`${name}: labelled as chemical data with 4 records, shown as text`, /Chemical structure data/.test(note) && /4 records/.test(note) && lines > 20, `${note.slice(0, 120)}; ${lines} lines`)
