@@ -1,0 +1,269 @@
+__MWOPC_PACKAGE_BEGIN__
+__MWOPC_PART_BEGIN__ /[Content_Types].xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="png" ContentType="image/png"/>
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+</Types>
+
+__MWOPC_PART_BEGIN__ /_rels/.rels
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Target="simulink/blockdiagram.xml" Type="http://schemas.mathworks.com/simulink/2010/relationships/blockDiagram"/>
+  <Relationship Id="rId2" Target="metadata/coreProperties.xml" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"/>
+  <Relationship Id="rId3" Target="metadata/thumbnail.png" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/>
+</Relationships>
+
+__MWOPC_PART_BEGIN__ /metadata/coreProperties.xml
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <cp:category>model</cp:category>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">2026-01-15T09:30:00Z</dcterms:modified>
+  <cp:version>R2025a</cp:version>
+</cp:coreProperties>
+
+__MWOPC_PART_BEGIN__ /metadata/mwcoreProperties.xml
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<mwcoreProperties xmlns="http://schemas.mathworks.com/package/2012/coreProperties">
+  <contentType>application/vnd.mathworks.simulink.model</contentType>
+  <matlabRelease>R2025a</matlabRelease>
+</mwcoreProperties>
+
+__MWOPC_PART_BEGIN__ /metadata/thumbnail.png BASE64
+iVBORw0KGgoAAAANSUhEUgAAAKAAAABgCAYAAACaJ3mZAAABkElEQVR4nO3WwVHDUBAFQYdDEERC
+7ARAAlx0MUEYabyrPvRdr3aq9B/HcTyh8qg/gHsTICkBkhIgKQGSEiApAZISICkBkhIgKQGSEiAp
+AZISICkBkhIgKQGSEiApAZISICkBkhIgKQGSEiApAZISICkBkhIgKQGSEiApAZISICkBkrpNgB+f
+X6l6/7sSoAAFeGWA3z+/lxOgAAX4pgQowHkBTnwrbQ2wftu+uu2lAP/7SAKct0uAQw61dZcAhxxq
+6y4BDjnU1l0CHHKorbsEOORQW3cJcMihtu4S4JBDbd21LsCzlYfaukuAQw61ddeqALf+qrbuEuCQ
+Q23dJcAhh9q6S4BDDrV1lwCHHGrrLgEOOdTWXQIccqitu9IAz7D1UGfvKl0e4ERbA5xOgAIUoADv
+63YBTnwnbSZAAQqQ+xIgKQGSEiApAZISICkBkhIgKQGSEiApAZISICkBkhIgKQGSEiApAZISICkB
+khIgKQGSEiApAZISICkBkhIgKQGSEiApAZISICkBkhIgKQGS+gMeW79TL+X8DQAAAABJRU5ErkJg
+gg==
+__MWOPC_PART_BEGIN__ /simulink/blockdiagram.xml
+<?xml version="1.0" encoding="utf-8"?>
+<ModelInformation Version="1.0">
+  <Model Name="sample_loop">
+    <P Name="Version">10.7</P>
+    <P Name="SavedCharacterEncoding">UTF-8</P>
+    <System Ref="system_root"/>
+  </Model>
+</ModelInformation>
+
+__MWOPC_PART_BEGIN__ /simulink/configSet0.xml
+<?xml version="1.0" encoding="utf-8"?>
+<ConfigSet>
+  <Object ClassName="Simulink.ConfigSet">
+    <Object ClassName="Simulink.SolverCC">
+      <P Name="StartTime">0.0</P>
+      <P Name="StopTime">20</P>
+      <P Name="SolverType">Variable-step</P>
+      <P Name="Solver">ode45</P>
+      <P Name="RelTol">1e-3</P>
+      <P Name="MaxStep">auto</P>
+    </Object>
+  </Object>
+</ConfigSet>
+
+__MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
+<?xml version="1.0" encoding="utf-8"?>
+<System>
+    <Block BlockType="Step" Name="Setpoint" SID="1">
+      <P Name="Position">[40, 98, 70, 132]</P>
+      <P Name="Time">1</P>
+      <P Name="After">1</P>
+    </Block>
+    <Block BlockType="Sum" Name="Error" SID="2">
+      <P Name="Position">[120, 105, 140, 125]</P>
+      <P Name="IconShape">round</P>
+      <P Name="Inputs">|+-</P>
+      <P Name="Ports">[2, 1]</P>
+    </Block>
+    <Block BlockType="SubSystem" Name="Controller" SID="3">
+      <P Name="Position">[185, 90, 285, 140]</P>
+      <P Name="Ports">[1, 1]</P>
+      <System Ref="system_3"/>
+    </Block>
+    <Block BlockType="TransferFcn" Name="Plant" SID="4">
+      <P Name="Position">[335, 92, 435, 138]</P>
+      <P Name="Numerator">[1]</P>
+      <P Name="Denominator">[0.5 1.5 1]</P>
+    </Block>
+    <Block BlockType="Scope" Name="Response" SID="5">
+      <P Name="Position">[500, 99, 530, 131]</P>
+      <P Name="NumInputPorts">1</P>
+    </Block>
+    <Block BlockType="SubSystem" Name="Mode Logic" SID="6">
+      <P Name="Position">[185, 200, 285, 250]</P>
+      <P Name="Ports">[1, 1]</P>
+      <P Name="SFBlockType">Chart</P>
+      <System Ref="system_6"/>
+    </Block>
+    <Block BlockType="Display" Name="Mode" SID="7">
+      <P Name="Position">[335, 210, 405, 240]</P>
+
+    </Block>
+    <Block BlockType="Saturate" Name="Limiter" SID="8">
+      <P Name="Position">[300, 300, 330, 330]</P>
+      <P Name="UpperLimit">10</P>
+      <P Name="LowerLimit">-10</P>
+      <P Name="Orientation">left</P>
+    </Block>
+    <Line>
+      <P Name="Src">1#out:1</P>
+      <P Name="Dst">2#in:1</P>
+    </Line>
+    <Line>
+      <P Name="Src">2#out:1</P>
+      <P Name="Dst">3#in:1</P>
+    </Line>
+    <Line>
+      <P Name="Src">3#out:1</P>
+      <P Name="Dst">4#in:1</P>
+    </Line>
+    <Line>
+      <P Name="Src">4#out:1</P>
+      <P Name="Points">[25, 0]</P>
+      <Branch>
+        <P Name="Points">[0, 0]</P>
+        <P Name="Dst">5#in:1</P>
+      </Branch>
+      <Branch>
+        <P Name="Points">[0, 70; -320, 0; 0, -55]</P>
+        <P Name="Dst">2#in:2</P>
+      </Branch>
+      <Branch>
+        <P Name="Points">[0, 150; -300, 0; 0, -40]</P>
+        <P Name="Dst">6#in:1</P>
+      </Branch>
+    </Line>
+    <Line>
+      <P Name="Src">6#out:1</P>
+      <P Name="Dst">7#in:1</P>
+    </Line>
+</System>
+
+__MWOPC_PART_BEGIN__ /simulink/systems/system_3.xml
+<?xml version="1.0" encoding="utf-8"?>
+<System>
+    <Block BlockType="Inport" Name="e" SID="9">
+      <P Name="Position">[20, 98, 50, 112]</P>
+
+    </Block>
+    <Block BlockType="Gain" Name="Kp" SID="10">
+      <P Name="Position">[110, 40, 150, 70]</P>
+      <P Name="Gain">2.4</P>
+    </Block>
+    <Block BlockType="Gain" Name="Ki" SID="11">
+      <P Name="Position">[110, 90, 150, 120]</P>
+      <P Name="Gain">0.8</P>
+    </Block>
+    <Block BlockType="Integrator" Name="Integral" SID="12">
+      <P Name="Position">[190, 90, 220, 120]</P>
+      <P Name="InitialCondition">0</P>
+    </Block>
+    <Block BlockType="Derivative" Name="Rate" SID="13">
+      <P Name="Position">[110, 145, 150, 175]</P>
+
+    </Block>
+    <Block BlockType="Gain" Name="Kd" SID="14">
+      <P Name="Position">[190, 145, 230, 175]</P>
+      <P Name="Gain">0.05</P>
+    </Block>
+    <Block BlockType="Sum" Name="Combine" SID="15">
+      <P Name="Position">[280, 95, 300, 115]</P>
+      <P Name="Inputs">+++</P>
+      <P Name="Ports">[3, 1]</P>
+    </Block>
+    <Block BlockType="Outport" Name="u" SID="16">
+      <P Name="Position">[350, 98, 380, 112]</P>
+
+    </Block>
+    <Line>
+      <P Name="Src">9#out:1</P>
+      <P Name="Points">[20, 0]</P>
+      <Branch>
+        <P Name="Points">[0, -50]</P>
+        <P Name="Dst">10#in:1</P>
+      </Branch>
+      <Branch>
+        <P Name="Points">[0, 0]</P>
+        <P Name="Dst">11#in:1</P>
+      </Branch>
+      <Branch>
+        <P Name="Points">[0, 55]</P>
+        <P Name="Dst">13#in:1</P>
+      </Branch>
+    </Line>
+    <Line>
+      <P Name="Src">10#out:1</P>
+      <P Name="Dst">15#in:1</P>
+    </Line>
+    <Line>
+      <P Name="Src">11#out:1</P>
+      <P Name="Dst">12#in:1</P>
+    </Line>
+    <Line>
+      <P Name="Src">12#out:1</P>
+      <P Name="Dst">15#in:2</P>
+    </Line>
+    <Line>
+      <P Name="Src">13#out:1</P>
+      <P Name="Dst">14#in:1</P>
+    </Line>
+    <Line>
+      <P Name="Src">14#out:1</P>
+      <P Name="Dst">15#in:3</P>
+    </Line>
+    <Line>
+      <P Name="Src">15#out:1</P>
+      <P Name="Dst">16#in:1</P>
+    </Line>
+</System>
+
+__MWOPC_PART_BEGIN__ /simulink/systems/system_6.xml
+<?xml version="1.0" encoding="utf-8"?>
+<System>
+    <Block BlockType="Inport" Name="y" SID="17">
+      <P Name="Position">[20, 98, 50, 112]</P>
+
+    </Block>
+    <Block BlockType="S-Function" Name=" SFunction " SID="18">
+      <P Name="Position">[180, 95, 230, 135]</P>
+      <P Name="FunctionName">sf_sfun</P>
+      <P Name="Ports">[1, 1]</P>
+    </Block>
+    <Block BlockType="Outport" Name="mode" SID="19">
+      <P Name="Position">[300, 98, 330, 112]</P>
+
+    </Block>
+    <Line>
+      <P Name="Src">17#out:1</P>
+      <P Name="Dst">18#in:1</P>
+    </Line>
+    <Line>
+      <P Name="Src">18#out:1</P>
+      <P Name="Dst">19#in:1</P>
+    </Line>
+</System>
+
+__MWOPC_PART_BEGIN__ /simulink/stateflow/chart_6.xml
+<?xml version="1.0" encoding="utf-8"?>
+<chart id="6">
+  <P Name="name">Mode Logic</P>
+  <P Name="chartType">Chart</P>
+  <Children>
+    <state SSID="2"><P Name="labelString">Idle
+entry: mode = 0;</P></state>
+    <state SSID="3"><P Name="labelString">Tracking
+entry: mode = 1;</P></state>
+    <state SSID="4"><P Name="labelString">Saturated</P></state>
+    <transition SSID="5"><P Name="labelString">[y &gt; 0.1]</P></transition>
+    <transition SSID="6"><P Name="labelString">[abs(y) &gt; 9]</P></transition>
+    <transition SSID="7"><P Name="labelString">[abs(y) &lt; 8]</P></transition>
+    <data SSID="8" name="y"><P Name="scope">INPUT_DATA</P></data>
+    <data SSID="9" name="mode"><P Name="scope">OUTPUT_DATA</P></data>
+  </Children>
+</chart>
+
+__MWOPC_PACKAGE_END__

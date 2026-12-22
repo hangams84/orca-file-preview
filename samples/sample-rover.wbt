@@ -1,0 +1,205 @@
+#VRML_SIM R2023b utf8
+# Synthetic Webots world: a two-wheeled robot with an arm (a local PROTO), a lift on a slider, sensors,
+# DEF/USE, an indexed face set, an elevation grid and a web PROTO (shown as a placeholder).
+
+EXTERNPROTO "sim/protos/SampleGripperArm.proto"
+EXTERNPROTO "webots://projects/objects/floors/protos/RectangleArena.proto"
+
+WorldInfo {
+  info [
+    "Synthetic sample world"
+  ]
+  basicTimeStep 16
+  coordinateSystem "ENU"
+}
+Viewpoint {
+  orientation -0.25 0.2 0.95 1.9
+  position 1.4 -1.6 1.2
+}
+DirectionalLight {
+  direction -0.4 0.3 -1
+  color 1 0.98 0.9
+}
+RectangleArena {
+  floorSize 3 3
+}
+DEF RAMP Solid {
+  translation 0.9 0.6 0
+  name "ramp"
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.55 0.5 0.45
+        roughness 1
+      }
+      geometry IndexedFaceSet {
+        coord Coordinate {
+          point [ 0 0 0, 0.4 0 0, 0.4 0.3 0, 0 0.3 0, 0 0 0.15, 0 0.3 0.15 ]
+        }
+        coordIndex [ 0 1 2 3 -1, 0 4 1 -1, 3 2 5 -1, 0 3 5 4 -1, 1 4 5 2 -1 ]
+      }
+    }
+  ]
+  boundingObject Box { size 0.4 0.3 0.15 }
+}
+Solid {
+  translation -0.8 0.8 0
+  name "hills"
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.35 0.55 0.3
+        roughness 1
+      }
+      geometry ElevationGrid {
+        xDimension 5
+        yDimension 5
+        xSpacing 0.15
+        ySpacing 0.15
+        height [ 0 0 0 0 0, 0 0.05 0.08 0.05 0, 0 0.08 0.14 0.08 0, 0 0.05 0.08 0.05 0, 0 0 0 0 0 ]
+      }
+    }
+  ]
+}
+DEF ROVER Robot {
+  translation 0 0 0.06
+  name "rover"
+  controller "<generic>"
+  children [
+    DEF BODY Pose {
+      translation 0 0 0.03
+      children [
+        Shape {
+          appearance DEF BLUE PBRAppearance {
+            baseColor 0.2 0.4 0.85
+            roughness 0.5
+            metalness 0
+          }
+          geometry Box {
+            size 0.3 0.2 0.08
+          }
+        }
+      ]
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 1 0
+        anchor 0 0.12 0
+      }
+      device [
+        RotationalMotor {
+          name "left wheel motor"
+          maxVelocity 12
+        }
+        PositionSensor {
+          name "left wheel sensor"
+        }
+      ]
+      endPoint Solid {
+        translation 0 0.12 0
+        rotation 1 0 0 1.5708
+        children [
+          DEF WHEEL Shape {
+            appearance PBRAppearance {
+              baseColor 0.1 0.1 0.1
+              roughness 1
+            }
+            geometry Cylinder {
+              height 0.03
+              radius 0.06
+            }
+          }
+        ]
+        name "left wheel"
+        boundingObject USE WHEEL
+        physics Physics {
+        }
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 1 0
+        anchor 0 -0.12 0
+      }
+      device [
+        RotationalMotor {
+          name "right wheel motor"
+          maxVelocity 12
+        }
+      ]
+      endPoint Solid {
+        translation 0 -0.12 0
+        rotation 1 0 0 1.5708
+        children [
+          USE WHEEL
+        ]
+        name "right wheel"
+        boundingObject USE WHEEL
+        physics Physics {
+        }
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position 0.04
+        axis 0 0 1
+      }
+      device [
+        LinearMotor {
+          name "lift motor"
+          minPosition 0
+          maxPosition 0.12
+        }
+      ]
+      endPoint Solid {
+        translation -0.08 0 0.11
+        children [
+          Shape {
+            appearance USE BLUE
+            geometry Box {
+              size 0.06 0.12 0.04
+            }
+          }
+          SampleGripperArm {
+            translation 0 0 0.02
+            reach 0.22
+            color 0.9 0.6 0.1
+          }
+        ]
+        name "lift"
+      }
+    }
+    DistanceSensor {
+      translation 0.15 0.05 0.03
+      rotation 0 0 1 0.3
+      name "ds left"
+    }
+    DistanceSensor {
+      translation 0.15 -0.05 0.03
+      rotation 0 0 1 -0.3
+      name "ds right"
+    }
+    Camera {
+      translation 0.14 0 0.09
+      name "front camera"
+      width 160
+      height 120
+    }
+    Lidar {
+      translation 0 0 0.1
+      name "lidar"
+      horizontalResolution 256
+      fieldOfView 6.28
+      numberOfLayers 1
+      maxRange 4
+    }
+    InertialUnit {
+      name "imu"
+    }
+  ]
+  boundingObject USE BODY
+  physics Physics {
+    density -1
+    mass 2.5
+  }
+}

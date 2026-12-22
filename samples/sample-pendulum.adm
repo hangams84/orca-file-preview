@@ -1,0 +1,191 @@
+ADAMS/View model: double pendulum with a sliding base (synthetic sample)
+!
+!-------------------------------- SYSTEM UNITS ---------------------------------
+!
+UNITS/
+, FORCE = NEWTON
+, MASS = KILOGRAM
+, LENGTH = MILLIMETER
+, TIME = SECOND
+!
+ACCGRAV/
+, KGRAV = -9806.65
+!
+!----------------------------------- PARTS -------------------------------------
+!
+!                            adams_view_name='ground'
+PART/1
+, GROUND
+!
+!                            adams_view_name='MARKER_1'
+MARKER/1
+, PART = 1
+!                            adams_view_name='rail_start'
+MARKER/2
+, PART = 1
+, QP = -400, 0, 600
+, REULER = 90D, 90D, 0D
+!                            adams_view_name='rail_end'
+MARKER/3
+, PART = 1
+, QP = 400, 0, 600
+!
+!                            adams_view_name='carriage'
+PART/2
+, MASS = 2.5
+, CM = 20
+, IP = 4000, 4000, 4000
+!
+MARKER/20
+, PART = 2
+, QP = 0, 0, 600
+!                            adams_view_name='slide_j'
+MARKER/21
+, PART = 2
+, QP = 0, 0, 600
+, REULER = 90D, 90D, 0D
+!                            adams_view_name='hinge_top'
+MARKER/22
+, PART = 2
+, QP = 0, -40, 600
+, REULER = 0D, 90D, 0D
+!                            adams_view_name='carriage_box'
+MARKER/23
+, PART = 2
+, QP = -60, -30, 570
+!
+!                            adams_view_name='upper_link'
+PART/3
+, MASS = 1.2
+, CM = 30
+, IP = 9000, 9000, 300
+!
+MARKER/30
+, PART = 3
+, QP = 0, -40, 450
+!                            adams_view_name='hinge_top_i'
+MARKER/31
+, PART = 3
+, QP = 0, -40, 600
+, REULER = 0D, 90D, 0D
+!                            adams_view_name='upper_cyl'
+MARKER/32
+, PART = 3
+, QP = 0, -40, 600
+, REULER = 0D, 180D, 0D
+!                            adams_view_name='hinge_mid'
+MARKER/33
+, PART = 3
+, QP = 0, -50, 300
+, REULER = 0D, 90D, 0D
+!
+!                            adams_view_name='lower_link'
+PART/4
+, MASS = 0.8
+, CM = 40
+, IP = 4000, 4000, 200
+, QG = 0, 0, 0
+!
+MARKER/40
+, PART = 4
+, QP = 0, -50, 175
+!                            adams_view_name='hinge_mid_j'
+MARKER/41
+, PART = 4
+, QP = 0, -50, 300
+, REULER = 0D, 90D, 0D
+!                            adams_view_name='lower_cyl'
+MARKER/42
+, PART = 4
+, QP = 0, -50, 300
+, REULER = 0D, 180D, 0D
+!                            adams_view_name='bob'
+MARKER/43
+, PART = 4
+, QP = 0, -50, 50
+!
+!------------------------------ GRAPHICS -------------------------------------
+!
+!                            adams_view_name='rail'
+GRAPHICS/1
+, CYLINDER
+, CM = 2
+, LENGTH = 800
+, RADIUS = 8
+!                            adams_view_name='carriage_shape'
+GRAPHICS/2
+, BOX
+, CORNER = 23
+, X = 120
+, Y = 60
+, Z = 60
+!                            adams_view_name='upper_shape'
+GRAPHICS/3
+, CYLINDER
+, CM = 32
+, LENGTH = 300
+, RADIUS = 12
+!                            adams_view_name='lower_shape'
+GRAPHICS/4
+, FRUSTUM
+, CM = 42
+, LENGTH = 250
+, TOP = 6
+, BOTTOM = 10
+!                            adams_view_name='bob_shape'
+GRAPHICS/5
+, ELLIPSOID
+, CM = 43
+, XSCALE = 60
+, YSCALE = 60
+, ZSCALE = 60
+!
+!------------------------------- CONSTRAINTS ------------------------------------
+!
+!                            adams_view_name='slide'
+JOINT/1
+, TRANSLATIONAL
+, I = 21
+, J = 2
+!                            adams_view_name='shoulder'
+JOINT/2
+, REVOLUTE
+, I = 31
+, J = 22
+!                            adams_view_name='elbow'
+JOINT/3
+, REVOLUTE
+, I = 41
+, J = 33
+!
+!                            adams_view_name='drive'
+MOTION/1
+, JOINT = 1
+, TRANSLATIONAL
+, FUNCTION = 150*SIN(2*PI*0.5*TIME)
+!
+!------------------------------- FORCES -----------------------------------------
+!
+!                            adams_view_name='elbow_damper'
+SFORCE/1
+, ROTATION
+, I = 41
+, J = 33
+, FUNCTION = -50*WZ(41,33)
+!
+!------------------------------- OUTPUT -----------------------------------------
+!
+!                            adams_view_name='bob_motion'
+REQUEST/1
+, DISPLACEMENT
+, I = 43
+, J = 1
+!
+OUTPUT/
+, REQSAVE
+, GRSAVE
+!
+RESULTS/
+, XRF
+!
+END

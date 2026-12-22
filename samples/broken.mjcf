@@ -1,0 +1,4 @@
+<mujoco model="cut">
+  <worldbody>
+    <body name="a">
+      <geom type="box" size="0.1 0.1 0.1"

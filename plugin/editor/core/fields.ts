@@ -2,6 +2,7 @@
  *  file. The viewer opens the field the content suggests and offers the others in a toolbar menu ("Field");
  *  the person's choice is remembered for that file (by content) in this frame's localStorage. */
 import type { Renderer } from './types.ts'
+import { binField, mdlField, protoField, xmlField } from '../renderers/sim/sniff.ts'
 
 export interface FieldOption {
   id: string
@@ -25,6 +26,15 @@ export function looksMdl(bytes: Uint8Array): boolean {
 
 const robot = (): Promise<{ render: Renderer }> => import('../renderers/sdf.ts')
 const chem = (): Promise<{ render: Renderer }> => import('../renderers/chem.ts')
+// Simulation and dynamics (renderers/sim): .xml, .proto, .mdl and the panel-only .bin
+const mjcf = (): Promise<{ render: Renderer }> => import('../renderers/mjcf.ts')
+const urdf = (): Promise<{ render: Renderer }> => import('../renderers/urdf.ts')
+const xmltree = (): Promise<{ render: Renderer }> => import('../renderers/xmltree.ts')
+const webots = (): Promise<{ render: Renderer }> => import('../renderers/webots.ts')
+const protobuf = (): Promise<{ render: Renderer }> => import('../renderers/protobuf.ts')
+const simulink = (): Promise<{ render: Renderer }> => import('../renderers/simulink.ts')
+const simbin = (): Promise<{ render: Renderer }> => import('../renderers/simbin.ts')
+const aimodel = (): Promise<{ render: Renderer }> => import('../renderers/aimodel.ts')
 
 export const FIELDS: Record<string, FieldSet> = {
   sdf: {
@@ -33,6 +43,36 @@ export const FIELDS: Record<string, FieldSet> = {
       { id: 'chem', ko: '화학 · MDL SD 파일', en: 'Chemistry · MDL SD file', load: chem }
     ],
     detect: (b) => (looksMdl(b) ? 'chem' : 'robot')
+  },
+  xml: {
+    options: [
+      { id: 'mjcf', ko: '시뮬레이션 · MuJoCo MJCF', en: 'Simulation · MuJoCo MJCF', load: mjcf },
+      { id: 'urdf', ko: '로봇 · URDF', en: 'Robotics · URDF', load: urdf },
+      { id: 'sdf', ko: '로봇 · Gazebo SDFormat', en: 'Robotics · Gazebo SDFormat', load: robot },
+      { id: 'xml', ko: '일반 · XML 트리', en: 'General · XML tree', load: xmltree }
+    ],
+    detect: xmlField
+  },
+  proto: {
+    options: [
+      { id: 'webots', ko: '시뮬레이션 · Webots PROTO', en: 'Simulation · Webots PROTO', load: webots },
+      { id: 'protobuf', ko: '소프트웨어 · Protocol Buffers 스키마', en: 'Software · Protocol Buffers schema', load: protobuf }
+    ],
+    detect: protoField
+  },
+  mdl: {
+    options: [
+      { id: 'simulink', ko: '동역학 · Simulink 모델', en: 'Dynamics · Simulink model', load: simulink },
+      { id: 'other', ko: '기타 · 게임 엔진 모델 등 (파일 정보)', en: 'Other · game-engine model etc. (file facts)', load: simbin }
+    ],
+    detect: mdlField
+  },
+  bin: {
+    options: [
+      { id: 'ai', ko: 'AI · 모델 가중치', en: 'AI · model weights', load: aimodel },
+      { id: 'adams', ko: '동역학 · Adams View 바이너리', en: 'Dynamics · Adams View binary', load: simbin }
+    ],
+    detect: binField
   }
 }
 

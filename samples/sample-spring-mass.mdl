@@ -1,0 +1,208 @@
+# Synthetic Simulink model: a mass-spring-damper with a parameter subsystem
+Model {
+  Name			  "spring_mass"
+  Version		  9.3
+  SavedCharacterEncoding  "UTF-8"
+  Array {
+    Type		    "Handle"
+    Dimension		    1
+    Simulink.ConfigSet {
+      $ObjectID		      1
+      Name		      "Configuration"
+      Array {
+	Type			"Handle"
+	Dimension		1
+	Simulink.SolverCC {
+	  $ObjectID		  2
+	  StartTime		  "0.0"
+	  StopTime		  "15"
+	  SolverType		  "Fixed-step"
+	  Solver		  "ode4"
+	  FixedStep		  "0.001"
+	}
+      }
+    }
+  }
+  BlockDefaults {
+    ForegroundColor	    "black"
+  }
+  System {
+    Name		    "spring_mass"
+    Location		    [100, 100, 900, 520]
+    Block {
+      BlockType		      Step
+      Name		      "Force"
+      SID		      "1"
+      Position		      [30, 83, 60, 117]
+      Time		      "0.5"
+    }
+    Block {
+      BlockType		      Sum
+      Name		      "Net force"
+      SID		      "2"
+      Ports		      [3, 1]
+      Position		      [110, 80, 130, 120]
+      Inputs		      "+--"
+    }
+    Block {
+      BlockType		      Gain
+      Name		      "1/m"
+      SID		      "3"
+      Position		      [165, 85, 205, 115]
+      Gain		      "1/2.0"
+    }
+    Block {
+      BlockType		      Integrator
+      Name		      "v"
+      SID		      "4"
+      Position		      [245, 85, 275, 115]
+    }
+    Block {
+      BlockType		      Integrator
+      Name		      "x"
+      SID		      "5"
+      Position		      [330, 85, 360, 115]
+    }
+    Block {
+      BlockType		      SubSystem
+      Name		      "Spring and damper"
+      SID		      "6"
+      Ports		      [2, 2]
+      Position		      [230, 170, 330, 230]
+      Orientation	      "left"
+      System {
+	Name			"Spring and damper"
+	Block {
+	  BlockType		  Inport
+	  Name			  "x"
+	  SID			  "7"
+	  Position		  [25, 43, 55, 57]
+	}
+	Block {
+	  BlockType		  Inport
+	  Name			  "v"
+	  SID			  "8"
+	  Position		  [25, 113, 55, 127]
+	  Port			  "2"
+	}
+	Block {
+	  BlockType		  Gain
+	  Name			  "k"
+	  SID			  "9"
+	  Position		  [100, 35, 140, 65]
+	  Gain			  "40"
+	}
+	Block {
+	  BlockType		  Gain
+	  Name			  "c"
+	  SID			  "10"
+	  Position		  [100, 105, 140, 135]
+	  Gain			  "1.2"
+	}
+	Block {
+	  BlockType		  Outport
+	  Name			  "Fk"
+	  SID			  "11"
+	  Position		  [200, 43, 230, 57]
+	}
+	Block {
+	  BlockType		  Outport
+	  Name			  "Fc"
+	  SID			  "12"
+	  Position		  [200, 113, 230, 127]
+	  Port			  "2"
+	}
+	Line {
+	  SrcBlock		  "x"
+	  SrcPort		  1
+	  DstBlock		  "k"
+	  DstPort		  1
+	}
+	Line {
+	  SrcBlock		  "v"
+	  SrcPort		  1
+	  DstBlock		  "c"
+	  DstPort		  1
+	}
+	Line {
+	  SrcBlock		  "k"
+	  SrcPort		  1
+	  DstBlock		  "Fk"
+	  DstPort		  1
+	}
+	Line {
+	  SrcBlock		  "c"
+	  SrcPort		  1
+	  DstBlock		  "Fc"
+	  DstPort		  1
+	}
+      }
+    }
+    Block {
+      BlockType		      Scope
+      Name		      "Position"
+      SID		      "13"
+      Position		      [420, 84, 450, 116]
+    }
+    Line {
+      SrcBlock		      "Force"
+      SrcPort		      1
+      DstBlock		      "Net force"
+      DstPort		      1
+    }
+    Line {
+      SrcBlock		      "Net force"
+      SrcPort		      1
+      DstBlock		      "1/m"
+      DstPort		      1
+    }
+    Line {
+      SrcBlock		      "1/m"
+      SrcPort		      1
+      DstBlock		      "v"
+      DstPort		      1
+    }
+    Line {
+      SrcBlock		      "v"
+      SrcPort		      1
+      Points		      [15, 0]
+      Branch {
+	DstBlock		"x"
+	DstPort			1
+      }
+      Branch {
+	Points			[0, 105]
+	DstBlock		"Spring and damper"
+	DstPort			2
+      }
+    }
+    Line {
+      SrcBlock		      "x"
+      SrcPort		      1
+      Points		      [25, 0]
+      Branch {
+	DstBlock		"Position"
+	DstPort			1
+      }
+      Branch {
+	Points			[0, 85]
+	DstBlock		"Spring and damper"
+	DstPort			1
+      }
+    }
+    Line {
+      SrcBlock		      "Spring and damper"
+      SrcPort		      1
+      Points		      [-115, 0; 0, -100]
+      DstBlock		      "Net force"
+      DstPort		      2
+    }
+    Line {
+      SrcBlock		      "Spring and damper"
+      SrcPort		      2
+      Points		      [-125, 0; 0, -100]
+      DstBlock		      "Net force"
+      DstPort		      3
+    }
+  }
+}

@@ -13,7 +13,7 @@
     "customEditors": [
       {
         "id": "office",
-        "title": "Office · PDF Preview",
+        "title": "Office · PDF · Simulation Model Preview",
         "extensions": [
           ".docx",
           ".doc",
@@ -25,7 +25,17 @@
           ".ods",
           ".hwp",
           ".hwpx",
-          ".pdf"
+          ".pdf",
+          ".slx",
+          ".mdl",
+          ".rdyn",
+          ".ttt",
+          ".ttm",
+          ".adm",
+          ".mjcf",
+          ".xml",
+          ".wbt",
+          ".proto"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -352,7 +362,13 @@
           ".mol2",
           ".mol",
           ".smi",
-          ".smiles"
+          ".smiles",
+          ".mjcf",
+          ".xml",
+          ".mdl",
+          ".adm",
+          ".wbt",
+          ".proto"
         ],
         "entry": "editor/text/robot.ts",
         "contentKind": "text",

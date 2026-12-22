@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A synthetic test-bench configuration: generic XML, shown as a collapsible tree. -->
+<benchConfig version="2.1" xmlns:x="urn:example:bench">
+  <station id="A1" kind="dynamometer">
+    <channel name="torque" unit="N*m" rate="1000"/>
+    <channel name="speed" unit="rpm" rate="1000"/>
+    <limits><max channel="torque">250</max><max channel="speed">6000</max></limits>
+  </station>
+  <station id="B2" kind="shaker">
+    <channel name="accel_x" unit="m/s^2" rate="5000"/>
+    <channel name="accel_y" unit="m/s^2" rate="5000"/>
+    <channel name="accel_z" unit="m/s^2" rate="5000"/>
+    <profile type="sine-sweep" from="5" to="2000" octavesPerMinute="1"/>
+  </station>
+  <schedule>
+    <run station="A1" start="08:00" duration="PT2H"/>
+    <run station="B2" start="10:30" duration="PT45M"/>
+    <x:note><![CDATA[Runs are placeholders <not real>.]]></x:note>
+  </schedule>
+</benchConfig>
