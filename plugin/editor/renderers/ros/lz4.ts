@@ -2,6 +2,20 @@
  *  (roslz4) and MCAP chunks. Linked and independent blocks, optional checksums (not verified), skippable
  *  frames, concatenated frames. Output is capped (decompression bombs). */
 
+import { core, CoreError } from '../../core/fpcore.ts'
+
+/** Runs the Rust kernel (fpcore.wasm) when it is loaded; null means "use the TypeScript code". */
+function viaCore(run: (c: NonNullable<ReturnType<typeof core>>) => Uint8Array): Uint8Array | null {
+  const c = core()
+  if (!c) return null
+  try {
+    return run(c)
+  } catch (e) {
+    if (e instanceof CoreError) throw new Lz4Error(e.message)
+    return null // a WebAssembly failure (memory): the TypeScript code takes over
+  }
+}
+
 export class Lz4Error extends Error {
   constructor(message: string) {
     super(message)
@@ -82,6 +96,8 @@ function block(src: Uint8Array, out: Out): void {
 
 /** Decodes a raw LZ4 block. `size`: expected output size (a hint; the output grows as needed). */
 export function lz4Block(src: Uint8Array, size = src.length * 4, cap = 1 << 30): Uint8Array {
+  const fast = viaCore((c) => c.lz4Block(src, size, cap))
+  if (fast) return fast
   const out = new Out(size, cap)
   block(src, out)
   return out.buf.subarray(0, out.n)
@@ -91,6 +107,8 @@ const MAGIC = 0x184d2204
 
 /** Decodes LZ4 frame data (one or more frames). `size`: the decompressed size when known. */
 export function lz4Frame(src: Uint8Array, size = src.length * 4, cap = 1 << 30): Uint8Array {
+  const fast = viaCore((c) => c.lz4Frame(src, size, cap))
+  if (fast) return fast
   const out = new Out(size || src.length * 4, cap)
   const dv = new DataView(src.buffer, src.byteOffset, src.byteLength)
   let i = 0

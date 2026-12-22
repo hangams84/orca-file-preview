@@ -4,6 +4,7 @@ import { formatBytes, makeTr } from './core/i18n.ts'
 import { PreviewError, type PreviewContext, type RandomAccessSource, type Renderer, type ThemeName } from './core/types.ts'
 import { createShell, installStyles, showLoading, showMessage, type Shell } from './core/ui.ts'
 import { CONVERTIBLE, encodingLabel, lostBytes, sameSource, sourceEncoding, toUtf8, utf8Name } from './core/recode.ts'
+import { coreStatus, loadCore } from './core/wasm.ts'
 
 type Loader = () => Promise<{ render: Renderer }>
 
@@ -354,7 +355,9 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
       }
     }
     try {
-      const mod = await load()
+      // the Rust core (fpcore.wasm) loads beside the renderer; without it the kernels run in TypeScript
+      const [mod, fast] = await Promise.all([load(), loadCore()])
+      document.body.dataset.core = fast ? 'rust' : (coreStatus() ?? 'off')
       if (gen !== generation) return
       const done = await mod.render(ctx)
       if (gen !== generation) {

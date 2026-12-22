@@ -1,0 +1,12 @@
+[package]
+name = "fpcore"
+version = "1.0.1"
+edition = "2024"
+license = "MIT"
+description = "File Preview's compute core: decompressors and pixel kernels, compiled to WebAssembly for the Orca plugins"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
