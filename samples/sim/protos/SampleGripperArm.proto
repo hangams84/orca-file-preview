@@ -1,0 +1,91 @@
+#VRML_SIM R2023b utf8
+# Synthetic PROTO: a two-joint gripper arm. The template block below is listed, never run.
+# template language: javascript
+
+PROTO SampleGripperArm [
+  field SFVec3f    translation 0 0 0
+  field SFRotation rotation    0 0 1 0
+  field SFString   name        "gripper arm"
+  field SFFloat    reach       0.2            # length of the upper segment
+  field SFColor    color       0.8 0.8 0.8
+  hiddenField SFFloat shoulderPosition 0.3
+]
+{
+  %< const half = fields.reach.value / 2; >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    children [
+      Shape {
+        appearance PBRAppearance {
+          baseColor IS color
+          roughness 0.4
+        }
+        geometry Cylinder {
+          height 0.02
+          radius 0.04
+        }
+      }
+      HingeJoint {
+        jointParameters HingeJointParameters {
+          position IS shoulderPosition
+          axis 0 1 0
+          anchor 0 0 0.01
+        }
+        device [
+          RotationalMotor {
+            name "arm shoulder"
+            minPosition -1.5
+            maxPosition 1.5
+          }
+        ]
+        endPoint Solid {
+          translation 0 0 0.11
+          children [
+            Shape {
+              appearance PBRAppearance {
+                baseColor IS color
+              }
+              geometry Capsule {
+                height 0.2
+                radius 0.015
+              }
+            }
+            HingeJoint {
+              jointParameters HingeJointParameters {
+                axis 0 1 0
+                anchor 0 0 0.1
+              }
+              device [
+                RotationalMotor {
+                  name "arm wrist"
+                  minPosition -2
+                  maxPosition 2
+                }
+              ]
+              endPoint Solid {
+                translation 0 0 0.13
+                children [
+                  Shape {
+                    appearance PBRAppearance {
+                      baseColor 0.15 0.15 0.15
+                    }
+                    geometry Box {
+                      size 0.03 0.06 0.05
+                    }
+                  }
+                  TouchSensor {
+                    name "grip touch"
+                  }
+                ]
+                name "hand"
+              }
+            }
+          ]
+          name "segment"
+        }
+      }
+    ]
+  }
+}

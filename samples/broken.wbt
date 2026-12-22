@@ -1,0 +1,8 @@
+#VRML_SIM R2023b utf8
+WorldInfo {
+  basicTimeStep 16
+}
+Robot {
+  children [
+    Shape {
+      geometry Box { size 1 1 1 }

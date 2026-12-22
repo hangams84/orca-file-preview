@@ -1,0 +1,58 @@
+// Synthetic Protocol Buffers schema for a telemetry service.
+syntax = "proto3";
+
+package sample.telemetry.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+option go_package = "example.com/sample/telemetry/v1;telemetryv1";
+
+// One joint reading.
+message JointState {
+  string name = 1;
+  double position = 2;   // rad or m
+  double velocity = 3;
+  double effort = 4;
+}
+
+message RobotState {
+  google.protobuf.Timestamp stamp = 1;
+  repeated JointState joints = 2;
+  map<string, double> scalars = 3;
+  Mode mode = 4;
+  oneof pose {
+    Pose2D planar = 5;
+    Pose3D spatial = 6;
+  }
+  reserved 7, 9 to 11;
+  reserved "legacy_flags";
+
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MODE_IDLE = 1;
+    MODE_RUNNING = 2;
+    MODE_FAULT = 3;
+  }
+}
+
+message Pose2D {
+  double x = 1;
+  double y = 2;
+  double theta = 3;
+}
+
+message Pose3D {
+  repeated double position = 1 [packed = true];
+  repeated double orientation = 2 [packed = true];
+}
+
+message StreamRequest {
+  string robot = 1;
+  uint32 rate_hz = 2;
+}
+
+service Telemetry {
+  rpc GetState(StreamRequest) returns (RobotState);
+  rpc Stream(StreamRequest) returns (stream RobotState);
+}

@@ -1,0 +1,52 @@
+#VRML_SIM R2021b utf8
+WorldInfo {
+  title "Synthetic Y-up world"
+}
+Viewpoint {
+  orientation -0.6 0.75 0.3 1.2
+  position 1.2 1.1 1.4
+}
+PointLight {
+  location 0 1.5 0
+}
+Solid {
+  name "floor"
+  children [
+    Shape {
+      appearance PBRAppearance { baseColor 0.6 0.6 0.6 roughness 1 }
+      geometry Plane { size 2 2 }
+    }
+  ]
+}
+Robot {
+  translation 0 0.1 0
+  name "pendulum"
+  children [
+    Transform {
+      translation 0 0.3 0
+      children [
+        Shape {
+          appearance PBRAppearance { baseColor 0.8 0.3 0.3 }
+          geometry Box { size 0.1 0.6 0.1 }
+        }
+      ]
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 0 1
+        anchor 0 0.6 0
+      }
+      device [ RotationalMotor { name "swing" } ]
+      endPoint Solid {
+        translation 0.25 0.6 0
+        children [
+          Shape {
+            appearance PBRAppearance { baseColor 0.3 0.5 0.9 }
+            geometry Sphere { radius 0.06 }
+          }
+        ]
+        name "bob"
+      }
+    }
+  ]
+}
