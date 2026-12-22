@@ -120,7 +120,8 @@ async function expandIncludes(root: XElement, fetch: MjFetch | undefined, path: 
     info.push({ file, line: c.line, state: 'loaded', path: got.path })
     // MuJoCo resolves nested include paths against the main model file's directory.
     await expandIncludes(sub, fetch, path, info, notes, depth + 1)
-    const kids = sub.name === 'mujoco' ? sub.children : [sub]
+    // the included root (<mujoco>, or <mujocoinclude> in older models) is dropped, its children stay
+    const kids = sub.name === 'mujoco' || sub.name === 'mujocoinclude' ? sub.children : [sub]
     root.children.splice(i, 1, ...kids)
     i += kids.length - 1
   }

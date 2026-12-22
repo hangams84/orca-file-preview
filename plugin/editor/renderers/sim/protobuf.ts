@@ -97,7 +97,7 @@ export function parseProtobuf(src: string): PbFile {
       .slice(start + 1, i - 1)
       .map((x) => (x.str ? `"${x.v}"` : x.v))
       .join(' ')
-      .replace(/ ([,=]) /g, '$1 ')
+      .replace(/ , /g, ', ')
   }
   const body = (m: PbMessage, depth: number): void => {
     if (peek()?.v !== '{') return
@@ -120,7 +120,7 @@ export function parseProtobuf(src: string): PbFile {
       if (w === 'option' || w === 'reserved' || w === 'extensions' || w === 'syntax' || w === 'package' || w === 'import') {
         const start = i
         skipTo(';')
-        if (w === 'reserved' || w === 'extensions') m.fields.push({ label: w, type: '', name: t.slice(start + 1, i - 1).map((x) => (x.str ? `"${x.v}"` : x.v)).join(' '), number: '', options: '' })
+        if (w === 'reserved' || w === 'extensions') m.fields.push({ label: w, type: '', name: t.slice(start + 1, i - 1).map((x) => (x.str ? `"${x.v}"` : x.v)).join(' ').replace(/ , /g, ', '), number: '', options: '' })
         continue
       }
       if (w === 'rpc') {

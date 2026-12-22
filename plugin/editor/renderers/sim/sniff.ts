@@ -37,15 +37,18 @@ export function simTextType(start: string, head: string): string | null {
   if (isWebots(start)) return isWebotsProto(head) ? 'proto' : 'wbt'
   if (isSimulinkMdl(start) || /^__MWOPC_PACKAGE_BEGIN__/m.test(start.slice(0, 4096))) return 'mdl'
   if (start.startsWith('<')) {
-    const root = xmlRoot(start)
-    if (root === 'mujoco') return 'mjcf'
-    // Other XML than the robot formats: the generic XML view (its field menu offers the robot readers).
-    if (root && !ROBOT_ROOTS.has(root) && !/xmlns:xacro\s*=|<xacro:/.test(head)) return 'xml'
-    return null
+    return xmlRoot(start) === 'mujoco' ? 'mjcf' : null
   }
   if (isProtobuf(head)) return 'proto'
   if (isAdamsAdm(head)) return 'adm'
   return null
+}
+
+/** Other XML than the robot formats (URDF, xacro, SDFormat): the generic XML view, whose field menu offers
+ *  the robot readers. Asked last, after the other readers of the family had their say. */
+export function genericXmlType(start: string, head: string): string | null {
+  const root = start.startsWith('<') ? xmlRoot(start) : null
+  return root && !ROBOT_ROOTS.has(root) && !/xmlns:xacro\s*=|<xacro:/.test(head) ? 'xml' : null
 }
 
 const text = (b: Uint8Array, n = 65536): string => new TextDecoder().decode(b.subarray(0, n)).replace(/^\uFEFF/, '')

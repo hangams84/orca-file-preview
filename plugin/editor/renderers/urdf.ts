@@ -592,7 +592,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
         const anchor = new THREE.Object3D()
         place(anchor, shapes ? shapes[0] : s)
         visual.add(anchor)
-        const el = h('div', 'fp-urdf-label', fileLabel(s.geometry.filename) || tr('메시', 'mesh'))
+        const el = h('div', 'fp-urdf-label', meshLabel(s.geometry.filename, tr))
         el.title = s.geometry.filename
         labelLayer.append(el)
         const label = { el, anchor }
@@ -1227,7 +1227,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     const loadedMeshes = slots.filter((m) => m.state === 'loaded')
     list(
       tr(`불러온 메시 ${loadedMeshes.length}`, `Meshes loaded ${loadedMeshes.length}`),
-      loadedMeshes.map((m) => ({ key: `${linkName(m.link)}${m.kind === 'collision' ? ` (${tr('충돌', 'collision')})` : ''}:`, text: fileLabel(m.filename) })),
+      loadedMeshes.map((m) => ({ key: `${linkName(m.link)}${m.kind === 'collision' ? ` (${tr('충돌', 'collision')})` : ''}:`, text: meshLabel(m.filename, tr) })),
       filesBox
     )
     if (loaded.xacro?.included.length) list(tr(`읽은 include ${loaded.xacro.included.length}`, `Includes loaded ${loaded.xacro.included.length}`), loaded.xacro.included.map((i) => ({ text: i.path })), filesBox)
@@ -1527,6 +1527,11 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
 
 /** A mesh the reader built itself (Webots IndexedFaceSet): a `data:model/obj` URL, as a file the mesh
  *  loader reads like a companion. */
+/** A mesh's label: its file name, or "inline mesh" for geometry carried in the model (data: URLs). */
+function meshLabel(filename: string, tr: (ko: string, en: string) => string): string {
+  if (filename.startsWith('data:')) return tr('파일 안 메시', 'inline mesh')
+  return fileLabel(filename) || tr('메시', 'mesh')
+}
 const INLINE = new Map<string, { path: string; file: File } | null>()
 function inlineMesh(url: string): { path: string; file: File } | null {
   let got = INLINE.get(url)

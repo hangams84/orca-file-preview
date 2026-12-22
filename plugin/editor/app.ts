@@ -6,7 +6,7 @@ import { createShell, installStyles, showLoading, showMessage, type Shell } from
 import { CONVERTIBLE, encodingLabel, lostBytes, sameSource, sourceEncoding, toUtf8, utf8Name } from './core/recode.ts'
 import { coreStatus, loadCore } from './core/wasm.ts'
 import { chosenField, FIELDS, rememberField } from './core/fields.ts'
-import { simTextType } from './renderers/sim/sniff.ts'
+import { genericXmlType, simTextType } from './renderers/sim/sniff.ts'
 
 type Loader = () => Promise<{ render: Renderer }>
 
@@ -522,12 +522,15 @@ export function textType(family: string, bytes: Uint8Array): string {
         if (/"(FriendlyName|VersionName|CanContainContent|CreatedBy)"\s*:/.test(head)) return 'uplugin'
         return 'uproject'
       }
-      // simulation and dynamics text (MJCF, Webots, Protocol Buffers, Simulink .mdl, Adams .adm, other XML)
+      // simulation and dynamics text (MJCF, Webots, Protocol Buffers, Simulink .mdl, Adams .adm)
       const simType = simTextType(start, head)
       if (simType) return simType
       // chemistry (shares the robot family: no editor slot left)
       const chemType = chemTextType(start, head)
       if (chemType) return chemType
+      // other XML than URDF/xacro/SDFormat: the generic XML tree
+      const xmlType = genericXmlType(start, head)
+      if (xmlType) return xmlType
       // .sdf/.world: SDFormat, or a chemical structure-data file (the field menu switches between them).
       const root = /^(?:<\?xml[\s\S]*?\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*<([\w:.-]+)/.exec(start)?.[1]
       if (root === 'sdf' || root === 'gazebo') return /<world[\s>]/.test(head) ? 'world' : 'sdf'

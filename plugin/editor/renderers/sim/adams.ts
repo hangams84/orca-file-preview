@@ -380,8 +380,9 @@ export function loadAdm(text: string): AdmLoaded {
           if (type === 'RACKPIN') note('info', `JOINT/${j.id}: RACKPIN is drawn as fixed`, j.line)
           chain([1, 0, 0], 'fixed', type.toLowerCase(), true, '')
       }
-      // the child part's LPRF in its link frame: inverse of the child marker
-      offset.set(childM.part, inv(childM.pose))
+      // the child part's LPRF in its link frame (= the joint frame at zero): from the stored assembly
+      // (part QG/REULER), so a sliding joint keeps its I–J offset and the rest pose is the file's pose
+      offset.set(childM.part, mul(inv(mul(parts.get(parentM.part)!.pose, parentM.pose)), parts.get(childM.part)!.pose))
       reached.add(childM.part)
       info.joints.push({ id: j.id, name, type: type.toLowerCase(), i: first(j, 'I') ?? '', j: first(j, 'J') ?? '', inTree: true })
     }
