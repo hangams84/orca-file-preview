@@ -7,3 +7,8 @@ samples/sample.xcf.xz
 samples/sample.edz
 samples/sample.zw1
 samples/damaged.edz
+# zstd
+samples/ros/demo-ros2.db3.zstd
+samples/ros/demo-ros2-zstd.mcap
+samples/ros/demo-ros2-zstd-msg.db3
+samples/broken.db3.zstd

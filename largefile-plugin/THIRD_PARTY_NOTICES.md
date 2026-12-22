@@ -42,6 +42,8 @@ The pdf-lib build bundles these libraries:
 - Copyright © 2020 Arjun Barrett
 - Source: <https://github.com/101arrowz/fzstd> (npm `fzstd@0.1.1`)
 - Licence: MIT — [`vendor/fzstd/LICENSE`](vendor/fzstd/LICENSE)
+- `vendor/fpcore/fpcore.wasm` (File Preview's compute core) contains a Rust port of fzstd's decoder
+  (`rust/fpcore/src/zstd.rs` in the File Preview repository), under the same licence and copyright
 
 ## occt-import-js 0.0.23 — LGPL-2.1
 

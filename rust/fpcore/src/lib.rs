@@ -19,3 +19,6 @@ pub mod bzip2;
 // ---- xz / lzma ----
 pub mod lzma;
 pub mod xz;
+
+// ---- zstd ----
+pub mod zstd;

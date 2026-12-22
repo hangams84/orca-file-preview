@@ -6,9 +6,9 @@
  *  facts and per-topic statistics in memory, so a bag of many GB needs a few MB. */
 import { open, type FileHandle } from 'node:fs/promises'
 import * as zlib from 'node:zlib'
-import { decompress as fzstd } from '../../../vendor/fzstd/fzstd.js'
 import { bunzip2 } from './bzip2.ts'
 import { lz4Frame } from './lz4.ts'
+import { zstdDecompress as zstdCoreOrFzstd } from './zstd.ts'
 import { CancelledError } from '../util.ts'
 
 /** Ranged reads of one file. */
@@ -67,7 +67,8 @@ export async function readExact(src: ByteSource, offset: number, length: number)
 /** Largest decompressed chunk accepted (bombs, damaged size fields). */
 export const MAX_CHUNK = 1 << 30
 
-/** Node's own Zstandard (Node 22.15 / 23.8 and later; Orca's worker runs Node 24) or fzstd. */
+/** Node's own Zstandard (Node 22.15 / 23.8 and later; Orca's worker runs Node 24), else the Rust core
+ *  (fpcore.wasm, a port of fzstd) or fzstd. */
 const z = zlib as unknown as {
   zstdDecompressSync?: (b: Uint8Array, o?: { maxOutputLength?: number }) => Buffer
   zstdCompressSync?: (b: Uint8Array, o?: { params?: Record<number, number> }) => Buffer
@@ -80,7 +81,7 @@ export const nodeZstdApi = nodeZstd ? z : null
 export function zstdDecompress(data: Uint8Array, size = 0): Uint8Array {
   if (size > MAX_CHUNK) throw new RangeError(`zstd: ${size} bytes is too large`)
   if (z.zstdDecompressSync) return z.zstdDecompressSync(data, { maxOutputLength: MAX_CHUNK })
-  return size > 0 ? fzstd(data, new Uint8Array(size)) : fzstd(data)
+  return zstdCoreOrFzstd(data, size, MAX_CHUNK)
 }
 
 /** Decompresses a chunk or message. `kind`: '', 'none', 'bz2', 'lz4', 'zstd'. */

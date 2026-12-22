@@ -9,6 +9,7 @@ import { Decompress } from '../../../vendor/fzstd/fzstd.js'
 import { cacheKey, type PreviewCache, type SourceStamp } from '../cache.ts'
 import { CancelledError, UserError, type Progress } from '../util.ts'
 import { nodeZstdApi } from './model.ts'
+import { ZstdFallback, ZstdStream } from './zstd.ts'
 
 /** A split file name: prefix, number, storage extension, optional .zstd. */
 const SPLIT = /^(.*)_(\d+)\.(db3|mcap)(\.zstd)?$/i
@@ -101,7 +102,8 @@ export const stampOf = (p: string): SourceStamp => {
 }
 
 /** Decompresses a whole-file zstd bag into the preview cache (once: later calls hit the cache).
- *  Node's streaming Zstandard is used when this Node has it, else fzstd's streaming decoder. */
+ *  Node's streaming Zstandard is used when this Node has it, else the Rust core's streaming decoder (a port
+ *  of fzstd's), or fzstd's own when the core gives up on damaged data. */
 export async function unzstdToCache(path: string, cache: PreviewCache, progress: Progress, signal?: AbortSignal): Promise<string> {
   const src = stampOf(path)
   const key = cacheKey(src, 'ros-unzstd')
@@ -112,19 +114,29 @@ export async function unzstdToCache(path: string, cache: PreviewCache, progress:
   const tmp = join(dir, `${name}.part`)
   let read = 0
   let last = 0
-  const counter = new Transform({
-    transform(chunk: Buffer, _e, cb) {
-      read += chunk.length
-      if (Date.now() - last > 250) {
-        last = Date.now()
-        progress(read / Math.max(1, src.size), `decompressing ${basename(path)}`)
+  const counter = () =>
+    new Transform({
+      transform(chunk: Buffer, _e, cb) {
+        read += chunk.length
+        if (Date.now() - last > 250) {
+          last = Date.now()
+          progress(read / Math.max(1, src.size), `decompressing ${basename(path)}`)
+        }
+        cb(null, chunk)
       }
-      cb(null, chunk)
-    }
-  })
+    })
   try {
-    const decoder = nodeZstdApi?.createZstdDecompress ? nodeZstdApi.createZstdDecompress() : fzstdTransform()
-    await pipeline(createReadStream(path, { highWaterMark: 1 << 20 }), counter, decoder, createWriteStream(tmp), { signal })
+    const run = (useCore: boolean) => {
+      const decoder = nodeZstdApi?.createZstdDecompress ? nodeZstdApi.createZstdDecompress() : fzstdTransform(useCore)
+      return pipeline(createReadStream(path, { highWaterMark: 1 << 20 }), counter(), decoder, createWriteStream(tmp), { signal })
+    }
+    try {
+      await run(true)
+    } catch (e) {
+      if (!(e instanceof ZstdFallback)) throw e
+      read = 0
+      await run(false)
+    }
     renameSync(tmp, join(dir, name))
   } catch (e) {
     rmSync(dir, { recursive: true, force: true })
@@ -135,10 +147,16 @@ export async function unzstdToCache(path: string, cache: PreviewCache, progress:
   return join(dir, name)
 }
 
-function fzstdTransform(): Transform {
+/** fzstd's streaming decoder as a Transform; `useCore`: the Rust core's port of it (may fail with ZstdFallback). */
+function fzstdTransform(useCore: boolean): Transform {
   let push: ((b: Uint8Array) => void) | null = null
-  const d = new Decompress((data) => push?.(data))
+  const ondata = (data: Uint8Array) => push?.(data)
+  const d: { push(chunk: Uint8Array, final?: boolean): void; close?(): void } = useCore ? new ZstdStream(ondata) : new Decompress(ondata)
   return new Transform({
+    destroy(err, cb) {
+      d.close?.()
+      cb(err)
+    },
     transform(chunk: Buffer, _e, cb) {
       try {
         push = (b) => this.push(Buffer.from(b))
