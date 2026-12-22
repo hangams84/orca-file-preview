@@ -6,6 +6,7 @@ import { createShell, installStyles, showLoading, showMessage, type Shell } from
 import { CONVERTIBLE, encodingLabel, lostBytes, sameSource, sourceEncoding, toUtf8, utf8Name } from './core/recode.ts'
 import { coreStatus, loadCore } from './core/wasm.ts'
 import { chosenField, FIELDS, rememberField } from './core/fields.ts'
+import { chemTextType } from './renderers/chem/sniff.ts'
 import { genericXmlType, simTextType } from './renderers/sim/sniff.ts'
 
 type Loader = () => Promise<{ render: Renderer }>
@@ -462,24 +463,10 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
   return { show }
 }
 
+export { chemTextType }
+
 /** The suffix a text document most likely has, from its family (see tools/gen-text-editors.mjs) and its
  *  first bytes. Renderers sniff the content again, so this only has to pick the right renderer and label. */
-/** Chemistry text formats by content: PDB/PDBQT records, Tripos MOL2, an MDL molfile (one record; several
- *  records are an SD file, 'sdf'), SMILES lines. Null when it is none of these. */
-export function chemTextType(start: string, head: string): string | null {
-  if (start.startsWith('<') || start.startsWith('{') || start.startsWith('%YAML')) return null
-  if (/^@<TRIPOS>/m.test(head)) return 'mol2'
-  if (/^(ATOM {2}|HETATM)/m.test(head) || /^(HEADER|COMPND|CRYST1|MODEL ) /m.test(start)) {
-    return /^(ROOT|BRANCH|TORSDOF)\b/m.test(head) || /^REMARK\s+(VINA|\d+ active torsions)/m.test(head) || /^(ATOM {2}|HETATM).{64,}\s[A-Z][A-Za-z]?\s*$/m.test(head) && /^(ATOM {2}|HETATM).{69}\s+[-+]?\d+\.\d{3}\s+[A-Z]/m.test(head) ? 'pdbqt' : 'pdb'
-  }
-  if (/^.{30,39}V[23]000\s*$/m.test(head) || /^M {2}END\s*$/m.test(head)) return /^\$\$\$\$\s*$/m.test(head) ? 'sdf' : 'mol'
-  // SMILES: every non-empty line is one SMILES string, optionally followed by a name
-  const lines = head.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#')).slice(0, 50)
-  const smiles = /^[A-Za-z0-9@+\-\[\]()=#$%\/\\.:*~]{1,}(\s+\S.*)?$/
-  if (lines.length && lines.every((l) => smiles.test(l.trim())) && lines.some((l) => /[A-Z]/.test(l) && /^\S*[a-zA-Z]\S*[\[(=#0-9]|^\S*(Cl|Br|C|N|O|S|P|F|I|c|n|o|s)\S*/.test(l.trim()))) return 'smi'
-  return null
-}
-
 export function textType(family: string, bytes: Uint8Array): string {
   const head = new TextDecoder().decode(bytes.subarray(0, 65536)).replace(/^﻿/, '')
   const start = head.trimStart()

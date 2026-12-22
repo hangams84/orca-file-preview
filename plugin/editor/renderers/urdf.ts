@@ -16,7 +16,8 @@ import * as THREE from '../../vendor/three.js'
 import { parseMeshFile, type MeshFile } from './meshfiles.ts'
 import { BACKDROP_COLOR, type Backdrop, createRenderer, frameCamera, isDark, niceStep, samplePoints } from './model3d.ts'
 import { fileLabel, LoadError, loadRobotWithIncludes, type Loaded } from './urdf/load.ts'
-import { homePosition, isFileGeometry, isMovable, jointRange, resolvePositions, type FileGeometry, type Geometry, type Gizmo, type Joint, type Material, type Robot, type Shape } from './urdf/model.ts'
+import { homePosition, isFileGeometry, isMovable, jointRange, resolvePositions, type FileGeometry, type Geometry, type Joint, type Material, type Robot, type Shape, type Vec3 } from './urdf/model.ts'
+import { gizmoKit } from './urdf/gizmos.ts'
 import { heightfield, pickSubmesh, planeGeometry, polylineGeometry } from './urdf/shapes.ts'
 import type { Note } from './urdf/xacro.ts'
 
@@ -243,9 +244,36 @@ const BLACK = new THREE.Color(0)
 /** Planes (an SDF ground plane) are drawn at most this large (metres per side), and at most a few
  *  times the size of what stands on them. */
 const MAX_PLANE = 400
+/** From this many copies of one shape in a link, the copies are drawn as one merged mesh. */
+const INSTANCE_MIN = 24
 
-/** Draws a robot model (URDF, xacro, or SDFormat through renderers/sdf.ts). `opts.reload` tells
- *  whether newly handed files should read the source again (SDF includes). */
+/** What a format-specific extension (SDF: sdf/scene.ts) may use of the robot scene. Coordinates are
+ *  the robot's own (Z up); `world` is the group they are drawn in. */
+export interface RobotSceneApi {
+  robot: Robot
+  /** Where the extension's panel sections go (below the file lists, above the notes). */
+  panelBox: HTMLElement
+  stage: HTMLElement
+  world: THREE.Group
+  linkGroup(k: number): THREE.Group
+  /** Helper size of the model that link `k` belongs to (metres). */
+  scaleOf(k: number): number
+  gizmo(id: string): THREE.Object3D | undefined
+  /** Selects link `k` as a panel click does (-1 clears the selection). */
+  select(k: number): void
+  onSelect(cb: (k: number) => void): void
+  /** Enlarges one sensor/light/frame icon (null: none). */
+  focusGizmo(id: string | null): void
+  list(title: string, items: { text: string; key?: string; cls?: string }[], into: HTMLElement): void
+  toggle(label: string, title: string, initial: boolean, onChange: (on: boolean) => void, compactHide?: boolean): HTMLButtonElement
+  requestDraw(): void
+  /** The view the preview opens with (and returns to on resize until the user moves): a camera at
+   *  `eye` looking along `dir`. ⤢ and F still frame the whole scene. */
+  setHomeView(eye: Vec3, dir: Vec3): void
+  /** Disposers run when the preview goes away. */
+  onDispose(fn: () => void): void
+}
+
 /** Another format drawn by the robot scene (MJCF, Adams, Webots: renderers/sim): its label, counts and
  *  summary rows, and extra panel sections that may set the pose (keyframes). */
 export interface RobotFormat {
@@ -256,7 +284,15 @@ export interface RobotFormat {
   extend?(api: { panel: HTMLElement; setPose(values: Map<string, number>): void }): void
 }
 
-export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string | undefined, opts: { reload?: () => boolean; format?: RobotFormat } = {}): () => void {
+/** Draws a robot model (URDF, xacro, or SDFormat through renderers/sdf.ts). `opts.reload` tells
+ *  whether newly handed files should read the source again (SDF includes); `opts.extend` adds
+ *  format-specific drawing and panel sections; `opts.format` names another format drawn here. */
+export function mountRobot(
+  ctx: PreviewContext,
+  loaded: Loaded,
+  selfPath: string | undefined,
+  opts: { reload?: () => boolean; extend?: (api: RobotSceneApi) => void; format?: RobotFormat } = {}
+): () => void {
   const { root, tr, toolbar, signal } = ctx
   const { robot } = loaded
   const sdf = loaded.sdf
@@ -383,6 +419,10 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
         geo = new THREE.CapsuleGeometry(g.radius || 1e-6, g.length, 8, 24)
         geo.rotateX(Math.PI / 2)
         break
+      case 'cone':
+        geo = new THREE.ConeGeometry(g.radius || 1e-6, g.length || 1e-6, 32)
+        geo.rotateX(Math.PI / 2)
+        break
     }
     geomCache.set(key, geo)
     return geo
@@ -444,93 +484,20 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     obj.rotation.set(s.origin.rpy[0], s.origin.rpy[1], s.origin.rpy[2], 'ZYX')
   }
 
-  // Sensors, cameras and lights (SDF): icons in the link frame.
+  // Sensors, cameras, lights and frames (SDF): icons in the link frame (urdf/gizmos.ts).
+  const kit = gizmoKit()
+  disposers.push(() => kit.dispose())
+  const sensorGroups: THREE.Group[] = []
+  const lightGroups: THREE.Group[] = []
+  const frameGroups: THREE.Group[] = []
+  const gizmoById = new Map<string, THREE.Object3D>()
   const gizmoGroups: THREE.Group[] = []
-  const gizmoMats = {
-    camera: new THREE.LineBasicMaterial({ color: 0x22c55e }),
-    lidar: new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.7 }),
-    sensor: new THREE.MeshBasicMaterial({ color: 0xf59e0b }),
-    lightLine: new THREE.LineBasicMaterial({ color: 0xfacc15 })
-  }
-  allMaterials.push(...Object.values(gizmoMats))
-  const gizmoGeos: THREE.BufferGeometry[] = []
-  disposers.push(() => {
-    for (const g of gizmoGeos) g.dispose()
-  })
-  const lines = (pts: number[]): THREE.BufferGeometry => {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
-    gizmoGeos.push(g)
-    return g
-  }
-  const gizmoGroup = (list: Gizmo[], k: number): THREE.Group => {
-    const out = new THREE.Group()
-    out.userData.gizmos = true
-    const d = frameSizeOf(k) * 2.2
-    const markerSize = markerSizeOf(k)
-    for (const gz of list) {
-      const g = new THREE.Group()
-      g.name = gz.name
-      g.position.set(...gz.origin.xyz)
-      g.rotation.set(gz.origin.rpy[0], gz.origin.rpy[1], gz.origin.rpy[2], 'ZYX')
-      if (gz.kind === 'camera') {
-        // Frustum looking along +X (Gazebo cameras), with an "up" mark above the image.
-        const hw = d * Math.tan(Math.min(gz.fov ?? 1.047, 3) / 2)
-        const hh = hw / (gz.aspect || 4 / 3)
-        const c = [
-          [d, hw, hh],
-          [d, -hw, hh],
-          [d, -hw, -hh],
-          [d, hw, -hh]
-        ]
-        const pts: number[] = []
-        for (let i = 0; i < 4; i++) pts.push(0, 0, 0, ...c[i], ...c[i], ...c[(i + 1) % 4])
-        pts.push(d, hw * 0.4, hh * 1.15, d, 0, hh * 1.5, d, 0, hh * 1.5, d, -hw * 0.4, hh * 1.15)
-        g.add(new THREE.LineSegments(lines(pts), gizmoMats.camera))
-      } else if (gz.kind === 'lidar') {
-        // The scan fan, shortened to the model's size (the real range is in the panel).
-        const r = Math.min(gz.range ?? 10, Math.max(localScale(k), d * 1.5))
-        let a0 = gz.minAngle ?? 0
-        let a1 = gz.maxAngle ?? 0
-        if (a1 < a0) [a0, a1] = [a1, a0]
-        const full = a1 - a0 >= 2 * Math.PI - 1e-3
-        const n = Math.max(8, Math.min(96, Math.ceil(((a1 - a0) / (2 * Math.PI)) * 96)))
-        const pts: number[] = []
-        if (a1 - a0 < 1e-6) pts.push(0, 0, 0, r, 0, 0)
-        else {
-          if (!full) pts.push(0, 0, 0, r * Math.cos(a0), r * Math.sin(a0), 0, 0, 0, 0, r * Math.cos(a1), r * Math.sin(a1), 0)
-          for (let i = 0; i < n; i++) {
-            const t0 = a0 + ((a1 - a0) * i) / n
-            const t1 = a0 + ((a1 - a0) * (i + 1)) / n
-            pts.push(r * Math.cos(t0), r * Math.sin(t0), 0, r * Math.cos(t1), r * Math.sin(t1), 0)
-          }
-        }
-        g.add(new THREE.LineSegments(lines(pts), gizmoMats.lidar))
-      } else if (gz.kind === 'light') {
-        const col = new THREE.Color().setRGB(...(gz.color ?? [1, 1, 1]), THREE.SRGBColorSpace)
-        const mat = new THREE.MeshBasicMaterial({ color: col })
-        allMaterials.push(mat)
-        const bulb = new THREE.SphereGeometry(markerSize * 0.6, 12, 8)
-        gizmoGeos.push(bulb)
-        g.add(new THREE.Mesh(bulb, mat))
-        const dir = gz.direction ?? [0, 0, -1]
-        const r = markerSize
-        if (gz.type !== 'point') {
-          const n = Math.hypot(...dir) || 1
-          const len = d * 1.2
-          g.add(new THREE.LineSegments(lines([0, 0, 0, (dir[0] / n) * len, (dir[1] / n) * len, (dir[2] / n) * len]), gizmoMats.lightLine))
-        } else g.add(new THREE.LineSegments(lines([-r, 0, 0, r, 0, 0, 0, -r, 0, 0, r, 0, 0, 0, -r, 0, 0, r]), gizmoMats.lightLine))
-      } else {
-        const geo = new THREE.SphereGeometry(markerSize * 0.45, 4, 2)
-        gizmoGeos.push(geo)
-        const m = new THREE.Mesh(geo, gizmoMats.sensor)
-        m.userData.link = k
-        g.add(m)
-      }
-      out.add(g)
-    }
-    return out
-  }
+  // Inertia boxes and centres of mass (SDF <inertial>), shown by the Inertia toggle.
+  const inertiaGroups: THREE.Group[] = []
+  const inertiaMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.18, depthWrite: false })
+  const inertiaEdge = new THREE.LineBasicMaterial({ color: 0x0ea5e9 })
+  const comMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, depthTest: false })
+  allMaterials.push(inertiaMat, inertiaEdge, comMat)
 
   // Links
   let hasPlane = false
@@ -553,12 +520,75 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     group.add(visual, collision, axes)
     const view: LinkView = { name: l.name, group, visual, collision, axes, materials: [], labels: [] }
     if (l.gizmos?.length) {
-      const gz = gizmoGroup(l.gizmos, k)
-      group.add(gz)
-      gizmoGroups.push(gz)
+      const d = frameSizeOf(k) * 2.2
+      const built = kit.build(l.gizmos, { d, marker: markerSizeOf(k), reach: Math.max(localScale(k), d * 1.5) })
+      for (const [grp, list] of [
+        [built.sensors, sensorGroups],
+        [built.lights, lightGroups],
+        [built.frames, frameGroups]
+      ] as const) {
+        if (!grp.children.length) continue
+        group.add(grp)
+        list.push(grp)
+        gizmoGroups.push(grp)
+      }
+      for (const [id, o] of built.byId) gizmoById.set(id, o)
+    }
+    if (l.inertial && l.inertial.mass > 0) {
+      const ig = new THREE.Group()
+      ig.userData.gizmos = true
+      ig.position.set(...l.inertial.origin.xyz)
+      ig.rotation.set(l.inertial.origin.rpy[0], l.inertial.origin.rpy[1], l.inertial.origin.rpy[2], 'ZYX')
+      const [bx, by, bz] = l.inertial.box
+      if (bx > 0 && by > 0 && bz > 0) {
+        const geo = new THREE.BoxGeometry(bx, by, bz)
+        geomCache.set(`inertia:${k}`, geo)
+        ig.add(new THREE.Mesh(geo, inertiaMat), new THREE.LineSegments(edgesOf(geo), inertiaEdge))
+      }
+      const com = new THREE.Mesh(markerGeo, comMat)
+      com.scale.setScalar((markerSizeOf(k) / markerSize) * 0.7)
+      com.renderOrder = 3
+      ig.add(com)
+      ig.visible = false
+      group.add(ig)
+      inertiaGroups.push(ig)
     }
     const primitiveCollisions = l.collisions.filter((c) => !isFileGeometry(c.geometry))
+    // Many copies of one primitive with one material (an SDF population): one merged mesh (one draw call).
+    const instanced = new Set<Shape>()
+    const instance = (shapes: Shape[], into: THREE.Group, collision: boolean) => {
+      const groups = new Map<string, Shape[]>()
+      for (const s of shapes) {
+        if (isFileGeometry(s.geometry) || s.geometry.type === 'plane') continue
+        const key = JSON.stringify(s.geometry) + '|' + JSON.stringify(collision ? null : (s.material ?? null))
+        let g = groups.get(key)
+        if (!g) groups.set(key, (g = []))
+        g.push(s)
+      }
+      for (const list of groups.values()) {
+        if (list.length < INSTANCE_MIN) continue
+        const mat = surface(collision ? undefined : list[0].material, { collision })
+        view.materials.push(mat)
+        const o = new THREE.Object3D()
+        const merged = mergeCopies(
+          geometryFor(list[0].geometry as Exclude<Geometry, FileGeometry>),
+          list.map((s) => {
+            place(o, s)
+            o.updateMatrix()
+            instanced.add(s)
+            return o.matrix.clone()
+          })
+        )
+        geomCache.set(`merged:${k}:${collision}:${geomCache.size}`, merged)
+        const mesh = new THREE.Mesh(merged, mat)
+        mesh.userData.link = k
+        into.add(mesh)
+      }
+    }
+    if (l.visuals.length >= INSTANCE_MIN) instance(l.visuals, visual, false)
+    if (l.collisions.length >= INSTANCE_MIN) instance(l.collisions, collision, true)
     for (const s of l.visuals) {
+      if (instanced.has(s)) continue
       if (isFileGeometry(s.geometry)) {
         // Placeholder: the link's primitive collision shapes when there are any, else a marker
         // (a heightmap: a box of its size).
@@ -618,6 +648,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
       visual.add(mesh)
     }
     for (const s of l.collisions) {
+      if (instanced.has(s)) continue
       const mat = surface(undefined, { collision: true })
       view.materials.push(mat)
       const geo =
@@ -733,9 +764,11 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     for (const l of links) for (const g of [l.visual, l.collision]) g.traverse((o) => void (o.userData.noFit && out.push(o)))
     return out
   }
+  let sceneBox = new THREE.Box3()
   const measure = () => {
     scene.updateMatrixWorld(true)
     const box = new THREE.Box3()
+    sceneBox = box
     const hidden = unframed().filter((o) => o.visible)
     for (const o of hidden) o.visible = false
     for (const l of links) {
@@ -849,6 +882,25 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
   disposers.push(() => controls.dispose())
   // Front-right, slightly above (ROS +X forward, +Z up).
   const fit = () => frameCamera(camera, controls, samples, radius, new THREE.Vector3(1.0, 0.75, 0.95))
+  // A home view from the file (SDF <gui> camera), in the robot's frame; else framing.
+  let homeView: { eye: Vec3; dir: Vec3 } | null = null
+  const rosToScene = (v: Vec3) => new THREE.Vector3(v[0], v[2], -v[1])
+  const autoFit = () => {
+    if (!homeView) return fit()
+    const eye = rosToScene(homeView.eye)
+    const dir = rosToScene(homeView.dir).normalize()
+    const center = sceneBox.isEmpty() ? new THREE.Vector3() : sceneBox.getCenter(new THREE.Vector3())
+    let t = center.clone().sub(eye).dot(dir)
+    if (!(t > radius * 0.2)) t = Math.max(radius, 1)
+    camera.position.copy(eye)
+    camera.near = Math.max(radius / 500, 1e-3)
+    camera.far = (eye.distanceTo(center) + radius) * 25
+    camera.updateProjectionMatrix()
+    controls.target.copy(eye).addScaledVector(dir, t)
+    controls.minDistance = radius * 0.02
+    controls.maxDistance = Math.max(camera.far / 2, radius * 40)
+    controls.update()
+  }
 
   let width = 0
   let height = 0
@@ -868,7 +920,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
   }
   const ro = new ResizeObserver(() => {
     if (!resize()) return
-    if (!userMoved) fit()
+    if (!userMoved) autoFit()
     draw()
   })
   ro.observe(stage)
@@ -898,6 +950,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
   }
 
   // Selection
+  const selectListeners: ((k: number) => void)[] = []
   const highlight = new THREE.Color(0x2f6bff)
   const select = (k: number, from: 'scene' | 'panel') => {
     if (selected >= 0) {
@@ -910,6 +963,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     }
     for (const jv of jointViews) jv.row?.classList.remove('sel')
     selected = selected === k && from === 'scene' ? -1 : k
+    for (const cb of selectListeners) cb(selected)
     if (selected >= 0) {
       const v = links[selected]
       for (const m of v.materials) m.emissive.copy(highlight).multiplyScalar(0.45)
@@ -977,14 +1031,23 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
   toggle(tr('좌표계', 'Frames'), tr('링크마다 좌표축 표시 (X 빨강, Y 초록, Z 파랑)', 'Link frames (X red, Y green, Z blue)'), false, (on) => {
     showFrames = on
     links.forEach((l, k) => (l.axes.visible = on || k === selected))
+    for (const g of frameGroups) g.visible = on
   })
   toggle(tr('축', 'Axes'), tr('조인트 회전·이동 축 표시', 'Joint axes'), false, (on) => {
     for (const a of axisGroups) a.visible = on
   })
-  if (gizmoGroups.length)
-    toggle(tr('센서', 'Sensors'), tr('센서·카메라·조명 아이콘 표시', 'Sensor, camera and light icons'), true, (on) => {
-      for (const g of gizmoGroups) g.visible = on
+  if (sensorGroups.length)
+    toggle(tr('센서', 'Sensors'), tr('센서 표시: 카메라 시야, 라이다 스캔 범위, 소나 원뿔, IMU·GNSS 등 표식', 'Sensors: camera frustums, lidar scan ranges, sonar cones, IMU/GNSS/… markers'), true, (on) => {
+      for (const g of sensorGroups) g.visible = on
     })
+  if (lightGroups.length)
+    toggle(tr('조명', 'Lights'), tr('조명 표시: 방향광 광선, 스폿 원뿔, 점광원 범위', 'Lights: directional rays, spot cones, point light ranges'), true, (on) => {
+      for (const g of lightGroups) g.visible = on
+    })
+  if (inertiaGroups.length)
+    toggle(tr('관성', 'Inertia'), tr('관성 표시: 질량 중심과 같은 관성 모멘트를 갖는 균일 상자', 'Inertia: centre of mass and the uniform box with the same moments of inertia'), false, (on) => {
+      for (const g of inertiaGroups) g.visible = on
+    }, true)
   const labelsBtn = labelCount ? toggle(tr('이름표', 'Labels'), tr('메시 자리표시에 파일 이름 표시', 'File names on mesh placeholders'), true, (on) => (showLabels = on), true) : null
   toggle('#', tr('바닥 격자', 'Ground grid'), true, (on) => {
     showGrid = on
@@ -1233,38 +1296,32 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
     if (loaded.xacro?.included.length) list(tr(`읽은 include ${loaded.xacro.included.length}`, `Includes loaded ${loaded.xacro.included.length}`), loaded.xacro.included.map((i) => ({ text: i.path })), filesBox)
   }
   renderFiles()
-  if (sdf) {
-    const incState = { missing: tr('없음', 'not found'), web: tr('웹 주소, 받지 않음', 'web URI, not fetched'), error: tr('읽을 수 없음', 'cannot be read'), loaded: '' }
-    const notLoaded = sdf.includes.filter((i) => i.state !== 'loaded')
-    list(
-      tr(`불러오지 않은 include ${notLoaded.length}`, `Includes not loaded ${notLoaded.length}`),
-      notLoaded.map((i) => ({ key: tr(`${i.line}행`, `line ${i.line}`), text: `${i.uri} — ${incState[i.state]}${i.detail ? ` (${i.detail})` : ''}`, cls: i.state === 'error' ? 'error' : undefined }))
-    )
-    const webOther = sdf.web.filter((u) => !sdf.includes.some((i) => i.uri === u))
-    list(tr(`웹 주소, 받지 않음 ${webOther.length}`, `Web URIs, not fetched ${webOther.length}`), webOther.map((u) => ({ text: u })))
-    const loadedInc = sdf.includes.filter((i) => i.state === 'loaded')
-    list(tr(`읽은 include ${loadedInc.length}`, `Includes loaded ${loadedInc.length}`), loadedInc.map((i) => ({ text: `${i.uri} → ${i.path ?? '?'}` })))
-    list(
-      tr(`모델 ${sdf.models.length}`, `Models ${sdf.models.length}`),
-      sdf.models.map((m) => ({
-        text: `${m.name}${m.static ? ' · static' : ''} · ${tr(`링크 ${m.links} · 조인트 ${m.joints}`, `${m.links} links · ${m.joints} joints`)}${m.uri ? ` · ${m.uri}` : ''}`
-      }))
-    )
-    list(tr(`조명 ${sdf.lights.length}`, `Lights ${sdf.lights.length}`), sdf.lights.map((l) => ({ key: `${l.owner}:`, text: `${l.name} (${l.type})` })))
-    list(tr(`센서 ${sdf.sensors.length}`, `Sensors ${sdf.sensors.length}`), sdf.sensors.map((l) => ({ key: `${l.owner}:`, text: `${l.name} (${l.type})` })))
-    list(
-      tr(`플러그인 ${sdf.plugins.length} (실행하지 않음)`, `Plugins ${sdf.plugins.length} (listed, not run)`),
-      sdf.plugins.map((p) => ({ key: `${p.owner}:`, text: `${p.name || '?'} — ${p.filename || '?'}` }))
-    )
-    if (sdf.config) {
-      const c = sdf.config
-      list(`model.config — ${c.path}`, [
-        { key: tr('이름', 'name'), text: c.name || '?' },
-        ...(c.version ? [{ key: tr('버전', 'version'), text: c.version }] : []),
-        ...(c.description ? [{ key: tr('설명', 'description'), text: c.description }] : []),
-        ...c.sdf.map((x) => ({ key: 'sdf', text: `${x.file} (${x.version || '?'})` }))
-      ])
-    }
+  if (opts.extend) {
+    const panelBox = h('div')
+    panel.append(panelBox)
+    let focused: THREE.Object3D | null = null
+    opts.extend({
+      robot,
+      panelBox,
+      stage,
+      world,
+      linkGroup: (k) => links[k].group,
+      scaleOf: localScale,
+      gizmo: (id) => gizmoById.get(id),
+      select: (k) => select(k, 'panel'),
+      onSelect: (cb) => selectListeners.push(cb),
+      focusGizmo: (id) => {
+        focused?.scale.setScalar(1)
+        focused = id ? (gizmoById.get(id) ?? null) : null
+        focused?.scale.setScalar(1.8)
+        draw()
+      },
+      list: (title, items, into) => list(title, items, into),
+      toggle,
+      requestDraw,
+      setHomeView: (eye, dir) => (homeView = { eye, dir }),
+      onDispose: (fn) => disposers.push(fn)
+    })
   }
   if (loaded.xacro) {
     list(
@@ -1481,7 +1538,7 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
           labelCount = links.reduce((n, l) => n + l.labels.length, 0)
           if (!labelCount) labelsBtn?.remove()
           rebuildGrid()
-          if (!userMoved) fit()
+          if (!userMoved) autoFit()
           updateBanner()
           updateInfo()
           renderFiles()
@@ -1520,18 +1577,18 @@ export function mountRobot(ctx: PreviewContext, loaded: Loaded, selfPath: string
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), { signal })
 
   resize()
-  fit()
+  autoFit()
   draw()
   return dispose
 }
 
-/** A mesh the reader built itself (Webots IndexedFaceSet): a `data:model/obj` URL, as a file the mesh
- *  loader reads like a companion. */
 /** A mesh's label: its file name, or "inline mesh" for geometry carried in the model (data: URLs). */
 function meshLabel(filename: string, tr: (ko: string, en: string) => string): string {
   if (filename.startsWith('data:')) return tr('파일 안 메시', 'inline mesh')
   return fileLabel(filename) || tr('메시', 'mesh')
 }
+/** A mesh the reader built itself (Webots IndexedFaceSet): a `data:model/obj` URL, as a file the mesh
+ *  loader reads like a companion. */
 const INLINE = new Map<string, { path: string; file: File } | null>()
 function inlineMesh(url: string): { path: string; file: File } | null {
   let got = INLINE.get(url)
@@ -1545,6 +1602,36 @@ function inlineMesh(url: string): { path: string; file: File } | null {
   if (INLINE.size > 2000) INLINE.clear()
   INLINE.set(url, got)
   return got
+}
+
+/** `geo` copied once per rigid transform into one geometry (positions and normals; indices kept). */
+function mergeCopies(geo: THREE.BufferGeometry, matrices: THREE.Matrix4[]): THREE.BufferGeometry {
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute
+  const nor = geo.getAttribute('normal') as THREE.BufferAttribute | undefined
+  const idx = geo.getIndex()
+  const n = pos.count
+  const P = new Float32Array(n * 3 * matrices.length)
+  const N = nor ? new Float32Array(n * 3 * matrices.length) : null
+  const I = idx ? new Uint32Array(idx.count * matrices.length) : null
+  const v = new THREE.Vector3()
+  matrices.forEach((m, c) => {
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(m)
+      P.set([v.x, v.y, v.z], (c * n + i) * 3)
+      if (N && nor) {
+        v.fromBufferAttribute(nor, i).transformDirection(m)
+        N.set([v.x, v.y, v.z], (c * n + i) * 3)
+      }
+    }
+    if (I && idx) for (let i = 0; i < idx.count; i++) I[c * idx.count + i] = idx.getX(i) + c * n
+  })
+  const out = new THREE.BufferGeometry()
+  out.setAttribute('position', new THREE.BufferAttribute(P, 3))
+  if (N) out.setAttribute('normal', new THREE.BufferAttribute(N, 3))
+  if (I) out.setIndex(new THREE.BufferAttribute(I, 1))
+  out.computeBoundingBox()
+  out.computeBoundingSphere()
+  return out
 }
 
 function disposeTree(root: THREE.Object3D): void {
@@ -1576,7 +1663,7 @@ function robotScale(robot: Robot, roots: number[] = robot.roots): number {
       let d = 0
       if (g.type === 'box') d = Math.max(...g.size)
       else if (g.type === 'sphere') d = 2 * g.radius
-      else if (g.type === 'cylinder' || g.type === 'capsule') d = Math.max(2 * g.radius, g.length)
+      else if (g.type === 'cylinder' || g.type === 'capsule' || g.type === 'cone') d = Math.max(2 * g.radius, g.length)
       else if (g.type === 'ellipsoid') d = 2 * Math.max(...g.radii)
       else if (g.type === 'heightmap') d = Math.max(...g.size)
       else if (g.type === 'polyline') for (const l of g.lines) d = Math.max(d, l.height, ...l.points.map((p) => Math.hypot(p[0], p[1])))

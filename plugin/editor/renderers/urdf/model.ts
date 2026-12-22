@@ -18,6 +18,8 @@ export type Geometry =
   | { type: 'mesh'; filename: string; scale: Vec3; submesh?: { name: string; center: boolean } }
   // SDFormat only (renderers/sdf): drawn by the same scene.
   | { type: 'ellipsoid'; radii: Vec3 }
+  /** SDFormat 1.11: a cone along Z, base at -length/2, apex at +length/2. */
+  | { type: 'cone'; radius: number; length: number }
   | { type: 'plane'; normal: Vec3; size: [number, number] }
   | { type: 'polyline'; lines: { points: [number, number][]; height: number }[] }
   | { type: 'heightmap'; filename: string; size: Vec3; pos: Vec3 }
@@ -58,25 +60,44 @@ export interface Link {
   info?: string[]
   /** An intermediate link of a multi-axis joint (universal, ball …): no row in the tree. */
   virtual?: boolean
+  /** SDFormat: the inertial frame in the drawing frame, the mass and the box of uniform density with
+   *  the same principal moments (drawn by the Inertia toggle). */
+  inertial?: { origin: Origin; mass: number; box: Vec3 }
 }
 
-/** A sensor, camera or light shown as an icon. Cameras look along +X (Gazebo), lights shine along `direction`. */
+/** A sensor, camera, light or frame shown as an icon. Cameras and lidars look along +X (Gazebo), sonar
+ *  cones open along +Z, lights shine along `direction`. */
 export interface Gizmo {
-  kind: 'light' | 'camera' | 'lidar' | 'sensor'
+  kind: 'light' | 'camera' | 'lidar' | 'sonar' | 'sensor' | 'frame'
   name: string
   /** The SDF type (camera, depth_camera, gpu_lidar, imu, directional, spot …). */
   type: string
   origin: Origin
+  /** Stable key shared with the SDF info tree (`sensor:…`, `light:…`, `frame:…`). */
+  id?: string
   color?: [number, number, number]
-  /** Camera: horizontal field of view (rad) and width / height. */
+  /** Camera: horizontal field of view (rad), width / height and clip planes (m). */
   fov?: number
   aspect?: number
+  near?: number
+  far?: number
   /** Light direction in the gizmo frame. */
   direction?: Vec3
-  /** Lidar: horizontal sweep (rad) and range (m). */
+  /** Lidar: horizontal sweep (rad), samples, range (m); vertical sweep and layers. */
   minAngle?: number
   maxAngle?: number
+  samples?: number
   range?: number
+  minRange?: number
+  vMin?: number
+  vMax?: number
+  vSamples?: number
+  /** Sonar: cone radius at its range. */
+  radius?: number
+  /** Spot lights: cone half angles (rad). */
+  innerAngle?: number
+  outerAngle?: number
+  castShadows?: boolean
 }
 export const JOINT_TYPES = ['fixed', 'revolute', 'continuous', 'prismatic', 'floating', 'planar'] as const
 /** `screw` comes from SDFormat (rotation with a coupled translation along the axis). */

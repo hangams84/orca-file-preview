@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<!-- Hand-written for File Preview (MIT): a made-up Gazebo Classic style robot (SDFormat 1.6): a tracked base with
+     inertials, stock Gazebo/* materials, a pan-tilt head on a revolute2 joint, a universal wrist, a prismatic lift,
+     sensors with Classic ROS plugins (camera, ray, imu, contact, force-torque), a gripper helper and an element
+     the preview does not know. -->
+<sdf version="1.6">
+  <model name="patrol_bot">
+    <self_collide>false</self_collide>
+    <allow_auto_disable>false</allow_auto_disable>
+    <enable_wind>true</enable_wind>
+    <link name="base_link">
+      <pose>0 0 0.15 0 0 0</pose>
+      <inertial>
+        <pose>-0.02 0 0.02 0 0 0</pose>
+        <mass>25</mass>
+        <inertia><ixx>0.6</ixx><ixy>0</ixy><ixz>0.03</ixz><iyy>1.1</iyy><iyz>0</iyz><izz>1.4</izz></inertia>
+      </inertial>
+      <collision name="base_collision"><geometry><box><size>0.7 0.45 0.18</size></box></geometry><max_contacts>4</max_contacts></collision>
+      <visual name="base_visual"><geometry><box><size>0.7 0.45 0.18</size></box></geometry>
+        <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/DarkGrey</name></script></material></visual>
+      <visual name="track_left"><pose>0 0.26 -0.05 1.5708 0 0</pose><geometry><cylinder><radius>0.09</radius><length>0.08</length></cylinder></geometry>
+        <material><script><name>Gazebo/FlatBlack</name></script></material></visual>
+      <visual name="track_right"><pose>0 -0.26 -0.05 1.5708 0 0</pose><geometry><cylinder><radius>0.09</radius><length>0.08</length></cylinder></geometry>
+        <material><script><name>Gazebo/FlatBlack</name></script></material></visual>
+      <visual name="status_led"><pose>-0.3 0 0.1 0 0 0</pose><geometry><sphere><radius>0.02</radius></sphere></geometry>
+        <material><script><name>Gazebo/GreenGlow</name></script></material></visual>
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on><update_rate>100</update_rate>
+        <imu><angular_velocity><x><noise type="gaussian"><mean>0</mean><stddev>2e-4</stddev></noise></x></angular_velocity></imu>
+        <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so"><ros><namespace>/patrol</namespace><remapping>~/out:=imu</remapping></ros><initial_orientation_as_reference>false</initial_orientation_as_reference></plugin>
+      </sensor>
+      <sensor name="front_laser" type="ray">
+        <pose>0.33 0 0.06 0 0 0</pose>
+        <update_rate>15</update_rate>
+        <ray>
+          <scan><horizontal><samples>360</samples><resolution>1</resolution><min_angle>-2.0944</min_angle><max_angle>2.0944</max_angle></horizontal></scan>
+          <range><min>0.12</min><max>8</max><resolution>0.015</resolution></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+        </ray>
+        <plugin name="laser" filename="libgazebo_ros_ray_sensor.so"><ros><remapping>~/out:=scan</remapping></ros><output_type>sensor_msgs/LaserScan</output_type><frame_name>laser</frame_name></plugin>
+      </sensor>
+      <sensor name="bumper" type="contact">
+        <contact><collision>base_collision</collision></contact>
+        <plugin name="bumper_plugin" filename="libgazebo_ros_bumper.so"><bumperTopicName>bumper</bumperTopicName><frameName>base_link</frameName></plugin>
+      </sensor>
+      <unknown_thing>made-up element, not part of SDFormat</unknown_thing>
+    </link>
+
+    <link name="lift">
+      <pose>0.1 0 0.3 0 0 0</pose>
+      <inertial><mass>2</mass><inertia><ixx>0.02</ixx><iyy>0.02</iyy><izz>0.01</izz></inertia></inertial>
+      <visual name="v"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>0.08 0.08 0.3</size></box></geometry>
+        <material><script><name>Gazebo/Grey</name></script></material></visual>
+      <collision name="c"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>0.08 0.08 0.3</size></box></geometry></collision>
+    </link>
+    <joint name="lift_joint" type="prismatic">
+      <parent>base_link</parent><child>lift</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>0</lower><upper>0.25</upper><effort>200</effort><velocity>0.1</velocity></limit></axis>
+      <sensor name="lift_ft" type="force_torque"><update_rate>50</update_rate><force_torque><frame>child</frame></force_torque></sensor>
+    </joint>
+
+    <link name="head">
+      <pose>0.1 0 0.66 0 0 0</pose>
+      <inertial><mass>1.2</mass><inertia><ixx>0.004</ixx><iyy>0.003</iyy><izz>0.004</izz></inertia></inertial>
+      <visual name="v"><geometry><box><size>0.1 0.18 0.08</size></box></geometry><material><script><name>Gazebo/White</name></script></material></visual>
+      <visual name="lens"><pose>0.055 0 0 0 1.5708 0</pose><geometry><cylinder><radius>0.025</radius><length>0.02</length></cylinder></geometry>
+        <material><script><name>Gazebo/BlackTransparent</name></script></material></visual>
+      <sensor name="head_camera" type="camera">
+        <pose>0.07 0 0 0 0 0</pose>
+        <update_rate>30</update_rate>
+        <camera name="head">
+          <horizontal_fov>1.3962634</horizontal_fov>
+          <image><width>800</width><height>800</height><format>R8G8B8</format></image>
+          <clip><near>0.02</near><far>300</far></clip>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.007</stddev></noise>
+        </camera>
+        <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+          <alwaysOn>true</alwaysOn>
+          <updateRate>0.0</updateRate>
+          <cameraName>patrol/head_camera</cameraName>
+          <imageTopicName>image_raw</imageTopicName>
+          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+          <frameName>head_camera_optical</frameName>
+          <distortionK1>0.0</distortionK1>
+        </plugin>
+      </sensor>
+    </link>
+    <joint name="pan_tilt" type="revolute2">
+      <parent>lift</parent><child>head</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-2.5</lower><upper>2.5</upper></limit></axis>
+      <axis2><xyz>0 1 0</xyz><limit><lower>-0.8</lower><upper>0.8</upper></limit></axis2>
+    </joint>
+
+    <link name="arm">
+      <pose>0.3 0 0.3 0 0 0</pose>
+      <inertial><mass>0.8</mass><inertia><ixx>0.002</ixx><iyy>0.002</iyy><izz>0.001</izz></inertia></inertial>
+      <visual name="v"><pose>0.1 0 0 0 1.5708 0</pose><geometry><cylinder><radius>0.02</radius><length>0.2</length></cylinder></geometry>
+        <material><script><name>Gazebo/Orange</name></script></material></visual>
+    </link>
+    <joint name="wrist" type="universal">
+      <parent>base_link</parent><child>arm</child>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1</lower><upper>1</upper></limit></axis>
+      <axis2><xyz>0 0 1</xyz><limit><lower>-1.2</lower><upper>1.2</upper></limit></axis2>
+    </joint>
+
+    <gripper name="grasp_helper">
+      <grasp_check><attach_steps>20</attach_steps><detach_steps>40</detach_steps><min_contact_count>2</min_contact_count></grasp_check>
+      <gripper_link>arm</gripper_link>
+      <palm_link>base_link</palm_link>
+    </gripper>
+
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros><namespace>/patrol</namespace></ros>
+      <update_rate>30</update_rate>
+      <left_joint>left_track</left_joint>
+      <right_joint>right_track</right_joint>
+      <wheel_separation>0.52</wheel_separation>
+      <wheel_diameter>0.18</wheel_diameter>
+      <publish_odom>true</publish_odom>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+    </plugin>
+  </model>
+</sdf>
