@@ -3,7 +3,7 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
-## [1.0.2] - 2026-12-23
+## [1.0.2] - 2026-12-22
 
 ### Added
 - **Field menu for suffixes that several fields share.** The preview opens the field the content suggests, and a toolbar "Field" menu offers the others. The choice is remembered per file.
