@@ -4,6 +4,7 @@
  *  NUL-terminated strings). Plus the operations on them: box-filter downscaling, PNG encoding and
  *  point subsampling. Every other type is copied byte for byte. */
 import { crc32, deflateSync } from 'node:zlib'
+import { loadCore } from '../wasm.ts'
 import { builtinRos2Text } from './msgdef.ts'
 
 export interface Header {
@@ -276,6 +277,22 @@ export function writePointCloud2(m: PointCloud2, cdr: boolean): Uint8Array {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The Rust kernels (fpcore.wasm), when the core loads: same bytes as the TypeScript code below
+
+/** Runs `run` on the core when it is available and every number in `ints` is a non-negative 32-bit integer;
+ *  null means "use the TypeScript code" (also after any core failure). */
+function viaCore(run: (c: NonNullable<ReturnType<typeof loadCore>>) => Uint8Array, ints: number[]): Uint8Array | null {
+  if (!ints.every((v) => Number.isInteger(v) && v >= 0 && v <= 0xffffffff)) return null
+  const c = loadCore()
+  if (!c) return null
+  try {
+    return run(c)
+  } catch {
+    return null
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Images
 
 interface PixelFormat {
@@ -319,6 +336,8 @@ export function downscaleImage(m: Image, f: number): Image {
   const oh = Math.max(1, Math.floor(m.height / f))
   const ch = pf.channels
   const bpp = ch * pf.depth
+  const fast = viaCore((c) => c.rosDownscale(m.data, m.width, m.height, m.step, f, ch, pf.float ? 4 : pf.depth === 1 ? 1 : pf.signed ? 3 : 2, !m.isBigendian), [m.width, m.height, m.step, f])
+  if (fast) return { ...m, width: ow, height: oh, step: ow * bpp, isBigendian: 0, data: fast }
   const out = new Uint8Array(ow * oh * bpp)
   const src = m.data
   const sdv = new DataView(src.buffer, src.byteOffset, src.byteLength)
@@ -379,10 +398,11 @@ export function imageToPng(m: Image, level = 6): Buffer | null {
   const ch = pf.channels
   const bpp = ch * pf.depth
   const stride = w * bpp
-  const raw = Buffer.alloc((stride + 1) * h)
+  const fast = viaCore((c) => c.rosPngRows(m.data, w, h, m.step, ch, pf.depth, pf.swap, m.isBigendian !== 0), [w, h, m.step])
+  const raw = fast ? Buffer.from(fast.buffer, fast.byteOffset, fast.byteLength) : Buffer.alloc((stride + 1) * h)
   const src = m.data
   const row = new Uint8Array(stride)
-  for (let y = 0; y < h; y++) {
+  for (let y = 0; y < (fast ? 0 : h); y++) {
     const s = y * m.step
     if (s + stride > src.length) break
     // the row in PNG order: RGB(A), 16-bit big-endian
@@ -421,6 +441,11 @@ export function subsampleCloud(m: PointCloud2, k: number): PointCloud2 {
   if (k <= 1) return m
   const ps = m.pointStep
   const n = m.width * m.height
+  const fast = m.width > 0 ? viaCore((c) => c.rosSubsample(m.data, m.width, m.height, m.rowStep, ps, k), [m.width, m.height, m.rowStep, ps, k]) : null
+  if (fast) {
+    const w = fast.length / ps
+    return { ...m, height: 1, width: w, rowStep: w * ps, data: fast }
+  }
   const keep = Math.ceil(n / k)
   const out = new Uint8Array(keep * ps)
   let o = 0
