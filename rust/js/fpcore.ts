@@ -113,6 +113,13 @@ export class FpCore {
       this.free(p, src.length)
     }
   }
+
+  // ---- bzip2 ----
+  /** bunzip2 (gimp/bzip2.ts, ros/bzip2.ts). A CoreError's message is `code\nmessage` (DecodeError) or
+   *  `too-large\n<cap>` (TooLargeError). */
+  bunzip2(src: Uint8Array, cap: number): Uint8Array {
+    return this.run('fp_bzip2_decode', src, Math.max(0, Math.min(cap, 0xffffffff)))
+  }
 }
 
 let current: FpCore | null = null

@@ -11,3 +11,5 @@
 
 pub mod abi;
 pub mod lz4;
+// ---- bzip2 ----
+pub mod bzip2;

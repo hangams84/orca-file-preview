@@ -1,6 +1,24 @@
 /** A small bzip2 decoder (bunzip2): Huffman + MTF + inverse Burrows–Wheeler + the run-length stages,
  *  block CRCs checked, concatenated streams joined. Output is capped (decompression bombs). */
-import { DecodeError, Sink } from './sink.ts'
+import { core, CoreError } from '../../core/fpcore.ts'
+import { DecodeError, Sink, TooLargeError } from './sink.ts'
+
+/** Runs the Rust kernel (fpcore.wasm) when it is loaded; null means "use the TypeScript code". Its errors
+ *  carry the TypeScript code's DecodeError code and message (`code\nmessage`, or `too-large\n<cap>`). */
+function viaCore(input: Uint8Array, cap: number): Uint8Array | null {
+  const c = core()
+  if (!c || !(cap >= 0 && cap <= 0xffffffff)) return null
+  try {
+    return c.bunzip2(input, cap)
+  } catch (e) {
+    if (e instanceof CoreError) {
+      const nl = e.message.indexOf('\n')
+      const code = e.message.slice(0, nl)
+      throw code === 'too-large' ? new TooLargeError(cap) : new DecodeError(code, e.message.slice(nl + 1))
+    }
+    return null // a WebAssembly failure (memory): the TypeScript code takes over
+  }
+}
 
 class BitReader {
   private pos = 0
@@ -45,6 +63,8 @@ const GROUP_SIZE = 50
 
 /** Decodes a .bz2 file (one or more concatenated streams). `cap`: the most output bytes accepted. */
 export function bunzip2(input: Uint8Array, cap: number): Uint8Array {
+  const fast = viaCore(input, cap)
+  if (fast) return fast
   const r = new BitReader(input)
   const out = new Sink(Math.min(cap, Math.max(1 << 16, input.length * 4)), cap)
   let streams = 0

@@ -1,0 +1,3 @@
+# bzip2
+samples/sample.xcf.bz2
+samples/ros/demo-ros1-bz2.bag
