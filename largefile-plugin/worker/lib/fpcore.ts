@@ -212,6 +212,52 @@ export class FpCore {
       if (mask) this.free(pm, mask.data.length)
     }
   }
+
+  // ---- bzip2 ----
+  /** bunzip2 (gimp/bzip2.ts, ros/bzip2.ts). A CoreError's message is `code\nmessage` (DecodeError) or
+   *  `too-large\n<cap>` (TooLargeError). */
+  bunzip2(src: Uint8Array, cap: number): Uint8Array {
+    return this.run('fp_bzip2_decode', src, Math.max(0, Math.min(cap, 0xffffffff)))
+  }
+
+  // ---- xz / lzma ----
+  /** .xz → bytes; a failure's message is `code<TAB>text` (gimp/sink.ts DecodeError codes). */
+  xzDecode(src: Uint8Array, cap: number): Uint8Array {
+    return this.run('fp_xz_decode', src, cap)
+  }
+  /** Raw LZMA (7z): `props0` the first of `propsLen` property bytes. */
+  lzmaDecode(src: Uint8Array, props0: number, propsLen: number, outSize: number): Uint8Array {
+    return this.run('fp_lzma_decode', src, props0, propsLen, outSize)
+  }
+  lzma2Decode(src: Uint8Array, outSize: number): Uint8Array {
+    return this.run('fp_lzma2_decode', src, outSize)
+  }
+  // ---- zstd ----
+  /** fzstd's `decompress(src, size > 0 ? new Uint8Array(size) : undefined)`. A CoreError's message is
+   *  `<fzstd code>\t<fzstd message>`, or `fallback`: rerun fzstd itself (damaged data it treats in a
+   *  JavaScript-specific way). Output over `cap` bytes also answers `fallback`. */
+  zstdDecompress(src: Uint8Array, size: number, cap: number): Uint8Array {
+    return this.run('fp_zstd_decompress', src, size, cap)
+  }
+  /** A streaming decoder (fzstd's Decompress); free it with zstdStreamFree. */
+  zstdStreamNew(): number {
+    return this.num('fp_zstd_stream_new')
+  }
+  /** Pushes a chunk: `emit` gets the output first, then a failure throws (as zstdDecompress). */
+  zstdStreamPush(h: number, chunk: Uint8Array, final: boolean, emit: (out: Uint8Array) => void): void {
+    const p = this.put(chunk)
+    try {
+      this.status('fp_zstd_stream_push', h, p, chunk.length, final ? 1 : 0)
+    } finally {
+      this.free(p, chunk.length)
+    }
+    const out = this.result()
+    if (out.length) emit(out)
+    this.status('fp_zstd_stream_check', h)
+  }
+  zstdStreamFree(h: number): void {
+    this.num('fp_zstd_stream_free', h)
+  }
 }
 
 let current: FpCore | null = null

@@ -10,6 +10,7 @@
 //! error messages; the TypeScript code stays as the fallback when WebAssembly is unavailable.
 
 pub mod abi;
+// ---- lz4 ----
 pub mod lz4;
 // ---- pixel and point kernels ----
 pub mod px;
@@ -18,3 +19,13 @@ pub mod rosview;
 pub mod rosmsg;
 pub mod boxscale;
 pub mod blend;
+
+// ---- bzip2 ----
+pub mod bzip2;
+
+// ---- xz / lzma ----
+pub mod lzma;
+pub mod xz;
+
+// ---- zstd ----
+pub mod zstd;

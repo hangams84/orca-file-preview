@@ -11,3 +11,17 @@ samples/sample.ora
 samples/ros/demo-ros1.bag
 samples/ros/demo-ros2-humble.db3
 samples/ros/demo-ros2-idl.mcap
+# samples whose decoding goes through the Rust core (one path per line)
+# bzip2
+samples/sample.xcf.bz2
+samples/ros/demo-ros1-bz2.bag
+# xz / lzma
+samples/sample.xcf.xz
+samples/sample.edz
+samples/sample.zw1
+samples/damaged.edz
+# zstd
+samples/ros/demo-ros2.db3.zstd
+samples/ros/demo-ros2-zstd.mcap
+samples/ros/demo-ros2-zstd-msg.db3
+samples/broken.db3.zstd

@@ -1,7 +1,8 @@
 // The Rust core (fpcore.wasm) in the browser harness (Orca-like CSP, mock host):
 //  - the core loads in the editor frame (document.body.dataset.core === 'rust'), no CSP violation
 //  - each file below renders the same with the core and without it (globalThis.__fpNoWasm = true, the
-//    TypeScript kernels): same state, same visible text, same canvas pixels
+//    TypeScript kernels): same state, same visible text, same canvas pixels (broken.* / damaged.* samples
+//    may end in the error view)
 //
 //   node tools/harness/rust-core.mjs [--engine webkit] [--out dir]
 // Files: FILES below plus every line of tools/harness/rust-core.files.txt (one sample path per line, # comments).
@@ -80,7 +81,9 @@ for (const file of FILES) {
     record('turned off, the frame says so', ts.core === 'off', `data-core=${ts.core}`)
     first = false
   }
-  record(`${file}: opens with the core`, rs.state === 'ready' && rs.errors.length === 0 && rs.csp.length === 0, [...rs.errors, ...rs.csp].slice(0, 2).join(' | ') || `${rs.ms} ms`)
+  // broken.* / damaged.* samples may end in the error view (then with the same text as TypeScript, below)
+  const okState = rs.state === 'ready' || (/(^|\/)(broken|damaged)\./.test(file) && rs.state === 'error')
+  record(`${file}: opens with the core`, okState && rs.errors.length === 0 && rs.csp.length === 0, [...rs.errors, ...rs.csp].slice(0, 2).join(' | ') || `${rs.ms} ms`)
   const sameText = rs.text === ts.text
   let diff = ''
   if (!sameText) {

@@ -1,36 +1,96 @@
 //! LZ4 block and frame formats (ROS 1 bag chunks, MCAP chunks): decoding with an output cap, xxHash32,
 //! and the Large File extension's compressor. Port of `ros/lz4.ts` (same output, same messages).
+//!
+//! Speed: the decoder writes through raw pointers into a buffer kept `SLACK` bytes larger than the
+//! data, so short literals and matches are copied 16 bytes at a time ("wild copies"); overlapping
+//! matches copy their period doubling each step. The compressor makes the TypeScript one's choices.
 
 use crate::abi::{KResult, KernelError, finish, input};
 
+#[cold]
 fn err(msg: &str) -> KernelError {
     KernelError::new(msg)
 }
 
-/// Output buffer with the TypeScript version's growth rule and cap.
+/// Spare bytes past the written data, for wild copies.
+const SLACK: usize = 32;
+
+/// Output buffer with the TypeScript version's cap (the growth rule is not observable).
 struct Out {
     buf: Vec<u8>,
+    /// bytes written (the Vec's length stays 0: its capacity is the storage)
+    n: usize,
     cap: usize,
 }
 
 impl Out {
     fn new(size: usize, cap: usize) -> Self {
-        Out { buf: Vec::with_capacity(size.min(cap).max(16)), cap }
+        Out { buf: Vec::with_capacity(size.min(cap).max(16) + SLACK), n: 0, cap }
     }
-    #[inline]
+    #[inline(always)]
     fn ensure(&mut self, more: usize) -> KResult<()> {
-        let need = self.buf.len() + more;
-        if need > self.cap {
-            return Err(KernelError(format!("lz4: output larger than {} bytes", self.cap)));
-        }
-        if need > self.buf.capacity() {
-            let mut size = self.buf.capacity().max(16) * 2;
-            while size < need {
-                size *= 2;
-            }
-            self.buf.reserve_exact(size.min(self.cap) - self.buf.len());
+        let need = self.n + more;
+        if need + SLACK > self.buf.capacity() {
+            self.grow(need)?;
         }
         Ok(())
+    }
+    #[cold]
+    #[inline(never)]
+    fn grow(&mut self, need: usize) -> KResult<()> {
+        // as in TypeScript: the buffer is never under 16 bytes, so a cap under 16 allows 16
+        if need > self.cap.max(16) {
+            return Err(KernelError(format!("lz4: output larger than {} bytes", self.cap)));
+        }
+        let mut size = self.buf.capacity().max(16) * 2;
+        while size < need + SLACK {
+            size *= 2;
+        }
+        let size = size.min(self.cap.max(16) + SLACK);
+        // SAFETY: the first n bytes were written
+        unsafe { self.buf.set_len(self.n) };
+        self.buf.reserve_exact(size - self.n);
+        unsafe { self.buf.set_len(0) };
+        Ok(())
+    }
+    fn into_vec(mut self) -> Vec<u8> {
+        // SAFETY: the first n bytes were written
+        unsafe { self.buf.set_len(self.n) };
+        self.buf
+    }
+    /// Appends `src` (room already ensured).
+    #[inline(always)]
+    fn push_slice(&mut self, src: &[u8]) {
+        unsafe { std::ptr::copy_nonoverlapping(src.as_ptr(), self.buf.as_mut_ptr().add(self.n), src.len()) };
+        self.n += src.len();
+    }
+}
+
+/// Copies `len` bytes from `offset` back (1 <= offset <= written, room ensured), LZ77 semantics.
+#[inline(always)]
+unsafe fn copy_match(base: *mut u8, to: usize, offset: usize, len: usize) {
+    unsafe {
+        let from = to - offset;
+        if offset >= 16 {
+            // 16 bytes at a time: a copy never reads what it writes (SLACK covers the overrun)
+            let mut d = 0;
+            while d < len {
+                std::ptr::copy_nonoverlapping(base.add(from + d), base.add(to + d), 16);
+                d += 16;
+            }
+        } else if offset >= len {
+            std::ptr::copy_nonoverlapping(base.add(from), base.add(to), len);
+        } else {
+            // the `offset`-byte period, doubled each step: dst[i] = dst[i - k * offset]
+            let mut done = 0;
+            let mut chunk = offset;
+            while done < len {
+                let n = chunk.min(len - done);
+                std::ptr::copy_nonoverlapping(base.add(from), base.add(to + done), n);
+                done += n;
+                chunk = offset + done; // a multiple of the period while chunks are whole
+            }
+        }
     }
 }
 
@@ -54,11 +114,17 @@ fn block(src: &[u8], out: &mut Out) -> KResult<()> {
                 }
             }
         }
-        if i + lit > end {
+        if lit > end - i {
             return Err(err("lz4: truncated literals"));
         }
         out.ensure(lit)?;
-        out.buf.extend_from_slice(&src[i..i + lit]);
+        if lit <= 16 && i + 16 <= end {
+            // wild copy (SLACK covers the overrun in the output)
+            unsafe { std::ptr::copy_nonoverlapping(src.as_ptr().add(i), out.buf.as_mut_ptr().add(out.n), 16) };
+            out.n += lit;
+        } else {
+            out.push_slice(&src[i..i + lit]);
+        }
         i += lit;
         if i >= end {
             break;
@@ -68,7 +134,7 @@ fn block(src: &[u8], out: &mut Out) -> KResult<()> {
         }
         let offset = src[i] as usize | ((src[i + 1] as usize) << 8);
         i += 2;
-        let n = out.buf.len();
+        let n = out.n;
         if offset == 0 || offset > n {
             return Err(err("lz4: invalid match offset"));
         }
@@ -88,18 +154,8 @@ fn block(src: &[u8], out: &mut Out) -> KResult<()> {
         }
         len += 4;
         out.ensure(len)?;
-        let from = n - offset;
-        if offset >= len {
-            out.buf.extend_from_within(from..from + len);
-        } else {
-            // overlapping copy (run-length style): repeat the `offset`-byte pattern
-            let buf = &mut out.buf;
-            buf.reserve(len);
-            for k in 0..len {
-                let b = buf[from + k];
-                buf.push(b);
-            }
-        }
+        unsafe { copy_match(out.buf.as_mut_ptr(), n, offset, len) };
+        out.n += len;
     }
     Ok(())
 }
@@ -107,7 +163,7 @@ fn block(src: &[u8], out: &mut Out) -> KResult<()> {
 pub fn lz4_block(src: &[u8], size: usize, cap: usize) -> KResult<Vec<u8>> {
     let mut out = Out::new(size, cap);
     block(src, &mut out)?;
-    Ok(out.buf)
+    Ok(out.into_vec())
 }
 
 const MAGIC: u32 = 0x184d_2204;
@@ -168,7 +224,7 @@ pub fn lz4_frame(src: &[u8], size: usize, cap: usize) -> KResult<Vec<u8>> {
             let data = &src[i..i + len];
             if word & 0x8000_0000 != 0 {
                 out.ensure(len)?;
-                out.buf.extend_from_slice(data);
+                out.push_slice(data);
             } else {
                 block(data, &mut out)?;
             }
@@ -182,7 +238,7 @@ pub fn lz4_frame(src: &[u8], size: usize, cap: usize) -> KResult<Vec<u8>> {
     if frames == 0 {
         return Err(err("lz4: no frame"));
     }
-    Ok(out.buf)
+    Ok(out.into_vec())
 }
 
 const P1: u32 = 2654435761;
@@ -194,29 +250,31 @@ const P5: u32 = 374761393;
 /// xxHash32 (the LZ4 frame format's checksum).
 pub fn xxh32(b: &[u8], seed: u32) -> u32 {
     let n = b.len();
-    let mut i = 0;
-    let round = |acc: u32, x: u32| acc.wrapping_add(x.wrapping_mul(P2)).rotate_left(13).wrapping_mul(P1);
+    #[inline(always)]
+    fn round(acc: u32, x: u32) -> u32 {
+        acc.wrapping_add(x.wrapping_mul(P2)).rotate_left(13).wrapping_mul(P1)
+    }
+    let mut stripes = b.chunks_exact(16);
     let mut h = if n >= 16 {
         let (mut v1, mut v2, mut v3, mut v4) = (seed.wrapping_add(P1).wrapping_add(P2), seed.wrapping_add(P2), seed, seed.wrapping_sub(P1));
-        while i + 16 <= n {
-            v1 = round(v1, rd32(b, i));
-            v2 = round(v2, rd32(b, i + 4));
-            v3 = round(v3, rd32(b, i + 8));
-            v4 = round(v4, rd32(b, i + 12));
-            i += 16;
+        for s in &mut stripes {
+            v1 = round(v1, u32::from_le_bytes([s[0], s[1], s[2], s[3]]));
+            v2 = round(v2, u32::from_le_bytes([s[4], s[5], s[6], s[7]]));
+            v3 = round(v3, u32::from_le_bytes([s[8], s[9], s[10], s[11]]));
+            v4 = round(v4, u32::from_le_bytes([s[12], s[13], s[14], s[15]]));
         }
         v1.rotate_left(1).wrapping_add(v2.rotate_left(7)).wrapping_add(v3.rotate_left(12)).wrapping_add(v4.rotate_left(18))
     } else {
         seed.wrapping_add(P5)
     };
     h = h.wrapping_add(n as u32);
-    while i + 4 <= n {
-        h = h.wrapping_add(rd32(b, i).wrapping_mul(P3)).rotate_left(17).wrapping_mul(P4);
-        i += 4;
+    let tail = if n >= 16 { stripes.remainder() } else { b };
+    let mut words = tail.chunks_exact(4);
+    for w in &mut words {
+        h = h.wrapping_add(u32::from_le_bytes([w[0], w[1], w[2], w[3]]).wrapping_mul(P3)).rotate_left(17).wrapping_mul(P4);
     }
-    while i < n {
-        h = h.wrapping_add((b[i] as u32).wrapping_mul(P5)).rotate_left(11).wrapping_mul(P1);
-        i += 1;
+    for &x in words.remainder() {
+        h = h.wrapping_add((x as u32).wrapping_mul(P5)).rotate_left(11).wrapping_mul(P1);
     }
     h ^= h >> 15;
     h = h.wrapping_mul(P2);
@@ -231,90 +289,147 @@ const LAST_LITERALS: usize = 5;
 const MF_LIMIT: usize = 12;
 const HASH_LOG: u32 = 16;
 
-#[inline]
+#[inline(always)]
 fn hash(seq: u32) -> usize {
     (seq.wrapping_mul(2654435761) >> (32 - HASH_LOG)) as usize
 }
 
-/// Compresses one LZ4 block (greedy, same choices as the TypeScript compressor: byte-identical output).
-pub fn lz4_compress_block(src: &[u8]) -> Vec<u8> {
+#[inline(always)]
+unsafe fn r32(p: *const u8, i: usize) -> u32 {
+    u32::from_le(unsafe { std::ptr::read_unaligned(p.add(i) as *const u32) })
+}
+
+#[inline(always)]
+unsafe fn r64(p: *const u8, i: usize) -> u64 {
+    u64::from_le(unsafe { std::ptr::read_unaligned(p.add(i) as *const u64) })
+}
+
+/// Worst-case compressed size of an `n`-byte block (the TypeScript code's buffer size).
+fn bound(n: usize) -> usize {
+    n + n.div_ceil(255) + 16
+}
+
+/// Compresses one LZ4 block into `dst` (at least `bound(src.len())` bytes); answers the length.
+/// Greedy, the same choices as the TypeScript compressor: byte-identical output.
+fn compress_into(src: &[u8], dst: &mut [u8], table: &mut [i32]) -> usize {
+    assert!(dst.len() >= bound(src.len()) && table.len() == 1 << HASH_LOG);
     let n = src.len();
-    let mut out: Vec<u8> = Vec::with_capacity(n + n.div_ceil(255) + 16);
+    let s = src.as_ptr();
+    let d = dst.as_mut_ptr();
+    let mut o = 0usize;
     let mut anchor = 0usize;
-    fn length_bytes(out: &mut Vec<u8>, mut len: usize) {
+    // SAFETY (all writes): o never exceeds the TypeScript buffer bound asserted above
+    let length_bytes = |o: &mut usize, mut len: usize| unsafe {
         while len >= 255 {
-            out.push(255);
+            *d.add(*o) = 255;
+            *o += 1;
             len -= 255;
         }
-        out.push(len as u8);
-    }
+        *d.add(*o) = len as u8;
+        *o += 1;
+    };
     if n > MF_LIMIT {
-        let mut table = vec![-1i32; 1 << HASH_LOG];
+        table.fill(-1);
+        let t = table.as_mut_ptr();
         let match_limit = n - LAST_LITERALS;
         let ip_limit = n - MF_LIMIT;
         let mut ip = 0usize;
-        while ip < ip_limit {
-            let seq = rd32(src, ip);
-            let h = hash(seq);
-            let r = table[h];
-            table[h] = ip as i32;
-            if r < 0 || ip - r as usize > 65535 || rd32(src, r as usize) != seq {
-                ip += 1 + ((ip - anchor) >> 6);
-                continue;
-            }
-            let r = r as usize;
-            let mut len = MIN_MATCH;
-            while ip + len < match_limit && src[r + len] == src[ip + len] {
-                len += 1;
-            }
-            let lit = ip - anchor;
-            let ml = len - MIN_MATCH;
-            out.push(((lit.min(15) as u8) << 4) | ml.min(15) as u8);
-            if lit >= 15 {
-                length_bytes(&mut out, lit - 15);
-            }
-            out.extend_from_slice(&src[anchor..ip]);
-            let off = ip - r;
-            out.push((off & 255) as u8);
-            out.push((off >> 8) as u8);
-            if ml >= 15 {
-                length_bytes(&mut out, ml - 15);
-            }
-            ip += len;
-            anchor = ip;
-            if ip >= 2 && ip - 2 < ip_limit {
-                table[hash(rd32(src, ip - 2))] = (ip - 2) as i32;
+        unsafe {
+            while ip < ip_limit {
+                let seq = r32(s, ip);
+                let h = hash(seq);
+                let r = *t.add(h);
+                *t.add(h) = ip as i32;
+                if r < 0 || ip - r as usize > 65535 || r32(s, r as usize) != seq {
+                    ip += 1 + ((ip - anchor) >> 6);
+                    continue;
+                }
+                let r = r as usize;
+                // extend 8 bytes at a time while 8 bytes stay below the limit, then byte by byte
+                let mut len = MIN_MATCH;
+                while ip + len + 8 <= match_limit {
+                    let x = r64(s, r + len) ^ r64(s, ip + len);
+                    if x != 0 {
+                        len += (x.trailing_zeros() >> 3) as usize;
+                        break;
+                    }
+                    len += 8;
+                }
+                if ip + len + 8 > match_limit {
+                    while ip + len < match_limit && *s.add(r + len) == *s.add(ip + len) {
+                        len += 1;
+                    }
+                }
+                let lit = ip - anchor;
+                let ml = len - MIN_MATCH;
+                *d.add(o) = ((lit.min(15) as u8) << 4) | ml.min(15) as u8;
+                o += 1;
+                if lit >= 15 {
+                    length_bytes(&mut o, lit - 15);
+                }
+                std::ptr::copy_nonoverlapping(s.add(anchor), d.add(o), lit);
+                o += lit;
+                let off = ip - r;
+                *d.add(o) = (off & 255) as u8;
+                *d.add(o + 1) = (off >> 8) as u8;
+                o += 2;
+                if ml >= 15 {
+                    length_bytes(&mut o, ml - 15);
+                }
+                ip += len;
+                anchor = ip;
+                if ip >= 2 && ip - 2 < ip_limit {
+                    *t.add(hash(r32(s, ip - 2))) = (ip - 2) as i32;
+                }
             }
         }
     }
     let lit = n - anchor;
-    out.push((lit.min(15) as u8) << 4);
-    if lit >= 15 {
-        length_bytes(&mut out, lit - 15);
+    unsafe {
+        *d.add(o) = (lit.min(15) as u8) << 4;
     }
-    out.extend_from_slice(&src[anchor..]);
+    o += 1;
+    if lit >= 15 {
+        length_bytes(&mut o, lit - 15);
+    }
+    unsafe { std::ptr::copy_nonoverlapping(s.add(anchor), d.add(o), lit) };
+    o + lit
+}
+
+/// Compresses one LZ4 block (greedy, same choices as the TypeScript compressor: byte-identical output).
+pub fn lz4_compress_block(src: &[u8]) -> Vec<u8> {
+    let mut out = vec![0u8; bound(src.len())];
+    let mut table = vec![-1i32; 1 << HASH_LOG];
+    let n = compress_into(src, &mut out, &mut table);
+    out.truncate(n);
     out
 }
 
 /// One LZ4 frame: independent 4 MB blocks, no checksums but the header's.
 pub fn lz4_compress_frame(src: &[u8]) -> Vec<u8> {
     const BLOCK: usize = 4 << 20;
-    let mut out = Vec::with_capacity(src.len() / 2 + 16);
-    out.extend_from_slice(&MAGIC.to_le_bytes());
-    out.push(0x60);
-    out.push(0x70);
-    out.push(((xxh32(&[0x60, 0x70], 0) >> 8) & 255) as u8);
+    let mut table = vec![-1i32; 1 << HASH_LOG];
+    // room for the header, each block's worst case and size word, the end mark
+    let blocks = src.len().div_ceil(BLOCK);
+    let mut out = vec![0u8; 7 + blocks * (bound(BLOCK.min(src.len())) + 4) + 4];
+    out[..4].copy_from_slice(&MAGIC.to_le_bytes());
+    out[4] = 0x60;
+    out[5] = 0x70;
+    out[6] = ((xxh32(&[0x60, 0x70], 0) >> 8) & 255) as u8;
+    let mut o = 7;
     for raw in src.chunks(BLOCK) {
-        let c = lz4_compress_block(raw);
-        if c.len() >= raw.len() {
-            out.extend_from_slice(&((raw.len() as u32) | 0x8000_0000).to_le_bytes());
-            out.extend_from_slice(raw);
+        let c = compress_into(raw, &mut out[o + 4..], &mut table);
+        if c >= raw.len() {
+            out[o..o + 4].copy_from_slice(&((raw.len() as u32) | 0x8000_0000).to_le_bytes());
+            out[o + 4..o + 4 + raw.len()].copy_from_slice(raw);
+            o += 4 + raw.len();
         } else {
-            out.extend_from_slice(&(c.len() as u32).to_le_bytes());
-            out.extend_from_slice(&c);
+            out[o..o + 4].copy_from_slice(&(c as u32).to_le_bytes());
+            o += 4 + c;
         }
     }
-    out.extend_from_slice(&[0, 0, 0, 0]);
+    out[o..o + 4].fill(0);
+    out.truncate(o + 4);
     out
 }
 
