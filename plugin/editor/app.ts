@@ -5,6 +5,7 @@ import { PreviewError, type PreviewContext, type RandomAccessSource, type Render
 import { createShell, installStyles, showLoading, showMessage, type Shell } from './core/ui.ts'
 import { CONVERTIBLE, encodingLabel, lostBytes, sameSource, sourceEncoding, toUtf8, utf8Name } from './core/recode.ts'
 import { coreStatus, loadCore } from './core/wasm.ts'
+import { chosenField, FIELDS, rememberField } from './core/fields.ts'
 
 type Loader = () => Promise<{ render: Renderer }>
 
@@ -105,6 +106,13 @@ export const RENDERERS: Record<string, Loader> = {
   xacro: () => import('./renderers/urdf.ts'),
   sdf: () => import('./renderers/sdf.ts'),
   world: () => import('./renderers/sdf.ts'),
+  // Chemistry: molecules and proteins (.sdf chemistry files reach chem.ts through the field menu, core/fields.ts)
+  pdb: () => import('./renderers/chem.ts'),
+  pdbqt: () => import('./renderers/chem.ts'),
+  mol2: () => import('./renderers/chem.ts'),
+  mol: () => import('./renderers/chem.ts'),
+  smi: () => import('./renderers/chem.ts'),
+  smiles: () => import('./renderers/chem.ts'),
   sc: () => import('./renderers/solidcraft.ts'),
   solidcraft: () => import('./renderers/solidcraft.ts'),
   cir: () => import('./renderers/spice.ts'),
@@ -325,7 +333,29 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
     abort = new AbortController()
     shell.reset()
     shell.setBadge(fileType || '?')
-    const load = RENDERERS[fileType]
+    let load = RENDERERS[fileType]
+    // One suffix used by several fields (e.g. .sdf: Gazebo or chemistry): open the remembered or detected
+    // field and offer the others in the toolbar.
+    const fields = FIELDS[fileType]
+    let field: string | undefined
+    if (fields && !source && bytes.byteLength > 0) {
+      field = chosenField(fileType, bytes) ?? fields.detect(bytes)
+      const opt = fields.options.find((o) => o.id === field) ?? fields.options[0]
+      field = opt.id
+      load = opt.load
+      const pick = shell.toolbar.select(
+        tr('분야: 같은 확장자를 쓰는 다른 분야의 형식으로 열기', 'Field: open as the format of another field that uses this suffix'),
+        fields.options.map((o) => ({ value: o.id, label: tr(o.ko, o.en) })),
+        (v) => {
+          rememberField(fileType, bytes, v)
+          void show(bytes, fileType, source, name)
+        }
+      )
+      pick.value = field
+      pick.classList.add('fp-field')
+      document.body.dataset.field = field
+      shell.toolbar.separator()
+    } else delete document.body.dataset.field
     if (!load) {
       showMessage(shell.root, tr('지원하지 않는 형식입니다', 'Unsupported format'), `.${fileType}`)
       document.body.dataset.state = 'error'
@@ -341,6 +371,7 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
       bytes,
       source,
       fileType,
+      field,
       root: shell.root,
       toolbar: shell.toolbar,
       tr,
@@ -417,6 +448,22 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
 
 /** The suffix a text document most likely has, from its family (see tools/gen-text-editors.mjs) and its
  *  first bytes. Renderers sniff the content again, so this only has to pick the right renderer and label. */
+/** Chemistry text formats by content: PDB/PDBQT records, Tripos MOL2, an MDL molfile (one record; several
+ *  records are an SD file, 'sdf'), SMILES lines. Null when it is none of these. */
+export function chemTextType(start: string, head: string): string | null {
+  if (start.startsWith('<') || start.startsWith('{') || start.startsWith('%YAML')) return null
+  if (/^@<TRIPOS>/m.test(head)) return 'mol2'
+  if (/^(ATOM {2}|HETATM)/m.test(head) || /^(HEADER|COMPND|CRYST1|MODEL ) /m.test(start)) {
+    return /^(ROOT|BRANCH|TORSDOF)\b/m.test(head) || /^REMARK\s+(VINA|\d+ active torsions)/m.test(head) || /^(ATOM {2}|HETATM).{64,}\s[A-Z][A-Za-z]?\s*$/m.test(head) && /^(ATOM {2}|HETATM).{69}\s+[-+]?\d+\.\d{3}\s+[A-Z]/m.test(head) ? 'pdbqt' : 'pdb'
+  }
+  if (/^.{30,39}V[23]000\s*$/m.test(head) || /^M {2}END\s*$/m.test(head)) return /^\$\$\$\$\s*$/m.test(head) ? 'sdf' : 'mol'
+  // SMILES: every non-empty line is one SMILES string, optionally followed by a name
+  const lines = head.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#')).slice(0, 50)
+  const smiles = /^[A-Za-z0-9@+\-\[\]()=#$%\/\\.:*~]{1,}(\s+\S.*)?$/
+  if (lines.length && lines.every((l) => smiles.test(l.trim())) && lines.some((l) => /[A-Z]/.test(l) && /^\S*[a-zA-Z]\S*[\[(=#0-9]|^\S*(Cl|Br|C|N|O|S|P|F|I|c|n|o|s)\S*/.test(l.trim()))) return 'smi'
+  return null
+}
+
 export function textType(family: string, bytes: Uint8Array): string {
   const head = new TextDecoder().decode(bytes.subarray(0, 65536)).replace(/^﻿/, '')
   const start = head.trimStart()
@@ -459,7 +506,10 @@ export function textType(family: string, bytes: Uint8Array): string {
         if (/"(FriendlyName|VersionName|CanContainContent|CreatedBy)"\s*:/.test(head)) return 'uplugin'
         return 'uproject'
       }
-      // .sdf/.world: SDFormat, or a chemical structure-data file (the sdf renderer tells them apart).
+      // chemistry (shares the robot family: no editor slot left)
+      const chemType = chemTextType(start, head)
+      if (chemType) return chemType
+      // .sdf/.world: SDFormat, or a chemical structure-data file (the field menu switches between them).
       const root = /^(?:<\?xml[\s\S]*?\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)\s*)*<([\w:.-]+)/.exec(start)?.[1]
       if (root === 'sdf' || root === 'gazebo') return /<world[\s>]/.test(head) ? 'world' : 'sdf'
       if (root === 'world' || (root === 'model' && !/xmlns:xacro/.test(head))) return 'sdf'

@@ -172,7 +172,7 @@
       },
       {
         "id": "aimodel",
-        "title": "AI Model · ROS Log Preview",
+        "title": "AI Model · ROS Log · Molecule Preview",
         "extensions": [
           ".pt",
           ".pth",
@@ -193,7 +193,13 @@
           ".mcap",
           ".db3",
           ".db3.zstd",
-          ".mcap.zstd"
+          ".mcap.zstd",
+          ".pdb",
+          ".pdbqt",
+          ".mol2",
+          ".mol",
+          ".smi",
+          ".smiles"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -315,7 +321,7 @@
       },
       {
         "id": "robot-text",
-        "title": "Robot · Simulation · Game Engine Preview",
+        "title": "Robot · Simulation · Game Engine · Molecule Preview",
         "extensions": [
           ".urdf",
           ".xacro",
@@ -329,7 +335,13 @@
           ".controller",
           ".meta",
           ".uproject",
-          ".uplugin"
+          ".uplugin",
+          ".pdb",
+          ".pdbqt",
+          ".mol2",
+          ".mol",
+          ".smi",
+          ".smiles"
         ],
         "entry": "editor/text/robot.ts",
         "contentKind": "text",

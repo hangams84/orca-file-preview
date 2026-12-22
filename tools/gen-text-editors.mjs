@@ -34,7 +34,9 @@ export const BYTES_GROUPS = [
   // .bin and .pkl are generic: not registered; the File Preview panel opens them by content. ROS logs (ROS1 bags, MCAP,
   // rosbag2 SQLite) share this editor: both are large binary recordings read by range. rosbag2 whole-file zstd
   // compression (.db3.zstd, .mcap.zstd) arrives with that compound fileType (Orca matches the longest suffix).
-  ['aimodel', 'AI Model · ROS Log Preview', 'pt pth ckpt chkpt pt2 ptl safetensors onnx tflite gguf keras h5 hdf5 npy npz bag mcap db3 db3.zstd mcap.zstd']
+  // Chemistry (molecules, proteins, docking files) shares this editor (room left; .pdb may also be a binary
+  // Microsoft debug database, which the chemistry viewer recognises and describes).
+  ['aimodel', 'AI Model · ROS Log · Molecule Preview', 'pt pth ckpt chkpt pt2 ptl safetensors onnx tflite gguf keras h5 hdf5 npy npz bag mcap db3 db3.zstd mcap.zstd pdb pdbqt mol2 mol smi smiles']
 ]
 
 /** Text documents: one editor per family, entry editor/text/<family>.ts. */
@@ -51,7 +53,8 @@ export const TEXT_FAMILIES = [
   ['kicad', 'KiCad · OrCAD · SPICE Preview', 'kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks opj cir sp spi spice ckt net lib out'],
   ['dxf', 'CAD Drawing Preview', 'dxf'],
   // Unity YAML assets and Unreal project/plugin descriptors share the robot family (simulation and game engines).
-  ['robot', 'Robot · Simulation · Game Engine Preview', 'urdf xacro sdf world unity prefab asset mat anim controller meta uproject uplugin'],
+  // Chemistry text formats share it too (no editor slot left): textType() → chemTextType() sorts them by content.
+  ['robot', 'Robot · Simulation · Game Engine · Molecule Preview', 'urdf xacro sdf world unity prefab asset mat anim controller meta uproject uplugin pdb pdbqt mol2 mol smi smiles'],
   ['office', 'Office Preview', 'doc xls'],
   ['eplan', 'EPLAN Macro Preview', 'ema emp']
 ]

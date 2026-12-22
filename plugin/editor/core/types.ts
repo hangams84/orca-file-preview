@@ -46,6 +46,8 @@ export interface PreviewContext {
   source?: RandomAccessSource
   /** Lower-case suffix without the dot, e.g. `docx`. */
   fileType: string
+  /** For a suffix used by several fields (core/fields.ts, e.g. .sdf): the field picked ('robot', 'chem'). */
+  field?: string
   /** Scrollable content area that the renderer owns. */
   root: HTMLElement
   toolbar: Toolbar
