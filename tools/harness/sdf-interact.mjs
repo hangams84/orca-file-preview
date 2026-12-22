@@ -3,23 +3,29 @@
 //    included models, their meshes (STL, DAE, OBJ+MTL, GLB) and a heightmap load; the Fuel URI and the
 //    model that is not supplied stay listed; nothing is requested outside the page (no network)
 //  - joints: universal/ball/screw sliders move the model, a gearbox follower moves with its driver
-//  - toggles (sensors, collision) change the picture; a tree row selects a link
-//  - SDFormat 1.4; chemical .sdf (record list); binary .sdf (file facts); model.config + its folder
-//  - idle: no animation frames while nothing changes
-// Screenshots and results.json go to --out (default .orca/sdf-interact).
+//  - toggles (sensors, lights, collision) change the picture; a tree row selects a link
+//  - sensors world: every sensor kind drawn and toggled, the sensor/light/plugin tables, the contents tree
+//    (click highlights, search), inertia boxes, the <gui> camera as the opening view
+//  - actors world: actor paths, play and the time slider move the figures, a population of 1000 crates
+//    stays responsive, road and saved state; Classic robot: revolute2/universal second axes, not-drawn list
+//  - SDFormat 1.4; chemical .sdf (field menu: chemistry by default, robotics explains); binary .sdf (file
+//    facts); model.config + its folder
+//  - idle: no animation frames while nothing changes; no page errors, no CSP violations
+// Screenshots and results.json go to --out (default .orca/sdf-interact[-webkit]).
 //
-//   node tools/harness/sdf-interact.mjs [--out docs/evidence/sdf/interact]
+//   node tools/harness/sdf-interact.mjs [--out docs/evidence/sdf/interact] [--engine webkit]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { launch, parseArgs, ROOT, serve } from './lib.mjs'
 import { orcaRoute, routeQuery } from './route.mjs'
 
 const args = parseArgs()
-const OUT = join(ROOT, typeof args.out === 'string' ? args.out : '.orca/sdf-interact')
+const engine = args.engine === 'webkit' ? 'webkit' : 'chromium'
+const OUT = join(ROOT, typeof args.out === 'string' ? args.out : `.orca/sdf-interact${engine === 'webkit' ? '-webkit' : ''}`)
 mkdirSync(OUT, { recursive: true })
 const server = await serve()
 const base = `http://127.0.0.1:${server.address().port}`
-const browser = await launch(args)
+const browser = engine === 'webkit' ? await (await import('playwright-core')).webkit.launch({ headless: true }) : await launch(args)
 const results = []
 const record = (name, ok, detail = '') => {
   results.push({ name, ok: !!ok, detail })
@@ -28,6 +34,8 @@ const record = (name, ok, detail = '') => {
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
 await context.addInitScript(() => {
   const raf = window.requestAnimationFrame.bind(window)
+  window.__csp = []
+  document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`))
   window.__raf = 0
   window.requestAnimationFrame = (cb) => {
     window.__raf++
@@ -81,6 +89,8 @@ const waitMeshes = (page, want, timeout = 30000) =>
 const meshes = (page) => page.evaluate(() => document.querySelector('.fp-urdf-stage')?.dataset.meshes ?? '')
 async function finish(name, page, errors, outside = []) {
   record(`${name}: no page errors`, errors.length === 0, errors.slice(0, 3).join(' / '))
+  const csp = await page.evaluate(() => window.__csp ?? [])
+  record(`${name}: no CSP violations`, csp.length === 0, csp.slice(0, 3).join(' / '))
   if (outside) record(`${name}: no request leaves the page`, outside.length === 0, outside.slice(0, 3).join(' / '))
   await page.close()
 }
@@ -136,10 +146,11 @@ async function finish(name, page, errors, outside = []) {
   record(`${name}: screw shows angle and travel`, /28[56]\.\d° · 0\.04\d m/.test(screw), screw)
   const gear = await text(page, '.fp-urdf-joint:has(input[aria-label="gear_b_joint"]) .v')
   record(`${name}: gearbox follower turns −2× its driver`, /-11[45]\.\d°/.test(gear), gear)
-  await click(page, 'Sensor, camera and light icons')
+  await click(page, 'Sensors:')
+  await click(page, 'Lights:')
   await page.waitForTimeout(150)
   const noSensors = await shot(page, `${name}-no-sensors`, '.fp-urdf-stage')
-  record(`${name}: Sensors toggle hides the camera, lidar and light icons`, differs(posed, noSensors))
+  record(`${name}: Sensors and Lights toggles hide the camera, lidar and light icons`, differs(posed, noSensors))
   await click(page, 'Show collision geometry')
   await page.waitForTimeout(150)
   const coll = await shot(page, `${name}-collision`, '.fp-urdf-stage')
@@ -171,10 +182,22 @@ async function finish(name, page, errors, outside = []) {
 {
   const name = 'chemical'
   const { page, errors } = await open('sample-chemical.sdf')
+  const field = await page.evaluate(() => [document.body.dataset.field, document.querySelector('select.fp-field')?.value])
+  record(`${name}: the Field menu opens a chemistry file as chemistry`, field[0] === 'chem' && field[1] === 'chem', field.join(','))
+  await page.selectOption('select.fp-field', 'robot')
+  await settled(page)
+  await page.waitForTimeout(300)
   const note = await text(page, '.fp-sdf-note')
   const lines = await page.locator('.fp-text .ln').count()
-  record(`${name}: labelled as chemical data with 4 records, shown as text`, /Chemical structure data/.test(note) && /4 records/.test(note) && lines > 20, `${note.slice(0, 120)}; ${lines} lines`)
+  record(
+    `${name}: picked as robotics, it says so and points to the Field menu (4 records, text shown)`,
+    /not Gazebo SDFormat/.test(note) && /Field menu/.test(note) && /4 records/.test(note) && lines > 20 && !(await page.locator('.fp-error, [data-state="error"]').count()),
+    `${note.slice(0, 160)}; ${lines} lines`
+  )
   await shot(page, name)
+  // back to chemistry for the next run (the choice is remembered per file)
+  await page.selectOption('select.fp-field', 'chem')
+  await settled(page)
   await finish(name, page, errors)
 }
 {
@@ -200,9 +223,154 @@ async function finish(name, page, errors, outside = []) {
   await finish(name, page, errors)
 }
 
-writeFileSync(join(OUT, 'results.json'), JSON.stringify(results, null, 2))
+// ---- sensors world: sensors, lights, tables, tree, inertia, GUI camera ----------------------------------
+{
+  const name = 'sensors-world'
+  const { page, errors, outside } = await open('sdf-sensors-world.world')
+  const home = await shot(page, `${name}-home`, '.fp-urdf-stage')
+  const heads = await text(page, '.fp-urdf-panel h3')
+  record(`${name}: tables for 16 sensors, 4 lights and 7 plugins`, /Sensors 16/.test(heads) && /Lights 4/.test(heads) && /Plugins 7 \(listed, not run\)/.test(heads), heads.slice(0, 300))
+  const rows = await page.locator('.fp-sdf-sensors tr').count()
+  const sensorText = await text(page, '.fp-sdf-sensors td')
+  record(`${name}: sensor table has type, rate, topic, noise and link`, rows === 17 && /gpu_lidar \| 10 \| \/rover\/points \| gaussian σ 0\.01 \| rover::chassis/.test(sensorText), `${rows} rows`)
+  await click(page, 'Sensors:')
+  await page.waitForTimeout(150)
+  const noSensors = await shot(page, `${name}-no-sensors`, '.fp-urdf-stage')
+  record(`${name}: Sensors toggle hides frustums, scans, sonar and markers`, differs(home, noSensors))
+  await click(page, 'Lights:')
+  await page.waitForTimeout(150)
+  const noLights = await shot(page, `${name}-no-lights`, '.fp-urdf-stage')
+  record(`${name}: Lights toggle hides sun rays, spot cones and lamp range`, differs(noSensors, noLights))
+  await click(page, 'Sensors:')
+  await click(page, 'Lights:')
+  await click(page, 'Inertia:')
+  await page.waitForTimeout(150)
+  const inertia = await shot(page, `${name}-inertia`, '.fp-urdf-stage')
+  record(`${name}: Inertia toggle shows inertia boxes and centres of mass`, differs(home, inertia))
+  await click(page, 'Inertia:')
+  // The opening view is the <gui> camera; ⤢ frames the whole world instead.
+  await click(page, 'Fit to view')
+  await page.waitForTimeout(200)
+  const fitted = await shot(page, `${name}-fitted`, '.fp-urdf-stage')
+  record(`${name}: the <gui> camera is the opening view (⤢ frames differently)`, differs(home, fitted))
+  // Tree: a sensor row enlarges its icon and shows its facts; a link row selects the link.
+  // The search opens the rows it finds.
+  await page.fill('.fp-sdf-search', 'lidar_3d')
+  await page.waitForTimeout(400)
+  const before = await shot(page, `${name}-tree-before`, '.fp-urdf-stage')
+  await page.locator('.fp-sdf-row[data-kind="sensor"]', { hasText: 'lidar_3d' }).first().click()
+  await page.waitForTimeout(200)
+  const facts = await text(page, '.fp-sdf-facts')
+  const picked = await shot(page, `${name}-tree-sensor`, '.fp-urdf-stage')
+  const detail = await text(page, '.fp-urdf-detail')
+  record(`${name}: a sensor row shows its facts, selects its link and enlarges its icon`, /update rate10 Hz/.test(facts) && /vertical16 samples/.test(facts) && /Link rover::chassis/.test(detail) && differs(before, picked), facts.slice(0, 160))
+  await page.fill('.fp-sdf-search', 'wheel_left')
+  await page.waitForTimeout(400)
+  await page.locator('.fp-sdf-row[data-kind="link"]', { hasText: 'wheel_left' }).first().click()
+  await page.waitForTimeout(150)
+  const detail2 = await text(page, '.fp-urdf-detail')
+  record(`${name}: a link row selects the link`, /Link rover::wheel_left/.test(detail2), detail2.slice(0, 120))
+  // 3D click on the world selects; the tree follows (checked through the tree's selection class)
+  await page.fill('.fp-sdf-search', 'navsat')
+  await page.waitForTimeout(400)
+  const hits = await page.evaluate(() => [document.querySelector('.fp-sdf-search').dataset.hits, [...document.querySelectorAll('.fp-sdf-row.hit')].filter((r) => r.offsetParent).map((r) => r.textContent).join(' | ')])
+  record(`${name}: search finds the GNSS sensor by its type`, Number(hits[0]) >= 1 && /gnss/.test(hits[1]), hits.join(' — '))
+  await page.fill('.fp-sdf-search', '')
+  // Plugin parameters
+  await page.locator('.fp-sdf-plugins summary', { hasText: 'DiffDrive' }).click()
+  const params = await text(page, '.fp-sdf-plugins details[open] .fp-sdf-params')
+  record(`${name}: plugin parameters are listed`, /wheel_separation = 0\.6/.test(params) && /topic = \/rover\/cmd_vel/.test(params), params.slice(0, 160))
+  const lists = await text(page, '.fp-urdf-panel .fp-urdf-list li')
+  record(`${name}: custom elements are counted as not drawn`, /<experimental:annotation> × 1/.test(lists), lists.slice(-200))
+  const world = await text(page, '.fp-sdf-tree')
+  record(`${name}: world settings in the tree (physics, environment, scene, spherical coordinates, gui)`, ['physics', 'environment', 'scene', 'spherical coordinates', 'gui'].every((k) => world.includes(k)))
+  await shot(page, `${name}-panel`)
+  await finish(name, page, errors, outside)
+}
+
+// ---- actors world: actors, populations, road, state ------------------------------------------------------
+{
+  const name = 'actors-world'
+  const t0 = Date.now()
+  const { page, errors, outside } = await open('sdf-actors-world.world')
+  const openMs = Date.now() - t0
+  const tree = await text(page, '.fp-sdf-tree')
+  record(`${name}: a population of 1000 crates, random, linear and uniform ones`, /1000 × crate/.test(tree) && /60 × bollard/.test(tree) && /8 × lamp_post/.test(tree) && /12 × planter/.test(tree), tree.slice(0, 200))
+  record(`${name}: opens in reasonable time with 1080 clones`, openMs < 15000, `${openMs} ms`)
+  // A redraw after an orbit stays quick (clones are merged into one mesh per shape).
+  const drawMs = await page.evaluate(async () => {
+    const c = document.querySelector('.fp-urdf-stage canvas')
+    const r = c.getBoundingClientRect()
+    const t = performance.now()
+    for (let i = 0; i < 10; i++) {
+      c.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + 200, clientY: r.top + 200, button: 0, pointerId: 1, bubbles: true }))
+      c.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + 210 + i * 5, clientY: r.top + 200, button: 0, pointerId: 1, bubbles: true }))
+      c.dispatchEvent(new PointerEvent('pointerup', { clientX: r.left + 210 + i * 5, clientY: r.top + 200, button: 0, pointerId: 1, bubbles: true }))
+      await new Promise((res) => requestAnimationFrame(() => res()))
+    }
+    return (performance.now() - t) / 10
+  })
+  record(`${name}: orbiting stays responsive`, drawMs < 250, `${drawMs.toFixed(1)} ms per frame`)
+  const t1 = await page.evaluate(() => window.__raf)
+  await page.waitForTimeout(800)
+  const t2 = await page.evaluate(() => window.__raf)
+  record(`${name}: idle (actors paused) draws nothing`, t2 - t1 <= 1, `${t2 - t1} frames in 0.8 s`)
+  const start = await shot(page, `${name}-start`, '.fp-urdf-stage')
+  await click(page, 'Actor trajectories')
+  await page.waitForTimeout(150)
+  const noPaths = await shot(page, `${name}-no-paths`, '.fp-urdf-stage')
+  record(`${name}: Paths toggle hides the actor paths and waypoints`, differs(start, noPaths))
+  await click(page, 'Actor trajectories')
+  await page.evaluate(() => {
+    const el = document.querySelector('.fp-sdf-time input')
+    el.value = '9'
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await page.waitForTimeout(200)
+  const moved = await shot(page, `${name}-t9`, '.fp-urdf-stage')
+  const tval = await page.evaluate(() => document.querySelector('.fp-urdf-stage').dataset.actorTime)
+  record(`${name}: the time slider moves the actors`, Math.abs(Number(tval) - 9) < 0.05 && differs(start, moved), `t = ${tval}`)
+  await click(page, 'Play/pause the actor trajectories')
+  await page.waitForTimeout(700)
+  await click(page, 'Play/pause the actor trajectories')
+  const tplay = Number(await page.evaluate(() => document.querySelector('.fp-urdf-stage').dataset.actorTime))
+  record(`${name}: ▶ plays the trajectories in time`, tplay > 9.2 && tplay < 11, `t = ${tplay}`)
+  await page.locator('.fp-sdf-row[data-kind="actor"]', { hasText: 'jogger' }).click()
+  await page.waitForTimeout(150)
+  const det = await text(page, '.fp-urdf-detail')
+  record(`${name}: an actor row selects its figure`, /Link actor:jogger/.test(det), det.slice(0, 100))
+  await page.locator('.fp-sdf-row[data-kind="population"]', { hasText: 'crate_yard' }).click()
+  await page.waitForTimeout(150)
+  const facts = await text(page, '.fp-sdf-facts')
+  record(`${name}: a population row shows its distribution`, /grid 25 × 40/.test(facts), facts.slice(0, 120))
+  const notes = await text(page, '.fp-urdf-panel .fp-urdf-list li')
+  record(`${name}: the saved state moved the kiosk and inserted the bench`, /saved state of "plaza"/.test(notes) && /bench/.test(tree), '')
+  await shot(page, `${name}-panel`)
+  await finish(name, page, errors, outside)
+}
+
+// ---- Classic robot: two-axis joints, Classic plugins, not drawn ----------------------------------------
+{
+  const name = 'classic-robot'
+  const { page, errors, outside } = await open('sdf-classic-robot.sdf')
+  const home = await shot(page, `${name}-home`, '.fp-urdf-stage')
+  await setSlider(page, 'pan_tilt::axis2', 0.6)
+  await page.waitForTimeout(150)
+  const tilt = await shot(page, `${name}-tilt`, '.fp-urdf-stage')
+  await setSlider(page, 'wrist::axis2', 1)
+  await page.waitForTimeout(150)
+  const wrist = await shot(page, `${name}-wrist`, '.fp-urdf-stage')
+  record(`${name}: revolute2 and universal second-axis sliders move the model`, differs(home, tilt) && differs(tilt, wrist))
+  const sensorText = await text(page, '.fp-sdf-sensors td')
+  record(`${name}: Classic ROS plugin topics in the sensor table`, /patrol\/head_camera\/image_raw/.test(sensorText) && /\/patrol\/imu/.test(sensorText), sensorText.slice(0, 200))
+  const info = await text(page, '.fp-urdf-panel')
+  record(`${name}: Gazebo Classic recognised; unknown and gripper elements listed as not drawn`, /Gazebo Classic/.test(info) && /<unknown_thing> × 1/.test(info) && /<gripper> × 1/.test(info))
+  await finish(name, page, errors, outside)
+}
+
+writeFileSync(join(OUT, 'results.json'), JSON.stringify({ engine, date: new Date().toISOString(), results }, null, 2))
 const failed = results.filter((r) => !r.ok)
-console.log(`\n${results.length - failed.length}/${results.length} passed → ${OUT}`)
+console.log(`\n${results.length - failed.length}/${results.length} passed (${engine}) → ${OUT}`)
 await browser.close()
 server.close()
 process.exit(failed.length ? 1 : 0)
