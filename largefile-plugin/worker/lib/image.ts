@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 import { Readable } from 'node:stream'
 import { createInflate, crc32, deflateSync } from 'node:zlib'
 import { CancelledError, tick, UserError } from './util.ts'
+import { loadCore } from './wasm.ts'
 
 export interface RasterInfo {
   width: number
@@ -70,7 +71,34 @@ class BoxDownscaler {
   raster(): Raster {
     return { width: this.ow, height: this.oh, data: this.out }
   }
+  /** True when the next row starts a band of `f` rows (nothing accumulated). */
+  atBandStart(): boolean {
+    return this.row % this.f === 0 && this.row < this.h
+  }
+  /** Rows of the band starting at the next row. */
+  bandRows(): number {
+    return Math.min(this.f, this.h - this.row)
+  }
+  /** A whole band computed elsewhere (the Rust core): `k` rows whose output row is `rgba`. */
+  pushBand(k: number, rgba: Uint8Array): void {
+    this.row += k
+    const band = Math.floor((this.row - 1) / this.f)
+    const oy = this.bottomUp ? this.oh - 1 - band : band
+    if (oy >= 0 && oy < this.oh && rgba.length === this.ow * 4) this.out.set(rgba, oy * this.ow * 4)
+  }
 }
+
+/** Runs a band kernel on the Rust core (fpcore.wasm) when it is loaded; null: use the TypeScript code. */
+function bandViaCore(run: (c: NonNullable<ReturnType<typeof loadCore>>) => Uint8Array): Uint8Array | null {
+  const c = loadCore()
+  if (!c) return null
+  try {
+    return run(c)
+  } catch {
+    return null
+  }
+}
+const coreOk = (f: number, ...ints: number[]): boolean => Number.isInteger(f) && f >= 1 && ints.every((v) => Number.isInteger(v) && v > 0 && v <= 0x7fffffff) && loadCore() !== null
 
 // ---------------------------------------------------------------------------------------------
 // PNG
@@ -172,11 +200,29 @@ export async function downscalePngStream(src: AsyncIterable<Buffer>, factor: (w:
     }
   }
 
-  inflate.on('data', (chunk: Buffer) => {
-    if (failed) return
-    pending = pending.length ? Buffer.concat([pending, chunk]) : chunk
+  // the Rust core takes whole bands of f rows (stateless); rows before a band boundary, and a last partial
+  // band of a truncated image, go through the TypeScript code
+  let fast = false
+  const consume = (final: boolean): void => {
+    if (failed || !header) return
     let p = 0
-    while (p + 1 + stride <= pending.length && rowsDone < header!.height) {
+    while (p + 1 + stride <= pending.length && rowsDone < header.height) {
+      if (fast && scaler!.atBandStart()) {
+        const k = scaler!.bandRows()
+        const end = p + k * (1 + stride)
+        if (end <= pending.length) {
+          const hd = header
+          const out = bandViaCore((c) => c.pngBand(prev, pending.subarray(p, end), palette, trns, hd.width, scaler!.f, hd.depth, hd.colorType, k))
+          if (out) {
+            scaler!.pushBand(k, out.subarray(0, scaler!.ow * 4))
+            prev = Buffer.from(out.buffer, out.byteOffset + scaler!.ow * 4, stride)
+            rowsDone += k
+            p = end
+            continue
+          }
+          fast = false
+        } else if (!final) break // wait for the rest of the band
+      }
       const ft = pending[p]
       const cur = Buffer.from(pending.subarray(p + 1, p + 1 + stride))
       unfilter(ft, cur, prev)
@@ -186,9 +232,22 @@ export async function downscalePngStream(src: AsyncIterable<Buffer>, factor: (w:
       p += 1 + stride
     }
     pending = pending.subarray(p)
+  }
+  inflate.on('data', (chunk: Buffer) => {
+    if (failed) return
+    pending = pending.length ? Buffer.concat([pending, chunk]) : chunk
+    consume(false)
   })
   inflate.on('error', (e) => (failed = e))
-  const inflated = new Promise<void>((res) => inflate.on('end', () => res()))
+  // a zlib error ends the stream without 'end' (a damaged last block or checksum): settle on 'close' too,
+  // or the decode would wait forever
+  const inflated = new Promise<void>((res) => {
+    inflate.on('end', () => {
+      consume(true)
+      res()
+    })
+    inflate.on('close', () => res())
+  })
 
   for await (const chunk of src) {
     if (signal?.aborted) throw new CancelledError()
@@ -232,6 +291,7 @@ export async function downscalePngStream(src: AsyncIterable<Buffer>, factor: (w:
         stride = Math.ceil((header.width * ch * header.depth) / 8)
         rgba = new Uint8Array(header.width * 4)
         scaler = new BoxDownscaler(header.width, header.height, factor(header.width, header.height))
+        fast = [1, 2, 4, 8, 16].includes(header.depth) && coreOk(scaler.f, header.width, header.height, stride)
       } else if (type === 'PLTE') palette = Buffer.from(data)
       else if (type === 'tRNS') trns = Buffer.from(data)
       else if (type === 'IEND') ended = true
@@ -283,6 +343,7 @@ export async function downscaleBmp(path: string, factor: (w: number, h: number) 
   const stride = Math.ceil((w * bits) / 32) * 4
   const sc = new BoxDownscaler(w, h, factor(w, h), bottomUp)
   const row = new Uint8Array(w * 4)
+  let fast = coreOk(sc.f, w, h, stride)
   const rs = createReadStream(path, { start: dataOff, end: dataOff + stride * h - 1, highWaterMark: Math.max(stride, 1 << 20) })
   let carry: Buffer = Buffer.alloc(0)
   for await (const chunk of rs as AsyncIterable<Buffer>) {
@@ -291,8 +352,30 @@ export async function downscaleBmp(path: string, factor: (w: number, h: number) 
       throw new CancelledError()
     }
     const b = carry.length ? Buffer.concat([carry, chunk]) : chunk
+    const p = bmpRows(b, false)
+    carry = b.subarray(p)
+    await tick()
+  }
+  // rows held back for a band the file did not complete
+  bmpRows(carry, true)
+  return { ...sc.raster(), source: { width: w, height: h } }
+
+  /** Pushes the whole rows of `b`; answers the offset of the first byte not used. */
+  function bmpRows(b: Buffer, final: boolean): number {
     let p = 0
     for (; p + stride <= b.length; p += stride) {
+      if (fast && sc.atBandStart()) {
+        const k = sc.bandRows()
+        if (p + k * stride <= b.length) {
+          const out = bandViaCore((c) => c.bmpBand(b.subarray(p, p + k * stride), pal ?? new Uint8Array(0), w, sc.f, bits, stride, k))
+          if (out) {
+            sc.pushBand(k, out)
+            p += (k - 1) * stride
+            continue
+          }
+          fast = false
+        } else if (!final) break // wait for the rest of the band
+      }
       for (let x = 0; x < w; x++) {
         if (bits === 8) {
           const i = b[p + x] * 4
@@ -310,10 +393,8 @@ export async function downscaleBmp(path: string, factor: (w: number, h: number) 
       }
       sc.push(row)
     }
-    carry = b.subarray(p)
-    await tick()
+    return p
   }
-  return { ...sc.raster(), source: { width: w, height: h } }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -332,21 +413,34 @@ function chunk(type: string, data: Buffer): Buffer {
 export function encodePng(r: Raster): Buffer {
   const { width: w, height: h, data } = r
   let opaque = true
-  for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) {
-    opaque = false
-    break
+  let raw: Buffer | null = null
+  const c = coreOk(1, w, h) && data.length === w * h * 4 ? loadCore() : null
+  if (c) {
+    try {
+      const s = c.pngSubRgba(data, w, h)
+      raw = Buffer.from(s.raw.buffer, s.raw.byteOffset, s.raw.byteLength)
+      opaque = s.opaque
+    } catch {
+      raw = null // the TypeScript code below
+    }
   }
-  const ch = opaque ? 3 : 4
-  const stride = w * ch
-  const raw = Buffer.alloc((stride + 1) * h)
-  for (let y = 0; y < h; y++) {
-    const o = y * (stride + 1)
-    raw[o] = 1 // Sub
-    for (let x = 0; x < w; x++) for (let c = 0; c < ch; c++) {
-      const i = o + 1 + x * ch + c
-      const v = data[(y * w + x) * 4 + c]
-      const left = x ? data[(y * w + x - 1) * 4 + c] : 0
-      raw[i] = (v - left) & 255
+  if (!raw) {
+    for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) {
+      opaque = false
+      break
+    }
+    const ch = opaque ? 3 : 4
+    const stride = w * ch
+    raw = Buffer.alloc((stride + 1) * h)
+    for (let y = 0; y < h; y++) {
+      const o = y * (stride + 1)
+      raw[o] = 1 // Sub
+      for (let x = 0; x < w; x++) for (let c = 0; c < ch; c++) {
+        const i = o + 1 + x * ch + c
+        const v = data[(y * w + x) * 4 + c]
+        const left = x ? data[(y * w + x - 1) * 4 + c] : 0
+        raw[i] = (v - left) & 255
+      }
     }
   }
   const ihdr = Buffer.alloc(13)
@@ -383,7 +477,21 @@ export async function downscaleImageBytes(bytes: Buffer, kind: 'png' | 'jpeg', m
   const f = factorFor(img.width, img.height, maxSide)
   const sc = new BoxDownscaler(img.width, img.height, f)
   const row = img.width * 4
-  for (let y = 0; y < img.height; y++) sc.push(img.data.subarray(y * row, (y + 1) * row))
+  let fast = coreOk(f, img.width, img.height)
+  for (let y = 0; y < img.height; ) {
+    if (fast && sc.atBandStart()) {
+      const k = sc.bandRows()
+      const out = bandViaCore((c) => c.rgbaBand(img.data.subarray(y * row, (y + k) * row), img.width, f, k))
+      if (out) {
+        sc.pushBand(k, out)
+        y += k
+        continue
+      }
+      fast = false
+    }
+    sc.push(img.data.subarray(y * row, (y + 1) * row))
+    y++
+  }
   const r = sc.raster()
   return { bytes: Buffer.from(lib.encode(r, quality).data), width: r.width, height: r.height, source: { width: img.width, height: img.height } }
 }

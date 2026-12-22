@@ -3,6 +3,7 @@
  *  height (turbo colour map). ROS is z-up; the view turns it to three.js y-up. Without WebGL the cloud is
  *  drawn from above on a 2D canvas. */
 import * as THREE from '../../../../vendor/three.js'
+import { core } from '../../../core/fpcore.ts'
 import { isRaw } from '../decode.ts'
 import type { Msg } from '../deserialize.ts'
 import { el, FitCanvas, fmtNum, Follower, rgbOf } from './common.ts'
@@ -17,6 +18,41 @@ interface CloudData {
   col: Float32Array
   colorBy: string
   bounds: [number, number, number, number, number, number]
+}
+
+const FIELD_SIZE = [0, 1, 1, 2, 2, 4, 4, 4, 8]
+
+/** `readCloud` through the Rust kernel (fpcore.wasm) when it is loaded; null: use the TypeScript code (also
+ *  for fields that do not fit in a point, whose reads would fail half way, and for non-finite intensities). */
+function cloudViaCore(fields: Msg[], data: Uint8Array, width: number, height: number, step: number, row: number, little: boolean, rgbOff: number, hasInten: boolean): CloudData | null {
+  const c = core()
+  if (!c || !Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || !Number.isInteger(step) || step > 0xffffffff || !Number.isInteger(row) || row < 0) return null
+  const field = (name: string): [number, number] | null => {
+    const f = fields.find((x) => x.name === name)
+    if (!f) return [0, 0]
+    const off = Number(f.offset)
+    const t = Number(f.datatype)
+    if (!(t >= 1 && t <= 8) || !Number.isInteger(off) || off < 0 || off + FIELD_SIZE[t] > step) return null
+    return [off, t]
+  }
+  const x = field('x')
+  const y = field('y')
+  const z = field('z')
+  let inten: [number, number] | null = [0, 0]
+  if (hasInten) {
+    const fi = fields.find((f) => f.name === 'intensity')
+    inten = field(fi && FIELD_SIZE[Number(fi.datatype)] ? 'intensity' : 'i')
+  }
+  if (!x || !y || !z || !inten || !Number.isInteger(rgbOff) || (rgbOff >= 0 && rgbOff + 4 > step)) return null
+  try {
+    const r = c.rosCloud(data, width, height, step, row, little, x, y, z, rgbOff, inten)
+    if (r.fallback) return null
+    const cap = r.bytes.byteLength / 24
+    const b = r.bytes.buffer as ArrayBuffer
+    return { n: r.n, pos: new Float32Array(b, r.bytes.byteOffset, cap * 3), col: new Float32Array(b, r.bytes.byteOffset + cap * 12, cap * 3), colorBy: rgbOff >= 0 ? 'rgb' : hasInten ? 'intensity' : 'z', bounds: r.bounds }
+  } catch {
+    return null // a WebAssembly failure (memory): the TypeScript code takes over
+  }
 }
 
 /** Points of a PointCloud2 message. */
@@ -61,6 +97,8 @@ export function readCloud(m: Msg): CloudData {
   const rgbF = fields.find((x) => x.name === 'rgb' || x.name === 'rgba')
   const rgbOff = rgbF ? Number(rgbF.offset) : -1
   const inten = reader('intensity') ?? reader('i')
+  const fast = cloudViaCore(fields, data, width, height, step, row, little, rgbOff, !!inten)
+  if (fast) return fast
   const total = width * height
   const stride = Math.max(1, Math.ceil(total / MAX_POINTS))
   const cap = Math.ceil(total / stride)

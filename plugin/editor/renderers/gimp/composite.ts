@@ -3,6 +3,8 @@
  *  intersection), layer masks, opacity, groups (isolated or pass-through). Blending happens in sRGB
  *  values; GIMP 2.10+ blends most modes in linear light, so those results are close, not identical. */
 
+import { core } from '../../core/fpcore.ts'
+
 export interface CNode {
   visible: boolean
   /** 0..1 */
@@ -258,6 +260,27 @@ interface MaskRef {
   h: number
 }
 
+/** `blendLayer` on the Rust core (fpcore.wasm) when it is loaded, for the rows y0…y1 it changes; false: use the
+ *  TypeScript code (no core, fractional geometry, non-finite opacity, short buffers, a core failure). */
+function blendViaCore(dst: Uint8ClampedArray, W: number, H: number, src: Uint8ClampedArray, sx: number, sy: number, sw: number, sh: number, opacity: number, mode: number, compositeMode: number, mask: MaskRef | null, y0: number, y1: number): boolean {
+  const c = core()
+  if (!c || !Number.isFinite(opacity) || !Number.isInteger(mode) || !Number.isInteger(compositeMode)) return false
+  // measured (tools/rust-parity.mjs): the core gains on the arithmetic-heavy modes (per-channel and whole-pixel
+  // blends) in union; normal, dissolve, behind, erase, replace and the clip-to-backdrop legacy modes are
+  // as fast or faster in TypeScript once the copies in and out of the core are counted
+  if (!(CHANNEL[mode] || PIXEL[mode]) || (compositeMode >= 1 && compositeMode <= 4 ? compositeMode : autoComposite(mode)) === 2) return false
+  const ints = [W, H, sx, sy, sw, sh, ...(mask ? [mask.x, mask.y, mask.w, mask.h] : [])]
+  if (!ints.every((v) => Number.isInteger(v) && Math.abs(v) <= 0x3fffffff) || src.length < sw * sh * 4 || dst.length < W * H * 4) return false
+  if (mask && mask.data.length < mask.w * mask.h) return false
+  try {
+    const band = new Uint8Array(dst.buffer, dst.byteOffset + y0 * W * 4, (y1 - y0) * W * 4)
+    band.set(c.gimpBlend(band, new Uint8Array(src.buffer, src.byteOffset, src.length), mask, y0, W, H, sx, sy, sw, sh, opacity, mode, compositeMode))
+    return true
+  } catch {
+    return false // a WebAssembly failure (memory): the TypeScript code takes over
+  }
+}
+
 /** Blends `src` (sw × sh at sx, sy) onto `dst` (W × H). */
 export function blendLayer(dst: Uint8ClampedArray, W: number, H: number, src: Uint8ClampedArray, sx: number, sy: number, sw: number, sh: number, opacity: number, mode: number, compositeMode: number, mask: MaskRef | null): void {
   let x0 = Math.max(0, sx)
@@ -271,6 +294,7 @@ export function blendLayer(dst: Uint8ClampedArray, W: number, H: number, src: Ui
     y1 = Math.min(y1, mask.y + mask.h)
   }
   if (x0 >= x1 || y0 >= y1 || opacity <= 0) return
+  if (blendViaCore(dst, W, H, src, sx, sy, sw, sh, opacity, mode, compositeMode, mask, y0, y1)) return
   const comp = compositeMode >= 1 && compositeMode <= 4 ? compositeMode : autoComposite(mode)
   const ch = CHANNEL[mode]
   const px = PIXEL[mode]

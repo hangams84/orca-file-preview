@@ -11,3 +11,10 @@
 
 pub mod abi;
 pub mod lz4;
+// ---- pixel and point kernels ----
+pub mod px;
+pub mod bc;
+pub mod rosview;
+pub mod rosmsg;
+pub mod boxscale;
+pub mod blend;

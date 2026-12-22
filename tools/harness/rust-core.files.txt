@@ -1,0 +1,13 @@
+# pixel and point kernels (rust/fpcore/src/bc.rs, rosview.rs, blend.rs)
+samples/sample-bc7.dds
+samples/sample.dds
+samples/sample-hdr.dds
+samples/sample-cube.dds
+samples/sample-rgba.dds
+samples/sample.xcf
+samples/sample-16bit.xcf
+samples/sample-gray.xcf
+samples/sample.ora
+samples/ros/demo-ros1.bag
+samples/ros/demo-ros2-humble.db3
+samples/ros/demo-ros2-idl.mcap

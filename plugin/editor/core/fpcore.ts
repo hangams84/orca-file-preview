@@ -114,6 +114,104 @@ export class FpCore {
       this.free(p, src.length)
     }
   }
+
+  // ---- pixels (shared) ----
+  /** Numeric side results of the last pixel kernel (counts, ranges, bounds). */
+  pxAux(i: number): number {
+    return this.num('fp_px_aux', i)
+  }
+
+  // ---- pixels: BCn textures ----
+  /** Decodes a surface of BC blocks starting at `blocks[0]`. `format`: 1 bc1 … 7 bc5s, 8 bc6h, 9 bc6hs, 10 bc7.
+   *  Answers RGBA bytes (BC6H: little-endian float32 RGBA) and the count of missing blocks. */
+  bcSurface(format: number, blocks: Uint8Array, w: number, h: number): { bytes: Uint8Array; missing: number } {
+    const bytes = this.run('fp_bc_surface', blocks, format, w, h)
+    return { bytes, missing: this.pxAux(0) }
+  }
+
+  // ---- pixels: ROS view ----
+  /** Raw sensor_msgs/Image → RGBA (encoding ids: see rust/fpcore/src/rosview.rs); lo/hi: scalar range. */
+  rosImage(data: Uint8Array, enc: number, w: number, h: number, step: number, big: boolean): { px: Uint8Array; lo: number; hi: number } {
+    const px = this.run('fp_ros_image', data, enc, w, h, step, big ? 1 : 0)
+    return { px, lo: this.pxAux(0), hi: this.pxAux(1) }
+  }
+  /** Occupancy grid cells (int8 bytes) → RGBA. */
+  rosOccupancy(cells: Uint8Array, n: number): Uint8Array {
+    return this.run('fp_ros_occupancy', cells, n)
+  }
+  /** PointCloud2 → positions then colours (float32 × 3 × cap each); fields as [offset, datatype] (datatype 0: none). */
+  rosCloud(data: Uint8Array, width: number, height: number, step: number, row: number, little: boolean, x: [number, number], y: [number, number], z: [number, number], rgbOff: number, inten: [number, number]): { bytes: Uint8Array; n: number; bounds: [number, number, number, number, number, number]; fallback: boolean } {
+    const bytes = this.run('fp_ros_cloud', data, width, height, step, row, little ? 1 : 0, ...x, ...y, ...z, rgbOff, ...inten)
+    const a = (i: number) => this.pxAux(i)
+    return { bytes, n: a(0), bounds: [a(1), a(2), a(3), a(4), a(5), a(6)], fallback: a(7) !== 0 }
+  }
+
+  // ---- pixels: ROS overview (Large File) ----
+  /** Box filter of raw image data; kind 1 u8, 2 u16, 3 i16, 4 f32. */
+  rosDownscale(data: Uint8Array, w: number, h: number, step: number, f: number, ch: number, kind: number, little: boolean): Uint8Array {
+    return this.run('fp_ros_downscale', data, w, h, step, f, ch, kind, little ? 1 : 0)
+  }
+  /** PNG scanlines (Sub filter) of raw image data, before zlib. */
+  rosPngRows(data: Uint8Array, w: number, h: number, step: number, ch: number, depth: number, swap: boolean, big: boolean): Uint8Array {
+    return this.run('fp_ros_png_rows', data, w, h, step, ch, depth, swap ? 1 : 0, big ? 1 : 0)
+  }
+  /** Every `k`-th point of a PointCloud2's data, packed. */
+  rosSubsample(data: Uint8Array, width: number, height: number, rowStep: number, pointStep: number, k: number): Uint8Array {
+    return this.run('fp_ros_subsample', data, width, height, rowStep, pointStep, k)
+  }
+
+  // ---- pixels: image downscaling (Large File) ----
+  /** Runs `name` with several inputs (each passed as pointer, length; null: pointer 0, length `absent`). */
+  private runMany(name: string, inputs: (Uint8Array | null)[], absent: number, ...args: number[]): Uint8Array {
+    const ptrs = inputs.map((b) => (b ? this.put(b) : 0))
+    try {
+      this.status(name, ...inputs.flatMap((b, i) => [ptrs[i], b ? b.length : absent]), ...args)
+      return this.result()
+    } finally {
+      inputs.forEach((b, i) => b && this.free(ptrs[i], b.length))
+    }
+  }
+  /** One band of `k` filtered PNG scanlines through the box filter: the output row (RGBA) then the last
+   *  unfiltered scanline. `prev`: the scanline before the band (null for the first). */
+  pngBand(prev: Uint8Array | null, rows: Uint8Array, palette: Uint8Array | null, trns: Uint8Array | null, w: number, f: number, depth: number, colorType: number, k: number): Uint8Array {
+    const ptrs = [prev, rows, palette, trns].map((b) => (b ? this.put(b) : 0))
+    try {
+      this.status('fp_png_band', ptrs[0], prev?.length ?? 0, ptrs[1], rows.length, ptrs[2], palette ? palette.length : -1, ptrs[3], trns ? trns.length : -1, w, f, depth, colorType, k)
+      return this.result()
+    } finally {
+      ;[prev, rows, palette, trns].forEach((b, i) => b && this.free(ptrs[i], b.length))
+    }
+  }
+  /** One band of `k` BMP rows (8, 24 or 32 bits) through the box filter: the output row (RGBA). */
+  bmpBand(rows: Uint8Array, palette: Uint8Array, w: number, f: number, bits: number, stride: number, k: number): Uint8Array {
+    return this.runMany('fp_bmp_band', [rows, palette], 0, w, f, bits, stride, k)
+  }
+  /** One band of `k` RGBA rows through the box filter: the output row. */
+  rgbaBand(rows: Uint8Array, w: number, f: number, k: number): Uint8Array {
+    return this.run('fp_rgba_band', rows, w, f, k)
+  }
+  /** `encodePng`'s Sub-filtered scanlines (RGB when every pixel is opaque). */
+  pngSubRgba(data: Uint8Array, w: number, h: number): { raw: Uint8Array; opaque: boolean } {
+    const raw = this.run('fp_png_sub_rgba', data, w, h)
+    return { raw, opaque: this.pxAux(0) === 1 }
+  }
+
+  // ---- pixels: GIMP layer blending ----
+  /** Blends a layer onto `band` (canvas rows from `yBand`, `w` wide) and answers the blended rows. */
+  gimpBlend(band: Uint8Array, src: Uint8Array, mask: { data: Uint8Array; x: number; y: number; w: number; h: number } | null, yBand: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number, opacity: number, mode: number, composite: number): Uint8Array {
+    const pb = this.put(band)
+    const ps = this.put(src)
+    const pm = mask ? this.put(mask.data) : 0
+    try {
+      this.status('fp_gimp_blend', pb, band.length, ps, src.length, pm, mask ? mask.data.length : 0, yBand, w, h, sx, sy, sw, sh, opacity, mode, composite, mask ? 1 : 0, mask?.x ?? 0, mask?.y ?? 0, mask?.w ?? 0, mask?.h ?? 0)
+      this.x.fp_result_clear()
+      return new Uint8Array(this.x.memory.buffer, pb, band.length).slice()
+    } finally {
+      this.free(pb, band.length)
+      this.free(ps, src.length)
+      if (mask) this.free(pm, mask.data.length)
+    }
+  }
 }
 
 let current: FpCore | null = null
