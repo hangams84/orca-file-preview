@@ -29,8 +29,13 @@ rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 const seen = new Set()
 let n = 0
-for (const f of readdirSync(SRC).sort()) {
-  const p = join(SRC, f)
+// top-level fixtures, and the sample folders the default harness run also opens (as "<folder>-<file>")
+const SUBDIRS = ['chem']
+const sources = [
+  ...readdirSync(SRC).sort().map((f) => [f, join(SRC, f)]),
+  ...SUBDIRS.flatMap((d) => readdirSync(join(SRC, d)).sort().map((f) => [`${d}-${f}`, join(SRC, d, f)]))
+]
+for (const [f, p] of sources) {
   if (!statSync(p).isFile() || statSync(p).size > MAX_SRC || f.endsWith('.md')) continue // README.md is the sample page
   const ext = extname(f).toLowerCase()
   const base = f.slice(0, -ext.length)

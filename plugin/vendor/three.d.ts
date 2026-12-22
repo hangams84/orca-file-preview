@@ -19,6 +19,7 @@ export {
   GridHelper,
   Group,
   HemisphereLight,
+  InstancedMesh,
   LineBasicMaterial,
   LineSegments,
   LoadingManager,

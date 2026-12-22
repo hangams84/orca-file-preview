@@ -1,0 +1,11 @@
+@<TRIPOS>MOLECULE
+damaged
+  3  2  1  0  0
+SMALL
+NO_CHARGES
+
+@<TRIPOS>ATOM
+      1 C1   one   two   three   C.3
+      2 C2   ##    ##    ##      C.3
+@<TRIPOS>BOND
+     1     1     2 1

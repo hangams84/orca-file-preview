@@ -19,7 +19,7 @@
 import { transform } from 'esbuild'
 import { createServer } from 'node:http'
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, extname, join, normalize, relative } from 'node:path'
+import { basename, dirname, extname, join, normalize, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { hasSuffix, orcaRoute, routeQuery } from './route.mjs'
 
@@ -399,8 +399,10 @@ async function stripRendererStyles(page) {
 
 function expectedState(name) {
   if (args.fuzz) return 'ready|error' // fuzzed input: any settled state, never a hang or a crash
-  return name.startsWith('broken.') ? 'error' : 'ready'
+  return basename(name).startsWith('broken.') ? 'error' : 'ready'
 }
+/** Sample sub-folders whose files the default run opens too (other sub-folders have their own scripts). */
+const SUBDIRS = ['chem']
 const SAMPLE_DIR =
   typeof args.dir === 'string'
     ? args.dir.replace(/\\/g, '/').replace(/\/$/, '')
@@ -447,8 +449,12 @@ async function run() {
   const out = join(ROOT, args.out ?? '.orca/harness-shots')
   mkdirSync(out, { recursive: true })
   const only = typeof args.only === 'string' ? args.only.split(',') : null
-  const files = readdirSync(join(ROOT, SAMPLE_DIR))
-    .filter((f) => !f.startsWith('.') && statSync(join(ROOT, SAMPLE_DIR, f)).isFile())
+  // The default run also takes the sample folders listed in SUBDIRS, as "<folder>/<file>".
+  const listDir = (d) =>
+    readdirSync(join(ROOT, SAMPLE_DIR, d))
+      .filter((f) => !f.startsWith('.') && statSync(join(ROOT, SAMPLE_DIR, d, f)).isFile())
+      .map((f) => (d ? `${d}/${f}` : f))
+  const files = [...listDir(''), ...(SAMPLE_DIR === 'samples' && PLUGIN === 'plugin' ? SUBDIRS.flatMap(listDir) : [])]
     .filter((f) => !only || only.some((o) => f.includes(o)))
     .filter((f) => !EXTENSIONS || hasSuffix(f, EXTENSIONS))
     .sort()

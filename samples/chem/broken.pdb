@@ -1,0 +1,6 @@
+HEADER    DAMAGED SAMPLE                          22-DEC-26   0BAD
+TITLE     COORDINATE COLUMNS OVERWRITTEN ON PURPOSE
+ATOM      1  N   ALA A   1      ####### ####### #######  1.00 10.00           N
+ATOM      2  CA  ALA A   1      xx.xxx  yy.yyy  zz.zzz  1.00 10.00           C
+ATOM      3  C   ALA A   1      ??????? ??????? ???????  1.00 10.00           C
+END

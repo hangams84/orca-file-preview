@@ -182,10 +182,11 @@ async function finish(name, page, errors, outside = []) {
 {
   const name = 'chemical'
   const { page, errors } = await open('sample-chemical.sdf')
-  const field = await page.evaluate(() => [document.body.dataset.field, document.querySelector('select.fp-field')?.value])
-  record(`${name}: the Field menu opens a chemistry file as chemistry`, field[0] === 'chem' && field[1] === 'chem', field.join(','))
-  await page.selectOption('select.fp-field', 'robot')
-  await settled(page)
+  // a chemical SD file opens in the chemistry preview; the Field menu switches it to Robotics
+  const chem = await page.evaluate(() => ({ field: document.body.dataset.field, format: document.body.dataset.chemFormat, records: document.body.dataset.chemRecords }))
+  record(`${name}: opens in the chemistry preview (Field menu: chemistry)`, chem.field === 'chem' && chem.format === 'sdf' && chem.records === '4', JSON.stringify(chem))
+  await page.selectOption('.fp-toolbar select.fp-field', 'robot')
+  await page.waitForFunction(() => document.body.dataset.field === 'robot' && ['ready', 'error'].includes(document.body.dataset.state ?? ''), null, { timeout: 30000, polling: 100 })
   await page.waitForTimeout(300)
   const note = await text(page, '.fp-sdf-note')
   const lines = await page.locator('.fp-text .ln').count()
