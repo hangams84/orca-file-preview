@@ -11,3 +11,7 @@
 
 pub mod abi;
 pub mod lz4;
+
+// ---- xz / lzma ----
+pub mod lzma;
+pub mod xz;

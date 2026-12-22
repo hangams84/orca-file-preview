@@ -114,6 +114,19 @@ export class FpCore {
       this.free(p, src.length)
     }
   }
+
+  // ---- xz / lzma ----
+  /** .xz → bytes; a failure's message is `code<TAB>text` (gimp/sink.ts DecodeError codes). */
+  xzDecode(src: Uint8Array, cap: number): Uint8Array {
+    return this.run('fp_xz_decode', src, cap)
+  }
+  /** Raw LZMA (7z): `props0` the first of `propsLen` property bytes. */
+  lzmaDecode(src: Uint8Array, props0: number, propsLen: number, outSize: number): Uint8Array {
+    return this.run('fp_lzma_decode', src, props0, propsLen, outSize)
+  }
+  lzma2Decode(src: Uint8Array, outSize: number): Uint8Array {
+    return this.run('fp_lzma2_decode', src, outSize)
+  }
 }
 
 let current: FpCore | null = null

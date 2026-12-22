@@ -1,0 +1,6 @@
+# samples whose decoding goes through the Rust core (one path per line)
+# xz / lzma
+samples/sample.xcf.xz
+samples/sample.edz
+samples/sample.zw1
+samples/damaged.edz
