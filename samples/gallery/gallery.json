@@ -96,6 +96,119 @@
   "errors": []
  },
  {
+  "file": "altium/Demo.IntLib",
+  "bytes": 9728,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Resistor · Resistor · 통합 라이브러리 · 부품 6개",
+  "tabs": [
+   "부품",
+   "핀",
+   "풋프린트"
+  ],
+  "message": "",
+  "image": "altium__Demo.IntLib.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.PcbDoc",
+  "bytes": 34304,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "PCB · Altium · 구리 4층 · 부품 7개 · 트랙 47 · 비아 7 · 넷 7개 · 33.5 KB",
+  "tabs": [
+   "속성",
+   "부품",
+   "넷"
+  ],
+  "message": "",
+  "image": "altium__Demo.PcbDoc.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.PcbLib",
+  "bytes": 30208,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "테스트_패드 · 패드 2개 · PCB 라이브러리 · 풋프린트 8개",
+  "tabs": [
+   "풋프린트",
+   "패드"
+  ],
+  "message": "",
+  "image": "altium__Demo.PcbLib.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.PrjPcb",
+  "bytes": 2412,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Altium 프로젝트 · 문서 10개 · 2.4 KB",
+  "tabs": [
+   "문서",
+   "계층",
+   "파라미터",
+   "변형",
+   "출력",
+   "설정"
+  ],
+  "message": "",
+  "image": "altium__Demo.PrjPcb.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.SchLib",
+  "bytes": 13312,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Resistor · Resistor · 라이브러리 부품 6개",
+  "tabs": [
+   "부품",
+   "핀"
+  ],
+  "message": "",
+  "image": "altium__Demo.SchLib.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Sensor.SchDoc",
+  "bytes": 16896,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "회로도 · Altium · A3 · 부품 5개 · 넷 13개 · 16.5 KB",
+  "tabs": [
+   "속성",
+   "부품",
+   "넷"
+  ],
+  "message": "",
+  "image": "altium__Sensor.SchDoc.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Top.SchDoc",
+  "bytes": 10240,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "회로도 · Altium · A4 · 부품 1개 · 넷 8개 · 10.0 KB",
+  "tabs": [
+   "속성",
+   "부품",
+   "넷"
+  ],
+  "message": "",
+  "image": "altium__Top.SchDoc.jpg",
+  "errors": []
+ },
+ {
   "file": "broken.adm",
   "bytes": 53,
   "theme": "dark",

@@ -38,7 +38,7 @@ Orca **1.4.252** 以降で:
 | 画像・グラフィックス | `.gif` `.bmp` `.svg` `.psd` `.psb` `.ai` `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` `.dds` `.heic` `.heif` `.dng` | Photoshop・GIMP のレイヤー合成とレイヤーツリー、Illustrator のアートボード、DDS テクスチャ、HEIC 写真、DNG の RAW 現像 |
 | ダイアグラム | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | draw.io・Visio のページを SVG で、ページ選択、移動・拡大、リンク |
 | 3D・CAD | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 回転・拡大できる 3D モデル、部品リスト付き STEP アセンブリ、画層付き 2D 図面、SolidWorks・SolidCraft モデル（DWG は別プラグイン） |
-| 電子設計 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | KiCad の回路図・基板、プレビュー内で SPICE をシミュレーションした波形、OrCAD/Allegro の部品・ネット、EPLAN のマクロと部品リスト |
+| 電子設計 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` `.prjpcb` `.schdoc` `.schdot` `.schlib` `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | KiCad の回路図・基板、プレビュー内で SPICE をシミュレーションした波形、OrCAD/Allegro の部品・ネット、EPLAN のマクロと部品リスト、Altium の回路図・基板・ライブラリ・プロジェクト |
 | ロボット・シミュレーション | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | ジョイントスライダー付き URDF ロボット、センサー・ライト・歩くアクター付きの Gazebo ワールド、物理付き Isaac Sim USD ステージ、ROS ログの同期再生 |
 | シミュレーション・動力学 | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | ジョイントスライダー付き MuJoCo モデル、Simulink のブロック線図、Adams・CoppeliaSim・Webots のシーン、Protocol Buffers のスキーマ、XML ツリー |
 | ゲームエンジン | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Unity のヒエラルキー・インスペクター・3D 配置・アニメーション、Unreal のパッケージ概要・サムネイル・アクター |
@@ -51,7 +51,7 @@ Orca **1.4.252** 以降で:
 **すべてのプレビュー共通**: Orca のダーク／ライトテーマへのリアルタイム追従、韓国語／英語の UI、Ctrl+ホイール・ピンチ・ボタンによる拡大縮小、
 スマートフォン画面での幅合わせ、ファイル変更時の自動更新、破損ファイルに対するわかりやすいメッセージ。
 
-**テキスト形式もそのままプレビューで開きます。** URDF・xacro、KiCad、draw.io、ASCII DXF、STEP・IGES・BREP、OBJ などテキスト形式の 3D ファイル、分子ファイル（PDB・MOL2・SMILES など）、MuJoCo・Webots・Adams のモデル、NRRD・MetaImage のヘッダー、
+**テキスト形式もそのままプレビューで開きます。** URDF・xacro、KiCad、Altium、draw.io、ASCII DXF、STEP・IGES・BREP、OBJ などテキスト形式の 3D ファイル、分子ファイル（PDB・MOL2・SMILES など）、MuJoCo・Webots・Adams のモデル、NRRD・MetaImage のヘッダー、
 RTF/HTML として保存された `.doc`、XML 形式の `.xls` は、Orca がテキストとして扱います。プラグインがこれらのファイル用のテキストエディターを
 登録しているため、既定でプレビューが開きます。Orca 自身が開く形式は例外です（[制限事項](#制限事項)）。
 
@@ -104,7 +104,7 @@ RTF/HTML として保存された `.doc`、XML 形式の `.xls` は、Orca が�
 
 </details>
 
-<details><summary><b>電子設計</b> — SPICE・OrCAD・Allegro・KiCad・EPLAN</summary>
+<details><summary><b>電子設計</b> — SPICE・OrCAD・Allegro・KiCad・EPLAN・Altium</summary>
 
 | 形式 | 拡張子 | エンジン・表示内容 |
 | --- | --- | --- |
@@ -112,6 +112,9 @@ RTF/HTML として保存された `.doc`、XML 形式の `.xls` は、Orca が�
 | OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | 独自リーダー：プロジェクト（`.opj`）の構成ツリーと設定、Capture 設計・ライブラリ（`.dsn` `.olb`、CFB）の回路図・ページ・配置部品・パッケージ（フットプリント・ピン）・シンボル・文字列、Allegro / OrCAD PCB ボード（`.brd`、16.x–19.0）のバージョン・単位・部品配置マップ・ネット・フットプリント・パッドスタック。回路図の配線、基板外形、配線パターンは描画しない。Specctra `.dsn` と Eagle `.brd` はその形式を表示 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 独自の S 式パーサー + SVG レンダラー（KiCad 6–10、KiCad のストロークフォント newstroke）: 回路図、基板（レイヤーの表示／非表示、表裏の反転）、フットプリント、シンボルライブラリ、プロジェクト概要、パッド・ピン・ネットのツールチップ。プロジェクトフォルダーを渡すと階層シート間の移動とカスタム図枠の表示に対応 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 独自の 7z（LZMA/LZMA2）・ZIP リーダー: EDZ の部品データ・画像・PDF 文書、**マクロ図形**（PXF: 線・円弧・曲線・文字、バリアント別）、プロジェクトバックアップのプロパティ・ページ説明・**部品リスト**・画像・内容ツリー、リンクファイル + 📁 プロジェクトフォルダー（`.edb`） |
+| Altium Designer 回路図 | `.schdoc` `.schdot` `.schlib` | 独自のレコードリーダー（バイナリ・ASCII 保存形式）+ SVG レンダラー: 枠と表題欄のあるシート、ワイヤー、バス、ネットラベル、電源ポート、ポート、シートシンボル、すべてのパートと表示モードの部品、ピン、パラメータ、ノート、埋め込み画像。部品をクリックするとインスペクター、部品（BOM）表とネット表。ライブラリ: シンボル一覧、パートと表示モードの切り替え、ピン表。プロジェクトフォルダーがあればシートシンボルからサブシートを開けます |
+| Altium Designer 基板・ライブラリ | `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` | 独自リーダー: レイヤー一覧と表示切り替え、表裏反転のある 2D 基板 — トラック、円弧、パッド（丸・角・八角・角丸・スロット）、ビア、フィル、ポリゴン領域、文字、基板外形と切り欠き。部品・パッド・トラックをクリックすると詳細とネットのハイライト、部品表とネット表。フットプリントライブラリとパッド表。統合ライブラリ: シンボル、パラメータ、リンクされたフットプリント |
+| Altium Designer プロジェクト | `.prjpcb` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | プロジェクト概要: 種類別のドキュメント、パラメータ、バリアント、出力グループ、階層（`.PrjPcbStructure` またはシートから）。📁 でフォルダーを渡すとドキュメントをプレビュー内で開けます。出力ジョブ、構造キャッシュ、ハーネス定義は表で表示 |
 
 </details>
 
@@ -233,6 +236,7 @@ Orca がエディターに渡すのは、開いたファイル 1 つだけです
 | 3D | OBJ のマテリアルとテクスチャ、glTF の外部 `.bin` と画像、DAE のテクスチャ |
 | CAD 図面（DXF） | 外部参照（xref）を `XREF\|画層` として挿入、IMAGE エンティティを表示 |
 | KiCad | サブシート間の移動（インスタンスごとのリファレンス指定子）、`.kicad_pro` → 回路図・基板、カスタム図枠（`.kicad_wks`） |
+| Altium | `.PrjPcb` → 回路図・基板・ライブラリをプレビュー内で開く、シートシンボル → サブシート、`.PrjPcbStructure` から階層 |
 | SolidWorks | 保存された配置から**アセンブリ 3D** を表示（2015 以降のファイルは部品ファイル不要、2014 のファイルは渡された部品を使用） |
 | EPLAN | マクロの描画（`.ema` `.emp`、`.edz` 内のマクロ）、`.elk` + `.edb` フォルダー → プロジェクトのプロパティ、ページ、部品リスト |
 | 医用画像 | DICOM シリーズのフォルダー → スライス位置順に積み重ねたボリューム、シリーズ選択付き（最大 1 GB）、`.mhd`・`.nhdr`・`.hdr` のデータファイル（`.raw` `.zraw` `.img` …） |
@@ -320,6 +324,7 @@ Rust モジュール `fpcore.wasm` で実行します（ソースは `rust/`）�
   61 MB で 1.5 分・189 MB で 14 分・343 MB は 30 分以内に完了せず・412 MB はメモリ不足。
 - **描画しない内容**:
   - EPLAN: 回路図ページ（EPLAN 独自のバイナリオブジェクトストア `.eod`/`.eox`）とシンボルライブラリの図形。
+  - Altium Designer: 形式は非公開のため、公開されている形式の説明に基づいて読み取り、スクリプトで作った合成サンプルと公開ファイル 671 件（エラー 0）で試験しました。3D ボディと 3D 表示、未充填のポリゴン外形、新しいレコード種別の回路図オブジェクト（ノートに件数を表示）は描画しません。ASCII 形式の PCB には対応せず、ネットはシートごとに求めます（階層をまたいだ接続はありません）。
   - SolidWorks: 正確な B-rep 形状と図面ビューは再描画せず、保存された画像を表示します。非表示・抑制された構成部品は一覧にのみ表示します。
   - draw.io: 同梱していないステンシルライブラリ（`mxgraph.aws4.*` など）は、ステンシル名を記した破線の枠で表示します。リモートの画像はプレースホルダーで表示します。
   - Visio: 数式は評価せず、保存された値を使います。バイナリ形式の `.vsd` には対応していません（案内メッセージを表示）。

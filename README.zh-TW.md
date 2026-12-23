@@ -38,7 +38,7 @@
 | 影像與圖形 | `.gif` `.bmp` `.svg` `.psd` `.psb` `.ai` `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` `.dds` `.heic` `.heif` `.dng` | Photoshop 與 GIMP 圖層合成及圖層樹、Illustrator 工作區域、DDS 材質、HEIC 相片、DNG RAW 顯像 |
 | 圖表 | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | draw.io 與 Visio 頁面以 SVG 顯示，頁面選擇、平移縮放、連結 |
 | 3D 與 CAD | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 可旋轉縮放的 3D 模型、附零件清單的 STEP 組合件、分圖層的 2D 圖面、SolidWorks 與 SolidCraft 模型（DWG 為獨立外掛） |
-| 電子設計 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | KiCad 電路圖與電路板、在預覽中模擬並顯示波形的 SPICE、OrCAD/Allegro 元件與網路、EPLAN 巨集與零件清單 |
+| 電子設計 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` `.prjpcb` `.schdoc` `.schdot` `.schlib` `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | KiCad 電路圖與電路板、在預覽中模擬並顯示波形的 SPICE、OrCAD/Allegro 元件與網路、EPLAN 巨集與零件清單，Altium 電路圖、電路板、元件庫與專案 |
 | 機器人與模擬 | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 附關節滑桿的 URDF 機器人、含感測器、燈光與行走角色的 Gazebo 世界、含物理的 Isaac Sim USD 舞台、ROS 日誌同步播放 |
 | 模擬與動力學 | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | 附關節滑桿的 MuJoCo 模型、Simulink 方塊圖、Adams、CoppeliaSim 與 Webots 場景、Protocol Buffers 結構描述、XML 樹 |
 | 遊戲引擎 | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Unity 階層、檢閱器、3D 配置與動畫；Unreal 套件摘要、縮圖與 Actor |
@@ -51,7 +51,7 @@
 **所有預覽共通**：即時套用 Orca 的深色／淺色佈景主題，韓文／英文介面，Ctrl+滾輪、雙指縮放或按鈕縮放，在手機畫面上自動符合寬度，
 檔案變更時自動重新整理，檔案損毀時顯示明確的說明。
 
-**文字格式直接在預覽中開啟。** Orca 會把 URDF、xacro、KiCad、draw.io、ASCII DXF、STEP/IGES/BREP、OBJ 及其他文字格式的 3D 檔案、分子檔案（PDB、MOL2、SMILES……）、MuJoCo、Webots 與 Adams 模型、NRRD 與 MetaImage 標頭檔，
+**文字格式直接在預覽中開啟。** Orca 會把 URDF、xacro、KiCad、Altium、draw.io、ASCII DXF、STEP/IGES/BREP、OBJ 及其他文字格式的 3D 檔案、分子檔案（PDB、MOL2、SMILES……）、MuJoCo、Webots 與 Adams 模型、NRRD 與 MetaImage 標頭檔，
 以及另存為 RTF/HTML 的 `.doc` 與 XML `.xls` 視為文字。外掛為這些檔案註冊了文字編輯器，因此預設會在預覽中開啟。
 Orca 本身開啟的格式除外（[限制](#限制)）。
 
@@ -104,7 +104,7 @@ Orca 本身開啟的格式除外（[限制](#限制)）。
 
 </details>
 
-<details><summary><b>電子設計</b> — SPICE · OrCAD · Allegro · KiCad · EPLAN</summary>
+<details><summary><b>電子設計</b> — SPICE · OrCAD · Allegro · KiCad · EPLAN · Altium</summary>
 
 | 格式 | 副檔名 | 引擎 · 顯示內容 |
 | --- | --- | --- |
@@ -112,6 +112,9 @@ Orca 本身開啟的格式除外（[限制](#限制)）。
 | OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | 自行開發的讀取器：專案（`.opj`）結構樹與設定；Capture 設計與程式庫（`.dsn` `.olb`，CFB）的電路圖、頁面、放置的元件、封裝（包裝、腳位）、符號、字串；Allegro / OrCAD PCB 電路板（`.brd`，16.x–19.0）的版本、單位、元件配置圖、網路、包裝、焊墊堆疊。不繪製電路圖連線、板框與走線。Specctra `.dsn` 與 Eagle `.brd` 會註明其格式 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 自行開發的 S-expression 剖析器 + SVG 轉譯器（KiCad 6–10，KiCad 筆畫字型 newstroke）：電路圖、電路板（圖層顯示／隱藏、正反面翻轉）、封裝、符號庫、專案摘要，以及焊墊、接腳與網路的工具提示。提供專案資料夾後可瀏覽階層圖頁並顯示自訂圖框 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 自行開發的 7z（LZMA/LZMA2）與 ZIP 讀取器：EDZ 零件資料、圖片與 PDF 文件，**巨集圖形**（PXF：線、弧、曲線、文字，依變體顯示），專案備份中的屬性、頁面描述、**零件清單**、圖片與內容樹，連結檔案 + 📁 專案資料夾（`.edb`） |
+| Altium Designer 電路圖 | `.schdoc` `.schdot` `.schlib` | 自行開發的記錄讀取器（二進位與 ASCII 儲存格式）+ SVG 轉譯器：含圖框與標題欄的圖頁、導線、匯流排、網路標籤、電源埠、埠、圖頁符號、各部件與顯示模式下的元件、接腳、參數、註記與內嵌圖片。點選元件開啟檢視器；元件（BOM）表與網路表。元件庫：符號清單、部件與顯示模式切換、接腳表。提供專案資料夾後，圖頁符號可開啟子圖頁 |
+| Altium Designer 電路板 · 元件庫 | `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` | 自行開發的讀取器：具圖層清單與開關、正反面翻轉的 2D 電路板 — 走線、圓弧、焊墊（圓形、矩形、八角形、圓角、槽孔）、導通孔、填充、鋪銅區域、文字、板框與挖空。點選元件、焊墊或走線可查看詳細資料並醒目顯示網路；元件表與網路表。封裝庫與焊墊表。整合元件庫：符號、參數與連結的封裝 |
+| Altium Designer 專案 | `.prjpcb` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | 專案概覽：依類型分組的文件、參數、變體、輸出群組、階層（來自 `.PrjPcbStructure` 或圖頁）；以 📁 提供資料夾後可在預覽中開啟文件。輸出工作、結構快取與線束定義以表格顯示 |
 
 </details>
 
@@ -232,6 +235,7 @@ Orca 只會把您開啟的那一個檔案交給編輯器。按下工具列的 �
 | 3D | OBJ 材質與紋理、glTF 外部 `.bin` 與圖片、DAE 紋理 |
 | CAD 圖面（DXF） | 外部參考（xref）以 `XREF\|圖層` 插入，繪製 IMAGE 圖元 |
 | KiCad | 子圖頁導覽（依實例顯示參考編號）、`.kicad_pro` → 電路圖與電路板、自訂 `.kicad_wks` |
+| Altium | `.PrjPcb` → 電路圖、電路板與元件庫在預覽中開啟；圖頁符號開啟子圖頁；階層來自 `.PrjPcbStructure` |
 | SolidWorks | 依儲存的位置顯示**組合件 3D**（2015 以後的檔案不需零件檔，2014 版檔案則使用您提供的零件檔） |
 | EPLAN | 繪製巨集（`.ema` `.emp`、`.edz` 內的巨集）；`.elk` + `.edb` 資料夾 → 專案屬性、頁面、零件清單 |
 | 醫學影像 | DICOM 序列資料夾 → 依切片位置堆疊的體積資料，附序列選擇器（最多 1 GB）；`.mhd`、`.nhdr`、`.hdr` 的資料檔（`.raw` `.zraw` `.img` …） |
@@ -317,6 +321,7 @@ File Preview 中運算量大的核心程式——LZ4、zstd、bzip2、xz 等解�
   61 MB 需 1.5 分鐘 · 189 MB 需 14 分鐘 · 343 MB 在 30 分鐘內未完成 · 412 MB 記憶體不足。
 - **不繪製的內容**：
   - EPLAN：電路圖頁面（EPLAN 專有的二進位物件儲存區 `.eod`/`.eox`）與符號庫圖形。
+  - Altium Designer：格式未公開；讀取器依據公開的格式說明撰寫，並以腳本產生的合成範例與 671 個公開檔案（零錯誤）測試。不繪製：3D 實體與 3D 檢視、未鋪銅的多邊形外框，以及較新記錄類型的電路圖物件（於提示中計數）。不支援 ASCII 格式的 PCB，網路按圖頁分別計算（不跨階層連接）。
   - SolidWorks：不重新繪製精確的 B-rep 幾何與工程圖視圖，而是顯示檔案中儲存的圖片。隱藏與抑制的零組件只列出、不繪製。
   - draw.io：未內建的圖形庫（`mxgraph.aws4.*` 等）顯示為標有名稱的虛線方框；遠端圖片顯示為預留位置。
   - Visio：不計算公式（使用檔案中儲存的值）。不支援二進位 `.vsd`（會顯示明確說明）。

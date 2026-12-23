@@ -30,7 +30,7 @@ mkdirSync(OUT, { recursive: true })
 const seen = new Set()
 let n = 0
 // samples/ and the sample folders whose files open on their own (medical: DICOM, NIfTI, NRRD, MetaImage)
-const SUB_DIRS = ['chem', 'medical']
+const SUB_DIRS = ['chem', 'medical', 'altium']
 const COMPOUND = ['.nii.gz']
 const sources = [...readdirSync(SRC), ...SUB_DIRS.flatMap((d) => readdirSync(join(SRC, d)).map((f) => `${d}/${f}`))].sort()
 for (const rel of sources) {

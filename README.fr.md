@@ -38,7 +38,7 @@ Guide illustré, exécutables et scripts, mise à jour et suppression : [Install
 | Images et graphisme | `.gif` `.bmp` `.svg` `.psd` `.psb` `.ai` `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` `.dds` `.heic` `.heif` `.dng` | Calques Photoshop et GIMP composés avec arbre des calques, plans de travail Illustrator, textures DDS, photos HEIC, développement DNG |
 | Diagrammes | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | Pages draw.io et Visio en SVG, choix de la page, déplacement et zoom, liens |
 | 3D et CAO | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | Modèles 3D orientables, assemblages STEP avec liste des pièces, dessins 2D par calques, modèles SolidWorks et SolidCraft (DWG : plugin distinct) |
-| Électronique | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | Schémas et circuits KiCad, SPICE simulé avec courbes, composants et réseaux OrCAD/Allegro, macros et listes d’articles EPLAN |
+| Électronique | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` `.prjpcb` `.schdoc` `.schdot` `.schlib` `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | Schémas et circuits KiCad, SPICE simulé avec courbes, composants et réseaux OrCAD/Allegro, macros et listes d’articles EPLAN, schémas, circuits imprimés, bibliothèques et projets Altium |
 | Robotique et simulation | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Robots URDF avec curseurs d’articulation, mondes Gazebo avec capteurs, lumières et acteurs qui marchent, scènes USD Isaac Sim avec physique, lecture synchronisée des journaux ROS |
 | Simulation et dynamique | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | Modèles MuJoCo avec curseurs d’articulation, schémas-blocs Simulink, scènes Adams, CoppeliaSim et Webots, schémas Protocol Buffers, arbres XML |
 | Moteurs de jeu | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Hiérarchie, inspecteur, disposition 3D et animations Unity ; résumé, vignettes et acteurs des paquets Unreal |
@@ -51,7 +51,7 @@ Guide illustré, exécutables et scripts, mise à jour et suppression : [Install
 **Dans chaque aperçu** : le thème sombre ou clair suit Orca en direct, interface en coréen ou en anglais, zoom avec Ctrl+molette, pincement ou
 boutons, ajustement à la largeur sur téléphone, actualisation automatique quand le fichier change, et message explicite pour les fichiers endommagés.
 
-**Les formats texte s’ouvrent directement dans l’aperçu.** Orca considère comme du texte les fichiers URDF, xacro, KiCad, draw.io, DXF ASCII,
+**Les formats texte s’ouvrent directement dans l’aperçu.** Orca considère comme du texte les fichiers URDF, xacro, KiCad, Altium, draw.io, DXF ASCII,
 STEP/IGES/BREP, OBJ et les autres formats 3D textuels, les fichiers de molécules (PDB, MOL2, SMILES …), les modèles MuJoCo, Webots et
 Adams, les en-têtes NRRD et MetaImage, ainsi que les `.doc` enregistrés en RTF/HTML et les `.xls` XML. Le plugin enregistre des
 éditeurs de texte pour ces fichiers, qui s’ouvrent donc dans l’aperçu par défaut. Les formats qu’Orca ouvre lui-même font exception ([Limites](#limites)).
@@ -105,7 +105,7 @@ Adams, les en-têtes NRRD et MetaImage, ainsi que les `.doc` enregistrés en RTF
 
 </details>
 
-<details><summary><b>Électronique</b> — SPICE · OrCAD · Allegro · KiCad · EPLAN</summary>
+<details><summary><b>Électronique</b> — SPICE · OrCAD · Allegro · KiCad · EPLAN · Altium</summary>
 
 | Format | Extensions | Moteur · affichage |
 | --- | --- | --- |
@@ -113,6 +113,9 @@ Adams, les en-têtes NRRD et MetaImage, ainsi que les `.doc` enregistrés en RTF
 | OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | Lecteurs maison : arborescence et réglages du projet (`.opj`) ; conceptions et bibliothèques Capture (`.dsn` `.olb`, CFB) : schémas, pages, composants placés, boîtiers (empreinte, broches), symboles, chaînes ; cartes Allegro / OrCAD PCB (`.brd`, 16.x–19.0) : version, unités, carte de placement des composants, équipotentielles, empreintes, padstacks. Les fils du schéma, le contour de la carte et le routage ne sont pas dessinés. Les fichiers Specctra `.dsn` et Eagle `.brd` sont signalés comme tels |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | Analyseur d’expressions S et moteur de rendu SVG maison (KiCad 6–10, police filaire newstroke de KiCad) : schémas, circuits imprimés (affichage des couches, retournement recto/verso), empreintes, bibliothèques de symboles, résumé du projet, infobulles sur les pastilles, broches et réseaux. Avec le dossier du projet : navigation dans les feuilles hiérarchiques et cartouches personnalisés |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | Lecteur 7z (LZMA/LZMA2) et ZIP maison : données d’articles EDZ, images et documents PDF, **graphismes des macros** (PXF : lignes, arcs, courbes, textes, par variante), sauvegardes de projet avec propriétés, descriptions de pages, **liste des articles**, images et arborescence du contenu, fichiers de liaison + dossier de projet 📁 (`.edb`) |
+| Altium Designer : schémas | `.schdoc` `.schdot` `.schlib` | Lecteur d’enregistrements propre (formats d’enregistrement binaire et ASCII) + moteur de rendu SVG : feuille avec cadre et cartouche, fils, bus, étiquettes de réseau, ports d’alimentation, ports, symboles de feuille, composants dans chaque partie et mode d’affichage, broches, paramètres, notes et images incorporées. Un clic sur un composant ouvre son inspecteur ; tables des composants (nomenclature) et des réseaux. Bibliothèques : liste des symboles, choix de la partie et du mode d’affichage, table des broches. Avec le dossier du projet, les symboles de feuille ouvrent leurs sous-feuilles |
+| Altium Designer : circuits imprimés · bibliothèques | `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` | Lecteur propre : circuit imprimé 2D avec liste des couches et interrupteurs, retournement dessus/dessous — pistes, arcs, pastilles (rondes, rectangulaires, octogonales, arrondies, oblongues), vias, remplissages, polygones coulés, textes, contour de la carte et découpes. Un clic sur un composant, une pastille ou une piste affiche les détails et met le réseau en évidence ; tables des composants et des réseaux. Bibliothèques d’empreintes avec table des pastilles. Bibliothèques intégrées : symboles, paramètres et empreintes liées |
+| Altium Designer : projets | `.prjpcb` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | Vue d’ensemble du projet : documents par type, paramètres, variantes, groupes de sorties, hiérarchie (depuis `.PrjPcbStructure` ou les feuilles) ; avec 📁 les documents s’ouvrent dans l’aperçu. Travaux de sortie, caches de structure et définitions de faisceaux sous forme de tables |
 
 </details>
 
@@ -237,6 +240,7 @@ pour choisir des fichiers individuels) ou déposez des fichiers sur l’aperçu 
 | 3D | Matériaux et textures OBJ, `.bin` externes et images glTF, textures DAE |
 | Dessin CAO (DXF) | Références externes (xrefs) insérées sous la forme `XREF\|calque`, entités IMAGE dessinées |
 | KiCad | Navigation dans les sous-feuilles avec les références propres à chaque instance, `.kicad_pro` → schéma et circuit imprimé, `.kicad_wks` personnalisé |
+| Altium | `.PrjPcb` → schémas, circuits imprimés et bibliothèques s’ouvrent dans l’aperçu ; les symboles de feuille ouvrent leurs sous-feuilles ; hiérarchie depuis `.PrjPcbStructure` |
 | SolidWorks | **Assemblage 3D** à partir des positions enregistrées (les fichiers enregistrés depuis 2015 n’ont pas besoin des pièces ; ceux jusqu’à 2014 utilisent les pièces fournies) |
 | EPLAN | Macros dessinées (`.ema` `.emp`, macros contenues dans un `.edz`) ; `.elk` + dossier `.edb` → propriétés du projet, pages, liste des articles |
 | Imagerie médicale | Dossier de série DICOM → volume empilé selon la position des coupes, avec choix de la série (jusqu’à 1 Go) ; les fichiers de données des `.mhd`, `.nhdr` et `.hdr` (`.raw` `.zraw` `.img` …) |
@@ -325,6 +329,7 @@ s’exécutent dans un module Rust compilé en WebAssembly, `fpcore.wasm` (sourc
   comportant de nombreuses pièces : 61 Mo en 1,5 min · 189 Mo en 14 min · 343 Mo non terminé en 30 min · 412 Mo : mémoire insuffisante.
 - **Ce qui n’est pas dessiné** :
   - EPLAN : les pages de schéma (stockage d’objets binaire propre à EPLAN, `.eod`/`.eox`) et les graphismes des bibliothèques de symboles.
+  - Altium Designer : les formats ne sont pas documentés ; les lecteurs suivent des descriptions publiques du format et ont été testés sur des échantillons synthétiques générés par un script et 671 fichiers publics (sans erreur). Non dessinés : corps 3D et vue 3D, contours de polygones non coulés et objets de schéma de types d’enregistrement plus récents (comptés dans une note). Les circuits imprimés ASCII ne sont pas pris en charge, et les réseaux sont calculés par feuille (pas de connectivité à travers la hiérarchie).
   - SolidWorks : la géométrie B-rep exacte et les vues de mise en plan ne sont pas redessinées ; les images enregistrées sont affichées
     à la place. Les composants cachés ou supprimés sont seulement listés, sans être dessinés.
   - draw.io : les bibliothèques de formes (stencils) non intégrées (`mxgraph.aws4.*`, etc.) s’affichent sous forme de cadre en pointillés

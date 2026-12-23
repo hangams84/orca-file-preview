@@ -1,0 +1,122 @@
+﻿[Design]
+Version=1.0
+HierarchyMode=0
+ChannelRoomNamingStyle=0
+ReleasesFolder=
+OutputPath=Project Outputs for Demo
+LogFolderPath=
+ManagedProjectGUID=
+
+[Document1]
+DocumentPath=Top.SchDoc
+AnnotationEnabled=1
+AnnotationStartValue=1
+DesignatorManagerEnabled=1
+
+[Document2]
+DocumentPath=Power.SchDoc
+AnnotationEnabled=1
+AnnotationStartValue=1
+DesignatorManagerEnabled=1
+
+[Document3]
+DocumentPath=Sensor.SchDoc
+AnnotationEnabled=1
+AnnotationStartValue=1
+DesignatorManagerEnabled=1
+
+[Document4]
+DocumentPath=Demo.PcbDoc
+AnnotationEnabled=1
+AnnotationStartValue=1
+DesignatorManagerEnabled=1
+
+[Document5]
+DocumentPath=Demo.SchLib
+AnnotationEnabled=1
+AnnotationStartValue=1
+DesignatorManagerEnabled=1
+
+[Document6]
+DocumentPath=Demo.PcbLib
+AnnotationEnabled=1
+AnnotationStartValue=1
+DesignatorManagerEnabled=1
+
+[Document7]
+DocumentPath=Demo.OutJob
+AnnotationEnabled=1
+AnnotationStartValue=1
+DesignatorManagerEnabled=1
+
+[Document8]
+DocumentPath=Demo.Harness
+AnnotationEnabled=1
+AnnotationStartValue=1
+DesignatorManagerEnabled=1
+
+[GeneratedDocument1]
+DocumentPath=Project Outputs for Demo\Demo.pdf
+DClassGenerateClassCluster=0
+
+[GeneratedDocument2]
+DocumentPath=Project Outputs for Demo\Demo-BOM.xlsx
+
+[ProjectVariant1]
+Description=Lite
+AllowFabrication=0
+ParameterCount=1
+VariationCount=2
+Variation1=Designator=U2|UniqueId=\DEMO0004|Kind=1|AlternatePart=
+Variation2=Designator=C2|UniqueId=\DEMO0010|Kind=2|AlternatePart=Capacitor 10uF
+ParamVariation1=ParameterName=Value|VariantValue=4.7uF
+ParamDesignator1=C1
+
+[ProjectVariant2]
+Description=Full
+AllowFabrication=1
+ParameterCount=0
+VariationCount=0
+
+[Parameter1]
+Name=Revision
+Value=B
+
+[Parameter2]
+Name=ProjectTitle
+Value=Demo Board
+
+[Parameter3]
+Name=제품명
+Value=데모 보드
+
+[OutputGroup1]
+Name=Fabrication Outputs
+Description=
+TargetPrinter=Virtual Printer
+OutputType1=Gerber
+OutputName1=Gerber Files
+OutputDocumentPath1=Demo.PcbDoc
+OutputDefault1=0
+OutputType2=NC Drill
+OutputName2=NC Drill Files
+OutputDocumentPath2=Demo.PcbDoc
+OutputDefault2=0
+
+[OutputGroup2]
+Name=Documentation Outputs
+OutputType1=Schematic Print
+OutputName1=Schematic Prints
+OutputDocumentPath1=
+OutputDefault1=0
+
+[Configuration1]
+Name=Default Configuration
+ParameterCount=0
+ConstraintFileCount=0
+ReleaseItemId=
+
+[Generic_SmartPDF]
+AutoOpenFile=-1
+AutoOpenOutJob=-1
+

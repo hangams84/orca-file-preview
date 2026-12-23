@@ -282,6 +282,19 @@ const GROUPS = [
     ]
   },
   {
+    id: 'altium', title: 'Altium Designer',
+    intro: '`altium/`의 합성 예제(스크립트 `tools/make-altium-samples.mjs`로 생성, 일반적인 이름만 사용)입니다. 회로도는 부품을 누르면 속성이, ☰ 패널에 부품(BOM)·넷 표가 나오고, 📁로 `altium/` 폴더를 주면 시트 심볼로 하위 시트를 엽니다. 보드는 레이어를 켜고 끄고 뒤집어 볼 수 있습니다.',
+    items: [
+      ['altium/Top.SchDoc', '최상위 시트 — 시트 심볼 2개, 포트, 버스, 노트, 내장 이미지'],
+      ['altium/Sensor.SchDoc', '하위 시트 — 2파트 OP 앰프(U3A·U3B), 버스 엔트리, 한국어 텍스트'],
+      ['altium/Demo.SchLib', '회로도 라이브러리 — 부품 6개, 파트·표시 모드 전환, 핀 표'],
+      ['altium/Demo.IntLib', '통합 라이브러리 — 심볼, 파라미터, 연결된 풋프린트'],
+      ['altium/Demo.PcbDoc', '4층 보드 — 레이어 목록, 패드·비아·폴리곤, 부품·넷 표'],
+      ['altium/Demo.PcbLib', '풋프린트 라이브러리 — 8개, 패드 표'],
+      ['altium/Demo.PrjPcb', '프로젝트 — 문서, 파라미터, 변형, 출력, 계층']
+    ]
+  },
+  {
     id: 'usd', title: 'Isaac Sim · OpenUSD',
     intro: 'USDA·USDC(바이너리)·USDZ 스테이지를 합성해 3D로 보여 주고, 프림 트리, 물리(아티큘레이션·조인트·드라이브·콜라이더), 스테이지 정보, 참조 레이어를 탭으로 나눠 표시합니다.',
     items: [

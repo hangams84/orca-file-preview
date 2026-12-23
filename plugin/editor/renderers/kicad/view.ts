@@ -16,6 +16,8 @@ export interface ViewSpec {
   css(theme: ThemeName): string
   background(theme: ThemeName): string
   hit?(x: number, y: number, tolerance: number): Hit | null
+  /** A click or tap that did not pan (world point, tolerance in world units). */
+  click?(x: number, y: number, tolerance: number): void
 }
 
 export interface View {
@@ -158,12 +160,15 @@ export function createView(ctx: PreviewContext, spec: ViewSpec, host: HTMLElemen
   const pts = new Map<number, { x: number; y: number }>()
   let last: { x: number; y: number } | null = null
   let pinch = 0
+  let down: { x: number; y: number; moved: boolean; multi: boolean } | null = null
   stage.addEventListener(
     'pointerdown',
     (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return
       stage.setPointerCapture(e.pointerId)
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (pts.size === 1) down = { x: e.clientX, y: e.clientY, moved: false, multi: false }
+      else if (down) down.multi = true
       last = { x: e.clientX, y: e.clientY }
       if (pts.size === 2) {
         const [a, b] = [...pts.values()]
@@ -182,6 +187,7 @@ export function createView(ctx: PreviewContext, spec: ViewSpec, host: HTMLElemen
         return
       }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true
       if (pts.size === 2) {
         const [a, b] = [...pts.values()]
         const d = Math.hypot(a.x - b.x, a.y - b.y)
@@ -199,6 +205,10 @@ export function createView(ctx: PreviewContext, spec: ViewSpec, host: HTMLElemen
     { signal }
   )
   const up = (e: PointerEvent) => {
+    if (e.type === 'pointerup' && pts.size === 1 && pts.has(e.pointerId) && down && !down.moved && !down.multi && spec.click) {
+      const [x, y] = toWorld(e.clientX, e.clientY)
+      spec.click(x, y, 6 / ppu)
+    }
     pts.delete(e.pointerId)
     if (pts.size < 2) pinch = 0
     if (!pts.size) {

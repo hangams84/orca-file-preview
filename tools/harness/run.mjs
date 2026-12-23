@@ -402,7 +402,7 @@ function expectedState(name) {
   return name.split('/').pop().startsWith('broken.') ? 'error' : 'ready'
 }
 /** Sample sub-folders the default run (plugin/, samples/) also takes, as `folder/file`. */
-const SUB_DIRS = ['chem', 'medical']
+const SUB_DIRS = ['chem', 'medical', 'altium']
 const SAMPLE_DIR =
   typeof args.dir === 'string'
     ? args.dir.replace(/\\/g, '/').replace(/\/$/, '')

@@ -39,7 +39,7 @@ Ekran görüntülü kılavuz, yürütülebilir dosyalar ve betikler, güncelleme
 | Görseller ve grafikler | `.gif` `.bmp` `.svg` `.psd` `.psb` `.ai` `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` `.dds` `.heic` `.heif` `.dng` | Katman ağacıyla birleştirilmiş Photoshop ve GIMP katmanları, Illustrator çalışma yüzeyleri, DDS dokuları, HEIC fotoğrafları, DNG RAW banyosu |
 | Diyagramlar | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | SVG olarak draw.io ve Visio sayfaları, sayfa seçimi, kaydırma ve yakınlaştırma, bağlantılar |
 | 3D ve CAD | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | Döndürülüp yakınlaştırılabilen 3D modeller, parça listeli STEP montajları, katmanlı 2D çizimler, SolidWorks ve SolidCraft modelleri (DWG ayrı eklentidir) |
-| Elektronik | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | KiCad şemaları ve kartları, önizlemede dalga biçimleriyle SPICE simülasyonu, OrCAD/Allegro parçaları ve netleri, EPLAN makroları ve parça listeleri |
+| Elektronik | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` `.prjpcb` `.schdoc` `.schdot` `.schlib` `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | KiCad şemaları ve kartları, önizlemede dalga biçimleriyle SPICE simülasyonu, OrCAD/Allegro parçaları ve netleri, EPLAN makroları ve parça listeleri, Altium şemaları, kartları, kütüphaneleri ve projeleri |
 | Robotik ve simülasyon | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Eklem kaydırıcılı URDF robotları, sensörlü, ışıklı ve yürüyen aktörlü Gazebo dünyaları, fizikli Isaac Sim USD sahneleri, ROS günlüklerinin eşzamanlı oynatımı |
 | Simülasyon ve dinamik | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | Eklem kaydırıcılı MuJoCo modelleri, Simulink blok diyagramları, Adams, CoppeliaSim ve Webots sahneleri, Protocol Buffers şemaları, XML ağaçları |
 | Oyun motorları | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Unity hiyerarşisi, denetçisi, 3D yerleşimi ve animasyonları; Unreal paket özeti, küçük resimleri ve aktörleri |
@@ -52,7 +52,7 @@ Ekran görüntülü kılavuz, yürütülebilir dosyalar ve betikler, güncelleme
 **Her önizlemede**: koyu/açık tema Orca'yı anında izler, Korece/İngilizce arayüz, Ctrl+fare tekerleği, iki parmakla sıkıştırma veya
 düğmelerle yakınlaştırma, telefonlarda genişliğe sığdırma, dosya değiştiğinde otomatik yenileme ve hasarlı dosyalar için anlaşılır bir mesaj.
 
-**Metin biçimleri doğrudan önizlemede açılır.** URDF, xacro, KiCad, draw.io, ASCII DXF, STEP/IGES/BREP, OBJ ve diğer metin tabanlı 3D
+**Metin biçimleri doğrudan önizlemede açılır.** URDF, xacro, KiCad, Altium, draw.io, ASCII DXF, STEP/IGES/BREP, OBJ ve diğer metin tabanlı 3D
 biçimlerini, molekül dosyalarını (PDB, MOL2, SMILES …), MuJoCo, Webots ve Adams modellerini, NRRD ve MetaImage başlıklarını, RTF/HTML olarak kaydedilmiş `.doc` dosyalarını ve XML `.xls` dosyalarını Orca metin olarak algılar. Eklenti bunlar için
 metin düzenleyicileri kaydettiğinden varsayılan olarak önizlemede açılırlar. Orca'nın kendisinin açtığı biçimler bunun istisnasıdır ([Sınırlamalar](#sınırlamalar)).
 
@@ -105,7 +105,7 @@ metin düzenleyicileri kaydettiğinden varsayılan olarak önizlemede açılırl
 
 </details>
 
-<details><summary><b>Elektronik</b> — SPICE · OrCAD · Allegro · KiCad · EPLAN</summary>
+<details><summary><b>Elektronik</b> — SPICE · OrCAD · Allegro · KiCad · EPLAN · Altium</summary>
 
 | Biçim | Uzantılar | Motor · gösterilenler |
 | --- | --- | --- |
@@ -113,6 +113,9 @@ metin düzenleyicileri kaydettiğinden varsayılan olarak önizlemede açılırl
 | OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | Kendi okuyucuları: proje (`.opj`) ağacı ve ayarları; Capture tasarımları ve kütüphaneleri (`.dsn` `.olb`, CFB): şemalar, sayfalar, yerleştirilmiş parçalar, paketler (footprint, pinler), semboller, metinler; Allegro / OrCAD PCB kartları (`.brd`, 16.x–19.0): sürüm, birimler, parça yerleşim haritası, netler, footprint'ler, padstack'ler. Şema telleri, kart dış hattı ve yollar çizilmez. Specctra `.dsn` ve Eagle `.brd` dosyaları olduğu gibi belirtilir |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | Kendi S-ifadesi ayrıştırıcımız + SVG işleyicimiz (KiCad 6–10, KiCad'ın newstroke çizgi yazı tipi): şemalar, baskılı devre kartları (katman gösterme/gizleme, ön/arka yüz çevirme), ayak izleri (footprint), sembol kütüphaneleri, proje özeti, pad, pin ve net araç ipuçları. Proje klasörü verildiğinde: hiyerarşik sayfalar arasında gezinme ve özel çizim çerçevesi (antet) gösterimi |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | Kendi 7z (LZMA/LZMA2) ve ZIP okuyucumuz: EDZ parça verileri, resimler ve PDF belgeleri, **makro grafikleri** (PXF: çizgiler, yaylar, eğriler, metinler; varyant başına), proje yedekleri (özellikler, sayfa açıklamaları, **parça listesi**, resimler, içerik ağacı), bağlantı dosyaları + 📁 proje klasörü (`.edb`) |
+| Altium Designer şemaları | `.schdoc` `.schdot` `.schlib` | Kendi kayıt okuyucumuz (ikili ve ASCII kayıt biçimleri) + SVG işleyici: çerçeve ve antetli sayfa, teller, veri yolları, net etiketleri, güç portları, portlar, sayfa sembolleri, her parça ve görüntü modunda bileşenler, pinler, parametreler, notlar ve gömülü resimler. Bir bileşene tıklayınca denetçi açılır; bileşen (BOM) ve net tabloları. Kütüphaneler: sembol listesi, parça ve görüntü modu değiştirme, pin tablosu. Proje klasörüyle sayfa sembolleri alt sayfalarını açar |
+| Altium Designer kartları · kütüphaneleri | `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` | Kendi okuyucumuz: katman listesi ve anahtarları, ön/arka çevirme olan 2D kart — yollar, yaylar, padler (yuvarlak, dikdörtgen, sekizgen, yuvarlatılmış, oluklu), vialar, dolgular, dökülmüş poligonlar, metinler, kart dış hattı ve kesimler. Bir bileşene, pade veya yola tıklayınca ayrıntılar ve net vurgusu; bileşen ve net tabloları. Pad tablolu footprint kütüphaneleri. Entegre kütüphaneler: semboller, parametreler ve bağlı footprintler |
+| Altium Designer projeleri | `.prjpcb` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | Proje özeti: türe göre belgeler, parametreler, varyantlar, çıktı grupları, hiyerarşi (`.PrjPcbStructure` dosyasından veya sayfalardan); 📁 ile belgeler önizlemede açılır. Çıktı işleri, yapı önbellekleri ve kablo demeti tanımları tablo olarak |
 
 </details>
 
@@ -236,6 +239,7 @@ Shift tuşunu basılı tutun) veya dosyaları önizlemenin üzerine bırakın; e
 | 3D | OBJ malzemeleri ve dokuları, glTF'nin harici `.bin` dosyaları ve görselleri, DAE dokuları |
 | CAD çizimi (DXF) | Dış referanslar (xref) `XREF\|katman` olarak eklenir, IMAGE nesneleri çizilir |
 | KiCad | Örnek başına referans tanımlayıcılarıyla alt sayfalar arasında gezinme, `.kicad_pro` → şema ve kart, özel `.kicad_wks` çizim çerçevesi |
+| Altium | `.PrjPcb` → şemalar, kartlar ve kütüphaneler önizlemede açılır; sayfa sembolleri alt sayfalarını açar; hiyerarşi `.PrjPcbStructure` dosyasından |
 | SolidWorks | Kayıtlı yerleşimlerden **3D montaj** (2015 ve sonrası dosyalar parça dosyası gerektirmez; 2014 ve öncesi dosyalar verilen parçaları kullanır) |
 | EPLAN | Makrolar çizilir (`.ema` `.emp`, `.edz` içindeki makrolar); `.elk` + `.edb` klasörü → proje özellikleri, sayfalar, parça listesi |
 | Tıbbi görüntüleme | DICOM seri klasörü → kesit konumuna göre istiflenmiş, seri seçicili bir hacim (en fazla 1 GB); `.mhd`, `.nhdr` ve `.hdr` dosyalarının veri dosyaları (`.raw` `.zraw` `.img` …) |
@@ -328,6 +332,7 @@ Preview ve Large File eklentisi aynı modülü paylaşır.
   ölçümler: 61 MB 1,5 dk · 189 MB 14 dk · 343 MB 30 dk içinde bitmez · 412 MB'ta bellek yetmez.
 - **Çizilmeyenler**:
   - EPLAN: şema sayfaları (EPLAN'a özgü ikili nesne deposu, `.eod`/`.eox`) ve sembol kütüphanesi grafikleri.
+  - Altium Designer: biçimler belgelenmemiştir; okuyucular kamuya açık biçim açıklamalarını izler ve bir betikle üretilen sentetik örneklerle ve 671 açık dosyayla (hatasız) test edildi. Çizilmeyenler: 3D gövdeler ve 3D görünüm, dökülmemiş poligon dış hatları ve yeni kayıt türlerindeki şema nesneleri (bir notta sayılır). ASCII PCB dosyaları desteklenmez ve netler sayfa başına hesaplanır (hiyerarşi boyunca bağlantı yok).
   - SolidWorks: kesin B-rep geometrisi ve çizim görünüşleri yeniden çizilmez, bunların yerine kayıtlı resimler gösterilir. Gizli ve
     bastırılmış bileşenler yalnızca listede gösterilir.
   - draw.io: pakete dahil olmayan şablon (stencil) kütüphaneleri (`mxgraph.aws4.*` vb.) şablon adını taşıyan kesik çizgili bir kutu

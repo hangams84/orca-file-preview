@@ -61,3 +61,17 @@ test('every editor suffix has a renderer, and every text family returns a regist
     assert.ok(e.extensions.includes(`.${got}`), `${family} falls back to .${got}, not one of ${e.extensions.join(' ')}`)
   }
 })
+
+test('text documents: Altium Designer text files share the KiCad family without taking SPICE netlists', () => {
+  assert.equal(t('kicad', '|HEADER=Protel for Windows - Schematic Capture Ascii File Version 5.0|WEIGHT=12\r\n'), 'schdoc')
+  assert.equal(t('kicad', '|RECORD=Board|VERSION=7|'), 'pcbdoc')
+  assert.equal(t('kicad', '\uFEFF[Design]\r\nVersion=1.0\r\nHierarchyMode=0\r\n[Document1]\r\nDocumentPath=Main.SchDoc\r\n'), 'prjpcb')
+  assert.equal(t('kicad', '[OutputJobFile]\r\nVersion=1.0\r\n'), 'outjob')
+  assert.equal(t('kicad', 'Record=TopLevelDocument|FileName=Main.SchDoc\r\n'), 'prjpcbstructure')
+  assert.equal(t('kicad', 'Bus A=TX,RX\r\nPower=VIN,GND\r\n'), 'harness')
+  // SPICE: title line, elements and dot cards stay SPICE, also when a card holds "=" or ","
+  assert.equal(t('kicad', 'RC filter\nR1 in out 1k\nC1 out 0 1u\n.tran 1u 1m\n.end\n'), 'cir')
+  assert.equal(t('kicad', '* model\n.model D1N4148 D(Is=2.52n,Rs=.568)\n'), 'cir')
+  assert.equal(t('kicad', 'title=a,b\nR1 1 0 1k\n'), 'cir')
+  assert.equal(t('kicad', '(ExpressProject "demo"'), 'opj')
+})
