@@ -14,3 +14,6 @@ dwg-plugin/.orca/
 __pycache__/
 *.pyc
 .orca-preview-cache/
+
+# Orca app shots of verification rounds (mount checks; may show loading states): kept locally only
+docs/evidence/round-*/orca/
