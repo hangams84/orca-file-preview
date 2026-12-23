@@ -56,17 +56,23 @@ async function snapshot(file, noWasm) {
   // Pictures decode asynchronously (createImageBitmap, video frames): wait until two snapshots agree.
   const take = () => page.evaluate(() => {
     let hash = 2166136261
+    const each = []
     const canvases = [...document.querySelectorAll('canvas')].filter((c) => c.width > 0 && c.height > 0)
     for (const c of canvases) {
+      let h1 = 2166136261
       try {
         const d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data
-        if (d) for (let i = 0; i < d.length; i += 7) hash = Math.imul(hash ^ d[i], 16777619)
+        if (d) for (let i = 0; i < d.length; i += 7) {
+          hash = Math.imul(hash ^ d[i], 16777619)
+          h1 = Math.imul(h1 ^ d[i], 16777619)
+        }
       } catch {
         // a canvas of another context kind
       }
+      each.push(`${c.width}x${c.height}:${(h1 >>> 0).toString(16)}${c.closest('[title]')?.getAttribute('title') ? ` (${c.closest('[title]').getAttribute('title').slice(0, 40)})` : ''}`)
     }
     const text = (document.querySelector('#root, main, body')?.innerText ?? '').replace(/\d+(\.\d+)?\s*ms\b/g, '# ms')
-    return { state: document.body.dataset.state, core: document.body.dataset.core, text, canvases: canvases.length, hash: hash >>> 0, csp: window.__csp }
+    return { state: document.body.dataset.state, core: document.body.dataset.core, text, canvases: canvases.length, hash: hash >>> 0, each, csp: window.__csp }
   })
   let snap = await take()
   for (let k = 0; k < 8; k++) {
@@ -82,7 +88,7 @@ async function snapshot(file, noWasm) {
 }
 
 let first = true
-for (const file of FILES) {
+for (const file of FILES.filter((f) => typeof args.only !== 'string' || f.includes(args.only))) {
   const rs = await snapshot(file, false)
   const ts = await snapshot(file, true)
   if (first) {
@@ -101,7 +107,7 @@ for (const file of FILES) {
     const i = a.findIndex((l, k) => l !== b[k])
     diff = `first differing line ${i}: "${a[i]?.slice(0, 80)}" vs "${b[i]?.slice(0, 80)}"`
   }
-  record(`${file}: same as the TypeScript kernels`, rs.state === ts.state && sameText && rs.hash === ts.hash && rs.canvases === ts.canvases, diff || `${rs.canvases} canvases, pixels ${rs.hash === ts.hash ? 'identical' : 'differ'} · Rust ${rs.ms} ms, TypeScript ${ts.ms} ms`)
+  record(`${file}: same as the TypeScript kernels`, rs.state === ts.state && sameText && rs.hash === ts.hash && rs.canvases === ts.canvases, diff || `${rs.canvases} canvases, pixels ${rs.hash === ts.hash ? 'identical' : `differ (canvas ${rs.each.map((e, k) => (e === ts.each[k] ? null : `#${k} ${e} vs ${ts.each[k]}`)).filter(Boolean).join('; ')})`} · Rust ${rs.ms} ms, TypeScript ${ts.ms} ms`)
 }
 
 await browser.close()
