@@ -189,7 +189,13 @@ if (!args['skip-harness']) {
 const orca = []
 if (!args['skip-orca']) {
   mkdirSync(join(OUT, 'orca'), { recursive: true })
-  const files = readdirSync(join(ROOT, 'samples')).filter((f) => statSync(join(ROOT, 'samples', f)).isFile() && !f.endsWith('.md')).sort()
+  // Only suffixes the plugin registers an editor for: companion files (.cpg .prj .shx …) and panel-only files (.bin)
+  // have no editor on purpose, and Orca answers "No … editor opens" for them.
+  const registered = (manifest.contributes?.customEditors ?? []).flatMap((e) => e.extensions ?? [])
+  const hasEditor = (f) => registered.some((x) => f.toLowerCase().endsWith(x))
+  const files = readdirSync(join(ROOT, 'samples'))
+    .filter((f) => statSync(join(ROOT, 'samples', f)).isFile() && !f.endsWith('.md') && hasEditor(f))
+    .sort()
   const sizes = [
     ['desktop', []],
     ['narrow', ['--width', '390', '--height', '844']]
@@ -227,7 +233,10 @@ if (!args['skip-orca']) {
   // Finished renders from real tabs: open, wait, capture the window, crop to the editor area
   // (drops the left sidebar, which lists the person's projects; --crop x0,y0,x1,y1, 0 = to the edge).
   // Curated so only a few tabs stay open in the person's Orca.
-  const curated = (typeof args.window === 'string' ? args.window.split(',') : ['sample.docx', 'sample.pptx', 'sample.xlsx', 'sample.pdf', 'sample.doc', 'sample.ppt'])
+  // Off unless asked for with --window [files]: a window capture shows whatever else is open in the person's Orca
+  // (other projects, terminals), and the uncropped image lands in docs/evidence. Editor-only shots above are enough.
+  const curated =
+    args.window === undefined ? [] : typeof args.window === 'string' ? args.window.split(',') : ['sample.docx', 'sample.pptx', 'sample.xlsx', 'sample.pdf', 'sample.doc', 'sample.ppt']
   const crop = typeof args.crop === 'string' ? args.crop.split(',').map(Number) : [280, 0, 0, 0] // drop the left sidebar only
   const py = process.env.FP_PYTHON
   for (const f of curated) {
