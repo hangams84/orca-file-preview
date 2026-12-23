@@ -22,7 +22,9 @@ const STYLE = `.fp-pb{max-width:980px;margin:0 auto;padding:14px 16px;box-sizing
 export async function render(ctx: PreviewContext): Promise<void> {
   const { tr, root } = ctx
   if (ctx.bytes.byteLength > MAX_BYTES) throw new PreviewError('too-large', tr(`파일이 너무 큽니다 (${formatBytes(ctx.bytes.byteLength)}).`, `This file is too large (${formatBytes(ctx.bytes.byteLength)}).`))
-  const { text } = decodeText(ctx.bytes)
+  // A damaged file can hold runs of NUL or other control characters: each run becomes one U+FFFD, so the
+  // damage stays visible without turning into an unbreakable gap that widens the page on phones.
+  const text = decodeText(ctx.bytes).text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]+/g, '\uFFFD')
   const file = parseProtobuf(text)
   const c = countItems(file)
   if (!file.items.length && !file.package && !file.imports.length) {
