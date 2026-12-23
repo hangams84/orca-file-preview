@@ -375,7 +375,7 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
 <details><summary>Orca 버전 × OS 결과 표</summary>
 
 <!-- ci-matrix:start -->
-**Orca compatibility CI** — ✅ all passing · 2026-12-23 14:00 UTC · [run](https://github.com/hangams84/orca-file-preview/actions/runs/51340051301)
+**Orca compatibility CI** — ✅ all passing · 2026-12-23 14:24 UTC · [run](https://github.com/hangams84/orca-file-preview/actions/runs/51340051301)
 
 | Orca | Ubuntu 24.04 (Docker) | Ubuntu 26.04 (Docker) | macOS 15 arm64 | Windows 10 kernel (Server 2022) | Windows 11 kernel (Server 2025) |
 | --- | --- | --- | --- | --- | --- |
@@ -390,12 +390,12 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
 | 1.4.281 | — | — | — | — | ✅ 10/10 |
 | 1.4.278 | — | — | — | — | ✅ 10/10 |
 | 1.4.277 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
-| 1.4.258 | ✅ 9/9 | ✅ 9/9 | — | ✅ 10/10 | ✅ 10/10 |
+| 1.4.258 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
 | 1.4.257 | ✅ 9/9 | — | — | — | — |
 | 1.4.256 | ✅ 9/9 | — | — | — | — |
 | 1.4.255 | ✅ 9/9 | — | — | — | — |
 | 1.4.254 | ✅ 9/9 | — | — | — | — |
-| 1.4.253 | ✅ 9/9 | ✅ 9/9 | — | ✅ 10/10 | ✅ 10/10 |
+| 1.4.253 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
 | 1.4.252 | ✅ 9/9 | — | — | — | — |
 | 1.4.251 | ✅ 9/9 | — | — | — | — |
 | 1.4.250 | ✅ 9/9 | — | — | — | — |
