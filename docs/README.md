@@ -90,6 +90,8 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | [12](#round-12) | 2026-12-22 05:22 | `c515217` | 11/11 | 952/952 | 0/0 | 4/4 |
 | [13](#round-13) | 2026-12-22 09:24 | `ce5c0d4` | 9/11 | 1224/1224 | 0/0 | 8/8 |
 | [14](#round-14) | 2026-12-22 12:28 | `b65d4f0` | 11/11 | 1224/1224 | 0/0 | 1/1 |
+| [15](#round-15) | 2026-12-23 10:37 | `049e9ea` | 9/12 | 1396/1396 | 488/496 | 8/7 |
+| [16](#round-16) | 2026-12-23 12:59 | `730be78` | 12/12 | 1396/1396 | 482/482 | 1/1 |
 
 ### Round 1
 
@@ -534,6 +536,67 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 | R14-1 | low | release | Clean round for 1.0.2 after the round-13 harness fixes | - | 11/11 checks: unit 626, harness 1224/1224, WebKit 612, old engine 306, fuzz 1911/1911, no-rAF 306, rust-core 50/50 Chromium and WebKit; interaction harnesses urdf 19, sdf 71, chem 87, medical 132, sim 87 | fixed |
 
 증빙: [harness](evidence/round-14/harness/) · [orca](evidence/round-14/orca/) · [summary.json](evidence/round-14/summary.json)
+
+### Round 15
+
+커밋 `049e9ea` · 2026-12-23T10:37:58.493Z · Orca 1.4.316 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| Rust core: copies in sync, TypeScript parity | ✅ | build-rust --check: OK (fpcore.wasm 179814 bytes, sha256 b9098d70c3d41045)<br>lz4 · frame decode, samples 18.3 MB: TypeScript 21.87 ms 836 MB/s · Rust 6.80 ms 2689 MB/s · ×3.22<br>  lz4 · frame decode (Large File copy): TypeScript 24.08 ms 759 MB/s · Rust 6.06 ms 3013 MB/s · ×3.97<br>  lz4 · frame c |
+| Rust core in the browser frame: same render with and without it | ❌ | rust-core (chromium): 50/50 passed<br>rust-core (webkit): 49/50 passed |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 664 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 1396 / 1396 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 349 / 349 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 698 / 698 passed |
+| Fuzz: damaged inputs settle without page errors | ❌ | 2191 / 2192 settled (1313 as friendly errors)<br>✗ sample-large.flip.doc: timeout did not settle (frozen or too slow) harness: page.waitForFunction: Timeout 15000ms exceeded. |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 349 / 349 passed |
+| Orca app: editor mounts without errors (plugin shot) | ❌ | 482 / 490 mounted in Orca; 40 open in Orca's own view first (preview via the view toggle) |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R15-1 | medium | electronics | Altium Designer files requested: PrjPcb, SchDoc, SchLib, IntLib, SchDot (user request) | Not supported | Own readers for schematics (binary and ASCII), templates, schematic and integrated libraries, boards and footprint libraries (2D), projects, output jobs, project structure and harness files; EPLAN archive suffixes moved to the office editor to make room; 671 public files parsed without errors (not committed) | fixed |
+| R15-2 | medium | print-cnc | Bambu Studio 3MF, G-code (gcode, g, gco) and CNC (nc, ngc, mpt, mpf) requested (user request) | 3MF opened as a plain mesh; G-code and NC programs not supported | Slicer-project 3MF (plates, objects, filaments, settings, Production Extension), sliced .gcode.3mf, G-code and binary G-code toolpath viewer, CNC dialects (Fanuc/ISO, LinuxCNC, Sinumerik, basic Heidenhain), NetCDF .nc recognised; 142 public files checked (not committed) | fixed |
+| R15-3 | medium | legacy | A damaged .doc kept the preview busy for 18 s (fuzz sample-large.flip.doc) | One damaged paragraph of 12,755 odd characters spread over 17 pages; every page split laid the remaining text out again, slow with font fallback | Page splitting has a 5 s budget; what is left stays unsplit on its page (7 s; normal .doc files stay under 1 s) | fixed |
+| R15-4 | low | sim | A damaged .proto widened the page on phones (fuzz sample-telemetry.zero.proto) | A run of NUL characters in the syntax value became one unbreakable gap | Runs of control characters become one U+FFFD before parsing | fixed |
+| R15-5 | low | harness | Orca mount check counted companion and panel-only files as failures | .bin, .cpg, .prj and .shx have no editor on purpose; Orca now answers 'No … editor opens' | verify.mjs checks only suffixes with a registered editor | fixed |
+| R15-6 | medium | harness | verify.mjs captured the whole Orca window by default | The finished-render step used `orca plugin shot --window`, which shows whatever else is open in Orca | Window captures run only with --window; the six uncropped captures of this round were deleted unopened and never committed | fixed |
+| R15-7 | low | harness | rust-core WebKit comparison of demo-ros1-lz4.bag differs now and then (49/50) | Timing under load in WebKit: alone 4/4, four full runs 50/50; the kernels are identical in 44,805 parity cases | The report now lists a hash per canvas and --only runs one file, to pin the canvas down next time | open |
+| R15-8 | low | harness | chem-interact WebKit: Korean toolbar check failed (86/87), also with 1.0.2 | WebKit's innerText leaves out the option text of a <select> | The check reads the chosen <select> labels explicitly: 87/87 in Chromium and WebKit | fixed |
+
+증빙: [harness](evidence/round-15/harness/) · [orca](evidence/round-15/orca/) · [summary.json](evidence/round-15/summary.json)
+
+### Round 16
+
+커밋 `730be78` · 2026-12-23T12:59:56.871Z · Orca 1.4.316 · win32 x64
+
+| 검사 | 결과 | 상세 |
+| --- | --- | --- |
+| TypeScript (tsc --noEmit) | ✅ |  |
+| Rust core: copies in sync, TypeScript parity | ✅ | build-rust --check: OK (fpcore.wasm 179814 bytes, sha256 b9098d70c3d41045)<br>lz4 · frame decode, samples 18.3 MB: TypeScript 21.16 ms 864 MB/s · Rust 6.01 ms 3039 MB/s · ×3.52<br>  lz4 · frame decode (Large File copy): TypeScript 20.92 ms 874 MB/s · Rust 6.56 ms 2786 MB/s · ×3.19<br>  lz4 · frame c |
+| Rust core in the browser frame: same render with and without it | ✅ | rust-core (chromium): 50/50 passed<br>rust-core (webkit): 50/50 passed |
+| orca plugin validate | ✅ |  |
+| orca plugin test (unit) | ✅ | passed 664 · failed 0 |
+| orca plugin check (static) | ✅ | ["host calls were checked in the first 64 files (32 MiB, 512 lookups) the entries load; the rest were not checked"] |
+| Browser harness (4 profiles) | ✅ | 1396 / 1396 passed |
+| Harness on an older engine (no Promise.withResolvers etc.) | ✅ | 349 / 349 passed |
+| Harness on WebKit (Safari engine, phone + desktop) | ✅ | 698 / 698 passed |
+| Fuzz: damaged inputs settle without page errors | ✅ | 2192 / 2192 settled (1313 as friendly errors) |
+| Harness without rAF/IntersectionObserver (hidden window) | ✅ | 349 / 349 passed |
+| Orca app: editor mounts without errors (plugin shot) | ✅ | 482 / 482 mounted in Orca; 40 open in Orca's own view first (preview via the view toggle) |
+
+**발견된 문제와 조치 / Issues and fixes**
+
+| ID | 심각도 | 영역 | 문제 | 원인 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R16-1 | low | release | Clean round after the round-15 fixes | - | 12/12 checks: unit 664, harness 1396/1396, WebKit 698, old engine 349, fuzz 2192/2192, no-rAF 349, rust-core 50/50, Orca editor mounts 482/482 (editor-only shots); interaction harnesses in Chromium and WebKit: urdf 19, sdf 71, chem 87, medical 132, sim 87, altium 125, print 107 | fixed |
+
+증빙: [harness](evidence/round-16/harness/) · [orca](evidence/round-16/orca/) · [summary.json](evidence/round-16/summary.json)
 
 ## 운영체제별 Orca 설치 테스트 / Platform tests
 
