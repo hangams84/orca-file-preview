@@ -32,6 +32,8 @@ let n = 0
 // samples/ and the sample folders whose files open on their own (medical: DICOM, NIfTI, NRRD, MetaImage)
 const SUB_DIRS = ['chem', 'medical', 'altium']
 const COMPOUND = ['.nii.gz']
+SUB_DIRS.push('print', 'cnc') // 3D printing and CNC samples
+COMPOUND.push('.gcode.3mf')
 const sources = [...readdirSync(SRC), ...SUB_DIRS.flatMap((d) => readdirSync(join(SRC, d)).map((f) => `${d}/${f}`))].sort()
 for (const rel of sources) {
   const p = join(SRC, rel)

@@ -1,0 +1,49 @@
+%
+(inch-bracket.tap -- 3.0 x 1.5 x 0.25 in bracket, 6061)
+(units: inch; zero: lower-left corner of the stock, Z0 on top)
+G20 G17 G40 G49 G80 G90
+(T1 1/4 in flat endmill)
+T1 M6
+G43 H1
+S7500 M3
+G0 Z0.5
+G0 X-0.25 Y-0.25
+(outside profile with 0.25 in corner radii, two passes)
+G1 Z-0.125 F12.
+G1 X0.0 Y0.0 F30.
+G1 X2.75
+G3 X3.0 Y0.25 I0.0 J0.25
+G1 Y1.25
+G3 X2.75 Y1.5 I-0.25 J0.0
+G1 X0.25
+G3 X0.0 Y1.25 I0.0 J-0.25
+G1 Y0.25
+G3 X0.25 Y0.0 I0.25 J0.0
+G1 Z-0.26 F12.
+G1 X2.75 F30.
+G3 X3.0 Y0.25 I0.0 J0.25
+G1 Y1.25
+G3 X2.75 Y1.5 I-0.25 J0.0
+G1 X0.25
+G3 X0.0 Y1.25 I0.0 J-0.25
+G1 Y0.25
+G3 X0.25 Y0.0 I0.25 J0.0
+G0 Z0.5
+(two 0.5 in holes, circular interpolation)
+G0 X0.875 Y0.75
+G1 Z-0.26 F12.
+G2 X0.875 Y0.75 I-0.125 J0.0 F20.
+G0 Z0.5
+G0 X2.375 Y0.75
+G1 Z-0.26 F12.
+G2 X2.375 Y0.75 I-0.125 J0.0 F20.
+G0 Z0.5
+(slot between the holes)
+G0 X1.25 Y0.75
+G1 Z-0.06 F12.
+G1 X1.75 F25.
+G0 Z1.0
+M5
+G0 X0 Y3.0
+M30
+%

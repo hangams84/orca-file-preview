@@ -1,0 +1,15 @@
+; damaged.mpf -- garbage expressions, unknown cycles, an unterminated string
+DEF REAL A=
+R1=((3+
+R2=R1**/2
+G17 G54 G90
+MSG("this message never ends
+G1 X=AC( Y=IC(10 F
+CYCLE999(1,2,3)
+MCALL CYCLE_NOT_A_CYCLE(
+X10 Y10
+FOR R5=1 TO
+ENDWHILE
+GOTOF NOWHERE
+G2 X10 Y10 CR=
+M30

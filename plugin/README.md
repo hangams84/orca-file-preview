@@ -1,8 +1,8 @@
 # File Preview for Orca
 
-[Orca](https://github.com/stablyai/orca) 안에서 Office · 한글 · PDF · 이미지 · 3D · CAD · 전자 설계 · 로봇 · 시뮬레이션 · 화학 · 의료 영상 · AI 모델 파일을
+[Orca](https://github.com/stablyai/orca) 안에서 Office · 한글 · PDF · 이미지 · 3D · CAD · 전자 설계 · 로봇 · 시뮬레이션 · 화학 · 의료 영상 · 3D 프린팅 · CNC · AI 모델 파일을
 **읽기 전용으로 미리 보여 주는** 플러그인입니다 (v1.0.2). / An Orca plugin that shows **read-only previews** of Office, Hangul,
-PDF, image, 3D, CAD, electronics, robotics, simulation, chemistry, medical-imaging and AI-model files (v1.0.2).
+PDF, image, 3D, CAD, electronics, robotics, simulation, chemistry, medical-imaging, 3D-printing, CNC and AI-model files (v1.0.2).
 
 전체 안내(지원 형식 · 설치 · 제한 사항)는 GitHub의 언어별 README를 보세요. / Full documentation (formats, install, limitations) in 11 languages on GitHub:
 [한국어](https://github.com/hangams84/orca-file-preview/blob/main/README.md) ·
@@ -32,10 +32,11 @@ PDF, image, 3D, CAD, electronics, robotics, simulation, chemistry, medical-imagi
 | 데이터 · AI / Data & AI | PyTorch, safetensors, ONNX, TFLite, GGUF, Keras/HDF5, NumPy, point clouds (PCD/LAS/LAZ), voxels, GIS |
 | 화학 / Chemistry | PDB/PDBQT, MOL2, MDL molfile/SD (`.mol` `.sdf`), SMILES |
 | 의료 영상 / Medical imaging | DICOM (series, DICOMDIR), NIfTI (`.nii` `.nii.gz`), NRRD, MetaImage (`.mha` `.mhd`) |
+| 3D 프린팅 · CNC / 3D printing & CNC | G-code (`.gcode` `.g` `.gco`), binary G-code (`.bgcode`), sliced 3MF (`.gcode.3mf`), slicer 3MF projects, CNC programs (`.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc`; Fanuc/ISO, LinuxCNC, Sinumerik) |
 
 읽을 수 없는 파일은 일반 검사기(16진수 덤프 등)로 보여 줍니다. 오른쪽 사이드바의 **File Preview** 패널은 Orca 편집기의 50 MB 한도 없이
-(최대 1 GB, ROS bag · AI 모델은 범위 읽기) 파일을 엽니다. / Unreadable files get a generic inspector (hex dump and more). The **File
-Preview** side panel opens files without Orca's 50 MB editor limit (up to 1 GB; ROS bags and AI models are read by range).
+(최대 1 GB, ROS bag · AI 모델 · G 코드는 범위 읽기) 파일을 엽니다. / Unreadable files get a generic inspector (hex dump and more). The **File
+Preview** side panel opens files without Orca's 50 MB editor limit (up to 1 GB; ROS bags, AI models and G-code are read by range).
 
 계산이 많은 작업(압축 해제, 이미지 변환, 점군)은 Rust 코어 `vendor/fpcore/fpcore.wasm`에서 실행되며 TypeScript 대체 구현이 있습니다. /
 Compute-heavy kernels run in the Rust core `vendor/fpcore/fpcore.wasm`, with TypeScript fallbacks.

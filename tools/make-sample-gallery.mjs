@@ -78,7 +78,22 @@ const EXTRA = [
   'medical/fmri-4d.nii.gz',
   'medical/phantom-gzip.nrrd',
   'medical/phantom.mha',
-  'medical/rgb.nii'
+  'medical/rgb.nii',
+  'print/calibration-cube.gcode',
+  'print/two-colour-part.gcode',
+  'print/spiral-vase.gcode',
+  'print/arcs-retract.g',
+  'print/bracket-inch.gco',
+  'print/sample.bgcode',
+  'print/sliced-plates.gcode.3mf',
+  'print/multi-plate-project.3mf',
+  'print/volume-ranges-project.3mf',
+  'cnc/pocket-subs.ngc',
+  'cnc/drill-plate.nc',
+  'cnc/face-contour.mpf',
+  'cnc/lathe-shaft.nc',
+  'cnc/adapter.mpt',
+  'cnc/climate-grid.nc'
 ]
 const only = typeof args.only === 'string' ? args.only.split(',') : null
 const files = [...fixtures(args), ...EXTRA.filter((f) => !only || only.some((o) => f.includes(o)))].filter((f) => hasSuffix(f, EXT))

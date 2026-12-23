@@ -32,6 +32,7 @@
 - [AI 모델 · AI models](#ai)
 - [화학 · Chemistry (PDB · PDBQT · MOL2 · MOL/SDF · SMILES)](#chem)
 - [의료 영상 · Medical imaging (DICOM · NIfTI · NRRD · MetaImage)](#medical)
+- [3D 프린팅 · CNC · 3D printing and CNC (G-code · bgcode · 3MF · NC)](#print)
 - [오류 처리 샘플 · Error handling](#errors)
 - [하위 폴더 · Subfolders](#folders)
 
@@ -860,6 +861,47 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 </tr>
 </table>
 
+<a id="print"></a>
+
+## 3D 프린팅 · CNC · 3D printing and CNC (G-code · bgcode · 3MF · NC)
+
+G 코드는 레이어별 공구 경로를 기능·속도·공구 색으로 그리고, 코드 목록과 연결된 재생/탐색 시뮬레이션을 제공합니다. 슬라이서 3MF 프로젝트는 플레이트·객체·필라멘트를, CNC 프로그램은 방언(Fanuc·LinuxCNC·Sinumerik)을 알아보고 공구·사이클·가공 시간을 보여 줍니다. 모든 샘플은 `tools/make-print-samples.mjs`가 만든 합성 파일입니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/print__calibration-cube.gcode.jpg"><img src="gallery/print__calibration-cube.gcode.jpg" alt="print/calibration-cube.gcode" width="100%"></a><br><a href="print/calibration-cube.gcode"><code>print/calibration-cube.gcode</code></a> — PrusaSlicer 형식 큐브 — 레이어·기능 주석, PNG·QOI 미리보기 그림<br><sub>3D 프린터 G 코드 (PrusaSlicer / SuperSlicer 형식) · 레이어 100 · ⏱ 15 m 29 s · 선분 4,114 · 138.4 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/print__two-colour-part.gcode.jpg"><img src="gallery/print__two-colour-part.gcode.jpg" alt="print/two-colour-part.gcode" width="100%"></a><br><a href="print/two-colour-part.gcode"><code>print/two-colour-part.gcode</code></a> — Bambu Studio/OrcaSlicer 형식 2색 출력 — 공구 교환, 프라임 타워, 원호<br><sub>3D 프린터 G 코드 (Bambu Studio / OrcaSlicer 형식) · 레이어 40 · ⏱ 34 m 21 s · 선분 22,937 · 256.1 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/print__spiral-vase.gcode.jpg"><img src="gallery/print__spiral-vase.gcode.jpg" alt="print/spiral-vase.gcode" width="100%"></a><br><a href="print/spiral-vase.gcode"><code>print/spiral-vase.gcode</code></a> — Cura 형식 나선 꽃병 (Z가 계속 오름)<br><sub>3D 프린터 G 코드 (Cura 형식) · 레이어 100 · ⏱ 11 m 55 s · 선분 5,474 · 207.1 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/print__arcs-retract.g.jpg"><img src="gallery/print__arcs-retract.g.jpg" alt="print/arcs-retract.g" width="100%"></a><br><a href="print/arcs-retract.g"><code>print/arcs-retract.g</code></a> — 주석 없는 G 코드 — I/J·R 원호, 펌웨어 리트랙션<br><sub>3D 프린터 G 코드 · 레이어 12 · ⏱ 6 m 30 s · 선분 6,666 · 55.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/print__bracket-inch.gco.jpg"><img src="gallery/print__bracket-inch.gco.jpg" alt="print/bracket-inch.gco" width="100%"></a><br><a href="print/bracket-inch.gco"><code>print/bracket-inch.gco</code></a> — Simplify3D 형식, 인치 단위<br><sub>3D 프린터 G 코드 (Simplify3D 형식) · 레이어 16 · ⏱ 7 m 34 s · 선분 6,043 · 168.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/print__sample.bgcode.jpg"><img src="gallery/print__sample.bgcode.jpg" alt="print/sample.bgcode" width="100%"></a><br><a href="print/sample.bgcode"><code>print/sample.bgcode</code></a> — 바이너리 G 코드 (heatshrink · MeatPack)<br><sub>바이너리 G 코드 v1 (3D 프린터 G 코드 (PrusaSlicer / SuperSlicer 형식)) · 레이어 50 · ⏱ 4 m 27 s · 선분 8,670 · 57.0 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/print__sliced-plates.gcode.3mf.jpg"><img src="gallery/print__sliced-plates.gcode.3mf.jpg" alt="print/sliced-plates.gcode.3mf" width="100%"></a><br><a href="print/sliced-plates.gcode.3mf"><code>print/sliced-plates.gcode.3mf</code></a> — 슬라이스된 3MF — 플레이트 2개의 G 코드<br><sub>슬라이스된 3MF · 플레이트 1/2 · 3D 프린터 G 코드 (Bambu Studio / OrcaSlicer 형식) · 레이어 10 · ⏱ 6 m 33 s · 선분 3,085 · 41.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/print__multi-plate-project.3mf.jpg"><img src="gallery/print__multi-plate-project.3mf.jpg" alt="print/multi-plate-project.3mf" width="100%"></a><br><a href="print/multi-plate-project.3mf"><code>print/multi-plate-project.3mf</code></a> — 슬라이서 프로젝트 — 플레이트 2개, 부품·수정자·빼기 부품, 칠한 색<br><sub>3MF · Bambu Studio / OrcaSlicer · 플레이트 1/2 · 객체 4 · 삼각형 428 · 칠한 삼각형 8 · 16.7 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/print__volume-ranges-project.3mf.jpg"><img src="gallery/print__volume-ranges-project.3mf.jpg" alt="print/volume-ranges-project.3mf" width="100%"></a><br><a href="print/volume-ranges-project.3mf"><code>print/volume-ranges-project.3mf</code></a> — PrusaSlicer 형식 프로젝트 — 볼륨 범위, 다색 칠<br><sub>3MF · PrusaSlicer · 객체 1 · 삼각형 36 · 칠한 삼각형 7 · 4.8 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/cnc__pocket-subs.ngc.jpg"><img src="gallery/cnc__pocket-subs.ngc.jpg" alt="cnc/pocket-subs.ngc" width="100%"></a><br><a href="cnc/pocket-subs.ngc"><code>cnc/pocket-subs.ngc</code></a> — LinuxCNC — o-word 서브루틴, while 반복, 이름 매개변수, G18/G19 원호<br><sub>LinuxCNC RS274NGC · 공구 2 · ⏱ 4 m 17 s · 선분 1,859 · ⚠ 1 · 2.3 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/cnc__drill-plate.nc.jpg"><img src="gallery/cnc__drill-plate.nc.jpg" alt="cnc/drill-plate.nc" width="100%"></a><br><a href="cnc/drill-plate.nc"><code>cnc/drill-plate.nc</code></a> — Fanuc — 고정 사이클 G81/G83/G73, M98 보조 프로그램, 매크로 반복<br><sub>ISO/Fanuc 방식 NC 프로그램 · 공구 3 · ⏱ 5 m 04 s · 선분 453 · ⚠ 2 · 1.6 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/cnc__face-contour.mpf.jpg"><img src="gallery/cnc__face-contour.mpf.jpg" alt="cnc/face-contour.mpf" width="100%"></a><br><a href="cnc/face-contour.mpf"><code>cnc/face-contour.mpf</code></a> — Sinumerik — R 매개변수, CR= 원호, TRANS/AROT, CYCLE81/83<br><sub>Sinumerik NC 프로그램 · 공구 3 · ⏱ 2 m 40 s · 선분 220 · ⚠ 2 · 1.2 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/cnc__lathe-shaft.nc.jpg"><img src="gallery/cnc__lathe-shaft.nc.jpg" alt="cnc/lathe-shaft.nc" width="100%"></a><br><a href="cnc/lathe-shaft.nc"><code>cnc/lathe-shaft.nc</code></a> — Fanuc 선반 — X 지름 지령, G71/G70/G76 표시점<br><sub>ISO/Fanuc 방식 NC 프로그램 · 공구 3 · ⏱ 59 s · 선분 91 · ⚠ 3 · 1.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/cnc__adapter.mpt.jpg"><img src="gallery/cnc__adapter.mpt.jpg" alt="cnc/adapter.mpt" width="100%"></a><br><a href="cnc/adapter.mpt"><code>cnc/adapter.mpt</code></a> — <code>.mpt</code> ISO 밀링 프로그램<br><sub>ISO/Fanuc 방식 NC 프로그램 · 공구 2 · ⏱ 1 m 28 s · 선분 234 · ⚠ 1 · 644 B</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/cnc__climate-grid.nc.jpg"><img src="gallery/cnc__climate-grid.nc.jpg" alt="cnc/climate-grid.nc" width="100%"></a><br><a href="cnc/climate-grid.nc"><code>cnc/climate-grid.nc</code></a> — 같은 확장자의 NetCDF 데이터 — 차원·변수·속성<br><sub>NetCDF classic (CDF-1) · 변수 4 · 1.5 KB</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
 <a id="errors"></a>
 
 ## 오류 처리 샘플 · Error handling
@@ -946,6 +988,7 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | [`aimodel/`](aimodel/) | PyTorch(.pt·.pth·.pt2)·safetensors 모델과 손상 파일 |
 | [`cad2d/`](cad2d/) | DXF 개체 종류별 도면 (선·곡선, 폴리선, 블록, 치수, 해치 등) |
 | [`chem/`](chem/) | PDB·PDBQT·MOL2·MOL·SDF·SMILES 분자 파일과 손상 파일 (`tools/chem/make-chem-samples.mjs`) |
+| [`cnc/`](cnc/) | CNC 프로그램 (Fanuc·LinuxCNC·Sinumerik·.mpt·.tap·.cnc), NetCDF .nc, 손상 파일 (`tools/make-print-samples.mjs`) |
 | [`companions/`](companions/) | 참조 파일(텍스처·외부 버퍼·XREF·ROS 패키지)이 필요한 모델 — 📁 버튼이나 끌어 놓기로 폴더를 지정 |
 | [`diagram/`](diagram/) | draw.io·Visio 기능별 다이어그램 |
 | [`dwg/`](dwg/) | DWG R14–2018 도면 (별도 DWG 플러그인용) |
@@ -957,6 +1000,7 @@ Unity YAML 에셋은 계층·인스펙터·3D 배치로, Unreal 패키지는 요
 | [`hangul-truth/`](hangul-truth/) | 쪽·줄 나눔 검증용 HWP/HWPX |
 | [`kicad-project/`](kicad-project/) | 계층 시트가 있는 KiCad 프로젝트 |
 | [`medical/`](medical/) | DICOM(시리즈 폴더, DICOMDIR, 전송 구문별)·NIfTI·ANALYZE·NRRD·MetaImage 합성 팬텀 (`tools/make-medical-samples.py`) |
+| [`print/`](print/) | 3D 프린터 G 코드·바이너리 G 코드·슬라이서 3MF와 손상 파일 (`tools/make-print-samples.mjs`) |
 | [`pptx-images/`](pptx-images/) | 이미지 형식·배치별 PowerPoint·Word 문서 |
 | [`sw-assembly/`](sw-assembly/) | 여러 부품을 참조하는 SolidWorks 어셈블리·도면 |
 | [`sim/`](sim/) | MuJoCo 모델이 참조하는 메시·include 파일과 Webots 로컬 PROTO (📁로 지정) |

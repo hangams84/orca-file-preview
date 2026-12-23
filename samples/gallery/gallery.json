@@ -96,119 +96,6 @@
   "errors": []
  },
  {
-  "file": "altium/Demo.IntLib",
-  "bytes": 9728,
-  "theme": "dark",
-  "state": "ready",
-  "viaPanel": false,
-  "info": "Resistor · Resistor · 통합 라이브러리 · 부품 6개",
-  "tabs": [
-   "부품",
-   "핀",
-   "풋프린트"
-  ],
-  "message": "",
-  "image": "altium__Demo.IntLib.jpg",
-  "errors": []
- },
- {
-  "file": "altium/Demo.PcbDoc",
-  "bytes": 34304,
-  "theme": "dark",
-  "state": "ready",
-  "viaPanel": false,
-  "info": "PCB · Altium · 구리 4층 · 부품 7개 · 트랙 47 · 비아 7 · 넷 7개 · 33.5 KB",
-  "tabs": [
-   "속성",
-   "부품",
-   "넷"
-  ],
-  "message": "",
-  "image": "altium__Demo.PcbDoc.jpg",
-  "errors": []
- },
- {
-  "file": "altium/Demo.PcbLib",
-  "bytes": 30208,
-  "theme": "dark",
-  "state": "ready",
-  "viaPanel": false,
-  "info": "테스트_패드 · 패드 2개 · PCB 라이브러리 · 풋프린트 8개",
-  "tabs": [
-   "풋프린트",
-   "패드"
-  ],
-  "message": "",
-  "image": "altium__Demo.PcbLib.jpg",
-  "errors": []
- },
- {
-  "file": "altium/Demo.PrjPcb",
-  "bytes": 2412,
-  "theme": "dark",
-  "state": "ready",
-  "viaPanel": false,
-  "info": "Altium 프로젝트 · 문서 10개 · 2.4 KB",
-  "tabs": [
-   "문서",
-   "계층",
-   "파라미터",
-   "변형",
-   "출력",
-   "설정"
-  ],
-  "message": "",
-  "image": "altium__Demo.PrjPcb.jpg",
-  "errors": []
- },
- {
-  "file": "altium/Demo.SchLib",
-  "bytes": 13312,
-  "theme": "dark",
-  "state": "ready",
-  "viaPanel": false,
-  "info": "Resistor · Resistor · 라이브러리 부품 6개",
-  "tabs": [
-   "부품",
-   "핀"
-  ],
-  "message": "",
-  "image": "altium__Demo.SchLib.jpg",
-  "errors": []
- },
- {
-  "file": "altium/Sensor.SchDoc",
-  "bytes": 16896,
-  "theme": "dark",
-  "state": "ready",
-  "viaPanel": false,
-  "info": "회로도 · Altium · A3 · 부품 5개 · 넷 13개 · 16.5 KB",
-  "tabs": [
-   "속성",
-   "부품",
-   "넷"
-  ],
-  "message": "",
-  "image": "altium__Sensor.SchDoc.jpg",
-  "errors": []
- },
- {
-  "file": "altium/Top.SchDoc",
-  "bytes": 10240,
-  "theme": "dark",
-  "state": "ready",
-  "viaPanel": false,
-  "info": "회로도 · Altium · A4 · 부품 1개 · 넷 8개 · 10.0 KB",
-  "tabs": [
-   "속성",
-   "부품",
-   "넷"
-  ],
-  "message": "",
-  "image": "altium__Top.SchDoc.jpg",
-  "errors": []
- },
- {
   "file": "broken.adm",
   "bytes": 53,
   "theme": "dark",
@@ -4002,6 +3889,361 @@
   "tabs": [],
   "message": "",
   "image": null,
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.IntLib",
+  "bytes": 9728,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Resistor · Resistor · 통합 라이브러리 · 부품 6개",
+  "tabs": [
+   "부품",
+   "핀",
+   "풋프린트"
+  ],
+  "message": "",
+  "image": "altium__Demo.IntLib.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.PcbDoc",
+  "bytes": 34304,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "PCB · Altium · 구리 4층 · 부품 7개 · 트랙 47 · 비아 7 · 넷 7개 · 33.5 KB",
+  "tabs": [
+   "속성",
+   "부품",
+   "넷"
+  ],
+  "message": "",
+  "image": "altium__Demo.PcbDoc.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.PcbLib",
+  "bytes": 30208,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "테스트_패드 · 패드 2개 · PCB 라이브러리 · 풋프린트 8개",
+  "tabs": [
+   "풋프린트",
+   "패드"
+  ],
+  "message": "",
+  "image": "altium__Demo.PcbLib.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.PrjPcb",
+  "bytes": 2412,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Altium 프로젝트 · 문서 10개 · 2.4 KB",
+  "tabs": [
+   "문서",
+   "계층",
+   "파라미터",
+   "변형",
+   "출력",
+   "설정"
+  ],
+  "message": "",
+  "image": "altium__Demo.PrjPcb.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Demo.SchLib",
+  "bytes": 13312,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Resistor · Resistor · 라이브러리 부품 6개",
+  "tabs": [
+   "부품",
+   "핀"
+  ],
+  "message": "",
+  "image": "altium__Demo.SchLib.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Sensor.SchDoc",
+  "bytes": 16896,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "회로도 · Altium · A3 · 부품 5개 · 넷 13개 · 16.5 KB",
+  "tabs": [
+   "속성",
+   "부품",
+   "넷"
+  ],
+  "message": "",
+  "image": "altium__Sensor.SchDoc.jpg",
+  "errors": []
+ },
+ {
+  "file": "altium/Top.SchDoc",
+  "bytes": 10240,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "회로도 · Altium · A4 · 부품 1개 · 넷 8개 · 10.0 KB",
+  "tabs": [
+   "속성",
+   "부품",
+   "넷"
+  ],
+  "message": "",
+  "image": "altium__Top.SchDoc.jpg",
+  "errors": []
+ },
+ {
+  "file": "cnc/adapter.mpt",
+  "bytes": 644,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "ISO/Fanuc 방식 NC 프로그램 · 공구 2 · ⏱ 1 m 28 s · 선분 234 · ⚠ 1 · 644 B",
+  "tabs": [
+   "코드",
+   "정보",
+   "공구",
+   "⚠ 경고 1"
+  ],
+  "message": "",
+  "image": "cnc__adapter.mpt.jpg",
+  "errors": []
+ },
+ {
+  "file": "cnc/climate-grid.nc",
+  "bytes": 1564,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "NetCDF classic (CDF-1) · 변수 4 · 1.5 KB",
+  "tabs": [],
+  "message": "",
+  "image": "cnc__climate-grid.nc.jpg",
+  "errors": []
+ },
+ {
+  "file": "cnc/drill-plate.nc",
+  "bytes": 1671,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "ISO/Fanuc 방식 NC 프로그램 · 공구 3 · ⏱ 5 m 04 s · 선분 453 · ⚠ 2 · 1.6 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "공구",
+   "⚠ 경고 2"
+  ],
+  "message": "",
+  "image": "cnc__drill-plate.nc.jpg",
+  "errors": []
+ },
+ {
+  "file": "cnc/face-contour.mpf",
+  "bytes": 1215,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "Sinumerik NC 프로그램 · 공구 3 · ⏱ 2 m 40 s · 선분 220 · ⚠ 2 · 1.2 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "공구",
+   "⚠ 경고 2"
+  ],
+  "message": "",
+  "image": "cnc__face-contour.mpf.jpg",
+  "errors": []
+ },
+ {
+  "file": "cnc/lathe-shaft.nc",
+  "bytes": 1041,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "ISO/Fanuc 방식 NC 프로그램 · 공구 3 · ⏱ 59 s · 선분 91 · ⚠ 3 · 1.0 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "공구",
+   "⚠ 경고 3"
+  ],
+  "message": "",
+  "image": "cnc__lathe-shaft.nc.jpg",
+  "errors": []
+ },
+ {
+  "file": "cnc/pocket-subs.ngc",
+  "bytes": 2315,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "LinuxCNC RS274NGC · 공구 2 · ⏱ 4 m 17 s · 선분 1,859 · ⚠ 1 · 2.3 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "공구",
+   "⚠ 경고 1"
+  ],
+  "message": "",
+  "image": "cnc__pocket-subs.ngc.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/arcs-retract.g",
+  "bytes": 56568,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "3D 프린터 G 코드 · 레이어 12 · ⏱ 6 m 30 s · 선분 6,666 · 55.2 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "익스트루더"
+  ],
+  "message": "",
+  "image": "print__arcs-retract.g.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/bracket-inch.gco",
+  "bytes": 172536,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "3D 프린터 G 코드 (Simplify3D 형식) · 레이어 16 · ⏱ 7 m 34 s · 선분 6,043 · 168.5 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "익스트루더"
+  ],
+  "message": "",
+  "image": "print__bracket-inch.gco.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/calibration-cube.gcode",
+  "bytes": 141721,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "3D 프린터 G 코드 (PrusaSlicer / SuperSlicer 형식) · 레이어 100 · ⏱ 15 m 29 s · 선분 4,114 · 138.4 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "익스트루더",
+   "설정",
+   "미리보기 그림"
+  ],
+  "message": "",
+  "image": "print__calibration-cube.gcode.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/multi-plate-project.3mf",
+  "bytes": 17050,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "3MF · Bambu Studio / OrcaSlicer · 플레이트 1/2 · 객체 4 · 삼각형 428 · 칠한 삼각형 8 · 16.7 KB",
+  "tabs": [],
+  "message": "",
+  "image": "print__multi-plate-project.3mf.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/sample.bgcode",
+  "bytes": 58333,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "바이너리 G 코드 v1 (3D 프린터 G 코드 (PrusaSlicer / SuperSlicer 형식)) · 레이어 50 · ⏱ 4 m 27 s · 선분 8,670 · 57.0 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "익스트루더",
+   "설정",
+   "미리보기 그림"
+  ],
+  "message": "",
+  "image": "print__sample.bgcode.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/sliced-plates.gcode.3mf",
+  "bytes": 27692,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "슬라이스된 3MF · 플레이트 1/2 · 3D 프린터 G 코드 (Bambu Studio / OrcaSlicer 형식) · 레이어 10 · ⏱ 6 m 33 s · 선분 3,085 · 41.0 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "익스트루더",
+   "설정",
+   "미리보기 그림"
+  ],
+  "message": "",
+  "image": "print__sliced-plates.gcode.3mf.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/spiral-vase.gcode",
+  "bytes": 212064,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "3D 프린터 G 코드 (Cura 형식) · 레이어 100 · ⏱ 11 m 55 s · 선분 5,474 · 207.1 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "익스트루더",
+   "설정"
+  ],
+  "message": "",
+  "image": "print__spiral-vase.gcode.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/two-colour-part.gcode",
+  "bytes": 262264,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "3D 프린터 G 코드 (Bambu Studio / OrcaSlicer 형식) · 레이어 40 · ⏱ 34 m 21 s · 선분 22,937 · 256.1 KB",
+  "tabs": [
+   "코드",
+   "정보",
+   "익스트루더",
+   "설정",
+   "미리보기 그림"
+  ],
+  "message": "",
+  "image": "print__two-colour-part.gcode.jpg",
+  "errors": []
+ },
+ {
+  "file": "print/volume-ranges-project.3mf",
+  "bytes": 4872,
+  "theme": "dark",
+  "state": "ready",
+  "viaPanel": false,
+  "info": "3MF · PrusaSlicer · 객체 1 · 삼각형 36 · 칠한 삼각형 7 · 4.8 KB",
+  "tabs": [],
+  "message": "",
+  "image": "print__volume-ranges-project.3mf.jpg",
   "errors": []
  }
 ]

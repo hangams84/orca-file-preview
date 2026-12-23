@@ -293,13 +293,13 @@ const OLD_ENGINE_INIT = () => {
   }
 }
 
-const MODEL_RE = /\.(stl|obj|ply|glb|gltf|3mf|off|fbx|dae)$/i
+const MODEL_RE = /(?<!\.gcode)\.(stl|obj|ply|glb|gltf|3mf|off|fbx|dae)$/i // .gcode.3mf: a toolpath view
 
 /** Where the drawn model sits in the visible pane, from a real screenshot (what the person sees, so
  *  a drawing buffer that is larger than its CSS box shows up as an off-centre model): the bounding
  *  box of pixels that differ from the background, as fractions of the pane. */
 async function modelCentre(page) {
-  await page.evaluate(() => document.querySelectorAll('.fp-3d-note').forEach((n) => (n.style.display = 'none')))
+  await page.evaluate(() => document.querySelectorAll('.fp-3d-note, .p3-panel').forEach((n) => (n.style.display = 'none')))
   const png = await page.locator('.fp-content').screenshot()
   return page.evaluate(async (b64) => {
     const blob = await (await fetch(`data:image/png;base64,${b64}`)).blob()
@@ -409,6 +409,7 @@ const SAMPLE_DIR =
     : PLUGIN === 'plugin'
       ? 'samples'
       : `samples/${PLUGIN.replace(/-plugin$/, '')}`
+SUB_DIRS.push('print', 'cnc') // 3D printing (G-code, slicer 3MF, bgcode) and CNC programs
 /** With --plugin: only the files that plugin's manifest registers (the default run takes every file). */
 // Files the plugin can open: the manifest's suffixes, plus (plugin/) the generic suffixes only the File
 // Preview panel opens (.bin, .pkl: AI models told apart by content). Ground-truth JSON and side files

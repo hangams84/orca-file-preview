@@ -47,6 +47,7 @@ Guia com capturas de tela, executáveis e scripts, atualização e remoção: [I
 | Dados e IA | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Grafos de operadores de modelos de IA e inspetor de tensores sem executar código; arrays e mapas de profundidade, nuvens de pontos, voxels, mapas SIG com atributos |
 | Química | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | Proteínas e moléculas em 3D (bolas e varetas, cartoon …), desenhos de estrutura 2D, poses de docking, tabelas de átomos/resíduos/ligações, fórmula e massa molecular |
 | Imagens médicas | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | Séries DICOM e volumes NIfTI, NRRD e MetaImage em três planos ortogonais e em 3D, janela/nível, medições, tabela de tags DICOM |
+| Impressão 3D e CNC | `.gcode` `.g` `.gco` `.bgcode` `.gcode.3mf` `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Trajetórias de G-code por camada com cores por tipo, velocidade ou ferramenta e uma simulação com reprodução ligada ao código; placas de 3MF fatiados; projetos de fatiador; programas CNC (Fanuc/ISO, LinuxCNC, Sinumerik) com ferramentas, ciclos e tempo de usinagem |
 | Inspetor genérico | Todos os formatos acima · arquivos ilegíveis | Identificação do formato, tamanho, entropia, dump hexadecimal, strings |
 | **Painel File Preview** | Todos os formatos acima | Um painel na barra lateral direita para arquivos grandes e arquivos fora de um espaço de trabalho ([Arquivos grandes](#arquivos-grandes)) |
 
@@ -58,6 +59,8 @@ mensagem clara para arquivos danificados.
 STEP/IGES/BREP, OBJ e os demais formatos 3D em texto, arquivos de moléculas (PDB, MOL2, SMILES …), modelos MuJoCo, Webots e Adams,
 cabeçalhos NRRD e MetaImage, além de arquivos `.doc` salvos como RTF/HTML e `.xls` em XML. O plugin registra
 editores de texto para eles, então abrem na visualização por padrão. A exceção são os formatos que o próprio Orca abre ([Limitações](#limitações)).
+
+**G-code e programas CNC** também são texto e abrem direto na visualização; o visualizador os distingue do OBJ e dos outros formatos 3D de texto pelo conteúdo.
 
 ### Detalhes por formato
 
@@ -202,6 +205,19 @@ sintéticos; nenhum dado de paciente.
 
 </details>
 
+<details><summary><b>Impressão 3D e CNC</b> — G-code · G-code binário · 3MF fatiado · programas CNC</summary>
+
+| Formato | Extensões | Motor · o que você vê |
+| --- | --- | --- |
+| G-code (impressoras 3D) | `.gcode` `.g` `.gco` | Interpretador próprio: G0/G1, arcos G2/G3 (I/J e R), posições e extrusão absolutas e relativas (G90/G91, M82/M83, G92), polegadas/mm, retração por firmware (G10/G11), trocas de ferramenta. Camadas pelos comentários do fatiador ou por Z; tipos de linha pelos comentários do fatiador (estilos PrusaSlicer, Cura, Simplify3D e Bambu Studio/OrcaSlicer). Cores por tipo, velocidade, altura de camada, largura, extrusora, ventoinha, temperatura ou camada; mostrar/ocultar deslocamentos; controles de faixa de camadas; simulação com reprodução e barra de progresso ligada nos dois sentidos à listagem do código (clique numa linha ou na trajetória); miniaturas embutidas (PNG, JPG, QOI), configurações do fatiador e estatísticas |
+| G-code binário | `.bgcode` | Leitor próprio do formato de G-code binário: descompressão heatshrink e MeatPack, verificação CRC, metadados e miniaturas; desenhado como o G-code |
+| 3MF fatiado | `.gcode.3mf` | O G-code de cada placa (`Metadata/plate_N.gcode`) com seletor de placa, imagens das placas e cores de filamento das informações de fatiamento |
+| Programas CNC | `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Interpretador próprio com detecção de dialeto: Fanuc/ISO (números O, subprogramas M98/M99, variáveis de macro com IF/GOTO/WHILE, ciclos fixos G73/G81–G89 expandidos, programas de torno), LinuxCNC (sub-rotinas e laços o-word, parâmetros numerados e nomeados, expressões), Sinumerik (parâmetros R, variáveis DEF, IF/FOR/WHILE/REPEAT, arcos CR=, frames TRANS/ROT, CYCLE81–89 expandidos, outros ciclos como marcadores). Avanços rápidos e cortes com cores próprias, arcos em G17/G18/G19, deslocamentos de origem, polegadas/mm, lista de ferramentas com uma cor por ferramenta, extensão da usinagem, tempo de ciclo, listagem do código destacada, barra de progresso e um aviso para cada palavra que não é desenhada. Um arquivo `.nc` com dados NetCDF mostra suas dimensões, variáveis e atributos |
+
+**Projetos de fatiador** (`.3mf` do Bambu Studio, OrcaSlicer e PrusaSlicer; a linha de 3D e CAD): placas com a mesa (seletor de placa, todas as placas), objetos com suas peças, modificadores, peças negativas e bloqueadores de suporte, atribuição de extrusora e cores pintadas (o filamento dominante de cada triângulo), filamentos, um resumo das configurações de impressão e miniaturas das placas. Arquivos 3MF Production Extension (componentes em `3D/Objects/*.model`) são montados. `.mpt` não tem um dono documentado: é lido como um programa de G-code ISO e o dialeto vem do conteúdo. Os tempos de ciclo CNC supõem um avanço rápido de 5.000 mm/min.
+
+</details>
+
 ### Menu de área
 
 Quando várias áreas usam o mesmo sufixo, a visualização abre a área sugerida pelo conteúdo e oferece as outras no seletor **Field**
@@ -224,6 +240,8 @@ Large File, que é separada.
 | Aba de editor do Orca | até 50 MB | o arquivo é aberto como está |
 | **Painel File Preview** (barra lateral direita) | até 1 GB · qualquer tamanho nos formatos lidos por intervalos (bags ROS, modelos de IA) | os mesmos renderizadores; só os intervalos de bytes necessários são lidos |
 | [Extensão Large File](https://github.com/hangams84/orca-file-preview-largefile-extention) (plugin separado) | vários GB | grava uma prévia de no máximo 45 MB (MCAP resumido, 3D simplificado …) e a abre |
+
+G-code e programas CNC abrem em qualquer tamanho no painel File Preview: o arquivo é lido em faixas, movimentos curtos consecutivos são unidos e a listagem do código mantém as primeiras 50.000 e as últimas 20.000 linhas.
 
 Arquivos STEP também podem ser compactados com gzip e abertos como `.stpz` (o STEP costuma ficar de 5 a 8 vezes menor): `gzip -c model.step > model.stpz`.
 
@@ -359,6 +377,7 @@ Large File compartilham o mesmo módulo.
     executados, e binários do Adams View (`.bin`) e RecurDyn (`.rdyn`) mostram só informações do arquivo. As juntas do CoppeliaSim aparecem
     como referenciais fixos; o layout de `.ttt`/`.ttm` foi obtido por engenharia reversa da biblioteca de código aberto e ainda não foi
     conferido com arquivos salvos pelo CoppeliaSim.
+  - Impressão 3D e CNC: compensação de raio da ferramenta (G41/G42), eixos rotativos e ciclos de desbaste de torno (G70–G76, outros ciclos Sinumerik) não são calculados; desenha-se a trajetória programada ou um marcador, com um aviso. Triângulos pintados de um 3MF mostram a cor dominante, não o desenho pintado dentro deles. G-code binário criptografado não é desenhado; programas Heidenhain: só retas e círculos.
 - **Cobertura de testes**: os clientes móveis foram testados com o ambiente de testes no navegador (perfis de celular, WebKit, modo de
   mecanismo antigo), não em aparelhos físicos.
   Os leitores de MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim e Webots foram testados só com amostras sintéticas geradas por scripts,
