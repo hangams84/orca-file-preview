@@ -30,7 +30,7 @@ const FIELDS = readmeEn
       .filter((l) => l.startsWith('| ') && !l.startsWith('| Format |') && !l.startsWith('| ---'))
       .map((l) => l.slice(2, -2).split(' | '))
       .filter((c) => c.length >= 3)
-      .map(([format, exts, ...rest]) => ({ format, exts, what: rest.join(' | ') }))
+      .map(([format, exts, ...rest]) => ({ format, exts, what: rest.join(' | ').replace(/\]\(#/g, '](../README.en.md#') }))
     return { ko: fieldsKo[i] ?? en, en, rows }
   })
 const formatCount = FIELDS.reduce((n, f) => n + f.rows.length, 0)
@@ -239,6 +239,12 @@ writeFileSync(join(DOCS, 'README.md'), md.join('\n'))
 
 // ---- HTML ----
 const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+// Inline Markdown of the README cells (code spans, bold, links) as HTML.
+const inl = (s) =>
+  h(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
 const gallery = (r) => {
   const items = []
   for (const x of r.harness ?? [])
@@ -327,7 +333,7 @@ details summary { cursor: pointer; color: var(--accent); }
 <p class="lead">Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이언트에서 문서 · 이미지 · 3D/CAD · 전자 설계 · 로봇/시뮬레이션 · 게임 엔진 · 데이터/AI · 화학 · 의료 영상 파일을 읽기 전용으로 미리보기 하는 플러그인 — 개발 및 검증 기록</p>
 <h2>지원 형식</h2>
 <p>${FIELDS.length}개 분야, ${formatCount}개 형식. 같은 확장자를 여러 분야가 쓰면(<code>.sdf</code> <code>.xml</code> <code>.proto</code> <code>.mdl</code> <code>.bin</code>) 미리보기 도구 막대의 분야 메뉴로 고릅니다.</p>
-${FIELDS.map((f) => `<details${f === FIELDS[0] ? ' open' : ''}><summary>${h(f.ko)} / ${h(f.en)} (${f.rows.length})</summary><table><thead><tr><th>형식</th><th>확장자</th><th>엔진 · 기능</th></tr></thead><tbody>${f.rows.map((r) => `<tr><td>${h(r.format)}</td><td>${r.exts.split(/\s+/).filter((x) => x.startsWith('`')).map((x) => `<code>${h(x.replace(/`/g, ''))}</code>`).join(' ')}</td><td>${h(r.what)}</td></tr>`).join('')}</tbody></table></details>`).join('\n')}
+${FIELDS.map((f) => `<details${f === FIELDS[0] ? ' open' : ''}><summary>${h(f.ko)} / ${h(f.en)} (${f.rows.length})</summary><table><thead><tr><th>형식</th><th>확장자</th><th>엔진 · 기능</th></tr></thead><tbody>${f.rows.map((r) => `<tr><td>${inl(r.format)}</td><td>${r.exts.split(/\s+/).filter((x) => x.startsWith('`')).map((x) => `<code>${h(x.replace(/`/g, ''))}</code>`).join(' ')}</td><td>${inl(r.what)}</td></tr>`).join('')}</tbody></table></details>`).join('\n')}
 <h2>검증 라운드</h2>
 ${rounds.length ? `<div class="charts"><img src="${passChart}" alt="pass rate per round"><img src="${issueChart}" alt="issues per round"></div>` : '<p>아직 실행된 검증 라운드가 없습니다.</p>'}
 ${roundHtml}
