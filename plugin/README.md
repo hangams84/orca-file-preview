@@ -25,7 +25,7 @@ PDF, image, 3D, CAD, electronics, robotics, simulation, chemistry, medical-imagi
 | 이미지 / Images & graphics | GIF, BMP, SVG, Photoshop, Illustrator, GIMP/OpenRaster, DDS, HEIC/HEIF, DNG |
 | 다이어그램 / Diagrams | draw.io, Visio |
 | 3D · CAD | STL, OBJ, PLY, glTF/GLB, 3MF, OFF, FBX, DAE, STEP/IGES/BREP, DXF, DWF/DWFx, SolidWorks, SolidCraft (DWG: separate plugin) |
-| 전자 설계 / Electronics | SPICE/PSpice, OrCAD Capture, Allegro PCB, KiCad, EPLAN |
+| 전자 설계 / Electronics | SPICE/PSpice, OrCAD Capture, Allegro PCB, KiCad, Altium Designer, EPLAN |
 | 로봇 / Robotics & simulation | URDF/xacro, Gazebo SDFormat (sensors, lights, actors), OpenUSD, ROS logs (`.bag` `.mcap` `.db3`) |
 | 시뮬레이션 · 동역학 / Simulation & dynamics | MuJoCo MJCF, Simulink (`.slx` `.mdl`), Adams (`.adm`), CoppeliaSim (`.ttt` `.ttm`), Webots (`.wbt` `.proto`), RecurDyn (file facts), Protocol Buffers schemas, XML trees |
 | 게임 엔진 / Game engines | Unity, Unreal Engine |

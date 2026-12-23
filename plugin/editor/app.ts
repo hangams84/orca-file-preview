@@ -126,6 +126,18 @@ export const RENDERERS: Record<string, Loader> = {
   lib: () => import('./renderers/spice.ts'),
   out: () => import('./renderers/spice.ts'),
   opj: () => import('./renderers/orcad.ts'),
+  schdoc: () => import('./renderers/altium.ts'),
+  schdot: () => import('./renderers/altium.ts'),
+  schlib: () => import('./renderers/altium.ts'),
+  intlib: () => import('./renderers/altium.ts'),
+  pcbdoc: () => import('./renderers/altium.ts'),
+  pcblib: () => import('./renderers/altium.ts'),
+  pcbdot: () => import('./renderers/altium.ts'),
+  prjpcb: () => import('./renderers/altium.ts'),
+  libpkg: () => import('./renderers/altium.ts'),
+  outjob: () => import('./renderers/altium.ts'),
+  prjpcbstructure: () => import('./renderers/altium.ts'),
+  harness: () => import('./renderers/altium.ts'),
   dsn: () => import('./renderers/orcad.ts'),
   olb: () => import('./renderers/orcad.ts'),
   brd: () => import('./renderers/orcad.ts'),
@@ -475,6 +487,19 @@ export function createPreview(shell: Shell, tr: (ko: string, en: string) => stri
 
 export { chemTextType }
 
+/** Altium Designer text files: ASCII schematics and boards, projects (INI with a [Design] section), output jobs,
+ *  project structure caches and harness definitions (only "Name=Entry,Entry" lines, never SPICE syntax). */
+export function altiumTextType(start: string): string | null {
+  if (/^\|?HEADER=Protel for Windows - Schematic/i.test(start)) return 'schdoc'
+  if (/^\|?RECORD=Board\|/i.test(start)) return 'pcbdoc'
+  if (/^\[OutputJobFile\]/i.test(start)) return 'outjob'
+  if (/^\[Design\]\s*$/im.test(start.slice(0, 200)) && /^(HierarchyMode|DocumentPath|Version)=/im.test(start)) return 'prjpcb'
+  if (/^Record=(TopLevelDocument|SheetSymbol)\|/.test(start)) return 'prjpcbstructure'
+  const lines = start.slice(0, 8192).split(/\r?\n/).filter((l) => l.trim())
+  if (lines.length && lines.length < 400 && lines.every((l) => /^[^=\s.*+;#/[(][^=\r\n]*=[^\s=][^=\r\n]*$/.test(l)) && lines.some((l) => l.includes(','))) return 'harness'
+  return null
+}
+
 /** The suffix a text document most likely has, from its family (see tools/gen-text-editors.mjs) and its
  *  first bytes. Renderers sniff the content again, so this only has to pick the right renderer and label. */
 export function textType(family: string, bytes: Uint8Array): string {
@@ -535,9 +560,11 @@ export function textType(family: string, bytes: Uint8Array): string {
       if (!root && (/^M {2}END\s*$/m.test(head) || /^\$\$\$\$\s*$/m.test(head))) return 'sdf'
       return /xmlns:xacro\s*=|<xacro:/.test(head) ? 'xacro' : 'urdf'
     }
-    case 'kicad':
-      // shared with OrCAD projects and SPICE netlists (the 16-editor limit): told apart by content
+    case 'kicad': {
+      // shared with OrCAD projects, Altium Designer text files and SPICE netlists (the 16-editor limit): told apart by content
       if (/^\(\s*ExpressProject\b/.test(start)) return 'opj'
+      const altium = altiumTextType(start)
+      if (altium) return altium
       if (start.startsWith('{')) return 'kicad_pro'
       if (/^\(\s*kicad_sch\b/.test(start)) return 'kicad_sch'
       if (/^\(\s*kicad_pcb\b/.test(start)) return 'kicad_pcb'
@@ -547,6 +574,7 @@ export function textType(family: string, bytes: Uint8Array): string {
       if (/^(\(|EESchema|PCBNEW)/.test(start)) return 'kicad_mod'
       // SPICE netlists, model libraries and simulator output (the spice renderer tells these apart)
       return 'cir'
+    }
     case 'model3d':
       // shared with medical image headers: NRRD (attached data, or detached .nhdr) and MetaImage (.mha inline, .mhd)
       if (/^NRRD000\d/.test(start)) return /^data ?file:/im.test(head) ? 'nhdr' : 'nrrd'

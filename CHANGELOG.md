@@ -3,6 +3,22 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [Unreleased]
+
+### Added
+- **Altium Designer: `.SchDoc` `.SchDot` `.SchLib` `.IntLib` `.PcbDoc` `.PcbLib` `.PcbDot` `.PrjPcb` `.LibPkg` `.OutJob` `.PrjPcbStructure` `.Harness`.** Own readers, no Altium software needed.
+  - Schematics (binary and ASCII save formats, sheet templates): the sheet with border and title block, wires, buses, bus entries, junctions, net labels, power ports, ports, off-sheet connectors, no-ERC marks, sheet symbols, text frames, notes and embedded images; components in every part and display mode, pins with names, numbers and symbols. Click a component for its inspector (library reference, description, parameters, footprint and other model links, pins with their nets); components (BOM) and nets tables; nets are highlighted.
+  - Schematic and integrated libraries: symbol list with a filter, part and display-mode switches, pins and parameters; integrated libraries add the stored parameters and open the linked footprints.
+  - Boards and footprint libraries: a 2D board with the layer stack, layer toggles and quick views, front/back flip, tracks, arcs, pads (round, rectangular, octagonal, rounded, slotted holes), vias, fills, poured regions, texts, outline and cut-outs; click a component, pad or track for details and net highlight; components and nets tables.
+  - Projects: documents by kind, parameters, variants, output groups and the sheet hierarchy. With the project folder (📁 or drop) the sheets, boards and libraries open inside the preview, and sheet symbols open their sub-sheets. Output jobs, project structure caches and harness definitions show as tables.
+  - Samples in `samples/altium/` written by `tools/make-altium-samples.mjs` (synthetic, generic names), unit tests, and the interaction harness `tools/harness/altium-interact.mjs` (Chromium and WebKit).
+
+### Changed
+- Editor groups (Orca allows 16 editors of 32 suffixes): the EPLAN archive and project suffixes (`.edz` `.zw1` `.zx1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx`) moved from the engineering editor to the office editor ("Office · PDF · EPLAN · Simulation Model Preview") to make room for the binary Altium suffixes in the engineering editor ("CAD · Electronics · Engineering Preview"). EPLAN macros (`.ema` `.emp`) stay where they were. Altium text files share the KiCad text editor ("KiCad · OrCAD · Altium · SPICE Preview"), which tells them from KiCad, OrCAD and SPICE files by their content.
+
+### Notes
+- Altium's formats are undocumented. The readers follow public format descriptions and were checked on synthetic samples and 671 public files (schematics, templates, libraries, boards, projects, output jobs, structure and harness files) without errors. Not drawn: 3D bodies and a 3D view, unpoured polygon outlines, and schematic objects of newer record kinds (counted in a note). ASCII PCB files show a message. Nets are worked out per sheet, not across the hierarchy.
+
 ## [1.0.2] - 2026-12-22
 
 ### Added

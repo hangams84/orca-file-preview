@@ -23,6 +23,7 @@
 - [KiCad · SolidWorks · EPLAN](#ecad)
 - [SPICE · PSpice 시뮬레이션](#spice)
 - [OrCAD](#orcad)
+- [Altium Designer](#altium)
 - [Isaac Sim · OpenUSD](#usd)
 - [Unity · Unreal Engine](#engine)
 - [점군 · 복셀 · 깊이 맵 · Point clouds, voxels, depth maps](#pointcloud)
@@ -545,6 +546,31 @@ OrCAD Capture 프로젝트(.opj)는 프로젝트 트리와 연결된 파일 목�
 <table>
 <tr>
 <td width="50%" valign="top"><a href="gallery/sample.opj.jpg"><img src="gallery/sample.opj.jpg" alt="sample.opj" width="100%"></a><br><a href="sample.opj"><code>sample.opj</code></a> — OrCAD Capture 프로젝트<br><sub>OrCAD Capture · 프로젝트 · DEMO · 파일 10개</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+<a id="altium"></a>
+
+## Altium Designer
+
+`altium/`의 합성 예제(스크립트 `tools/make-altium-samples.mjs`로 생성, 일반적인 이름만 사용)입니다. 회로도는 부품을 누르면 속성이, ☰ 패널에 부품(BOM)·넷 표가 나오고, 📁로 `altium/` 폴더를 주면 시트 심볼로 하위 시트를 엽니다. 보드는 레이어를 켜고 끄고 뒤집어 볼 수 있습니다.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="gallery/altium__Top.SchDoc.jpg"><img src="gallery/altium__Top.SchDoc.jpg" alt="altium/Top.SchDoc" width="100%"></a><br><a href="altium/Top.SchDoc"><code>altium/Top.SchDoc</code></a> — 최상위 시트 — 시트 심볼 2개, 포트, 버스, 노트, 내장 이미지<br><sub>회로도 · Altium · A4 · 부품 1개 · 넷 8개 · 10.0 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/altium__Sensor.SchDoc.jpg"><img src="gallery/altium__Sensor.SchDoc.jpg" alt="altium/Sensor.SchDoc" width="100%"></a><br><a href="altium/Sensor.SchDoc"><code>altium/Sensor.SchDoc</code></a> — 하위 시트 — 2파트 OP 앰프(U3A·U3B), 버스 엔트리, 한국어 텍스트<br><sub>회로도 · Altium · A3 · 부품 5개 · 넷 13개 · 16.5 KB</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/altium__Demo.SchLib.jpg"><img src="gallery/altium__Demo.SchLib.jpg" alt="altium/Demo.SchLib" width="100%"></a><br><a href="altium/Demo.SchLib"><code>altium/Demo.SchLib</code></a> — 회로도 라이브러리 — 부품 6개, 파트·표시 모드 전환, 핀 표<br><sub>Resistor · Resistor · 라이브러리 부품 6개</sub></td>
+<td width="50%" valign="top"><a href="gallery/altium__Demo.IntLib.jpg"><img src="gallery/altium__Demo.IntLib.jpg" alt="altium/Demo.IntLib" width="100%"></a><br><a href="altium/Demo.IntLib"><code>altium/Demo.IntLib</code></a> — 통합 라이브러리 — 심볼, 파라미터, 연결된 풋프린트<br><sub>Resistor · Resistor · 통합 라이브러리 · 부품 6개</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/altium__Demo.PcbDoc.jpg"><img src="gallery/altium__Demo.PcbDoc.jpg" alt="altium/Demo.PcbDoc" width="100%"></a><br><a href="altium/Demo.PcbDoc"><code>altium/Demo.PcbDoc</code></a> — 4층 보드 — 레이어 목록, 패드·비아·폴리곤, 부품·넷 표<br><sub>PCB · Altium · 구리 4층 · 부품 7개 · 트랙 47 · 비아 7 · 넷 7개 · 33.5 KB</sub></td>
+<td width="50%" valign="top"><a href="gallery/altium__Demo.PcbLib.jpg"><img src="gallery/altium__Demo.PcbLib.jpg" alt="altium/Demo.PcbLib" width="100%"></a><br><a href="altium/Demo.PcbLib"><code>altium/Demo.PcbLib</code></a> — 풋프린트 라이브러리 — 8개, 패드 표<br><sub>테스트_패드 · 패드 2개 · PCB 라이브러리 · 풋프린트 8개</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/altium__Demo.PrjPcb.jpg"><img src="gallery/altium__Demo.PrjPcb.jpg" alt="altium/Demo.PrjPcb" width="100%"></a><br><a href="altium/Demo.PrjPcb"><code>altium/Demo.PrjPcb</code></a> — 프로젝트 — 문서, 파라미터, 변형, 출력, 계층<br><sub>Altium 프로젝트 · 문서 10개 · 2.4 KB</sub></td>
 <td width="50%"></td>
 </tr>
 </table>

@@ -21,8 +21,10 @@ const DIR = join(ROOT, 'plugin', 'editor', 'text')
 /** Binary documents: one editor per group, all on editor/main.ts. */
 export const BYTES_GROUPS = [
   // Simulation and dynamics models (Simulink, RecurDyn, CoppeliaSim; the text formats too, for binary variants such as
-  // Source-engine .mdl or UTF-16 .xml) share the office editor, which had room.
-  ['office', 'Office · PDF · Simulation Model Preview', 'docx doc pptx ppt xlsx xlsm xls ods hwp hwpx pdf slx mdl rdyn ttt ttm adm mjcf xml wbt proto'],
+  // Source-engine .mdl or UTF-16 .xml) share the office editor, which had room. EPLAN archives and project files
+  // (elk … edz) moved here from the engineering editor in 1.0.3 to make room for Altium Designer; the EPLAN macros
+  // (ema emp) stay there next to the other CAD formats.
+  ['office', 'Office · PDF · EPLAN · Simulation Model Preview', 'docx doc pptx ppt xlsx xlsm xls ods hwp hwpx pdf slx mdl rdyn ttt ttm adm mjcf xml wbt proto elk ell elr els elp elx ela zw1 zx1 edz'],
   // Layered and raw images (Photoshop, Illustrator, GIMP and its resources, OpenRaster, DDS, HEIC, DNG) share the media
   // editor. Orca matches the longest suffix, so .xcf.gz/.xcf.bz2/.xcf.xz arrive with that fileType.
   ['media', 'Text · Web · Image Preview', 'txt log csv tsv html htm xhtml svg gif bmp psd psb ai ora xcf xcf.gz xcf.bz2 xcf.xz gbr gih pat dds heic heif dng'],
@@ -32,8 +34,9 @@ export const BYTES_GROUPS = [
   ['diagram', 'Diagram · Map · Game Engine · Medical Image Preview', 'drawio dio vsdx vsdm vstx vssx shp dbf gpkg kmz qgz unity prefab asset mat unitypackage uasset umap dcm nii nii.gz nrrd nhdr mha mhd'],
   // Isaac Sim (OpenUSD) stages, point clouds and voxels share the 3D editor.
   ['model3d', '3D · Robot · Simulation Preview', 'stl obj ply glb gltf 3mf off fbx dae step stp stpz iges igs brep urdf xacro sdf world sc solidcraft usd usda usdc usdz pcd las laz vox'],
-  // 2D CAD (dxf dwf dwfx) shares the engineering editor since 2026-11 to free a slot for AI models.
-  ['engineering', 'CAD · Engineering Preview', 'dxf dwf dwfx kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks sldprt sldasm slddrw slddrt prtdot asmdot drwdot elk ell elr els elp elx ela zw1 zx1 edz ema emp brd dsn olb'],
+  // 2D CAD (dxf dwf dwfx) shares the engineering editor since 2026-11 to free a slot for AI models. Binary Altium
+  // Designer documents (schematics, libraries, boards) joined it in 1.0.3; the editor dispatches on the content.
+  ['engineering', 'CAD · Electronics · Engineering Preview', 'dxf dwf dwfx kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks sldprt sldasm slddrw slddrt prtdot asmdot drwdot ema emp brd dsn olb schdoc schdot schlib intlib pcbdoc pcblib pcbdot'],
   // .bin and .pkl are generic: not registered; the File Preview panel opens them by content. ROS logs (ROS1 bags, MCAP,
   // rosbag2 SQLite) share this editor: both are large binary recordings read by range. rosbag2 whole-file zstd
   // compression (.db3.zstd, .mcap.zstd) arrives with that compound fileType (Orca matches the longest suffix).
@@ -54,8 +57,9 @@ export const TEXT_FAMILIES = [
   // Medical image headers in text form (MetaImage .mhd, detached NRRD .nhdr, and .nrrd/.mha whose first 8 KB hold
   // no NUL byte) share the 3D family; textType() tells them apart.
   ['model3d', '3D · Point Cloud · USD · Medical Image Preview', 'stl obj ply gltf off fbx dae step stp iges igs brep sc solidcraft usd usda pcd mhd nhdr nrrd mha'],
-  // SPICE netlists and OrCAD projects share the KiCad family (no editor slot left); textType() sorts them.
-  ['kicad', 'KiCad · OrCAD · SPICE Preview', 'kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks opj cir sp spi spice ckt net lib out'],
+  // SPICE netlists, OrCAD projects and Altium Designer text files (projects, output jobs, project structure,
+  // harness definitions, ASCII schematics) share the KiCad family (no editor slot left); textType() sorts them.
+  ['kicad', 'KiCad · OrCAD · Altium · SPICE Preview', 'kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks opj cir sp spi spice ckt net lib out prjpcb libpkg schdoc schdot pcbdoc outjob prjpcbstructure harness'],
   ['dxf', 'CAD Drawing Preview', 'dxf'],
   // Unity YAML assets and Unreal project/plugin descriptors share the robot family (simulation and game engines).
   // Chemistry text formats share it too (no editor slot left): textType() → chemTextType() sorts them by content.

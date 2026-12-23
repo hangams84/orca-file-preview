@@ -1,0 +1,41 @@
+﻿[OutputJobFile]
+Version=1.0
+Caption=Demo outputs
+Description=
+
+[OutputGroup1]
+Name=Demo.OutJob
+Description=
+TargetOutputMedium=PDF
+VariantName=[No Variations]
+VariantScope=1
+CurrentConfigurationName=
+TargetPrinter=Virtual Printer
+OutputType1=Schematic Print
+OutputName1=Schematic Prints
+OutputCategory1=Documentation
+OutputDocumentPath1=
+OutputDefault1=0
+OutputType2=Gerber
+OutputName2=Gerber Files
+OutputCategory2=Fabrication
+OutputDocumentPath2=Demo.PcbDoc
+OutputDefault2=0
+OutputType3=BOM_PartType
+OutputName3=Bill of Materials
+OutputCategory3=Report
+OutputDocumentPath3=
+OutputDefault3=0
+OutputType4=Pick Place
+OutputName4=Generates pick and place files
+OutputCategory4=Assembly
+OutputDocumentPath4=Demo.PcbDoc
+OutputDefault4=0
+
+[PublishSettings]
+OutputFilePath1=Demo.pdf
+ReleaseManaged1=1
+
+[GeneratedFilesSettings]
+RelativeOutputPath1=
+OpenOutputs1=1

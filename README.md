@@ -38,7 +38,7 @@ Orca **1.4.252** 이상에서:
 | 이미지 · 그래픽 | `.gif` `.bmp` `.svg` `.psd` `.psb` `.ai` `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` `.dds` `.heic` `.heif` `.dng` | Photoshop · GIMP 레이어 합성과 레이어 트리, Illustrator 아트보드, DDS 텍스처, HEIC 사진, DNG RAW 현상 |
 | 다이어그램 | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | draw.io · Visio 페이지를 SVG로, 페이지 선택, 이동·확대, 링크 |
 | 3D · CAD | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` `.dxf` `.dwf` `.dwfx` `.dwg` `.dwt` `.sc` `.solidcraft` `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | 회전·확대되는 3D 모델, STEP 어셈블리와 부품 목록, 레이어가 있는 2D 도면, SolidWorks · SolidCraft 모델 (DWG는 별도 플러그인) |
-| 전자 설계 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | KiCad 회로도·PCB, 미리보기 안 SPICE 시뮬레이션 파형, OrCAD · Allegro 부품·넷, EPLAN 매크로와 부품 목록 |
+| 전자 설계 | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` `.opj` `.dsn` `.olb` `.brd` `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` `.prjpcb` `.schdoc` `.schdot` `.schlib` `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | KiCad 회로도·PCB, 미리보기 안 SPICE 시뮬레이션 파형, OrCAD · Allegro 부품·넷, EPLAN 매크로와 부품 목록, Altium 회로도·보드·라이브러리·프로젝트 |
 | 로봇 · 시뮬레이션 | `.urdf` `.xacro` `.sdf` `.world` `.usd` `.usda` `.usdc` `.usdz` `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | 조인트 슬라이더가 있는 URDF 로봇, 센서·조명·걷는 액터가 있는 Gazebo 월드, Isaac Sim USD 스테이지와 물리, ROS 로그의 동기화 재생 |
 | 시뮬레이션 · 동역학 | `.mjcf` `.xml` `.slx` `.mdl` `.adm` `.rdyn` `.ttt` `.ttm` `.wbt` `.proto` | MuJoCo 모델과 조인트 슬라이더, Simulink 블록 다이어그램, Adams · CoppeliaSim · Webots 장면, Protocol Buffers 스키마, XML 트리 |
 | 게임 엔진 | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` `.uasset` `.umap` `.uproject` `.uplugin` | Unity 계층 구조·인스펙터·3D 배치·애니메이션, Unreal 패키지 요약·썸네일·액터 |
@@ -51,7 +51,7 @@ Orca **1.4.252** 이상에서:
 **모든 미리보기 공통**: 다크/라이트 테마 실시간 반영, 한국어/영어 UI, Ctrl+휠 · 핀치 · 버튼으로 확대/축소, 휴대폰 화면 폭 맞춤,
 파일이 바뀌면 자동 갱신, 손상된 파일은 친절한 오류 안내.
 
-**텍스트 형식도 미리보기로 바로 열립니다.** URDF·xacro, KiCad, draw.io, ASCII DXF, STEP·IGES·BREP, OBJ 등 텍스트로 된 3D 형식,
+**텍스트 형식도 미리보기로 바로 열립니다.** URDF·xacro, KiCad, Altium, draw.io, ASCII DXF, STEP·IGES·BREP, OBJ 등 텍스트로 된 3D 형식,
 분자 파일(PDB·MOL2·SMILES 등), MuJoCo·Webots·Adams 모델, NRRD·MetaImage 헤더,
 RTF/HTML로 저장된 `.doc`, XML `.xls`는 Orca가 텍스트 파일로 인식하므로, 플러그인이 이러한 파일용 텍스트 편집기를 따로 등록해
 기본으로 미리보기로 엽니다. Orca가 직접 여는 형식은 예외입니다([제한 사항](#제한-사항)).
@@ -105,7 +105,7 @@ RTF/HTML로 저장된 `.doc`, XML `.xls`는 Orca가 텍스트 파일로 인식�
 
 </details>
 
-<details><summary><b>전자 설계</b> — SPICE · OrCAD · Allegro · KiCad · EPLAN</summary>
+<details><summary><b>전자 설계</b> — SPICE · OrCAD · Allegro · KiCad · EPLAN · Altium</summary>
 
 | 형식 | 확장자 | 엔진 · 표시 내용 |
 | --- | --- | --- |
@@ -113,6 +113,9 @@ RTF/HTML로 저장된 `.doc`, XML `.xls`는 Orca가 텍스트 파일로 인식�
 | OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | 자체 리더: 프로젝트(`.opj`) 구성 트리·설정, Capture 설계·라이브러리(`.dsn` `.olb`, CFB)의 회로도·페이지·배치 부품·패키지(풋프린트·핀)·심볼·문자열, Allegro/OrCAD PCB 보드(`.brd`, 16.x–19.0)의 버전·단위·부품 배치 지도·넷·풋프린트·패드스택. 회로도 선·보드 외곽선·배선은 그리지 않음. Specctra `.dsn`, Eagle `.brd`는 형식을 알려 줌 |
 | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | 자체 S-expression 파서 + SVG 렌더러 (KiCad 6–10, 스트로크 글꼴 newstroke): 회로도, PCB(레이어 표시/숨김, 앞/뒷면 뒤집기), 풋프린트, 심볼 라이브러리, 프로젝트 요약, 패드·핀·넷 정보 툴팁. 프로젝트 폴더를 지정하면 계층 시트 탐색과 사용자 도면 틀 표시 |
 | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | 자체 7z(LZMA/LZMA2)·ZIP 리더: EDZ 부품 데이터·그림·PDF 문서, **매크로 그래픽**(PXF: 선·호·곡선·문자, 변형별), 프로젝트 백업의 속성·페이지 설명·**부품 목록**·그림·내용 트리, 링크 파일 + 📁 프로젝트 폴더(`.edb`) |
+| Altium Designer 회로도 | `.schdoc` `.schdot` `.schlib` | 자체 레코드 리더(바이너리·ASCII 저장 형식) + SVG 렌더러: 테두리와 표제란이 있는 시트, 와이어·버스·넷 라벨·전원 포트·포트·시트 심볼, 모든 파트와 표시 모드의 부품, 핀, 파라미터, 노트, 내장 이미지. 부품을 누르면 속성 패널, 부품(BOM)·넷 표. 라이브러리: 심볼 목록, 파트·표시 모드 전환, 핀 표. 프로젝트 폴더를 주면 시트 심볼로 하위 시트를 엽니다 |
+| Altium Designer 보드·라이브러리 | `.pcbdoc` `.pcblib` `.pcbdot` `.intlib` | 자체 리더: 레이어 목록과 켜기/끄기, 앞/뒤 뒤집기가 있는 2D 보드 — 트랙, 원호, 패드(원·사각·팔각·둥근 사각·슬롯), 비아, 채움, 폴리곤 영역, 글자, 보드 외곽과 컷아웃. 부품·패드·트랙을 누르면 정보와 넷 강조, 부품·넷 표. 풋프린트 라이브러리와 패드 표. 통합 라이브러리: 심볼, 파라미터, 연결된 풋프린트 |
+| Altium Designer 프로젝트 | `.prjpcb` `.libpkg` `.outjob` `.prjpcbstructure` `.harness` | 프로젝트 개요: 종류별 문서, 파라미터, 변형(variant), 출력 그룹, 계층(`.PrjPcbStructure` 또는 시트에서). 📁로 폴더를 주면 문서를 미리보기 안에서 엽니다. 출력 작업, 구조 캐시, 하네스 정의는 표로 |
 
 </details>
 
@@ -233,6 +236,7 @@ Orca는 편집기에 연 파일 하나만 플러그인에 전달합니다. 툴�
 | 3D | OBJ 재질과 텍스처, glTF 외부 `.bin`과 이미지, DAE 텍스처 |
 | CAD 도면 (DXF) | 외부 참조(xref)를 `XREF\|레이어`로 삽입, IMAGE 엔터티 표시 |
 | KiCad | 하위 시트 탐색(인스턴스별 참조 기호), `.kicad_pro` → 회로도·보드, 사용자 `.kicad_wks` |
+| Altium | `.PrjPcb` → 회로도·보드·라이브러리를 미리보기 안에서 열기, 시트 심볼 → 하위 시트, `.PrjPcbStructure`로 계층 |
 | SolidWorks | 저장된 배치로 **어셈블리 3D** 표시 (2015 이후 파일은 파트 파일 불필요, 2014 파일은 지정한 파트 파일 사용) |
 | EPLAN | 매크로 그래픽 표시(`.ema` `.emp`, `.edz` 안의 매크로), `.elk` + `.edb` 폴더 → 프로젝트 속성, 페이지, 부품 목록 |
 | 의료 영상 | DICOM 시리즈 폴더 → 위치 순으로 쌓은 볼륨과 시리즈 선택(최대 1 GB). `.mhd` · `.nhdr` · `.hdr`의 데이터 파일(`.raw` `.zraw` `.img` 등) |
@@ -318,6 +322,7 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
   343 MB는 30분 안에 끝나지 않음 · 412 MB는 메모리 부족.
 - **표시하지 않는 내용**:
   - EPLAN: 회로도 페이지(EPLAN 고유 바이너리 객체 저장소 `.eod`/`.eox`)와 심볼 라이브러리 그래픽.
+  - Altium Designer: 공개 문서가 없는 형식이라 공개된 형식 설명을 바탕으로 읽으며, 스크립트로 만든 합성 샘플과 공개 파일 671개(오류 0)로 시험했습니다. 3D 바디와 3D 보기, 붓지 않은 폴리곤 외곽, 새 레코드 종류의 회로도 개체(노트로 개수 표시)는 그리지 않습니다. ASCII 형식 PCB는 지원하지 않고, 넷은 시트마다 따로 계산합니다(계층 전체 연결 없음).
   - SolidWorks: 정확한 B-rep 형상과 도면 뷰는 다시 그리지 않고 저장된 그림을 보여 줍니다. 숨김·억제된 구성 요소는 목록에만 표시됩니다.
   - draw.io: 내장되지 않은 스텐실 라이브러리(`mxgraph.aws4.*` 등)는 이름이 적힌 점선 상자로, 원격 그림은 자리 표시자로 표시됩니다.
   - Visio: 수식은 계산하지 않고 저장된 값을 씁니다. 바이너리 `.vsd`는 지원하지 않습니다(안내 메시지).

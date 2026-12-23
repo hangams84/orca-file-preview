@@ -3,7 +3,7 @@
   "id": "file-preview",
   "name": "File Preview",
   "version": "1.0.2",
-  "description": "Read-only previews for Word (doc, docx), Hangul (hwp, hwpx), PowerPoint (ppt, pptx), Excel (xls, xlsx, xlsm, ods), PDF, text, CSV/TSV, HTML, SVG, GIF/BMP, Photoshop (psd, psb) with layers, Illustrator (ai), GIMP images and resources (xcf incl. .gz/.bz2/.xz, brushes, patterns, gradients, palettes), OpenRaster (ora), DDS textures, HEIC/HEIF photos, DNG raw images, 3D models and CAD (STL, OBJ, PLY, glTF, 3MF, OFF, FBX, DAE, STEP, IGES, BREP), 2D CAD drawings (DXF, DWF, DWFx), diagrams (draw.io, Visio), KiCad (schematic, board, footprint, symbol, project), SolidWorks (previews, properties, part meshes), EPLAN (part data, project archives), ROS robot descriptions (URDF, xacro), Gazebo worlds and models (SDFormat, with sensors, lights and actors), simulation models (MuJoCo MJCF, Simulink slx/mdl, Adams adm, CoppeliaSim ttt/ttm, Webots wbt/proto; RecurDyn file facts), Protocol Buffers schemas and XML trees, SolidCraft designs (sc), SPICE / OrCAD PSpice circuits with simulation and waveforms (cir, net, lib, out), OrCAD Capture and Allegro PCB files (opj, dsn, olb, brd), OpenUSD stages for Isaac Sim (usd, usda, usdc, usdz), Unity (scenes with FBX/OBJ/glTF meshes, prefabs, materials, packages) and Unreal Engine (uasset, umap, uproject) files, point clouds (pcd, las, laz), voxels (vox), ROS logs (ROS 1 bag, MCAP, ROS 2 db3 and zstd-compressed .db3.zstd, ROS 2 IDL schemas) with charts, images, point clouds and synchronized playback, map data (GeoJSON, KML/KMZ, GPX, shapefile, GeoPackage, QGIS projects), molecules (PDB, PDBQT, MOL2, MOL/SDF, SMILES), medical images (DICOM series, NIfTI, NRRD, MetaImage) and AI models (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy with depth-map, voxel and point views) inside Orca, on desktop and mobile.",
+  "description": "Read-only previews for Word (doc, docx), Hangul (hwp, hwpx), PowerPoint (ppt, pptx), Excel (xls, xlsx, xlsm, ods), PDF, text, CSV/TSV, HTML, SVG, GIF/BMP, Photoshop (psd, psb) with layers, Illustrator (ai), GIMP images and resources (xcf incl. .gz/.bz2/.xz, brushes, patterns, gradients, palettes), OpenRaster (ora), DDS textures, HEIC/HEIF photos, DNG raw images, 3D models and CAD (STL, OBJ, PLY, glTF, 3MF, OFF, FBX, DAE, STEP, IGES, BREP), 2D CAD drawings (DXF, DWF, DWFx), diagrams (draw.io, Visio), KiCad (schematic, board, footprint, symbol, project), SolidWorks (previews, properties, part meshes), EPLAN (part data, project archives), ROS robot descriptions (URDF, xacro), Gazebo worlds and models (SDFormat, with sensors, lights and actors), simulation models (MuJoCo MJCF, Simulink slx/mdl, Adams adm, CoppeliaSim ttt/ttm, Webots wbt/proto; RecurDyn file facts), Protocol Buffers schemas and XML trees, SolidCraft designs (sc), SPICE / OrCAD PSpice circuits with simulation and waveforms (cir, net, lib, out), OrCAD Capture and Allegro PCB files (opj, dsn, olb, brd), Altium Designer files (schematics, schematic and integrated libraries, boards and footprint libraries in 2D, projects, output jobs), OpenUSD stages for Isaac Sim (usd, usda, usdc, usdz), Unity (scenes with FBX/OBJ/glTF meshes, prefabs, materials, packages) and Unreal Engine (uasset, umap, uproject) files, point clouds (pcd, las, laz), voxels (vox), ROS logs (ROS 1 bag, MCAP, ROS 2 db3 and zstd-compressed .db3.zstd, ROS 2 IDL schemas) with charts, images, point clouds and synchronized playback, map data (GeoJSON, KML/KMZ, GPX, shapefile, GeoPackage, QGIS projects), molecules (PDB, PDBQT, MOL2, MOL/SDF, SMILES), medical images (DICOM series, NIfTI, NRRD, MetaImage) and AI models (PyTorch, safetensors, ONNX, TFLite, GGUF, Keras, NumPy with depth-map, voxel and point views) inside Orca, on desktop and mobile.",
   "engines": {
     "orca": ">=1.4.248"
   },
@@ -13,7 +13,7 @@
     "customEditors": [
       {
         "id": "office",
-        "title": "Office · PDF · Simulation Model Preview",
+        "title": "Office · PDF · EPLAN · Simulation Model Preview",
         "extensions": [
           ".docx",
           ".doc",
@@ -35,7 +35,17 @@
           ".mjcf",
           ".xml",
           ".wbt",
-          ".proto"
+          ".proto",
+          ".elk",
+          ".ell",
+          ".elr",
+          ".els",
+          ".elp",
+          ".elx",
+          ".ela",
+          ".zw1",
+          ".zx1",
+          ".edz"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -149,7 +159,7 @@
       },
       {
         "id": "engineering",
-        "title": "CAD · Engineering Preview",
+        "title": "CAD · Electronics · Engineering Preview",
         "extensions": [
           ".dxf",
           ".dwf",
@@ -167,21 +177,18 @@
           ".prtdot",
           ".asmdot",
           ".drwdot",
-          ".elk",
-          ".ell",
-          ".elr",
-          ".els",
-          ".elp",
-          ".elx",
-          ".ela",
-          ".zw1",
-          ".zx1",
-          ".edz",
           ".ema",
           ".emp",
           ".brd",
           ".dsn",
-          ".olb"
+          ".olb",
+          ".schdoc",
+          ".schdot",
+          ".schlib",
+          ".intlib",
+          ".pcbdoc",
+          ".pcblib",
+          ".pcbdot"
         ],
         "entry": "editor/main.ts",
         "contentKind": "bytes",
@@ -308,7 +315,7 @@
       },
       {
         "id": "kicad-text",
-        "title": "KiCad · OrCAD · SPICE Preview",
+        "title": "KiCad · OrCAD · Altium · SPICE Preview",
         "extensions": [
           ".kicad_sch",
           ".kicad_pcb",
@@ -324,7 +331,15 @@
           ".ckt",
           ".net",
           ".lib",
-          ".out"
+          ".out",
+          ".prjpcb",
+          ".libpkg",
+          ".schdoc",
+          ".schdot",
+          ".pcbdoc",
+          ".outjob",
+          ".prjpcbstructure",
+          ".harness"
         ],
         "entry": "editor/text/kicad.ts",
         "contentKind": "text",
