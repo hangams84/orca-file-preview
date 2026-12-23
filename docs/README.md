@@ -1,24 +1,65 @@
 # File Preview for Orca — 개발 문서 / Development docs
 
-Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이언트에서 Office·PDF·텍스트·이미지 파일을 **읽기 전용으로 미리보기** 하는 Orca 플러그인입니다.
+Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이언트에서 문서 · 이미지 · 3D/CAD · 전자 설계 · 로봇/시뮬레이션 · 게임 엔진 · 데이터/AI · 화학 · 의료 영상 파일을 **읽기 전용으로 미리보기** 하는 Orca 플러그인입니다.
 
 > HTML 버전: [index.html](index.html) · 원본 증빙 자료: [evidence/](evidence/)
 
 ## 지원 형식 / Supported formats
 
-| 확장자 | 종류 | 엔진 | 기능 |
+11개 분야, 50개 형식 / 11 fields, 50 formats. 같은 확장자를 여러 분야가 쓰면(`.sdf` `.xml` `.proto` `.mdl` `.bin`) 미리보기 도구 막대의 분야 메뉴로 고릅니다 / Suffixes shared by several fields are switched with the preview's field menu ([README](../README.en.md#field-menu)).
+
+| 분야 / Field | 형식 / Format | 확장자 / Extensions | 엔진 · 기능 / Engine · what you see |
 | --- | --- | --- | --- |
-| .docx | Word | docx-preview (Apache-2.0) + JSZip | Pages or reading mode (default on phones), table styles, images, lists, safe links, font aliases |
-| .doc | Word 97-2003 | Own OLE/CFB + piece-table parser | Paragraphs, runs, tables, page breaks, pictures; .doc saved as RTF/HTML/DOCX detected |
-| .pptx | PowerPoint | Own OOXML renderer (fflate) | Positioned text, theme colours, shapes, pictures, tables, notes, lazy slides |
-| .ppt | PowerPoint 97-2003 | Own CFB record parser | Master text styles, per-slide text and pictures, notes |
-| .xlsx .xlsm .xls .ods | Spreadsheets | SheetJS CE 0.20.3 in a Web Worker | Sheet picker, merges, formatted values, formula fallback, virtual rows (20k cap) |
-| .pdf | PDF | pdf.js 6.5 legacy build (Apache-2.0) | Lazy pages, text layer, page navigation, zoom, CJK cMaps, password prompt |
-| .gif .bmp | Images | Browser decoder | Animated GIF (pause where supported), fit / zoom / pinch, backgrounds |
-| .svg | SVG | Browser <img> (scripts never run) | Zoom, backgrounds, source view |
-| .html .htm .xhtml | HTML | DOMPurify + sandboxed iframe | Sanitised preview, source view, links confirmed before opening |
-| .csv .tsv | Tables | Own RFC 4180 parser | Encoding + delimiter detection, header toggle, sort, filter, raw view |
-| .txt .log | Text | Own | Encoding detection (UTF-8/16, EUC-KR, …), line numbers, wrap |
+| **문서** / Documents | Word | `.docx` `.doc` | docx-preview · own OLE/CFB parser (detects `.doc` files saved as RTF, HTML or DOCX) |
+|  | PowerPoint | `.pptx` `.ppt` | Own OOXML renderer · own PPT record parser |
+|  | Excel | `.xlsx` `.xlsm` `.xls` `.ods` | SheetJS CE (Web Worker, formula fallback, virtual scrolling) |
+|  | Hangul | `.hwp` `.hwpx` | HWP 5 and HWPX (OWPML), rendered with the line layout saved by Hangul. Distribution-protected files, password-protected files and HWP 3 files show a notice |
+|  | PDF | `.pdf` | pdf.js (lazy rendering, Korean CMaps, password prompt) |
+|  | Web | `.html` `.htm` `.xhtml` | DOMPurify + sandboxed iframe (scripts never run) |
+|  | Tables | `.csv` `.tsv` | Own RFC 4180 parser (encoding and delimiter detection, sorting, filtering) |
+|  | Text | `.txt` `.log` | Encoding detection (UTF-8/16, EUC-KR and more), line numbers, word wrap |
+| **이미지 · 그래픽** / Images & graphics | Images | `.gif` `.bmp` `.svg` | Browser decoder (SVG scripts blocked, selectable background) |
+|  | Photoshop · Illustrator | `.psd` `.psb` `.ai` | ag-psd + own compositing: composite image, layer tree (groups, masks, clipping, blend modes; toggling visibility recomposites), text layer contents, colour mode (RGB, CMYK, Lab, greyscale, indexed), bit depth, resolution, ICC name. AI: PDF-compatible files render their artboards with pdf.js, PostScript AI shows its embedded preview, XMP (fonts, swatches). An AI file Orca hands over as text shows what survived and offers to reopen the original file |
+|  | GIMP · OpenRaster | `.xcf` `.xcf.gz` `.xcf.bz2` `.xcf.xz` `.ora` `.gbr` `.gih` `.pat` `.vbr` `.ggr` `.gpl` | Own XCF reader (all versions, RLE/zlib, 8–32-bit and float, indexed, greyscale): layer compositing (GIMP layer modes, masks, groups), layer tree with visibility toggles, info. Compressed XCF (own gzip/bzip2/xz decoding), ORA layer stacks. Brushes (GBR, GIH, VBR), patterns (PAT), gradients (GGR) and palettes (GPL) drawn with tables |
+|  | Textures · photos · raw | `.dds` `.heic` `.heif` `.dng` | DDS: BC1–BC7 (BC6H HDR tone-mapped), uncompressed and float formats, mipmaps, cube maps, arrays, volumes, channel views. HEIC/HEIF: the browser decoder or libheif (WebAssembly, LGPL, a separate replaceable file): grids, rotation, alpha, auxiliary images, depth maps, EXIF. DNG: embedded preview and raw development (uncompressed, lossless JPEG, deflate; linearization, white balance, colour matrix, demosaic), EXIF |
+| **다이어그램** / Diagrams | Diagrams | `.drawio` `.dio` `.vsdx` `.vsdm` `.vstx` `.vssx` | Own SVG renderer: draw.io (compressed and multi-page files, built-in shapes, connectors, styles, HTML labels sanitized with DOMPurify), Visio (master and style-sheet inheritance, every Geometry row, groups, connectors, text formatting, fill patterns, gradients, themes, EMF/WMF pictures, background pages). Page picker, pan, zoom, fit, dark canvas, links |
+| **3D · CAD** / 3D & CAD | 3D models | `.stl` `.obj` `.ply` `.glb` `.gltf` `.3mf` `.off` `.fbx` `.dae` | three.js (WebGL, orbit, zoom, pan, touch, Draco and meshopt, parsing in a Web Worker). OBJ `.mtl` files and textures, glTF external `.bin` files and images, and DAE/FBX/3MF textures load from companion files (📁 or drop) |
+|  | CAD (B-rep) | `.step` `.stp` `.stpz` `.iges` `.igs` `.brep` | OpenCascade (occt-import-js, WebAssembly, Web Worker): assemblies, part list, colors, tessellation quality setting. `.stpz` is gzip-compressed STEP |
+|  | 2D CAD drawings | `.dxf` `.dwf` `.dwfx` | Own Canvas 2D renderer: DXF (ASCII and binary, R12–2018+, blocks, dimensions, hatches, MTEXT, Korean text), DWF (W2D streams, sheets, thumbnail fallback), DWFx (XPS pages, embedded fonts). Layer list, model/layout (viewport)/sheet picker, light/dark background, info bar. DXF external references (xrefs) and IMAGE entities load from companion files (xref layers appear as `XREF\|layer`) |
+|  | AutoCAD drawings (separate plugin) | `.dwg` `.dwt` | **File Preview DWG** — [separate repository](https://github.com/hangams84/orca-file-preview-dwg), GPL-3.0-or-later, installed on its own (Git URL `https://github.com/hangams84/orca-file-preview-dwg.git`, source in [dwg-plugin/](dwg-plugin/README.md)). LibreDWG (WebAssembly, Web Worker) + Canvas: model/layouts, layers, blocks, Korean text, dimensions, hatches |
+|  | SolidCraft designs | `.sc` `.solidcraft` | Own reader: feature timeline, sketches (SVG) and parameters of `.sc` packages (ZIP) and JSON designs; the 3D model from the saved display meshes, or meshed here from the exact B-rep (planes, cylinders, cones, spheres, tori, NURBS) with body colours. A design saved without its model shows its timeline and says SolidCraft rebuilds it |
+|  | SolidWorks | `.sldprt` `.sldasm` `.slddrw` `.slddrt` `.prtdot` `.asmdot` `.drwdot` | Own container reader (OLE/CFB for 2014 and earlier, the 2015+ format): stored preview pictures, the part's display mesh in 3D, **3D assembly** (stored placements + meshes, or part files given with 📁), properties, configurations, referenced files, feature names, save history |
+| **전자 설계** / Electronics | SPICE · OrCAD PSpice circuits | `.cir` `.sp` `.spi` `.spice` `.ckt` `.net` `.lib` `.out` | Own netlist reader + ngspice 46 (WebAssembly, PSpice compatibility mode) simulating inside the preview: transient, AC (dB/phase), DC and operating-point waveforms, `.STEP PARAM/TEMP` sweeps, ngspice `.control` scripts, included libraries via 📁 or drop. Part, node, model and subcircuit tables, highlighted source. Also model libraries (`.lib`) and PSpice output (`.out`); files of other tools with these suffixes show as text |
+|  | OrCAD Capture · Allegro PCB | `.opj` `.dsn` `.olb` `.brd` | Own readers: project (`.opj`) tree and settings; Capture designs and libraries (`.dsn` `.olb`, CFB): schematics, pages, placed parts, packages (footprint, pins), symbols, strings; Allegro / OrCAD PCB boards (`.brd`, 16.x–19.0): release, units, a component placement map, nets, footprints, padstacks. Schematic wires, board outline and routing are not drawn. Specctra `.dsn` and Eagle `.brd` files are named as such |
+|  | KiCad | `.kicad_sch` `.kicad_pcb` `.kicad_mod` `.kicad_sym` `.kicad_pro` `.kicad_wks` | Own S-expression parser + SVG renderer (KiCad 6–10, KiCad's newstroke stroke font): schematics, boards (layer toggles, front/back flip), footprints, symbol libraries, project summary, tooltips for pads, pins and nets. With the project folder: hierarchical sheet navigation and custom drawing sheets |
+|  | EPLAN Electric P8 | `.edz` `.zw1` `.elk` `.ell` `.elr` `.els` `.ela` `.elp` `.elx` `.zx1` `.ema` `.emp` | Own 7z (LZMA/LZMA2) and ZIP reader: EDZ part data, pictures and PDF documents, **macro graphics** (PXF: lines, arcs, curves, text, per variant), project backups with properties, page descriptions, **parts list**, pictures and contents tree, link files + the 📁 project folder (`.edb`) |
+| **로봇 · 시뮬레이션** / Robotics & simulation | Robot descriptions (ROS) | `.urdf` `.xacro` | Own XML reader + xacro processor (ROS 2 xacro 2.x rules, safe expression evaluator without eval) + three.js: kinematic tree, primitive shapes, origins and materials, all six joint types, limits, mimic, joint sliders, visual/collision/frame/joint-axis toggles. Also opens `.urdf.xacro`. Meshes and `xacro:include` files load from companion files |
+|  | Gazebo worlds and models (SDFormat) | `.sdf` `.world` | Own SDFormat 1.4–1.11 reader + the robot scene (three.js): worlds with many models, `<include>` (merge too), nested models, frames, `relative_to` and `placement_frame`, primitives (cone too), meshes, polylines, heightmaps and roads, materials (PBR metal and specular workflows, Gazebo/* materials), all nine joint types (ball, universal, screw, gearbox too). **Sensors** drawn by kind (camera, depth, RGB-D, thermal, segmentation and logical camera frustums, lidar fans with their vertical layers, sonar cone, IMU, GNSS, altimeter, magnetometer, force-torque and contact markers) with a sensor table (type, rate, topic, noise, link); **lights** (directional rays, spot cones, point ranges) with a light table; world settings (physics profiles, gravity, magnetic field, atmosphere, wind, scene, geodetic origin, the GUI camera as the opening view); **actors** walking their scripted trajectories (play, time slider); populations (grid, random, uniform, linear; 1,000 clones stay responsive); saved `<state>` poses; inertia toggle (centre of mass + equivalent box); plugin parameter tree; Gazebo Classic vs Gazebo Sim detection; a searchable contents tree linked to the 3D selection; a count of elements not drawn. Chemistry SD files open through the [field menu](#field-menu), binary `.sdf` files as file info |
+|  | OpenUSD (Isaac Sim) | `.usd` `.usda` `.usdc` `.usdz` | three.js USD loader (incl. binary USDC) + own USDA parser and stage composition (sublayers, references, payloads, variants): 3D view (upAxis, metersPerUnit), prim tree with search, physics (articulations, rigid bodies, colliders, joint limits, drives, PhysX), stage metadata; external layers and textures via 📁 |
+|  | ROS logs (rosbag) | `.bag` `.mcap` `.db3` `.db3.zstd` `.mcap.zstd` | Own readers: ROS 1 bag (uncompressed, bz2 and lz4 chunks), MCAP (lz4 and zstd chunks; ros1, CDR, JSON and Protobuf messages), ROS 2 rosbag2 SQLite (pre-Iron bags without stored definitions are decoded with built-in message definitions). Panels by message type: time-series charts of numeric fields, image, compressed image and depth playback (H.264 via WebCodecs), LaserScan, PointCloud2 in 3D, path and odometry trajectories, OccupancyGrid maps, tf tree, log and message tables. **Synchronized playback** on one timeline (play, step, speed, seek; clicking a chart or table row seeks). The File Preview panel reads by range and opens bags of several GB. Message definitions are read in `.msg` form and as ROS 2 IDL; whole-file zstd `.db3.zstd` and `.mcap.zstd` are decompressed in memory (up to 2 GiB). Multi-GB bags: the [Large File extension](https://github.com/hangams84/orca-file-preview-largefile-extention) writes a summary MCAP under 45 MB (whole-duration overview, time window, topic selection, split rosbag2 folders merged) that opens in this preview |
+| **시뮬레이션 · 동역학** / Simulation & dynamics | MuJoCo (MJCF) | `.mjcf` `.xml` | Own MJCF reader + the robot scene (three.js): body tree, defaults and classes (`<default>`), every geom type, `<include>`, meshes and textures via 📁, joint sliders, keyframes, actuator, sensor, tendon, equality and contact tables. Nothing is simulated |
+|  | MATLAB Simulink | `.slx` `.mdl` | Own reader (SLX packages, text MDL): block diagrams as SVG, subsystem navigation with a breadcrumb, block inspector (parameters), solver settings, thumbnail. Stateflow charts are listed, not drawn. Nothing in the model runs |
+|  | Adams | `.adm` | Own Adams/Solver dataset reader: parts, markers, joints, motions and forces, GRAPHICS shapes in 3D, joint sliders and tables. Expressions (`FUNCTION=`) are not evaluated. Adams View binaries (`.bin` in the File Preview panel) show file facts only |
+|  | RecurDyn | `.rdyn` | File facts only (container, version strings, embedded pictures): the layout is not published |
+|  | CoppeliaSim | `.ttt` `.ttm` | Own reader: header facts, object tree, thumbnail, shape meshes where they can be recovered. Joints are shown as fixed frames |
+|  | Webots | `.wbt` `.proto` | Own reader + the robot scene: scene tree, joints with limits, devices (cameras, lidars, sensors), DEF/USE, local PROTOs expanded via 📁, missing or web PROTOs as labelled placeholder boxes. PROTO template code is not run |
+|  | Protocol Buffers · XML | `.proto` `.xml` | Protocol Buffers schema tree (package, messages, fields, oneofs, enums, services); a generic XML element tree with search. Other formats with the same suffix: [field menu](#field-menu) |
+| **게임 엔진** / Game engines | Unity | `.unity` `.prefab` `.asset` `.mat` `.anim` `.controller` `.meta` `.unitypackage` | Own Unity YAML reader: hierarchy with inspector, 3D layout of transforms (built-in primitives, material colours, prefab instances), materials, animation curve plots, state machine diagram, `.meta` importer settings, binary SerializedFile header/types/objects, package file tree with preview images and contained assets that open in place; real meshes from FBX, OBJ, DAE and glTF model files (📁 or inside the package; sub-mesh chosen by the `.meta` fileID) |
+|  | Unreal Engine | `.uasset` `.umap` `.uproject` `.uplugin` | Own package reader (UE4 and UE5 editor-saved files): package summary, thumbnails, names/imports/exports tables, actors in a level, soft references, asset registry; project/plugin descriptors (modules, plugins). Cooked packages and IoStore are reported only |
+| **데이터 · AI** / Data & AI | AI models (PyTorch) | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` | Own pickle interpreter that **never runs code**: state_dict, whole pickled modules, TorchScript, torch.export, Lightning checkpoints, legacy pickles, safetensors. Seven views (**operator graph**, module tree, layer table, parameter map, inferred architecture diagram, **tensor inspector**, checkpoint info) and SVG/PNG/JSON/Markdown export. The File Preview panel reads files in byte ranges, so it opens multi-GB files as well as bin and pkl files recognized by content |
+|  | AI models (ONNX, TFLite, GGUF, Keras, NumPy) | `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` | Shown in the same views: operator graphs for ONNX, TFLite and Keras, GGUF metadata and quantized tensor values (Q4_K and more), HDF5 and NumPy arrays. ONNX external data via the 📁 folder |
+|  | NumPy data views | `.npy` `.npz` | Depth maps and 2-D arrays as colour-mapped images (value range, 0/NaN as invalid, hover readout); RGB(A) images; N×3+ point clouds; D×H×W voxels with a cut slider and slices (next to the tensor views) |
+|  | Point clouds | `.pcd` `.las` `.laz` (and point-only `.ply`) | Own PCD (ascii, binary, binary_compressed) and LAS 1.0–1.4 readers + laz-perf (WebAssembly): colour by RGB, elevation, intensity, ASPRS class, return number, GPS time or extra fields; point size; header, VLRs, CRS and field statistics; large clouds subsampled uniformly |
+|  | Voxels | `.vox` | MagicaVoxel: voxel meshes with hidden faces culled; palette, scene placements, materials and layers |
+|  | Map / GIS data | `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Own readers + proj4 (coordinate systems) + sql.js (GeoPackage): vector map by layer (pan/zoom, graticule, scale bar), attribute popup on click, sortable and filterable attribute table, GPX elevation profile, Korean CRSs (EPSG:5186 …), CP949 attributes, QGIS project layers and styles. Shapefile side files and QGIS data via 📁. No basemap (no network) |
+| **화학** / Chemistry | PDB · PDBQT | `.pdb` `.pdbqt` | Own reader: models, chains, HELIX/SHEET secondary structure, bonds from CONECT records or atom distances, B-factors. PDBQT: partial charges, AutoDock atom types, torsion tree, Vina poses with their binding affinity. Binary Microsoft debug-symbol `.pdb` files show file facts |
+|  | MOL2 | `.mol2` | Tripos MOL2 with several molecules: atom types, partial charges, bond orders, residues |
+|  | MDL molfile · SD file | `.mol` `.sdf` | V2000 and V3000 molfiles, SD files with data items (record table). `.sdf` is told apart from Gazebo SDFormat with the [field menu](#field-menu) |
+|  | SMILES | `.smi` `.smiles` | Own SMILES parser with a 2D structure layout (coordinates generated) |
+| **의료 영상** / Medical imaging | DICOM | `.dcm` | Own reader: explicit and implicit VR, big endian, deflated, sequences, private tags, character sets (Korean too), multi-frame and enhanced objects. Transfer syntaxes decoded: uncompressed (LE, BE), deflated, RLE lossless, JPEG baseline, JPEG lossless (JPEG 2000, JPEG-LS, HTJ2K and MPEG show the header and a message). Series assembled from the 📁 folder in slice-position order (series picker), DICOMDIR tree. The File Preview panel also opens `DICOMDIR` and extension-less DICOM files |
+|  | NIfTI · ANALYZE | `.nii` `.nii.gz` | NIfTI-1/2, every datatype, sform/qform orientation, 4D/5D. The File Preview panel also opens `.hdr`/`.img` pairs (NIfTI, ANALYZE 7.5) |
+|  | NRRD | `.nrrd` `.nhdr` | Attached and detached data (`.nhdr` + its data file via 📁); raw, gzip, bzip2, ascii and hex encodings |
+|  | MetaImage | `.mha` `.mhd` | Single-file `.mha`; `.mhd` + its `.raw`/`.zraw` data file (via 📁) |
 
 ## 검증 라운드 요약 / Verification rounds
 
@@ -511,14 +552,19 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 ## 구조 / Architecture
 
 ```text
-plugin/                     # 배포되는 Orca 플러그인 (orca-plugin.json, editor/, vendor/)
-  editor/main.ts            # 확장자 → 렌더러 디스패처, 파일 변경 시 재렌더
-  editor/core/              # 툴바, 줌/핀치, 인코딩 감지, i18n
+plugin/                     # 배포되는 Orca 플러그인 (orca-plugin.json, editor/, panel/, vendor/)
+  editor/main.ts · app.ts   # 확장자 · 내용 판별 → 렌더러 디스패처, 분야 메뉴, 파일 변경 시 재렌더
+  editor/core/              # 툴바, 줌/핀치, 인코딩 감지, i18n, 분야 정의(fields.ts), Rust 코어 로더(wasm.ts)
   editor/renderers/*.ts     # 형식별 렌더러 (지연 로딩)
-  vendor/                   # esbuild 로 번들한 서드파티 ESM (네트워크 없음)
-samples/                    # 테스트 픽스처 (tools/make-samples.py)
+  panel/                    # File Preview 패널 (큰 파일 · 작업 공간 밖 파일, 범위 읽기)
+  vendor/                   # esbuild 로 번들한 서드파티 ESM과 fpcore.wasm (네트워크 없음)
+rust/fpcore/                # Rust 계산 코어 (tools/build-rust.mjs → WebAssembly)
+largefile-plugin/           # Large File 확장 (별도 플러그인)
+dwg-plugin/                 # File Preview DWG (별도 플러그인, GPL)
+installer/                  # Windows · macOS · Linux 설치 스크립트
+samples/                    # 테스트 픽스처 · 샘플 갤러리
 tools/harness/              # Orca 유사 CSP + 모의 호스트 브라우저 하네스 (Playwright)
 tools/verify.mjs            # 검증 라운드 실행기
-tools/build-docs.mjs        # 이 문서 생성기
+tools/build-docs.mjs        # 이 문서 생성기 (지원 형식 표는 README에서 읽음)
 docs/evidence/              # 라운드별 스크린샷 · 결과 · 차트
 ```

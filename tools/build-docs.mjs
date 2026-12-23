@@ -13,19 +13,38 @@ const DOCS = join(ROOT, 'docs')
 const EV = join(DOCS, 'evidence')
 mkdirSync(join(EV, 'charts'), { recursive: true })
 
-const FORMATS = [
-  ['.docx', 'Word', 'docx-preview (Apache-2.0) + JSZip', 'Pages or reading mode (default on phones), table styles, images, lists, safe links, font aliases'],
-  ['.doc', 'Word 97-2003', 'Own OLE/CFB + piece-table parser', 'Paragraphs, runs, tables, page breaks, pictures; .doc saved as RTF/HTML/DOCX detected'],
-  ['.pptx', 'PowerPoint', 'Own OOXML renderer (fflate)', 'Positioned text, theme colours, shapes, pictures, tables, notes, lazy slides'],
-  ['.ppt', 'PowerPoint 97-2003', 'Own CFB record parser', 'Master text styles, per-slide text and pictures, notes'],
-  ['.xlsx .xlsm .xls .ods', 'Spreadsheets', 'SheetJS CE 0.20.3 in a Web Worker', 'Sheet picker, merges, formatted values, formula fallback, virtual rows (20k cap)'],
-  ['.pdf', 'PDF', 'pdf.js 6.5 legacy build (Apache-2.0)', 'Lazy pages, text layer, page navigation, zoom, CJK cMaps, password prompt'],
-  ['.gif .bmp', 'Images', 'Browser decoder', 'Animated GIF (pause where supported), fit / zoom / pinch, backgrounds'],
-  ['.svg', 'SVG', 'Browser <img> (scripts never run)', 'Zoom, backgrounds, source view'],
-  ['.html .htm .xhtml', 'HTML', 'DOMPurify + sandboxed iframe', 'Sanitised preview, source view, links confirmed before opening'],
-  ['.csv .tsv', 'Tables', 'Own RFC 4180 parser', 'Encoding + delimiter detection, header toggle, sort, filter, raw view'],
-  ['.txt .log', 'Text', 'Own', 'Encoding detection (UTF-8/16, EUC-KR, …), line numbers, wrap']
-]
+// The format list comes from the READMEs ("Details by format"), so this document cannot fall behind them:
+// field names from README.md (Korean) and README.en.md, one row per format from the English detail tables.
+const readmeEn = readFileSync(join(ROOT, 'README.en.md'), 'utf8')
+const readmeKo = readFileSync(join(ROOT, 'README.md'), 'utf8')
+const fieldNames = (text) => [...text.matchAll(/<details><summary><b>([^<]+)<\/b>/g)].map((m) => m[1])
+const fieldsKo = fieldNames(readmeKo)
+const FIELDS = readmeEn
+  .split('<details><summary><b>')
+  .slice(1)
+  .map((block, i) => {
+    const en = block.slice(0, block.indexOf('</b>'))
+    const rows = block
+      .slice(0, block.indexOf('</details>'))
+      .split('\n')
+      .filter((l) => l.startsWith('| ') && !l.startsWith('| Format |') && !l.startsWith('| ---'))
+      .map((l) => l.slice(2, -2).split(' | '))
+      .filter((c) => c.length >= 3)
+      .map(([format, exts, ...rest]) => ({ format, exts, what: rest.join(' | ') }))
+    return { ko: fieldsKo[i] ?? en, en, rows }
+  })
+const formatCount = FIELDS.reduce((n, f) => n + f.rows.length, 0)
+// Every extension the plugin registers must appear in the table.
+const manifest = JSON.parse(readFileSync(join(ROOT, 'plugin', 'orca-plugin.json'), 'utf8'))
+const registered = new Set(
+  (manifest.contributes?.customEditors ?? []).flatMap((e) => e.extensions ?? [])
+)
+const listed = new Set(FIELDS.flatMap((f) => f.rows.flatMap((r) => [...r.exts.matchAll(/`(\.[^`]+)`/g)].map((m) => m[1]))))
+const missing = [...registered].filter((x) => x && !listed.has(x))
+if (!FIELDS.length || missing.length) {
+  console.error(`build-docs: ${FIELDS.length} fields read from README.en.md; registered but not listed: ${missing.join(' ') || '-'}`)
+  process.exit(1)
+}
 
 const rounds = existsSync(EV)
   ? readdirSync(EV)
@@ -136,10 +155,12 @@ const issueChart = rounds.length
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, '<br>')
 const md = []
 md.push('# File Preview for Orca — 개발 문서 / Development docs', '')
-md.push('Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이언트에서 Office·PDF·텍스트·이미지 파일을 **읽기 전용으로 미리보기** 하는 Orca 플러그인입니다.', '')
+md.push('Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이언트에서 문서 · 이미지 · 3D/CAD · 전자 설계 · 로봇/시뮬레이션 · 게임 엔진 · 데이터/AI · 화학 · 의료 영상 파일을 **읽기 전용으로 미리보기** 하는 Orca 플러그인입니다.', '')
 md.push('> HTML 버전: [index.html](index.html) · 원본 증빙 자료: [evidence/](evidence/)', '')
-md.push('## 지원 형식 / Supported formats', '', '| 확장자 | 종류 | 엔진 | 기능 |', '| --- | --- | --- | --- |')
-for (const f of FORMATS) md.push(`| ${f[0]} | ${f[1]} | ${f[2]} | ${f[3]} |`)
+md.push('## 지원 형식 / Supported formats', '')
+md.push(`${FIELDS.length}개 분야, ${formatCount}개 형식 / ${FIELDS.length} fields, ${formatCount} formats. 같은 확장자를 여러 분야가 쓰면(\`.sdf\` \`.xml\` \`.proto\` \`.mdl\` \`.bin\`) 미리보기 도구 막대의 분야 메뉴로 고릅니다 / Suffixes shared by several fields are switched with the preview's field menu ([README](../README.en.md#field-menu)).`, '')
+md.push('| 분야 / Field | 형식 / Format | 확장자 / Extensions | 엔진 · 기능 / Engine · what you see |', '| --- | --- | --- | --- |')
+for (const f of FIELDS) for (const [i, r] of f.rows.entries()) md.push(`| ${i ? '' : `**${f.ko}** / ${f.en}`} | ${r.format} | ${r.exts} | ${r.what} |`)
 md.push('')
 md.push('## 검증 라운드 요약 / Verification rounds', '')
 if (rounds.length) {
@@ -194,7 +215,26 @@ if (areas.length) {
   md.push('')
 }
 md.push('## 구조 / Architecture', '')
-md.push('```text', 'plugin/                     # 배포되는 Orca 플러그인 (orca-plugin.json, editor/, vendor/)', '  editor/main.ts            # 확장자 → 렌더러 디스패처, 파일 변경 시 재렌더', '  editor/core/              # 툴바, 줌/핀치, 인코딩 감지, i18n', '  editor/renderers/*.ts     # 형식별 렌더러 (지연 로딩)', '  vendor/                   # esbuild 로 번들한 서드파티 ESM (네트워크 없음)', 'samples/                    # 테스트 픽스처 (tools/make-samples.py)', 'tools/harness/              # Orca 유사 CSP + 모의 호스트 브라우저 하네스 (Playwright)', 'tools/verify.mjs            # 검증 라운드 실행기', 'tools/build-docs.mjs        # 이 문서 생성기', 'docs/evidence/              # 라운드별 스크린샷 · 결과 · 차트', '```', '')
+md.push(
+  '```text',
+  'plugin/                     # 배포되는 Orca 플러그인 (orca-plugin.json, editor/, panel/, vendor/)',
+  '  editor/main.ts · app.ts   # 확장자 · 내용 판별 → 렌더러 디스패처, 분야 메뉴, 파일 변경 시 재렌더',
+  '  editor/core/              # 툴바, 줌/핀치, 인코딩 감지, i18n, 분야 정의(fields.ts), Rust 코어 로더(wasm.ts)',
+  '  editor/renderers/*.ts     # 형식별 렌더러 (지연 로딩)',
+  '  panel/                    # File Preview 패널 (큰 파일 · 작업 공간 밖 파일, 범위 읽기)',
+  '  vendor/                   # esbuild 로 번들한 서드파티 ESM과 fpcore.wasm (네트워크 없음)',
+  'rust/fpcore/                # Rust 계산 코어 (tools/build-rust.mjs → WebAssembly)',
+  'largefile-plugin/           # Large File 확장 (별도 플러그인)',
+  'dwg-plugin/                 # File Preview DWG (별도 플러그인, GPL)',
+  'installer/                  # Windows · macOS · Linux 설치 스크립트',
+  'samples/                    # 테스트 픽스처 · 샘플 갤러리',
+  'tools/harness/              # Orca 유사 CSP + 모의 호스트 브라우저 하네스 (Playwright)',
+  'tools/verify.mjs            # 검증 라운드 실행기',
+  'tools/build-docs.mjs        # 이 문서 생성기 (지원 형식 표는 README에서 읽음)',
+  'docs/evidence/              # 라운드별 스크린샷 · 결과 · 차트',
+  '```',
+  ''
+)
 writeFileSync(join(DOCS, 'README.md'), md.join('\n'))
 
 // ---- HTML ----
@@ -284,11 +324,10 @@ details summary { cursor: pointer; color: var(--accent); }
 </style></head>
 <body><button class="toggle" id="theme" type="button">◐</button><main>
 <h1>File Preview for Orca</h1>
-<p class="lead">Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이언트에서 Office · PDF · 텍스트 · 이미지 파일을 읽기 전용으로 미리보기 하는 플러그인 — 개발 및 검증 기록</p>
+<p class="lead">Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이언트에서 문서 · 이미지 · 3D/CAD · 전자 설계 · 로봇/시뮬레이션 · 게임 엔진 · 데이터/AI · 화학 · 의료 영상 파일을 읽기 전용으로 미리보기 하는 플러그인 — 개발 및 검증 기록</p>
 <h2>지원 형식</h2>
-<table><thead><tr><th>확장자</th><th>종류</th><th>엔진</th><th>기능</th></tr></thead><tbody>
-${FORMATS.map((f) => `<tr><td><code>${h(f[0])}</code></td><td>${h(f[1])}</td><td>${h(f[2])}</td><td>${h(f[3])}</td></tr>`).join('')}
-</tbody></table>
+<p>${FIELDS.length}개 분야, ${formatCount}개 형식. 같은 확장자를 여러 분야가 쓰면(<code>.sdf</code> <code>.xml</code> <code>.proto</code> <code>.mdl</code> <code>.bin</code>) 미리보기 도구 막대의 분야 메뉴로 고릅니다.</p>
+${FIELDS.map((f) => `<details${f === FIELDS[0] ? ' open' : ''}><summary>${h(f.ko)} / ${h(f.en)} (${f.rows.length})</summary><table><thead><tr><th>형식</th><th>확장자</th><th>엔진 · 기능</th></tr></thead><tbody>${f.rows.map((r) => `<tr><td>${h(r.format)}</td><td>${r.exts.split(/\s+/).filter((x) => x.startsWith('`')).map((x) => `<code>${h(x.replace(/`/g, ''))}</code>`).join(' ')}</td><td>${h(r.what)}</td></tr>`).join('')}</tbody></table></details>`).join('\n')}
 <h2>검증 라운드</h2>
 ${rounds.length ? `<div class="charts"><img src="${passChart}" alt="pass rate per round"><img src="${issueChart}" alt="issues per round"></div>` : '<p>아직 실행된 검증 라운드가 없습니다.</p>'}
 ${roundHtml}
