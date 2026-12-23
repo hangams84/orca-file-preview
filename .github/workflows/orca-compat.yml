@@ -239,6 +239,10 @@ jobs:
             node tools/ci-report.mjs artifacts --out "$RUNNER_TEMP/ci-results.md" --readme README.md --run-url "$RUN_URL"
             git add README.md
             git diff --cached --quiet && { echo "README unchanged"; exit 0; }
+            # A re-run of the same run only moves the timestamp on its own header line.
+            if ! git diff --cached -U0 README.md | grep -E '^[-+]([^-+]|$)' | grep -qvF "$RUN_URL"; then
+              echo "README unchanged apart from this run's timestamp"; exit 0
+            fi
             git commit --quiet -m "CI: Orca compatibility results [skip ci]"
             git push origin HEAD:main && exit 0
             echo "push lost a race (attempt $attempt), retrying on the new main"; sleep $((attempt * 5))
