@@ -330,7 +330,8 @@ for (const [file, first, other] of [
 {
   const name = 'ko-light'
   const { page, errors, outside } = await open('vina-out.pdbqt', { theme: 'light', locale: 'ko' })
-  const tb = await text(page, '.fp-toolbar')
+  // innerText of a <select> holds its option text in Chromium but not in WebKit: add the chosen labels explicitly
+  const tb = `${await text(page, '.fp-toolbar')} ${await page.evaluate(() => [...document.querySelectorAll('.fp-toolbar select')].map((x) => x.selectedOptions[0]?.textContent ?? '').join(' '))}`
   record(`${name}: Korean toolbar, poses with affinity`, /공-막대|원소 색/.test(tb) && /kcal\/mol/.test(tb), tb.slice(0, 120))
   await page.click('.fp-toolbar button[data-chem-view="table"]')
   const kinds = await page.evaluate(() => [...document.querySelectorAll('.chem-table-bar select option')].map((o) => o.value))
