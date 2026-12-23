@@ -45,6 +45,7 @@ Guide illustré, exécutables et scripts, mise à jour et suppression : [Install
 | Données et IA | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Graphes d’opérateurs et inspecteur de tenseurs sans exécuter de code ; tableaux, cartes de profondeur, nuages de points, voxels, cartes SIG |
 | Chimie | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | Protéines et molécules en 3D (boules et bâtonnets, cartoon …), formules développées 2D, poses de docking, tableaux d’atomes/résidus/liaisons, formule brute et masse molaire |
 | Imagerie médicale | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | Séries DICOM, volumes NIfTI, NRRD et MetaImage en trois plans orthogonaux et en 3D, fenêtrage (window/level), mesures, table des tags DICOM |
+| Impression 3D et CNC | `.gcode` `.g` `.gco` `.bgcode` `.gcode.3mf` `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Trajectoires G-code par couche, colorées par type, vitesse ou outil, avec une simulation lecture/défilement liée au code ; plateaux de 3MF tranchés ; projets de trancheur ; programmes CNC (Fanuc/ISO, LinuxCNC, Sinumerik) avec outils, cycles et temps d’usinage |
 | Inspecteur générique | Tous les formats ci-dessus · fichiers illisibles | Identification du format, taille, entropie, vidage hexadécimal, chaînes |
 | **Panneau File Preview** | Tous les formats ci-dessus | Un panneau de la barre latérale droite pour les gros fichiers et ceux hors d’un espace de travail ([Fichiers volumineux](#fichiers-volumineux)) |
 
@@ -55,6 +56,8 @@ boutons, ajustement à la largeur sur téléphone, actualisation automatique qua
 STEP/IGES/BREP, OBJ et les autres formats 3D textuels, les fichiers de molécules (PDB, MOL2, SMILES …), les modèles MuJoCo, Webots et
 Adams, les en-têtes NRRD et MetaImage, ainsi que les `.doc` enregistrés en RTF/HTML et les `.xls` XML. Le plugin enregistre des
 éditeurs de texte pour ces fichiers, qui s’ouvrent donc dans l’aperçu par défaut. Les formats qu’Orca ouvre lui-même font exception ([Limites](#limites)).
+
+**Le G-code et les programmes CNC** sont aussi du texte et s’ouvrent directement dans l’aperçu ; la visionneuse les distingue d’OBJ et des autres formats 3D texte par leur contenu.
 
 ### Détails par format
 
@@ -194,6 +197,19 @@ orientation, histogramme) ; table des tags avec recherche (dictionnaire de 2 434
 
 </details>
 
+<details><summary><b>Impression 3D et CNC</b> — G-code · G-code binaire · 3MF tranché · programmes CNC</summary>
+
+| Format | Extensions | Moteur · ce que vous voyez |
+| --- | --- | --- |
+| G-code (imprimantes 3D) | `.gcode` `.g` `.gco` | Interpréteur maison : G0/G1, arcs G2/G3 (I/J et R), positions et extrusion absolues et relatives (G90/G91, M82/M83, G92), pouces/mm, rétraction firmware (G10/G11), changements d’outil. Couches d’après les commentaires du trancheur ou Z ; types de ligne d’après les commentaires du trancheur (styles PrusaSlicer, Cura, Simplify3D et Bambu Studio/OrcaSlicer). Couleurs par type, vitesse, hauteur de couche, largeur, extrudeur, ventilateur, température ou couche ; déplacements affichés ou masqués ; curseurs de plage de couches ; simulation lecture/défilement liée dans les deux sens au listing du code (clic sur une ligne ou sur la trajectoire) ; vignettes intégrées (PNG, JPG, QOI), réglages du trancheur et statistiques |
+| G-code binaire | `.bgcode` | Lecteur maison du format G-code binaire : décompression heatshrink et MeatPack, contrôle CRC, métadonnées et vignettes ; dessiné comme le G-code |
+| 3MF tranché | `.gcode.3mf` | Le G-code de chaque plateau (`Metadata/plate_N.gcode`) avec un sélecteur de plateau, les images des plateaux et les couleurs de filament des informations de tranchage |
+| Programmes CNC | `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Interpréteur maison avec détection du dialecte : Fanuc/ISO (numéros O, sous-programmes M98/M99, variables de macro avec IF/GOTO/WHILE, cycles fixes G73/G81–G89 développés, programmes de tour), LinuxCNC (sous-programmes et boucles o-word, paramètres numérotés et nommés, expressions), Sinumerik (paramètres R, variables DEF, IF/FOR/WHILE/REPEAT, arcs CR=, frames TRANS/ROT, CYCLE81–89 développés, autres cycles en repères). Rapides et passes d’usinage dans leurs propres couleurs, arcs en G17/G18/G19, décalages d’origine, pouces/mm, liste d’outils avec une couleur par outil, encombrement d’usinage, temps de cycle, listing du code coloré, curseur d’avancement et un avertissement pour chaque mot non dessiné. Un fichier `.nc` contenant des données NetCDF affiche ses dimensions, variables et attributs |
+
+**Projets de trancheur** (`.3mf` de Bambu Studio, OrcaSlicer et PrusaSlicer ; la ligne de 3D et CAO) : plateaux avec leur plateau d’impression (sélecteur de plateau, tous les plateaux), objets avec leurs pièces, modificateurs, pièces négatives et bloqueurs de supports, attribution des extrudeurs et couleurs peintes (le filament dominant de chaque triangle), filaments, résumé des réglages d’impression et vignettes des plateaux. Les fichiers 3MF Production Extension (composants dans `3D/Objects/*.model`) sont assemblés. `.mpt` n’a pas de propriétaire documenté : il est lu comme un programme G-code ISO et le dialecte est déduit du contenu. Les temps de cycle CNC supposent une vitesse rapide de 5 000 mm/min.
+
+</details>
+
 ### Menu des domaines
 
 Quand plusieurs domaines utilisent le même suffixe, l’aperçu ouvre le domaine que suggère le contenu et propose les autres dans la liste
@@ -216,6 +232,8 @@ l’extension Large File, un plugin distinct.
 | Onglet d’éditeur d’Orca | jusqu’à 50 Mo | le fichier est ouvert tel quel |
 | **Panneau File Preview** (barre latérale droite) | jusqu’à 1 Go · sans limite pour les formats lus par plages (bags ROS, modèles d’IA) | les mêmes moteurs de rendu ; seules les plages d’octets nécessaires sont lues |
 | [Extension Large File](https://github.com/hangams84/orca-file-preview-largefile-extention) (plugin distinct) | plusieurs Go | écrit un aperçu d’au plus 45 Mo (MCAP de synthèse, 3D simplifiée…) et l’ouvre |
+
+Le G-code et les programmes CNC s’ouvrent quelle que soit leur taille dans le panneau File Preview : le fichier est lu par plages, les petits mouvements consécutifs sont fusionnés et le listing du code garde les 50 000 premières et les 20 000 dernières lignes.
 
 Les fichiers STEP peuvent aussi être compressés avec gzip et ouverts en `.stpz` (un STEP se réduit généralement d’un facteur 5 à 8) : `gzip -c model.step > model.stpz`.
 
@@ -348,6 +366,7 @@ s’exécutent dans un module Rust compilé en WebAssembly, `fpcore.wasm` (sourc
   - Simulation et dynamique : aucun modèle n’est simulé. Les diagrammes Stateflow de Simulink sont seulement listés, les modèles PROTO de Webots ne sont pas
     exécutés, et les binaires Adams View (`.bin`) et RecurDyn (`.rdyn`) n’affichent que les informations de fichier. Les articulations CoppeliaSim sont affichées
     comme des repères fixes ; le format `.ttt`/`.ttm` a été reconstitué à partir de la bibliothèque open source et n’a pas été vérifié sur des fichiers enregistrés par CoppeliaSim.
+  - Impression 3D et CNC : la compensation de rayon d’outil (G41/G42), les axes rotatifs et les cycles d’ébauche de tournage (G70–G76, autres cycles Sinumerik) ne sont pas calculés ; la trajectoire programmée ou un repère est dessiné, avec un avertissement. Les triangles peints d’un 3MF affichent leur couleur dominante, pas le motif peint à l’intérieur. Le G-code binaire chiffré n’est pas dessiné ; programmes Heidenhain : droites et cercles seulement.
 - **Couverture des tests** : les clients mobiles ont été testés avec le banc de test navigateur (profils téléphone, WebKit, mode moteur ancien), pas sur des appareils physiques.
   Les lecteurs MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim et Webots n’ont été testés qu’avec des exemples synthétiques produits par des scripts, pas encore
   avec des fichiers enregistrés par ces outils. Les exemples de chimie et d’imagerie médicale sont eux aussi synthétiques (les images médicales sont des fantômes, sans données de patient).

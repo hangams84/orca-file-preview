@@ -436,6 +436,29 @@ const GROUPS = [
       ['medical/phantom-gzip.nrrd', 'NRRD (gzip 인코딩)'],
       ['medical/phantom.mha', 'MetaImage (.mha)']
     ]
+  },
+  {
+    id: 'print', title: '3D 프린팅 · CNC · 3D printing and CNC (G-code · bgcode · 3MF · NC)',
+    intro: 'G 코드는 레이어별 공구 경로를 기능·속도·공구 색으로 그리고, 코드 목록과 연결된 재생/탐색 시뮬레이션을 제공합니다. ' +
+      '슬라이서 3MF 프로젝트는 플레이트·객체·필라멘트를, CNC 프로그램은 방언(Fanuc·LinuxCNC·Sinumerik)을 알아보고 공구·사이클·가공 시간을 보여 줍니다. ' +
+      '모든 샘플은 `tools/make-print-samples.mjs`가 만든 합성 파일입니다.',
+    items: [
+      ['print/calibration-cube.gcode', 'PrusaSlicer 형식 큐브 — 레이어·기능 주석, PNG·QOI 미리보기 그림'],
+      ['print/two-colour-part.gcode', 'Bambu Studio/OrcaSlicer 형식 2색 출력 — 공구 교환, 프라임 타워, 원호'],
+      ['print/spiral-vase.gcode', 'Cura 형식 나선 꽃병 (Z가 계속 오름)'],
+      ['print/arcs-retract.g', '주석 없는 G 코드 — I/J·R 원호, 펌웨어 리트랙션'],
+      ['print/bracket-inch.gco', 'Simplify3D 형식, 인치 단위'],
+      ['print/sample.bgcode', '바이너리 G 코드 (heatshrink · MeatPack)'],
+      ['print/sliced-plates.gcode.3mf', '슬라이스된 3MF — 플레이트 2개의 G 코드'],
+      ['print/multi-plate-project.3mf', '슬라이서 프로젝트 — 플레이트 2개, 부품·수정자·빼기 부품, 칠한 색'],
+      ['print/volume-ranges-project.3mf', 'PrusaSlicer 형식 프로젝트 — 볼륨 범위, 다색 칠'],
+      ['cnc/pocket-subs.ngc', 'LinuxCNC — o-word 서브루틴, while 반복, 이름 매개변수, G18/G19 원호'],
+      ['cnc/drill-plate.nc', 'Fanuc — 고정 사이클 G81/G83/G73, M98 보조 프로그램, 매크로 반복'],
+      ['cnc/face-contour.mpf', 'Sinumerik — R 매개변수, CR= 원호, TRANS/AROT, CYCLE81/83'],
+      ['cnc/lathe-shaft.nc', 'Fanuc 선반 — X 지름 지령, G71/G70/G76 표시점'],
+      ['cnc/adapter.mpt', '`.mpt` ISO 밀링 프로그램'],
+      ['cnc/climate-grid.nc', '같은 확장자의 NetCDF 데이터 — 차원·변수·속성']
+    ]
   }
 ]
 
@@ -444,6 +467,7 @@ const FOLDERS = [
   ['aimodel', 'PyTorch(.pt·.pth·.pt2)·safetensors 모델과 손상 파일'],
   ['cad2d', 'DXF 개체 종류별 도면 (선·곡선, 폴리선, 블록, 치수, 해치 등)'],
   ['chem', 'PDB·PDBQT·MOL2·MOL·SDF·SMILES 분자 파일과 손상 파일 (`tools/chem/make-chem-samples.mjs`)'],
+  ['cnc', 'CNC 프로그램 (Fanuc·LinuxCNC·Sinumerik·.mpt·.tap·.cnc), NetCDF .nc, 손상 파일 (`tools/make-print-samples.mjs`)'],
   ['companions', '참조 파일(텍스처·외부 버퍼·XREF·ROS 패키지)이 필요한 모델 — 📁 버튼이나 끌어 놓기로 폴더를 지정'],
   ['diagram', 'draw.io·Visio 기능별 다이어그램'],
   ['dwg', 'DWG R14–2018 도면 (별도 DWG 플러그인용)'],
@@ -455,6 +479,7 @@ const FOLDERS = [
   ['hangul-truth', '쪽·줄 나눔 검증용 HWP/HWPX'],
   ['kicad-project', '계층 시트가 있는 KiCad 프로젝트'],
   ['medical', 'DICOM(시리즈 폴더, DICOMDIR, 전송 구문별)·NIfTI·ANALYZE·NRRD·MetaImage 합성 팬텀 (`tools/make-medical-samples.py`)'],
+  ['print', '3D 프린터 G 코드·바이너리 G 코드·슬라이서 3MF와 손상 파일 (`tools/make-print-samples.mjs`)'],
   ['pptx-images', '이미지 형식·배치별 PowerPoint·Word 문서'],
   ['sw-assembly', '여러 부품을 참조하는 SolidWorks 어셈블리·도면'],
   ['sim', 'MuJoCo 모델이 참조하는 메시·include 파일과 Webots 로컬 PROTO (📁로 지정)'],

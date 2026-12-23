@@ -45,6 +45,7 @@ Orca **1.4.252** 이상에서:
 | 데이터 · AI | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 코드를 실행하지 않는 AI 모델 연산 그래프·텐서 검사기, 배열·깊이 지도, 점군, 복셀, GIS 지도와 속성 표 |
 | 화학 | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | 단백질·분자 3D(볼앤스틱·카툰 등), 2D 구조식, 도킹 포즈, 원자·잔기·결합 표, 분자식·분자량 |
 | 의료 영상 | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | DICOM 시리즈 · NIfTI · NRRD · MetaImage 볼륨의 직교 3단면과 3D, 창 너비/레벨, 측정, DICOM 태그 표 |
+| 3D 프린팅 · CNC | `.gcode` `.g` `.gco` `.bgcode` `.gcode.3mf` `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | G 코드 공구 경로를 레이어별로 기능·속도·공구 색으로 표시, 코드와 연결된 재생/탐색 시뮬레이션; 슬라이스된 3MF 플레이트; 슬라이서 프로젝트; 공구·사이클·가공 시간이 있는 CNC 프로그램(Fanuc/ISO, LinuxCNC, Sinumerik) |
 | 일반 검사기 | 위 형식 전체 · 읽을 수 없는 파일 | 형식 식별, 크기, 엔트로피, 16진수 덤프, 문자열 |
 | **File Preview 패널** | 위 형식 전체 | 오른쪽 사이드바 패널: 큰 파일, 워크스페이스 밖 파일 ([큰 파일](#큰-파일)) |
 
@@ -55,6 +56,8 @@ Orca **1.4.252** 이상에서:
 분자 파일(PDB·MOL2·SMILES 등), MuJoCo·Webots·Adams 모델, NRRD·MetaImage 헤더,
 RTF/HTML로 저장된 `.doc`, XML `.xls`는 Orca가 텍스트 파일로 인식하므로, 플러그인이 이러한 파일용 텍스트 편집기를 따로 등록해
 기본으로 미리보기로 엽니다. Orca가 직접 여는 형식은 예외입니다([제한 사항](#제한-사항)).
+
+**G 코드와 CNC 프로그램**도 텍스트 파일이라 바로 미리보기로 열립니다. OBJ 등 다른 3D 텍스트 형식과는 내용으로 구분합니다.
 
 ### 형식별 자세히
 
@@ -192,6 +195,19 @@ RTF/HTML로 저장된 `.doc`, XML `.xls`는 Orca가 텍스트 파일로 인식�
 
 </details>
 
+<details><summary><b>3D 프린팅 · CNC</b> — G 코드 · 바이너리 G 코드 · 슬라이스된 3MF · CNC 프로그램</summary>
+
+| 형식 | 확장자 | 엔진 · 표시 내용 |
+| --- | --- | --- |
+| G 코드 (3D 프린터) | `.gcode` `.g` `.gco` | 자체 해석기: G0/G1, G2/G3 원호(I/J, R), 절대·상대 좌표와 압출(G90/G91, M82/M83, G92), 인치/mm, 펌웨어 리트랙션(G10/G11), 공구 교환. 레이어는 슬라이서 주석 또는 Z로, 기능(벽·채움·서포트 등)은 슬라이서 주석으로 구분(PrusaSlicer, Cura, Simplify3D, Bambu Studio/OrcaSlicer 형식). 기능·속도·레이어 높이·선폭·익스트루더·팬·온도·레이어 순서별 색, 이동 경로 표시 전환, 레이어 범위 슬라이더, 코드 목록과 양방향으로 연결된 재생/탐색 시뮬레이션(줄이나 경로를 누르면 서로 찾아감), 내장 미리보기 그림(PNG, JPG, QOI), 슬라이서 설정과 통계 |
+| 바이너리 G 코드 | `.bgcode` | 바이너리 G 코드 형식 자체 리더: heatshrink·MeatPack 해제, CRC 검사, 메타데이터와 미리보기 그림; G 코드처럼 그림 |
+| 슬라이스된 3MF | `.gcode.3mf` | 플레이트마다 들어 있는 G 코드(`Metadata/plate_N.gcode`)를 플레이트 선택, 플레이트 그림, 슬라이스 정보의 필라멘트 색과 함께 표시 |
+| CNC 프로그램 | `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | 방언을 자동으로 알아보는 자체 해석기: Fanuc/ISO(O 번호, M98/M99 보조 프로그램, IF/GOTO/WHILE 매크로 변수, 고정 사이클 G73/G81–G89 전개, 선반 프로그램), LinuxCNC(o-word 서브루틴·반복, 번호·이름 매개변수, 수식), Sinumerik(R 매개변수, DEF 변수, IF/FOR/WHILE/REPEAT, CR= 원호, TRANS/ROT 프레임, CYCLE81–89 전개, 그 밖의 사이클은 표시점). 급속 이송과 절삭을 다른 색으로, G17/G18/G19 평면의 원호, 공작물 좌표계, 인치/mm, 공구별 색이 있는 공구 목록, 가공 범위 상자, 가공 시간, 강조 표시된 코드 목록, 진행 슬라이더, 그리지 못한 모든 단어에 대한 경고. NetCDF 데이터인 `.nc` 파일은 차원·변수·속성을 보여 줌 |
+
+**슬라이서 프로젝트**(Bambu Studio, OrcaSlicer, PrusaSlicer의 `.3mf`, 3D · CAD 행): 베드가 있는 플레이트(플레이트 선택, 모든 플레이트), 객체와 그 부품·수정자·빼기 부품·서포트 차단, 익스트루더 지정과 칠한 색(삼각형마다 가장 많이 칠한 필라멘트), 필라멘트, 출력 설정 요약, 플레이트 미리보기 그림을 보여 줍니다. 3MF 생산 확장 파일(`3D/Objects/*.model`의 구성 요소)도 조립합니다. `.mpt`는 문서로 정해진 소유 프로그램이 없어 ISO G 코드 프로그램으로 읽고 방언은 내용으로 정합니다. CNC 가공 시간은 급속 이송 속도를 5,000 mm/min으로 가정합니다.
+
+</details>
+
 ### 분야 메뉴
 
 같은 확장자를 여러 분야에서 쓰면, 미리보기는 내용으로 판단한 분야로 파일을 열고 툴바의 **분야** 선택 상자에 다른 분야를 보여 줍니다.
@@ -213,6 +229,8 @@ Orca 편집기는 플러그인에 파일을 **최대 50 MB**까지만 넘깁니�
 | Orca 편집기 탭 | 최대 50 MB | 파일을 그대로 엽니다 |
 | **File Preview 패널** (오른쪽 사이드바) | 최대 1 GB · 범위 읽기 형식(ROS bag, AI 모델)은 크기 제한 없음 | 같은 렌더러로 표시, 필요한 부분만 읽음 |
 | [Large File 확장](https://github.com/hangams84/orca-file-preview-largefile-extention) (별도 플러그인) | 수 GB | 45 MB 이하의 미리보기 파일(요약 MCAP, 단순화한 3D 등)을 만들어 엶 |
+
+G 코드와 CNC 프로그램은 File Preview 패널에서 크기 제한 없이 열립니다. 파일을 범위로 나눠 읽고 이어지는 짧은 이동은 합치며, 코드 목록은 처음 50,000줄과 마지막 20,000줄을 보여 줍니다.
 
 STEP 파일은 gzip으로 압축해 `.stpz`로 열 수도 있습니다(보통 5–8배 줄어듭니다): `gzip -c model.step > model.stpz`.
 
@@ -335,6 +353,7 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
   - 시뮬레이션 · 동역학: 어떤 모델도 시뮬레이션하지 않습니다. Simulink의 Stateflow 차트는 목록만, Webots PROTO 템플릿은 실행하지 않고, Adams View
     바이너리(`.bin`)와 RecurDyn(`.rdyn`)은 파일 정보만 보여 줍니다. CoppeliaSim 조인트는 고정 좌표계로 표시하며, `.ttt`/`.ttm` 구조는 오픈 소스
     라이브러리를 보고 역설계한 것이라 CoppeliaSim이 저장한 파일로는 검증하지 않았습니다.
+  - 3D 프린팅 · CNC: 공구 반경 보정(G41/G42), 회전축, 선반 황삭 사이클(G70–G76, 그 밖의 Sinumerik 사이클)은 계산하지 않고 프로그램 경로나 표시점을 경고와 함께 그립니다. 3MF의 칠한 삼각형은 안쪽 무늬가 아니라 가장 많이 칠한 색 하나로 보여 줍니다. 암호화된 바이너리 G 코드는 그리지 않으며, Heidenhain 프로그램은 직선과 원만 그립니다.
 - **테스트 범위**: 모바일 클라이언트는 실제 기기가 아니라 브라우저 하네스(휴대폰 프로필, WebKit, 구형 엔진 모드)로 테스트했습니다.
   MuJoCo · Simulink · Adams · RecurDyn · CoppeliaSim · Webots 리더는 스크립트로 만든 합성 샘플로만 테스트했고, 각 도구가 저장한 실제 파일로는
   아직 테스트하지 않았습니다. 화학 · 의료 영상 샘플도 모두 합성 파일입니다(의료 영상은 환자 데이터가 없는 팬텀).

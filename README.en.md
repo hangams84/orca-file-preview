@@ -45,6 +45,7 @@ Screenshot guide, executables and scripts, updating and removing: [Install · up
 | Data & AI | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | AI-model operator graphs and a tensor inspector without running code; arrays and depth maps, point clouds, voxels, GIS maps with attribute tables |
 | Chemistry | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | Proteins and molecules in 3D (ball-and-stick, cartoon …), 2D structure drawings, docking poses, atom/residue/bond tables, formula and molecular weight |
 | Medical imaging | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | DICOM series, NIfTI, NRRD and MetaImage volumes in three orthogonal planes and 3D, window/level, measurements, DICOM tag table |
+| 3D printing & CNC | `.gcode` `.g` `.gco` `.bgcode` `.gcode.3mf` `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | G-code toolpaths by layer in feature, speed or tool colours, a play/scrub simulation linked to the code; sliced 3MF plates; slicer projects; CNC programs (Fanuc/ISO, LinuxCNC, Sinumerik) with tools, cycles and cycle time |
 | Generic inspector | All of the above · unreadable files | Format identification, size, entropy, hex dump, strings |
 | **File Preview panel** | All of the above | A right-sidebar panel for big files and files outside a workspace ([Big files](#big-files)) |
 
@@ -54,6 +55,8 @@ on phones, automatic refresh when the file changes, and a clear message for dama
 **Text formats open straight in the preview.** Orca treats URDF, xacro, KiCad, draw.io, ASCII DXF, STEP/IGES/BREP, OBJ and the other
 text 3D formats, molecule files (PDB, MOL2, SMILES …), MuJoCo, Webots and Adams models, NRRD and MetaImage headers, `.doc` files saved as RTF/HTML and XML `.xls` files as text. The plugin registers text editors for them, so they open in
 the preview by default. Formats that Orca opens itself are the exception ([Limitations](#limitations)).
+
+**G-code and CNC programs** are text too and open straight in the preview; the viewer tells them apart from OBJ and the other 3D text formats by their content.
 
 ### Details by format
 
@@ -193,6 +196,19 @@ orientation letters; time slider; distance measurement; info (dimensions, spacin
 
 </details>
 
+<details><summary><b>3D printing & CNC</b> — G-code · binary G-code · sliced 3MF · CNC programs</summary>
+
+| Format | Extensions | Engine · what you see |
+| --- | --- | --- |
+| G-code (3D printers) | `.gcode` `.g` `.gco` | Own interpreter: G0/G1, G2/G3 arcs (I/J and R), absolute and relative positions and extrusion (G90/G91, M82/M83, G92), inch/mm, firmware retraction (G10/G11), tool changes. Layers from slicer comments or Z; features from the slicer comments (PrusaSlicer, Cura, Simplify3D and Bambu Studio/OrcaSlicer styles). Colour by feature, speed, layer height, width, extruder, fan, temperature or layer; travel toggle; layer range sliders; play/scrub simulation with the code listing linked both ways (click a line or the toolpath); embedded thumbnails (PNG, JPG, QOI), slicer settings and statistics |
+| Binary G-code | `.bgcode` | Own reader for the binary G-code format: heatshrink and MeatPack decoding, CRC check, metadata and thumbnails; drawn like G-code |
+| Sliced 3MF | `.gcode.3mf` | The G-code of each plate (`Metadata/plate_N.gcode`) with a plate picker, plate pictures and filament colours from the slice info |
+| CNC programs | `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Own interpreter with dialect detection: Fanuc/ISO (O numbers, M98/M99 subprograms, macro variables with IF/GOTO/WHILE, canned cycles G73/G81–G89 expanded, lathe programs), LinuxCNC (o-word subroutines and loops, numbered and named parameters, expressions), Sinumerik (R parameters, DEF variables, IF/FOR/WHILE/REPEAT, CR= arcs, TRANS/ROT frames, CYCLE81–89 expanded, other cycles as markers). Rapids and cuts in their own colours, arcs in G17/G18/G19, work offsets, inch/mm, tool list with a colour per tool, machining extents, cycle time, highlighted code listing, scrubber, and a warning for every word that is not drawn. A `.nc` file that is NetCDF data shows its dimensions, variables and attributes |
+
+**Slicer projects** (`.3mf` from Bambu Studio, OrcaSlicer and PrusaSlicer; the row under 3D & CAD): plates with their beds (plate picker, all plates), objects with their parts, modifiers, negative parts and support blockers, extruder assignment and painted colours (the dominant filament of each triangle), filaments, a print-settings summary and plate thumbnails. 3MF Production Extension files (components in `3D/Objects/*.model`) are assembled. `.mpt` has no single documented owner: it is read as an ISO G-code program and the dialect comes from the content. CNC cycle times assume a rapid rate of 5,000 mm/min.
+
+</details>
+
 ### Field menu
 
 When several fields use the same suffix, the preview opens the field the content suggests and offers the others in the toolbar's
@@ -215,6 +231,8 @@ Large File extension.
 | Orca editor tab | up to 50 MB | the file is opened as is |
 | **File Preview panel** (right sidebar) | up to 1 GB · any size for ranged formats (ROS bags, AI models) | the same renderers; only the needed byte ranges are read |
 | [Large File extension](https://github.com/hangams84/orca-file-preview-largefile-extention) (separate plugin) | several GB | writes a preview of at most 45 MB (summary MCAP, simplified 3D …) and opens it |
+
+G-code and CNC programs open at any size in the File Preview panel: the file is read in ranges, short continuing moves are merged, and the code listing keeps the first 50,000 and the last 20,000 lines.
 
 STEP files can also be compressed with gzip and opened as `.stpz` (STEP usually shrinks 5–8×): `gzip -c model.step > model.stpz`.
 
@@ -344,6 +362,7 @@ in a Rust module compiled to WebAssembly, `fpcore.wasm` (source in `rust/`). Fil
   - Simulation & dynamics: no model is simulated. Simulink Stateflow charts are only listed, Webots PROTO templates are not run, and
     Adams View binaries (`.bin`) and RecurDyn (`.rdyn`) show file facts only. CoppeliaSim joints are shown as fixed frames; the `.ttt`/`.ttm`
     layout was reverse-engineered from the open-source library and has not been checked against files saved by CoppeliaSim.
+  - 3D printing & CNC: cutter radius compensation (G41/G42), rotary axes and lathe roughing cycles (G70–G76, other Sinumerik cycles) are not computed; the programmed path or a marker is drawn, with a warning. Painted 3MF triangles show their dominant colour, not the painted pattern inside them. Encrypted binary G-code is not drawn; Heidenhain programs: lines and circles only.
 - **Test coverage**: mobile clients were tested with the browser harness (phone profiles, WebKit, older-engine mode), not on physical devices.
   The MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim and Webots readers were tested only with synthetic samples made by scripts, not yet
   with files saved by those tools. The chemistry and medical-imaging samples are synthetic too (the medical images are phantoms, no patient data).

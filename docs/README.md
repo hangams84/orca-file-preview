@@ -6,7 +6,7 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 
 ## 지원 형식 / Supported formats
 
-11개 분야, 50개 형식 / 11 fields, 50 formats. 같은 확장자를 여러 분야가 쓰면(`.sdf` `.xml` `.proto` `.mdl` `.bin`) 미리보기 도구 막대의 분야 메뉴로 고릅니다 / Suffixes shared by several fields are switched with the preview's field menu ([README](../README.en.md#field-menu)).
+12개 분야, 54개 형식 / 12 fields, 54 formats. 같은 확장자를 여러 분야가 쓰면(`.sdf` `.xml` `.proto` `.mdl` `.bin`) 미리보기 도구 막대의 분야 메뉴로 고릅니다 / Suffixes shared by several fields are switched with the preview's field menu ([README](../README.en.md#field-menu)).
 
 | 분야 / Field | 형식 / Format | 확장자 / Extensions | 엔진 · 기능 / Engine · what you see |
 | --- | --- | --- | --- |
@@ -60,6 +60,10 @@ Orca 데스크톱(Windows · macOS · Linux)과 브라우저/모바일 클라이
 |  | NIfTI · ANALYZE | `.nii` `.nii.gz` | NIfTI-1/2, every datatype, sform/qform orientation, 4D/5D. The File Preview panel also opens `.hdr`/`.img` pairs (NIfTI, ANALYZE 7.5) |
 |  | NRRD | `.nrrd` `.nhdr` | Attached and detached data (`.nhdr` + its data file via 📁); raw, gzip, bzip2, ascii and hex encodings |
 |  | MetaImage | `.mha` `.mhd` | Single-file `.mha`; `.mhd` + its `.raw`/`.zraw` data file (via 📁) |
+| **3D 프린팅 · CNC** / 3D printing & CNC | G-code (3D printers) | `.gcode` `.g` `.gco` | Own interpreter: G0/G1, G2/G3 arcs (I/J and R), absolute and relative positions and extrusion (G90/G91, M82/M83, G92), inch/mm, firmware retraction (G10/G11), tool changes. Layers from slicer comments or Z; features from the slicer comments (PrusaSlicer, Cura, Simplify3D and Bambu Studio/OrcaSlicer styles). Colour by feature, speed, layer height, width, extruder, fan, temperature or layer; travel toggle; layer range sliders; play/scrub simulation with the code listing linked both ways (click a line or the toolpath); embedded thumbnails (PNG, JPG, QOI), slicer settings and statistics |
+|  | Binary G-code | `.bgcode` | Own reader for the binary G-code format: heatshrink and MeatPack decoding, CRC check, metadata and thumbnails; drawn like G-code |
+|  | Sliced 3MF | `.gcode.3mf` | The G-code of each plate (`Metadata/plate_N.gcode`) with a plate picker, plate pictures and filament colours from the slice info |
+|  | CNC programs | `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Own interpreter with dialect detection: Fanuc/ISO (O numbers, M98/M99 subprograms, macro variables with IF/GOTO/WHILE, canned cycles G73/G81–G89 expanded, lathe programs), LinuxCNC (o-word subroutines and loops, numbered and named parameters, expressions), Sinumerik (R parameters, DEF variables, IF/FOR/WHILE/REPEAT, CR= arcs, TRANS/ROT frames, CYCLE81–89 expanded, other cycles as markers). Rapids and cuts in their own colours, arcs in G17/G18/G19, work offsets, inch/mm, tool list with a colour per tool, machining extents, cycle time, highlighted code listing, scrubber, and a warning for every word that is not drawn. A `.nc` file that is NetCDF data shows its dimensions, variables and attributes |
 
 ## 검증 라운드 요약 / Verification rounds
 

@@ -7,6 +7,7 @@ import { CONVERTIBLE, encodingLabel, lostBytes, sameSource, sourceEncoding, toUt
 import { coreStatus, loadCore } from './core/wasm.ts'
 import { chosenField, FIELDS, rememberField } from './core/fields.ts'
 import { chemTextType } from './renderers/chem/sniff.ts'
+import { gcodeTextType } from './renderers/gcode/dialect.ts'
 import { genericXmlType, simTextType } from './renderers/sim/sniff.ts'
 
 type Loader = () => Promise<{ render: Renderer }>
@@ -58,7 +59,20 @@ export const RENDERERS: Record<string, Loader> = {
   ply: () => import('./renderers/model3d.ts'),
   glb: () => import('./renderers/model3d.ts'),
   gltf: () => import('./renderers/model3d.ts'),
-  '3mf': () => import('./renderers/model3d.ts'),
+  '3mf': () => import('./renderers/print3mf.ts'),
+  // 3D printing and CNC: G-code toolpaths, sliced 3MF plates, binary G-code (also NetCDF .nc, told apart by content)
+  gcode: () => import('./renderers/gcode.ts'),
+  g: () => import('./renderers/gcode.ts'),
+  gco: () => import('./renderers/gcode.ts'),
+  bgcode: () => import('./renderers/gcode.ts'),
+  'gcode.3mf': () => import('./renderers/gcode.ts'),
+  nc: () => import('./renderers/gcode.ts'),
+  ngc: () => import('./renderers/gcode.ts'),
+  mpt: () => import('./renderers/gcode.ts'),
+  mpf: () => import('./renderers/gcode.ts'),
+  spf: () => import('./renderers/gcode.ts'),
+  tap: () => import('./renderers/gcode.ts'),
+  cnc: () => import('./renderers/gcode.ts'),
   off: () => import('./renderers/model3d.ts'),
   fbx: () => import('./renderers/model3d.ts'),
   dae: () => import('./renderers/model3d.ts'),
@@ -217,7 +231,7 @@ export const RENDERERS: Record<string, Loader> = {
 /** Suffixes whose renderer reads by range (RandomAccessSource): the panel hands them a File instead of
  *  its bytes, so files of any size open (AI models, ROS logs). A .db3.zstd/.mcap.zstd cannot be read by
  *  range: its renderer streams the File through the decompressor once (up to 2 GiB decompressed). */
-export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3', 'db3.zstd', 'mcap.zstd', 'nii'])
+export const RANGED_TYPES = new Set(['pt', 'pth', 'ckpt', 'chkpt', 'pt2', 'ptl', 'safetensors', 'onnx', 'tflite', 'gguf', 'keras', 'h5', 'hdf5', 'npy', 'npz', 'bin', 'pkl', 'bag', 'mcap', 'db3', 'db3.zstd', 'mcap.zstd', 'nii', 'gcode', 'g', 'gco', 'bgcode', 'nc', 'ngc', 'mpt', 'mpf', 'spf', 'tap', 'cnc'])
 
 /** Suffixes in RENDERERS that the manifest deliberately does not register (generic binaries). */
 export const PANEL_ONLY_TYPES = new Set(['bin', 'pkl', 'config', 'hdr'])
@@ -565,7 +579,8 @@ export function textType(family: string, bytes: Uint8Array): string {
       if (/^solid\b/i.test(start) && /\bfacet\b|\bendsolid\b/i.test(head)) return 'stl'
       // IGES: fixed 80-column records whose column 73 is the section letter (S for the first).
       if (/^.{72}S\s*0*1\s*\r?\n/.test(head)) return 'igs'
-      return 'obj'
+      // G-code and CNC programs (printer, Fanuc, LinuxCNC, Sinumerik); OBJ-like line mixes stay OBJ
+      return gcodeTextType(start, head) ?? 'obj'
     default:
       return family
   }

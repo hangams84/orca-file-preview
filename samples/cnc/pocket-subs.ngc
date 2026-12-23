@@ -1,0 +1,104 @@
+%
+(pocket-subs.ngc -- fixture plate 120 x 80 x 20, aluminium)
+(zero: X0 Y0 at the front-left corner of the stock, Z0 on the top face)
+(MSG, Fixture plate: check the stock is clamped and Z0 is set on top)
+#<_safe_z> = 5
+#<_clear_z> = 25
+#<_stepdown> = 0.5
+#<finish> = [#<_stepdown> * 2 + SIN[30] - 1.25]   (= 0.25 mm left for the finishing pass)
+#1000 = 600       (cutting feed)
+#1001 = [#1000 / 4] (plunge feed)
+
+(rectangular pocket centred on #1/#2, final depth #3, stepping down by #<_stepdown>)
+O<pocket> sub
+  #<hw> = 8
+  #<hh> = 6
+  #<z> = 0
+  G0 X[#1 - #<hw> + 3] Y[#2]
+  G0 Z#<_safe_z>
+  O<pocket_loop> while [#<z> GT #3]
+    #<z> = [#<z> - #<_stepdown>]
+    O<pocket_clamp> if [#<z> LT #3]
+      #<z> = #3
+    O<pocket_clamp> endif
+    G1 Z#<z> F#1001
+    G1 X[#1 - #<hw> + 3] Y[#2 - #<hh> + 3] F#1000
+    G1 X[#1 + #<hw> - 3]
+    G1 Y[#2 + #<hh> - 3]
+    G1 X[#1 - #<hw> + 3]
+    G1 Y[#2 - #<hh> + 3]
+    (finishing outline with rounded corners, r = 3)
+    G1 X[#1 - #<hw> + 3] Y[#2 - #<hh>]
+    G1 X[#1 + #<hw> - 3]
+    G3 X[#1 + #<hw>] Y[#2 - #<hh> + 3] I0 J3
+    G1 Y[#2 + #<hh> - 3]
+    G3 X[#1 + #<hw> - 3] Y[#2 + #<hh>] I-3 J0
+    G1 X[#1 - #<hw> + 3]
+    G3 X[#1 - #<hw>] Y[#2 + #<hh> - 3] I0 J-3
+    G1 Y[#2 - #<hh> + 3]
+    G3 X[#1 - #<hw> + 3] Y[#2 - #<hh>] I3 J0
+  O<pocket_loop> endwhile
+  G0 Z#<_safe_z>
+O<pocket> endsub
+
+G21 G17 G40 G49 G80 G90 G94
+G54
+T1 M6 (T1 6mm flat endmill)
+G43 H1
+S8000 M3
+M8
+G0 Z#<_clear_z>
+G0 X0 Y0
+
+(single pocket)
+O<pocket> call [10] [20] [-2]
+
+(a row of four pockets; the third one is shallower)
+#5 = 0
+O100 while [#5 LT 4]
+  O101 if [#5 EQ 2]
+    O<pocket> call [30 + #5 * 22] [60] [-1]
+  O101 else
+    O<pocket> call [30 + #5 * 22] [60] [-2 - #<finish>]
+  O101 endif
+  #5 = [#5 + 1]
+O100 endwhile
+
+(helical bore, centre X90 Y30, radius 8, three turns of 1 mm)
+G0 X98 Y30
+G0 Z#<_safe_z>
+G1 Z0 F#1001
+#6 = 0
+O102 repeat [3]
+  #6 = [#6 - 1]
+  G2 X98 Y30 Z#6 I-8 J0 F300
+O102 endrepeat
+G2 X98 Y30 I-8 J0 (clean-up pass at full depth)
+G1 X90 Y30
+G0 Z#<_clear_z>
+M5
+M9
+
+(edge rounds with a ball endmill: arcs in the XZ and YZ planes)
+T2 M6 (T2 10mm ball endmill)
+G43 H2
+S6000 M3
+G55
+G0 X-5 Y40 Z#<_clear_z>
+G18
+G0 X0 Z5
+G1 Z5 F#1000
+G2 X5 Z0 I5 K0 F400
+G1 X10
+G0 Z#<_clear_z>
+G19
+G0 X40 Y0 Z5
+G2 Y5 Z0 J5 K0 F400
+G1 Y10
+G0 Z#<_clear_z>
+G17
+G0 X0 Y0
+M5
+G53 G0 Z0
+M2
+%

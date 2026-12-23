@@ -45,6 +45,7 @@
 | 資料與 AI | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | 不執行程式碼的 AI 模型運算子圖與張量檢查器；陣列與深度圖、點雲、體素、附屬性表的 GIS 地圖 |
 | 化學 | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | 蛋白質與分子的 3D 顯示（球棍、卡通……）、2D 結構圖、對接姿態、原子/殘基/鍵表格、分子式與分子量 |
 | 醫學影像 | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | DICOM 序列、NIfTI、NRRD 與 MetaImage 體積資料的三個正交平面與 3D 顯示、窗寬/窗位、量測、DICOM 標籤表 |
+| 3D 列印與 CNC | `.gcode` `.g` `.gco` `.bgcode` `.gcode.3mf` `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | 按層顯示 G 碼刀具路徑，依類型、速度或工具著色，附與程式碼連動的播放/拖曳模擬；已切片 3MF 的各個列印板；切片專案；含刀具、循環與加工時間的 CNC 程式（Fanuc/ISO、LinuxCNC、Sinumerik） |
 | 通用檢查器 | 以上所有格式 · 無法讀取的檔案 | 格式辨識、大小、熵、十六進位傾印、字串 |
 | **File Preview 面板** | 以上所有格式 | 右側邊欄面板，用於大型檔案與工作區以外的檔案（[大型檔案](#大型檔案)） |
 
@@ -54,6 +55,8 @@
 **文字格式直接在預覽中開啟。** Orca 會把 URDF、xacro、KiCad、draw.io、ASCII DXF、STEP/IGES/BREP、OBJ 及其他文字格式的 3D 檔案、分子檔案（PDB、MOL2、SMILES……）、MuJoCo、Webots 與 Adams 模型、NRRD 與 MetaImage 標頭檔，
 以及另存為 RTF/HTML 的 `.doc` 與 XML `.xls` 視為文字。外掛為這些檔案註冊了文字編輯器，因此預設會在預覽中開啟。
 Orca 本身開啟的格式除外（[限制](#限制)）。
+
+**G 碼與 CNC 程式**同樣是文字，會直接在預覽中開啟；檢視器依內容將它們與 OBJ 及其他 3D 文字格式區分開。
 
 ### 各格式詳情
 
@@ -191,6 +194,19 @@ Orca 本身開啟的格式除外（[限制](#限制)）。
 
 </details>
 
+<details><summary><b>3D 列印與 CNC</b> — G 碼 · 二進位 G 碼 · 已切片 3MF · CNC 程式</summary>
+
+| 格式 | 副檔名 | 引擎 · 顯示內容 |
+| --- | --- | --- |
+| G 碼（3D 印表機） | `.gcode` `.g` `.gco` | 自製直譯器：G0/G1、G2/G3 圓弧（I/J 與 R）、絕對與相對的位置和擠出（G90/G91、M82/M83、G92）、英寸/公釐、韌體回抽（G10/G11）、換工具。層取自切片軟體註解或 Z，類型取自切片軟體註解（PrusaSlicer、Cura、Simplify3D、Bambu Studio/OrcaSlicer 風格）。依類型、速度、層高、線寬、擠出機、風扇、溫度或層著色；顯示/隱藏空移；層範圍滑桿；與程式碼列表雙向連動的播放/拖曳模擬（點選行或路徑）；內嵌縮圖（PNG、JPG、QOI）、切片設定與統計 |
+| 二進位 G 碼 | `.bgcode` | 二進位 G 碼格式的自製讀取器：heatshrink 與 MeatPack 解碼、CRC 檢查、中繼資料與縮圖；以 G 碼方式繪製 |
+| 已切片 3MF | `.gcode.3mf` | 每個列印板的 G 碼（`Metadata/plate_N.gcode`），附列印板選擇、列印板圖片與切片資訊中的線材顏色 |
+| CNC 程式 | `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | 自動辨識方言的自製直譯器：Fanuc/ISO（O 號、M98/M99 副程式、含 IF/GOTO/WHILE 的巨集變數、展開固定循環 G73/G81–G89、車床程式）、LinuxCNC（o-word 副程式與迴圈、編號與命名參數、運算式）、Sinumerik（R 參數、DEF 變數、IF/FOR/WHILE/REPEAT、CR= 圓弧、TRANS/ROT 座標框架、展開 CYCLE81–89，其他循環顯示為標記）。快速移動與切削分色，G17/G18/G19 平面圓弧，工件座標系，英寸/公釐，每把刀一種顏色的刀具列表，加工範圍，循環時間，醒目標示的程式碼列表，進度滑桿，並對每個未繪製的字發出警告。屬於 NetCDF 資料的 `.nc` 檔案顯示其維度、變數與屬性 |
+
+**切片專案**（Bambu Studio、OrcaSlicer、PrusaSlicer 的 `.3mf`，見 3D 與 CAD 列）：含熱床的列印板（列印板選擇、全部列印板），物件及其零件、修改器、負零件與支撐阻擋器，擠出機分配與塗色（每個三角形占比最大的線材），線材，列印設定摘要與列印板縮圖。3MF 生產擴充檔案（`3D/Objects/*.model` 中的元件）會被組合。`.mpt` 沒有統一且有文件記載的歸屬：以 ISO G 碼程式讀取，方言由內容判斷。CNC 循環時間假設快速移動速度為 5,000 mm/min。
+
+</details>
+
 ### 領域選單
 
 當多個領域使用相同副檔名時，預覽會開啟內容所對應的領域，並在工具列的 **Field**（領域）下拉選單中提供其他領域。您的選擇會依檔案記住。
@@ -212,6 +228,8 @@ Large File 擴充。
 | Orca 編輯器分頁 | 最大 50 MB | 直接開啟檔案 |
 | **File Preview 面板**（右側邊欄） | 最大 1 GB · 以範圍讀取的格式（ROS bag、AI 模型）不限大小 | 使用相同的轉譯器，只讀取需要的位元組範圍 |
 | [Large File 擴充](https://github.com/hangams84/orca-file-preview-largefile-extention)（獨立外掛） | 數 GB | 產生最大 45 MB 的預覽檔（摘要 MCAP、簡化的 3D 等）並開啟 |
+
+G 碼與 CNC 程式在 File Preview 面板中可開啟任何大小：依範圍讀取檔案，合併連續的短移動，程式碼列表保留前 50,000 行與後 20,000 行。
 
 STEP 檔也可以用 gzip 壓縮後以 `.stpz` 開啟（STEP 通常可縮小為 1/5–1/8）：`gzip -c model.step > model.stpz`。
 
@@ -334,6 +352,7 @@ File Preview 中運算量大的核心程式——LZ4、zstd、bzip2、xz 等解�
   - 模擬與動力學：不對任何模型進行模擬。Simulink 的 Stateflow 圖只列出，Webots PROTO 範本不執行，Adams View 二進位檔（`.bin`）與
     RecurDyn（`.rdyn`）只顯示檔案資訊。CoppeliaSim 關節顯示為固定座標系；`.ttt`/`.ttm` 的結構是依開源程式庫逆向分析而得，
     尚未以 CoppeliaSim 儲存的檔案驗證。
+  - 3D 列印與 CNC：刀具半徑補正（G41/G42）、旋轉軸與車床粗加工循環（G70–G76、其他 Sinumerik 循環）不計算，繪製程式路徑或標記並發出警告。3MF 的塗色三角形顯示占比最大的顏色，而不是其內部的塗色圖案。加密的二進位 G 碼不繪製；Heidenhain 程式只繪製直線與圓。
 - **測試範圍**：行動用戶端是以瀏覽器測試工具（手機設定檔、WebKit、舊版引擎模式）測試，未在實體裝置上測試。
   MuJoCo、Simulink、Adams、RecurDyn、CoppeliaSim 與 Webots 讀取器只以指令碼產生的合成範例測試，尚未以這些工具儲存的檔案測試。
   化學與醫學影像範例同樣是合成的（醫學影像為假體，不含病患資料）。

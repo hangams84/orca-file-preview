@@ -45,6 +45,7 @@ Anleitung mit Screenshots, ausführbare Dateien und Skripte, Aktualisieren und E
 | Daten & KI | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Operatorgraphen und Tensor-Inspektor für KI-Modelle ohne Codeausführung; Arrays und Tiefenkarten, Punktwolken, Voxel, GIS-Karten mit Attributtabellen |
 | Chemie | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | Proteine und Moleküle in 3D (Kugel-Stab, Cartoon …), 2D-Strukturformeln, Docking-Posen, Atom-/Residuen-/Bindungstabellen, Summenformel und Molmasse |
 | Medizinische Bildgebung | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | DICOM-Serien, NIfTI-, NRRD- und MetaImage-Volumen in drei orthogonalen Ebenen und 3D, Fensterung (Window/Level), Messungen, DICOM-Tag-Tabelle |
+| 3D-Druck & CNC | `.gcode` `.g` `.gco` `.bgcode` `.gcode.3mf` `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | G-Code-Werkzeugwege nach Schichten in Feature-, Geschwindigkeits- oder Werkzeugfarben, mit dem Code verknüpfte Simulation zum Abspielen und Spulen; gesliced 3MF-Platten; Slicer-Projekte; CNC-Programme (Fanuc/ISO, LinuxCNC, Sinumerik) mit Werkzeugen, Zyklen und Laufzeit |
 | Allgemeiner Inspektor | Alle oben genannten · nicht lesbare Dateien | Formaterkennung, Größe, Entropie, Hexdump, Zeichenketten |
 | **File-Preview-Panel** | Alle oben genannten | Ein Panel in der rechten Seitenleiste für große Dateien und Dateien außerhalb eines Arbeitsbereichs ([Große Dateien](#große-dateien)) |
 
@@ -54,6 +55,8 @@ oder Schaltflächen, Anpassung an die Breite auf Smartphones, automatische Aktua
 **Textformate öffnen direkt in der Vorschau.** Orca behandelt URDF, xacro, KiCad, draw.io, ASCII-DXF, STEP/IGES/BREP, OBJ und die anderen
 textbasierten 3D-Formate, Moleküldateien (PDB, MOL2, SMILES …), MuJoCo-, Webots- und Adams-Modelle, NRRD- und MetaImage-Header sowie als RTF/HTML gespeicherte `.doc`-Dateien und XML-`.xls`-Dateien als Text. Das Plugin registriert dafür eigene
 Texteditoren, sodass diese Dateien standardmäßig in der Vorschau geöffnet werden. Ausgenommen sind Formate, die Orca selbst öffnet ([Einschränkungen](#einschränkungen)).
+
+**G-Code und CNC-Programme** sind ebenfalls Text und öffnen direkt in der Vorschau; der Viewer unterscheidet sie am Inhalt von OBJ und den anderen 3D-Textformaten.
 
 ### Details nach Format
 
@@ -193,6 +196,19 @@ Voxelabstand, Orientierung, Histogramm); durchsuchbare Tag-Tabelle (Wörterbuch 
 
 </details>
 
+<details><summary><b>3D-Druck & CNC</b> — G-Code · Binär-G-Code · gesliced 3MF · CNC-Programme</summary>
+
+| Format | Endungen | Engine · was du siehst |
+| --- | --- | --- |
+| G-Code (3D-Drucker) | `.gcode` `.g` `.gco` | Eigener Interpreter: G0/G1, G2/G3-Bögen (I/J und R), absolute und relative Positionen und Extrusion (G90/G91, M82/M83, G92), Zoll/mm, Firmware-Retract (G10/G11), Werkzeugwechsel. Schichten aus Slicer-Kommentaren oder Z, Features aus den Slicer-Kommentaren (Stile von PrusaSlicer, Cura, Simplify3D und Bambu Studio/OrcaSlicer). Farben nach Feature, Geschwindigkeit, Schichthöhe, Breite, Extruder, Lüfter, Temperatur oder Schicht; Leerfahrten ein/aus; Schichtbereich-Regler; Simulation zum Abspielen und Spulen, in beide Richtungen mit dem Code-Listing verknüpft (Zeile oder Werkzeugweg anklicken); eingebettete Vorschaubilder (PNG, JPG, QOI), Slicer-Einstellungen und Statistik |
+| Binär-G-Code | `.bgcode` | Eigener Leser für das binäre G-Code-Format: heatshrink- und MeatPack-Dekodierung, CRC-Prüfung, Metadaten und Vorschaubilder; dargestellt wie G-Code |
+| Gesliced 3MF | `.gcode.3mf` | Der G-Code jeder Platte (`Metadata/plate_N.gcode`) mit Plattenauswahl, Plattenbildern und Filamentfarben aus den Slice-Infos |
+| CNC-Programme | `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Eigener Interpreter mit Dialekterkennung: Fanuc/ISO (O-Nummern, M98/M99-Unterprogramme, Makrovariablen mit IF/GOTO/WHILE, Bohrzyklen G73/G81–G89 aufgelöst, Drehprogramme), LinuxCNC (O-Word-Unterprogramme und Schleifen, nummerierte und benannte Parameter, Ausdrücke), Sinumerik (R-Parameter, DEF-Variablen, IF/FOR/WHILE/REPEAT, CR=-Bögen, TRANS/ROT-Frames, CYCLE81–89 aufgelöst, andere Zyklen als Marker). Eilgänge und Schnitte in eigenen Farben, Bögen in G17/G18/G19, Nullpunktverschiebungen, Zoll/mm, Werkzeugliste mit einer Farbe je Werkzeug, Bearbeitungsbereich, Laufzeit, hervorgehobenes Code-Listing, Fortschrittsregler und eine Warnung für jedes nicht gezeichnete Wort. Eine `.nc`-Datei mit NetCDF-Daten zeigt Dimensionen, Variablen und Attribute |
+
+**Slicer-Projekte** (`.3mf` aus Bambu Studio, OrcaSlicer und PrusaSlicer; die Zeile unter 3D & CAD): Platten mit ihrem Druckbett (Plattenauswahl, alle Platten), Objekte mit Teilen, Modifikatoren, Negativteilen und Stützblockern, Extruder-Zuordnung und bemalte Farben (das überwiegende Filament jedes Dreiecks), Filamente, eine Zusammenfassung der Druckeinstellungen und Plattenbilder. Dateien der 3MF-Production-Extension (Komponenten in `3D/Objects/*.model`) werden zusammengesetzt. `.mpt` hat keinen eindeutig dokumentierten Urheber: Die Datei wird als ISO-G-Code-Programm gelesen, der Dialekt ergibt sich aus dem Inhalt. CNC-Laufzeiten nehmen einen Eilgang von 5.000 mm/min an.
+
+</details>
+
 ### Menü „Fachgebiet“
 
 Verwenden mehrere Fachgebiete dieselbe Dateiendung, öffnet die Vorschau das Fachgebiet, auf das der Inhalt hindeutet, und bietet die anderen
@@ -215,6 +231,8 @@ Large-File-Erweiterung.
 | Orca-Editor-Tab | bis 50 MB | die Datei wird direkt geöffnet |
 | **File-Preview-Panel** (rechte Seitenleiste) | bis 1 GB · beliebig groß für bereichsweise gelesene Formate (ROS-Bags, KI-Modelle) | dieselben Renderer; nur die benötigten Byte-Bereiche werden gelesen |
 | [Large-File-Erweiterung](https://github.com/hangams84/orca-file-preview-largefile-extention) (separates Plugin) | mehrere GB | schreibt eine Vorschau von höchstens 45 MB (Übersichts-MCAP, vereinfachtes 3D …) und öffnet sie |
+
+G-Code und CNC-Programme öffnen im File-Preview-Panel in jeder Größe: Die Datei wird abschnittsweise gelesen, kurze zusammenhängende Bewegungen werden zusammengefasst, und das Code-Listing behält die ersten 50.000 und die letzten 20.000 Zeilen.
 
 STEP-Dateien lassen sich auch mit gzip komprimieren und als `.stpz` öffnen (STEP schrumpft meist auf ein Fünftel bis ein Achtel): `gzip -c model.step > model.stpz`.
 
@@ -346,6 +364,7 @@ in einem nach WebAssembly kompilierten Rust-Modul, `fpcore.wasm` (Quellcode in `
   - Simulation & Dynamik: Kein Modell wird simuliert. Simulink-Stateflow-Charts werden nur aufgelistet, Webots-PROTO-Vorlagen werden nicht ausgeführt, und
     Adams-View-Binärdateien (`.bin`) sowie RecurDyn (`.rdyn`) zeigen nur Dateiinfos. CoppeliaSim-Gelenke werden als feste Frames gezeigt; das Format von
     `.ttt`/`.ttm` wurde aus der Open-Source-Bibliothek rekonstruiert und noch nicht mit von CoppeliaSim gespeicherten Dateien geprüft.
+  - 3D-Druck & CNC: Werkzeugradiuskorrektur (G41/G42), Drehachsen und Drehzyklen zum Schruppen (G70–G76, weitere Sinumerik-Zyklen) werden nicht berechnet; gezeichnet wird der programmierte Weg oder ein Marker, mit Warnung. Bemalte 3MF-Dreiecke zeigen ihre überwiegende Farbe, nicht das Muster darin. Verschlüsselter Binär-G-Code wird nicht gezeichnet; Heidenhain-Programme: nur Geraden und Kreise.
 - **Testabdeckung**: Mobil-Clients wurden mit dem Browser-Testharness (Smartphone-Profile, WebKit, Modus für ältere Engines) geprüft, nicht auf echten Geräten.
   Die Leser für MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim und Webots wurden nur mit per Skript erzeugten synthetischen Beispielen getestet, noch nicht
   mit Dateien, die diese Werkzeuge gespeichert haben. Auch die Chemie- und Medizinbild-Beispiele sind synthetisch (die medizinischen Bilder sind Phantome, keine Patientendaten).

@@ -3,6 +3,13 @@
 All notable changes per release. Each release on GitHub carries its verification results
 (`docs/release-notes/<tag>.md`) and SHA-256 checksums for every file.
 
+## [Unreleased]
+
+### Added
+- **3D printing and CNC.** G-code (`.gcode` `.g` `.gco`), binary G-code (`.bgcode`), sliced 3MF (`.gcode.3mf`) and CNC programs (`.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc`) open in a toolpath viewer: layers, feature/speed/height/width/tool/fan/temperature colours, travel toggle, layer range, a play/scrub simulation linked both ways to the code listing, thumbnails, slicer settings, statistics and tool changes. CNC programs are read with dialect detection (Fanuc/ISO with subprograms, macros and canned cycles; LinuxCNC o-words and parameters; Sinumerik R parameters, control structures, frames and drilling cycles), with tools, machining extents, cycle time and a warning for every word that is not drawn. A `.nc` file that is NetCDF data shows its header and a quick look.
+- **Slicer 3MF projects** (Bambu Studio, OrcaSlicer, PrusaSlicer): plate picker with beds, objects with parts, modifiers, negative parts and support blockers, extruder colours and painted triangles, filaments and a settings summary. 3MF Production Extension packages (`p:path` components) are assembled.
+- G-code and CNC programs open at any size in the File Preview panel (ranged reads, merged short moves).
+
 ## [1.0.2] - 2026-12-22
 
 ### Added

@@ -31,7 +31,9 @@ export const BYTES_GROUPS = [
   // editor, which had room. Extension-less DICOM files and DICOMDIR open in the File Preview panel.
   ['diagram', 'Diagram · Map · Game Engine · Medical Image Preview', 'drawio dio vsdx vsdm vstx vssx shp dbf gpkg kmz qgz unity prefab asset mat unitypackage uasset umap dcm nii nii.gz nrrd nhdr mha mhd'],
   // Isaac Sim (OpenUSD) stages, point clouds and voxels share the 3D editor.
-  ['model3d', '3D · Robot · Simulation Preview', 'stl obj ply glb gltf 3mf off fbx dae step stp stpz iges igs brep urdf xacro sdf world sc solidcraft usd usda usdc usdz pcd las laz vox'],
+  // 3D printing and CNC in binary form share it too: sliced .gcode.3mf archives, binary G-code (.bgcode) and NetCDF
+  // .nc files (a binary .nc is never a CNC program; gcode.ts tells them apart).
+  ['model3d', '3D · Robot · Simulation · 3D Printing Preview', 'stl obj ply glb gltf 3mf off fbx dae step stp stpz iges igs brep urdf xacro sdf world sc solidcraft usd usda usdc usdz pcd las laz vox gcode.3mf bgcode nc'],
   // 2D CAD (dxf dwf dwfx) shares the engineering editor since 2026-11 to free a slot for AI models.
   ['engineering', 'CAD · Engineering Preview', 'dxf dwf dwfx kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks sldprt sldasm slddrw slddrt prtdot asmdot drwdot elk ell elr els elp elx ela zw1 zx1 edz ema emp brd dsn olb'],
   // .bin and .pkl are generic: not registered; the File Preview panel opens them by content. ROS logs (ROS1 bags, MCAP,
@@ -52,8 +54,9 @@ export const TEXT_FAMILIES = [
   // Map data in text form (GeoJSON, TopoJSON, KML, GPX, QGIS projects) shares the diagram family.
   ['diagram', 'Diagram · Map Preview', 'drawio dio geojson topojson kml gpx qgs'],
   // Medical image headers in text form (MetaImage .mhd, detached NRRD .nhdr, and .nrrd/.mha whose first 8 KB hold
-  // no NUL byte) share the 3D family; textType() tells them apart.
-  ['model3d', '3D · Point Cloud · USD · Medical Image Preview', 'stl obj ply gltf off fbx dae step stp iges igs brep sc solidcraft usd usda pcd mhd nhdr nrrd mha'],
+  // no NUL byte) share the 3D family, and so do G-code (3D printers) and CNC programs (Fanuc/ISO, LinuxCNC,
+  // Sinumerik); textType() tells them apart.
+  ['model3d', '3D · Point Cloud · USD · Medical Image · G-code Preview', 'stl obj ply gltf off fbx dae step stp iges igs brep sc solidcraft usd usda pcd mhd nhdr nrrd mha gcode g gco nc ngc mpt mpf spf tap cnc'],
   // SPICE netlists and OrCAD projects share the KiCad family (no editor slot left); textType() sorts them.
   ['kicad', 'KiCad · OrCAD · SPICE Preview', 'kicad_sch kicad_pcb kicad_mod kicad_sym kicad_pro kicad_wks opj cir sp spi spice ckt net lib out'],
   ['dxf', 'CAD Drawing Preview', 'dxf'],

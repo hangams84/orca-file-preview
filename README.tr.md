@@ -46,6 +46,7 @@ Ekran görüntülü kılavuz, yürütülebilir dosyalar ve betikler, güncelleme
 | Veri ve yapay zekâ | `.pt` `.pth` `.ckpt` `.chkpt` `.pt2` `.ptl` `.safetensors` `.onnx` `.tflite` `.gguf` `.keras` `.h5` `.hdf5` `.npy` `.npz` `.pcd` `.las` `.laz` `.vox` `.geojson` `.topojson` `.kml` `.kmz` `.gpx` `.shp` `.dbf` `.gpkg` `.qgs` `.qgz` | Kod çalıştırmadan model operatör grafları ve tensör denetleyicisi; diziler ve derinlik haritaları, nokta bulutları, vokseller, öznitelik tablolu CBS haritaları |
 | Kimya | `.pdb` `.pdbqt` `.mol2` `.mol` `.sdf` `.smi` `.smiles` | 3D proteinler ve moleküller (top-çubuk, cartoon …), 2D yapı çizimleri, docking pozları, atom/kalıntı/bağ tabloları, formül ve molekül ağırlığı |
 | Tıbbi görüntüleme | `.dcm` `.nii` `.nii.gz` `.nrrd` `.nhdr` `.mha` `.mhd` | Üç dik düzlemde ve 3D'de DICOM serileri, NIfTI, NRRD ve MetaImage hacimleri, pencere/seviye, ölçümler, DICOM etiket tablosu |
+| 3D baskı ve CNC | `.gcode` `.g` `.gco` `.bgcode` `.gcode.3mf` `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Katman katman G-code takım yolları; özellik, hız veya takım renkleri ve koda bağlı oynat/kaydır simülasyonu; dilimlenmiş 3MF plakaları; dilimleyici projeleri; takımlar, çevrimler ve işleme süresiyle CNC programları (Fanuc/ISO, LinuxCNC, Sinumerik) |
 | Genel denetleyici | Yukarıdaki tüm biçimler · okunamayan dosyalar | Biçim tanıma, boyut, entropi, onaltılık döküm, dizeler |
 | **File Preview paneli** | Yukarıdaki tüm biçimler | Büyük dosyalar ve çalışma alanı dışındaki dosyalar için sağ kenar çubuğunda bir panel ([Büyük dosyalar](#büyük-dosyalar)) |
 
@@ -55,6 +56,8 @@ düğmelerle yakınlaştırma, telefonlarda genişliğe sığdırma, dosya deği
 **Metin biçimleri doğrudan önizlemede açılır.** URDF, xacro, KiCad, draw.io, ASCII DXF, STEP/IGES/BREP, OBJ ve diğer metin tabanlı 3D
 biçimlerini, molekül dosyalarını (PDB, MOL2, SMILES …), MuJoCo, Webots ve Adams modellerini, NRRD ve MetaImage başlıklarını, RTF/HTML olarak kaydedilmiş `.doc` dosyalarını ve XML `.xls` dosyalarını Orca metin olarak algılar. Eklenti bunlar için
 metin düzenleyicileri kaydettiğinden varsayılan olarak önizlemede açılırlar. Orca'nın kendisinin açtığı biçimler bunun istisnasıdır ([Sınırlamalar](#sınırlamalar)).
+
+**G-code ve CNC programları** da metindir ve doğrudan önizlemede açılır; görüntüleyici bunları OBJ ve diğer 3D metin biçimlerinden içeriklerine göre ayırır.
 
 ### Biçime göre ayrıntılar
 
@@ -194,6 +197,19 @@ histogram); aranabilir etiket tablosu (2.434 etiketlik sözlük). Örnekler sent
 
 </details>
 
+<details><summary><b>3D baskı ve CNC</b> — G-code · ikili G-code · dilimlenmiş 3MF · CNC programları</summary>
+
+| Biçim | Uzantılar | Motor · ne görürsünüz |
+| --- | --- | --- |
+| G-code (3D yazıcılar) | `.gcode` `.g` `.gco` | Kendi yorumlayıcı: G0/G1, G2/G3 yayları (I/J ve R), mutlak ve göreli konum ve ekstrüzyon (G90/G91, M82/M83, G92), inç/mm, firmware geri çekme (G10/G11), takım değişimi. Katmanlar dilimleyici yorumlarından veya Z’den, özellikler dilimleyici yorumlarından (PrusaSlicer, Cura, Simplify3D ve Bambu Studio/OrcaSlicer biçemleri). Özellik, hız, katman yüksekliği, genişlik, ekstruder, fan, sıcaklık veya katmana göre renk; boş hareketleri göster/gizle; katman aralığı kaydırıcıları; kod listesine iki yönlü bağlı oynat/kaydır simülasyonu (bir satıra veya takım yoluna tıklayın); gömülü küçük resimler (PNG, JPG, QOI), dilimleyici ayarları ve istatistikler |
+| İkili G-code | `.bgcode` | İkili G-code biçimi için kendi okuyucu: heatshrink ve MeatPack çözme, CRC denetimi, meta veriler ve küçük resimler; G-code gibi çizilir |
+| Dilimlenmiş 3MF | `.gcode.3mf` | Her plakanın G-code’u (`Metadata/plate_N.gcode`); plaka seçici, plaka resimleri ve dilimleme bilgisindeki filament renkleriyle |
+| CNC programları | `.nc` `.ngc` `.mpt` `.mpf` `.spf` `.tap` `.cnc` | Lehçe algılamalı kendi yorumlayıcı: Fanuc/ISO (O numaraları, M98/M99 alt programları, IF/GOTO/WHILE içeren makro değişkenleri, açılmış sabit çevrimler G73/G81–G89, torna programları), LinuxCNC (o-word alt yordamları ve döngüleri, numaralı ve adlı parametreler, ifadeler), Sinumerik (R parametreleri, DEF değişkenleri, IF/FOR/WHILE/REPEAT, CR= yayları, TRANS/ROT çerçeveleri, açılmış CYCLE81–89, diğer çevrimler işaretçi olarak). Hızlı hareketler ve kesmeler ayrı renklerde, G17/G18/G19 düzlemlerinde yaylar, iş sıfırı kaydırmaları, inç/mm, her takıma bir renk veren takım listesi, işleme sınırları, çevrim süresi, vurgulu kod listesi, ilerleme kaydırıcısı ve çizilmeyen her sözcük için bir uyarı. NetCDF verisi olan bir `.nc` dosyası boyutlarını, değişkenlerini ve özniteliklerini gösterir |
+
+**Dilimleyici projeleri** (Bambu Studio, OrcaSlicer ve PrusaSlicer `.3mf` dosyaları; 3D ve CAD satırı): tablalarıyla plakalar (plaka seçici, tüm plakalar), parçaları, değiştiricileri, negatif parçaları ve destek engelleyicileriyle nesneler, ekstruder ataması ve boyanmış renkler (her üçgenin baskın filamenti), filamentler, baskı ayarları özeti ve plaka küçük resimleri. 3MF Production Extension dosyaları (`3D/Objects/*.model` içindeki bileşenler) birleştirilir. `.mpt` için belgelenmiş tek bir sahip yoktur: ISO G-code programı olarak okunur, lehçe içerikten anlaşılır. CNC çevrim süreleri 5.000 mm/dk hızlı hareket varsayar.
+
+</details>
+
 ### Alan menüsü
 
 Aynı uzantıyı birden çok alan kullandığında önizleme, içeriğin işaret ettiği alanı açar ve diğerlerini araç çubuğundaki **Field**
@@ -216,6 +232,8 @@ Large File eklentisiyle açın.
 | Orca düzenleyici sekmesi | 50 MB'a kadar | dosya olduğu gibi açılır |
 | **File Preview paneli** (sağ kenar çubuğu) | 1 GB'a kadar · aralık okunan biçimlerde (ROS bag dosyaları, yapay zekâ modelleri) boyut sınırı yok | aynı işleyiciler; yalnızca gereken bayt aralıkları okunur |
 | [Large File eklentisi](https://github.com/hangams84/orca-file-preview-largefile-extention) (ayrı eklenti) | birkaç GB | en fazla 45 MB'lık bir önizleme (özet MCAP, sadeleştirilmiş 3D …) yazar ve onu açar |
+
+G-code ve CNC programları File Preview panelinde her boyutta açılır: dosya aralıklar hâlinde okunur, art arda gelen kısa hareketler birleştirilir ve kod listesi ilk 50.000 ve son 20.000 satırı tutar.
 
 STEP dosyaları gzip ile sıkıştırılıp `.stpz` olarak da açılabilir (STEP genellikle 5–8 kat küçülür): `gzip -c model.step > model.stpz`.
 
@@ -349,6 +367,7 @@ Preview ve Large File eklentisi aynı modülü paylaşır.
     çalıştırılmaz, Adams View ikili dosyaları (`.bin`) ve RecurDyn (`.rdyn`) yalnızca dosya bilgisi gösterir. CoppeliaSim eklemleri sabit
     çerçeveler olarak gösterilir; `.ttt`/`.ttm` düzeni açık kaynak kütüphaneden tersine mühendislikle çıkarılmıştır ve CoppeliaSim'in
     kaydettiği dosyalarla henüz doğrulanmamıştır.
+  - 3D baskı ve CNC: takım yarıçapı telafisi (G41/G42), döner eksenler ve torna kaba işleme çevrimleri (G70–G76, diğer Sinumerik çevrimleri) hesaplanmaz; programlanan yol veya bir işaretçi uyarıyla çizilir. 3MF’teki boyanmış üçgenler içlerindeki deseni değil baskın rengi gösterir. Şifreli ikili G-code çizilmez; Heidenhain programları: yalnızca doğrular ve daireler.
 - **Test kapsamı**: mobil istemciler gerçek cihazlarda değil, tarayıcı test düzeneğiyle (telefon profilleri, WebKit, eski motor modu) test edildi.
   MuJoCo, Simulink, Adams, RecurDyn, CoppeliaSim ve Webots okuyucuları henüz bu araçların kaydettiği dosyalarla değil, yalnızca
   betiklerle üretilmiş sentetik örneklerle test edildi. Kimya ve tıbbi görüntüleme örnekleri de sentetiktir (tıbbi görüntüler
