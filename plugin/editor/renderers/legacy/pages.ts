@@ -625,6 +625,11 @@ export function renderPages(ctx: PreviewContext, model: DocModel, opts: PagesOpt
     return last.offsetTop + last.offsetHeight - after
   }
   const fits = (b: PageBox) => bottomOf(b) <= b.limit + 0.5
+  // Splitting paragraphs re-measures the text each time. In a damaged file one paragraph can hold thousands of odd
+  // characters across many pages (font fallback makes every layout slow): after this budget, what is left stays
+  // unsplit on its page instead of keeping the preview busy.
+  const splitDeadline = performance.now() + 5000
+  const overBudget = () => performance.now() > splitDeadline
 
   /** Moves `el` (and keep-with-next predecessors) to a fresh page. */
   const moveToNewPage = (el: HTMLElement, keepNext: boolean) => {
@@ -833,7 +838,7 @@ export function renderPages(ctx: PreviewContext, model: DocModel, opts: PagesOpt
     page.placed.push({ el, keepNext: !!f?.keepNext })
     if (hang) hangPunctuation(el)
     if (p.align === 'justify') markWideGaps(el)
-    for (let guard = 0; guard < 500 && !fits(page); guard++) {
+    for (let guard = 0; guard < 500 && !fits(page) && !overBudget(); guard++) {
       if (page.placed.length === 1) {
         // first on its page: split it across pages, or leave it overflowing
         const rest = splitPara(el, page.limit - el.offsetTop, !!f?.widow)
@@ -863,6 +868,15 @@ export function renderPages(ctx: PreviewContext, model: DocModel, opts: PagesOpt
     const n = t.rows.length
     let guard = 0
     while (start < n && guard++ < 1000) {
+      if (overBudget()) {
+        // past the budget: the remaining rows stay together on this page
+        const rows: number[] = []
+        for (let k = start; k < n; k++) rows.push(k)
+        const el = tableEl(t, rows)
+        page.body.append(el)
+        page.placed.push({ el, keepNext: false })
+        return
+      }
       const rows: number[] = []
       for (let k = start; k < n; k++) rows.push(k)
       let el = tableEl(t, rows)
