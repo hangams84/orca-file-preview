@@ -11,6 +11,6 @@
     "1.4.299": "crashed panel remount and watchdog; plugin JPEG reader",
     "1.4.300": "statusBarItems.alignment (manifest schema)"
   },
-  "recent": [],
+  "recent": ["1.4.326"],
   "keepRecent": 4
 }
