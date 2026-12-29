@@ -377,7 +377,8 @@ in a Rust module compiled to WebAssembly, `fpcore.wasm` (source in `rust/`). Fil
 ## Compatibility (CI)
 
 Orca **1.4.248** or later; installing from the Git URL requires **1.4.252** or later. The compatibility CI installs each Orca release
-fresh on Ubuntu, macOS and Windows, installs the plugin and tests it. Its results table (Orca version × OS) is kept in one place only,
+fresh on Ubuntu, macOS and Windows, installs the plugin and tests it. It runs on every push of plugin changes and every Monday,
+and each run also tests the newest Orca release and adds it to the tested list (`.github/orca-versions.json`). Its results table (Orca version × OS) is kept in one place only,
 the Korean README: [Orca compatibility (CI)](README.md#ci-matrix).
 
 ### Tests by operating system

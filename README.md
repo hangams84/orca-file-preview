@@ -370,7 +370,7 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
 ## Orca 버전별 호환성 (CI)
 
 `.github/workflows/orca-compat.yml`이 각 Orca 릴리스를 Ubuntu · macOS · Windows에 새로 설치한 뒤 플러그인을 설치하고 테스트합니다.
-플러그인, 설치 스크립트, 테스트 도구의 변경 사항이 `main`에 푸시되면 자동으로 실행되고 아래 표도 갱신됩니다. 맨 윗줄이 최신 결과 요약입니다.
+플러그인, 설치 스크립트, 테스트 도구의 변경 사항이 `main`에 푸시될 때와 매주 월요일(09:00 KST)에 자동으로 실행되고 아래 표도 갱신됩니다. 실행할 때마다 최신 Orca 릴리스를 찾아 함께 테스트하고, 새 릴리스는 테스트 대상 목록(`.github/orca-versions.json`)에 추가됩니다. 맨 윗줄이 최신 결과 요약입니다.
 
 <details><summary>Orca 버전 × OS 결과 표</summary>
 
