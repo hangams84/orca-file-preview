@@ -375,7 +375,7 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
 <details><summary>Orca 버전 × OS 결과 표</summary>
 
 <!-- ci-matrix:start -->
-**Orca compatibility CI** — ⏸ 1 job(s) not run, the rest passing · 2026-12-29 13:10 UTC · [run](https://github.com/hangams84/orca-file-preview/actions/runs/52508970724)
+**Orca compatibility CI** — ✅ all passing · 2026-12-29 13:42 UTC · [run](https://github.com/hangams84/orca-file-preview/actions/runs/52508970724)
 
 | Orca | Ubuntu 24.04 (Docker) | Ubuntu 26.04 (Docker) | macOS 15 arm64 | Windows 10 kernel (Server 2022) | Windows 11 kernel (Server 2025) |
 | --- | --- | --- | --- | --- | --- |
@@ -396,7 +396,7 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
 | 1.4.256 | ✅ 9/9 | — | — | — | — |
 | 1.4.255 | ✅ 9/9 | — | — | — | — |
 | 1.4.254 | ✅ 9/9 | — | — | — | — |
-| 1.4.253 | ✅ 9/9 | ✅ 9/9 | ⏸ not run | ✅ 10/10 | ✅ 10/10 |
+| 1.4.253 | ✅ 9/9 | ✅ 9/9 | ✅ 12/12 | ✅ 10/10 | ✅ 10/10 |
 | 1.4.252 | ✅ 9/9 | — | — | — | — |
 | 1.4.251 | ✅ 9/9 | — | — | — | — |
 | 1.4.250 | ✅ 9/9 | — | — | — | — |
@@ -407,12 +407,6 @@ File Preview에서 계산이 많은 커널 — LZ4 · zstd · bzip2 · xz 같은
 Windows 7: ✅ the installer refuses with a clear message — Orca (Electron 23+) needs Windows 10 or later, and no Windows 7 CI runners exist. Windows 10/11 columns run on GitHub's Windows Server images, which share the Windows 10 (build 20348) and Windows 11 24H2 (build 26100) kernels; Windows 11 Pro 26200 was also tested on a real PC.
 
 Each cell: a fresh Orca install of that version → plugin install with approval → validate · unit tests · static check → every fixture opened in the plugin editor → finished renders captured → plugin log free of errors (Windows also installs and removes through `installer/windows`). 1.4.247 is below the declared minimum (`engines.orca` >=1.4.248): Orca does not enforce that for folder installs, so its row is informational.
-
-<details><summary>Not run (job cancelled, e.g. no free runner)</summary>
-
-- macos · Orca 1.4.253
-
-</details>
 <!-- ci-matrix:end -->
 
 </details>
