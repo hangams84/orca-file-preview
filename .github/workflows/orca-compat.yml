@@ -235,8 +235,12 @@ jobs:
           pattern: result-*
           path: artifacts
       - name: Build the version x OS table
+        env:
+          MATRIX: ${{ toJSON(needs.versions.outputs) }}
         run: |
-          node tools/ci-report.mjs artifacts --out ci-results.md --readme README.md \
+          # The matrices this run started, so cancelled jobs show as not run rather than passing.
+          node -e 'const o=JSON.parse(process.env.MATRIX);const r={};for(const k of ["linux","ubuntu2604","macos","windows"])r[k]=JSON.parse(o[k]);require("fs").writeFileSync(process.env.RUNNER_TEMP+"/expect.json",JSON.stringify(r))'
+          node tools/ci-report.mjs artifacts --out ci-results.md --readme README.md --expect "$RUNNER_TEMP/expect.json" \
             --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
           cat ci-results.md >>"$GITHUB_STEP_SUMMARY"
       # The README is rebuilt on top of the newest main, not on this run's checkout: a re-run
@@ -258,7 +262,7 @@ jobs:
             if [ -n "$newest" ] && ! git merge-base --is-ancestor "$newest" "$GITHUB_SHA"; then
               echo "main has newer tested changes ($newest): leaving the README to that run"; exit 0
             fi
-            node tools/ci-report.mjs artifacts --out "$RUNNER_TEMP/ci-results.md" --readme README.md --run-url "$RUN_URL"
+            node tools/ci-report.mjs artifacts --out "$RUNNER_TEMP/ci-results.md" --readme README.md --run-url "$RUN_URL" --expect "$RUNNER_TEMP/expect.json"
             # The newest Orca release this run tested joins the list, so later runs keep testing it.
             msg="CI: Orca compatibility results [skip ci]"
             if [ -n "$LATEST" ] && [ "$(node tools/orca-versions.mjs add "$LATEST")" != unchanged ]; then
