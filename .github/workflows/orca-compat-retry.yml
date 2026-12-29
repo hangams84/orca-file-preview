@@ -1,0 +1,39 @@
+name: orca-compat-retry
+# GitHub often cancels macOS jobs of orca-compat that wait too long for a runner ("not acquired by
+# Runner"), so the unattended Monday run would leave cells '⏸ not run'. When an orca-compat run on main
+# ends with jobs cancelled and none failed, this re-runs those jobs, up to 3 more attempts. A run with
+# a real failure is left alone. A run cancelled as a whole (a newer push superseded it) is skipped too:
+# its jobs were stopped on purpose.
+on:
+  workflow_run:
+    workflows: [orca-compat]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    if: github.event.workflow_run.run_attempt < 4 && github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          # A newer orca-compat run on main supersedes this one: its result is the one that counts.
+          newer=$(gh run list -R "$REPO" --workflow orca-compat.yml --branch main -L 1 --json databaseId --jq '.[0].databaseId')
+          [ "$newer" = "$RUN" ] || { echo "run $newer supersedes $RUN"; exit 0; }
+          jobs=$(gh run view "$RUN" -R "$REPO" --json jobs --jq '[.jobs[] | select(.name != "report → README")]')
+          failed=$(jq '[.[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length' <<<"$jobs")
+          cancelled=$(jq '[.[] | select(.conclusion == "cancelled")] | length' <<<"$jobs")
+          echo "failed=$failed cancelled=$cancelled"
+          if [ "$failed" -gt 0 ] || [ "$cancelled" -eq 0 ]; then echo "nothing to retry"; exit 0; fi
+          # Every test job cancelled means the run itself was cancelled (superseded or by hand).
+          total=$(jq 'length' <<<"$jobs")
+          [ "$cancelled" -lt "$((total - 1))" ] || { echo "the whole run was cancelled"; exit 0; }
+          gh run rerun "$RUN" -R "$REPO" --failed
+          echo "re-ran $cancelled cancelled job(s) of run $RUN" >>"$GITHUB_STEP_SUMMARY"
